@@ -1,0 +1,88 @@
+CREATE OR REPLACE FUNCTION pg_temp.check_that(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'check failed: %',msg; END IF; END $$;
+
+CREATE OR REPLACE FUNCTION pg_temp.reject(stmt text,expected text,rule text DEFAULT NULL) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE code text;con text;
+
+BEGIN BEGIN EXECUTE stmt; EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS code=RETURNED_SQLSTATE, con=CONSTRAINT_NAME;
+
+ IF code<>expected OR (rule IS NOT NULL AND con<>rule) THEN RAISE EXCEPTION 'expected %/%, got %/%: %',expected,rule,code,con,stmt; END IF; RETURN; END;
+
+ RAISE EXCEPTION 'accepted forbidden command: %',stmt; END $$;
+
+BEGIN;
+
+SELECT pg_temp.check_that(
+ has_table_privilege('mis_app','public.appointment_event','SELECT')
+ AND NOT has_table_privilege('mis_app','public.appointment_event','INSERT')
+ AND NOT has_table_privilege('mis_app','public.appointment_event','UPDATE')
+ AND NOT has_table_privilege('mis_app','public.appointment_event','DELETE')
+ AND NOT has_table_privilege('mis_app','public.appointment_event','TRUNCATE'),
+ 'privileges: appointment_event is read-only for mis_app');
+
+SELECT pg_temp.check_that(
+ has_table_privilege('mis_app','public.schedule_version','SELECT')
+ AND NOT has_table_privilege('mis_app','public.schedule_version','INSERT')
+ AND NOT has_table_privilege('mis_app','public.schedule_version','UPDATE')
+ AND NOT has_table_privilege('mis_app','public.schedule_version','DELETE'),
+ 'privileges: schedule_version is read-only for mis_app');
+
+SELECT pg_temp.check_that(
+ has_table_privilege('mis_app','public.audit_entry','SELECT')
+ AND has_table_privilege('mis_app','public.audit_entry','INSERT')
+ AND NOT has_table_privilege('mis_app','public.audit_entry','UPDATE')
+ AND NOT has_table_privilege('mis_app','public.audit_entry','DELETE'),
+ 'privileges: audit_entry accepts appends and no rewrites');
+
+SELECT pg_temp.check_that(
+ has_table_privilege('mis_app','public.appointment_command','SELECT')
+ AND has_table_privilege('mis_app','public.appointment_command','INSERT')
+ AND NOT has_table_privilege('mis_app','public.appointment_command','UPDATE')
+ AND NOT has_table_privilege('mis_app','public.appointment_command','DELETE'),
+ 'privileges: appointment_command accepts appends and no rewrites');
+
+SELECT pg_temp.check_that(
+ has_table_privilege('mis_app','public.staff','SELECT')
+ AND has_table_privilege('mis_app','public.staff','INSERT')
+ AND NOT has_table_privilege('mis_app','public.staff','UPDATE')
+ AND has_any_column_privilege('mis_app','public.staff','UPDATE')
+ AND has_column_privilege('mis_app','public.staff','full_name','UPDATE')
+ AND has_column_privilege('mis_app','public.staff','specialty','UPDATE')
+ AND has_column_privilege('mis_app','public.staff','login','UPDATE')
+ AND has_column_privilege('mis_app','public.staff','password_hash','UPDATE')
+ AND has_column_privilege('mis_app','public.staff','version','UPDATE')
+ AND NOT has_column_privilege('mis_app','public.staff','role','UPDATE')
+ AND NOT has_column_privilege('mis_app','public.staff','active','UPDATE')
+ AND has_function_privilege('mis_app','public.set_staff_state(uuid,text,boolean,uuid)','EXECUTE'),
+ 'privileges: staff profile is editable, role/activity only through set_staff_state');
+
+SELECT id AS booked_app FROM public.appointment WHERE status='BOOKED' ORDER BY id LIMIT 1 \gset
+
+SET LOCAL ROLE mis_app;
+
+SELECT pg_temp.reject($q$INSERT INTO appointment_event(appointment_id,event) VALUES(gen_random_uuid(),'BOOKED')$q$,'42501');
+
+SELECT pg_temp.reject($q$INSERT INTO schedule_version(schedule_id,version,doctor_id,starts_at,ends_at)
+ VALUES(gen_random_uuid(),1,gen_random_uuid(),now(),now()+interval '1 hour')$q$,'42501');
+
+SELECT pg_temp.reject($q$UPDATE staff SET role='admin' WHERE id=(SELECT id FROM staff ORDER BY id LIMIT 1)$q$,'42501');
+
+SELECT pg_temp.reject($q$UPDATE staff SET active=false WHERE id=(SELECT id FROM staff ORDER BY id LIMIT 1)$q$,'42501');
+
+SELECT pg_temp.reject($q$UPDATE audit_entry SET outcome='DENIED' WHERE id=(SELECT id FROM audit_entry ORDER BY id LIMIT 1)$q$,'42501');
+
+SELECT pg_temp.reject('SELECT record_appointment_event()','42501');
+
+SELECT pg_temp.reject('SELECT record_schedule_version()','42501');
+
+SELECT pg_temp.reject('SELECT reject_history_change()','42501');
+
+UPDATE public.appointment SET status='CANCELLED',cancel_reason='Права' WHERE id=:'booked_app'::uuid;
+
+RESET ROLE;
+
+SELECT pg_temp.check_that(
+ (SELECT count(*)=1 FROM public.appointment_event WHERE appointment_id=:'booked_app'::uuid AND event='CANCELLED')
+ AND (SELECT status='CANCELLED' FROM public.appointment WHERE id=:'booked_app'::uuid),
+ 'privileges: history trigger still records appointment events for mis_app');
+
+ROLLBACK;
