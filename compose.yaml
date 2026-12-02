@@ -1,0 +1,109 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+name: db-kp
+
+services:
+  db:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging: *logging
+    environment:
+      POSTGRES_DB: mis
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?}
+      MIS_DB_PASSWORD: ${MIS_DB_PASSWORD:?}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+      MIS_SEED: ${MIS_SEED:-demo}
+      TZ: Europe/Moscow
+      DATABASE_URL: postgresql://postgres:${OWNER_PASSWORD}@localhost/mis
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/work/db:ro
+      - ./backend/internal/registry/sql:/work/backend/internal/registry/sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U postgres -d mis && psql -U postgres -d mis -Atqc 'select 1'"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+  # One-shot schema application: `docker compose up` on an empty volume yields a
+  # working schema without any Makefile-only step. Idempotent (db/init.sh).
+  migrate:
+    image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    restart: "no"
+    logging: *logging
+    environment:
+      DATABASE_URL: postgresql://postgres:${OWNER_PASSWORD:?}@db/mis
+      MIS_DB_PASSWORD: ${MIS_DB_PASSWORD:?}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?}
+      MIS_SEED: ${MIS_SEED:-demo}
+      TZ: Europe/Moscow
+    volumes:
+      - ./db:/work/db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "/work/db/init.sh"]
+  backend:
+    build:
+      context: ./backend
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    stop_grace_period: 15s
+    logging: *logging
+    environment:
+      DATABASE_URL: postgresql://mis_app:${MIS_DB_PASSWORD:?}@db/mis
+      TOKEN_SECRET: ${TOKEN_SECRET:?}
+      LOG_LEVEL: ${LOG_LEVEL:-0}
+      TZ: Europe/Moscow
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/mis", "healthcheck", "--ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+      start_period: 10s
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    # nginx runs as `nginx` (UID 101) but must bind :80; only that capability.
+    cap_add:
+      - NET_BIND_SERVICE
+    tmpfs:
+      - /var/cache/nginx:mode=1777
+      - /var/run:mode=1777
+      - /tmp:mode=1777
+    stop_grace_period: 10s
+    logging: *logging
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD-SHELL, "wget -q -O /dev/null http://127.0.0.1/v1/readyz || exit 1"]
+      interval: 2s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  pgdata:
