@@ -1,0 +1,129 @@
+Таблица	Поле	Тип	Исходное ограничение (§2.3)
+patient	id	UUID	PK
+patient	full_name	TEXT	NOT NULL; ФИО пациента
+patient	birth_date	DATE	NOT NULL; при регистрации возраст от 18 лет
+patient	phone	TEXT	Контактный телефон
+patient	identity_ref	TEXT	Реквизиты документа; проверяются регистратором
+patient	version	INTEGER	NOT NULL, DEFAULT 1; версия для контроля изменений
+staff	id	UUID	PK
+staff	full_name	TEXT	NOT NULL
+staff	specialty	TEXT	Обязательна для врача
+staff	login	TEXT	NOT NULL, UNIQUE
+staff	password_hash	TEXT	NOT NULL; исходный пароль не хранится
+staff	role	TEXT	NOT NULL, CHECK IN ('registrar', 'doctor', 'admin')
+staff	active	BOOLEAN	NOT NULL, DEFAULT TRUE
+schedule	id	UUID	PK
+schedule	doctor_id	UUID	NOT NULL, FK → staff; только роль doctor
+schedule	starts_at	TIMESTAMPTZ	NOT NULL; начало рабочего интервала
+schedule	ends_at	TIMESTAMPTZ	NOT NULL, CHECK ends_at > starts_at
+schedule	version	INTEGER	NOT NULL, DEFAULT 1; контроль устаревших правок расписания
+appointment	id	UUID	PK
+appointment	patient_id	UUID	NOT NULL, FK → patient
+appointment	doctor_id	UUID	NOT NULL, FK → staff
+appointment	schedule_id	UUID	NOT NULL; (schedule_id, doctor_id) FK → schedule(id, doctor_id)
+appointment	starts_at	TIMESTAMPTZ	NOT NULL; начало записи
+appointment	ends_at	TIMESTAMPTZ	NOT NULL, CHECK ends_at > starts_at
+appointment	status	TEXT	NOT NULL, CHECK IN ('BOOKED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')
+appointment	version	INTEGER	NOT NULL, DEFAULT 1; контроль параллельных изменений
+appointment	created_by	UUID	NOT NULL, FK → staff
+appointment	request_id	UUID	NOT NULL, UNIQUE; идентификатор команды создания
+appointment	request_hash	TEXT	NOT NULL; контроль совпадения повторной команды
+appointment	cancel_reason	TEXT	Обязательна при CANCELLED
+encounter	id	UUID	PK
+encounter	appointment_id	UUID	NOT NULL, UNIQUE, FK → appointment
+encounter	responsible_doctor_id	UUID	NOT NULL, FK → staff; текущий ответственный врач
+encounter	opened_at	TIMESTAMPTZ	NOT NULL
+encounter	closed_at	TIMESTAMPTZ	NULL до завершения; не раньше opened_at
+record_version	id	UUID	PK
+record_version	encounter_id	UUID	NOT NULL, FK → encounter
+record_version	version	INTEGER	NOT NULL; UNIQUE(encounter_id, version)
+record_version	author_id	UUID	NOT NULL, FK → staff
+record_version	created_at	TIMESTAMPTZ	NOT NULL
+record_version	complaints	TEXT	Жалобы
+record_version	history	TEXT	Анамнез
+record_version	examination	TEXT	Результаты осмотра
+record_version	diagnosis	TEXT	Обязателен для завершения приёма
+record_version	recommendations	TEXT	Рекомендации врача
+record_version	correction_reason	TEXT	Обязательна для исправления после завершения
+prescription	id	UUID	PK
+prescription	encounter_id	UUID	NOT NULL, FK → encounter
+prescription	author_id	UUID	NOT NULL, FK → staff
+prescription	created_at	TIMESTAMPTZ	NOT NULL
+prescription	text	TEXT	NOT NULL; препарат, дозировка, способ и длительность применения
+prescription	cancelled_at	TIMESTAMPTZ	NULL для действующего назначения
+prescription	cancel_reason	TEXT	Обязательна при отмене
+referral	id	UUID	PK
+referral	responsible_doctor_id	UUID	NOT NULL, FK → staff; текущий ответственный за направление
+referral	encounter_id	UUID	NOT NULL, FK → encounter
+referral	author_id	UUID	NOT NULL, FK → staff
+referral	created_at	TIMESTAMPTZ	NOT NULL
+referral	study	TEXT	NOT NULL; назначенное исследование
+referral	cancelled_at	TIMESTAMPTZ	NULL для действующего направления
+referral	cancel_reason	TEXT	Обязательна при отмене
+result_version	id	UUID	PK
+result_version	referral_id	UUID	NOT NULL, FK → referral
+result_version	version	INTEGER	NOT NULL; UNIQUE(referral_id, version)
+result_version	author_id	UUID	NOT NULL, FK → staff; сотрудник, внёсший результат
+result_version	entered_at	TIMESTAMPTZ	NOT NULL; время ввода
+result_version	performed_at	TIMESTAMPTZ	NOT NULL; время исследования
+result_version	source	TEXT	NOT NULL; реквизиты исходного результата
+result_version	result_text	TEXT	NOT NULL; содержание результата
+result_version	correction_reason	TEXT	Обязательна при исправлении
+result_review	result_id	UUID	PK (result_id, version), FK → result_version
+result_review	version	INTEGER	PK (result_id, version); последовательная версия заключения
+result_review	doctor_id	UUID	NOT NULL, FK → staff; автор данной версии заключения
+result_review	reviewed_at	TIMESTAMPTZ	NOT NULL
+result_review	conclusion	TEXT	NOT NULL; неизменяемый текст данной версии
+result_review	correction_reason	TEXT	Обязательна при version > 1
+audit_entry	id	UUID	PK
+audit_entry	actor_id	UUID	FK → staff; NULL для неустановленного пользователя
+audit_entry	event_at	TIMESTAMPTZ	NOT NULL
+audit_entry	action	TEXT	NOT NULL; вид действия
+audit_entry	entity_type	TEXT	NOT NULL; тип объекта
+audit_entry	entity_id	UUID	Идентификатор объекта, если установлен
+audit_entry	outcome	TEXT	NOT NULL; успех или отказ
+audit_entry	old_doctor_id	UUID	FK → staff; прежний ответственный при передаче
+audit_entry	new_doctor_id	UUID	FK → staff; новый ответственный при передаче
+audit_entry	reason	TEXT	Обязательна при передаче ответственности
+appointment_event	id	BIGSERIAL	PK; строка журнала, внешних ключей нет
+appointment_event	appointment_id	UUID	NOT NULL; субъект события, не FK: история переживает базовую строку
+appointment_event	event	TEXT	NOT NULL, CHECK IN ('BOOKED', 'RESCHEDULED', 'STARTED', 'COMPLETED', 'CANCELLED')
+appointment_event	at	TIMESTAMPTZ	NOT NULL, DEFAULT clock_timestamp(); момент события
+appointment_event	actor_id	UUID	Сотрудник из mis.actor_id; NULL, если не установлен
+appointment_event	old_starts_at	TIMESTAMPTZ	Прежнее начало записи при переносе
+appointment_event	new_starts_at	TIMESTAMPTZ	Новое начало записи
+appointment_event	old_status	TEXT	Статус до перехода
+appointment_event	new_status	TEXT	Статус после перехода
+appointment_event	reason	TEXT	Причина отмены на момент события
+schedule_version	schedule_id	UUID	PK (schedule_id, version); не FK: история переживает смену
+schedule_version	version	INTEGER	PK (schedule_id, version); CHECK version > 0
+schedule_version	doctor_id	UUID	NOT NULL; врач, работавший в этой версии смены
+schedule_version	starts_at	TIMESTAMPTZ	NOT NULL; начало интервала версии
+schedule_version	ends_at	TIMESTAMPTZ	NOT NULL; конец интервала версии
+schedule_version	recorded_at	TIMESTAMPTZ	NOT NULL, DEFAULT clock_timestamp()
+appointment_command	request_id	UUID	PK; ключ идемпотентности, приходит от клиента
+appointment_command	action	TEXT	NOT NULL, CHECK IN ('RescheduleAppointment', 'CancelAppointment')
+appointment_command	actor_id	UUID	NOT NULL, FK → staff; автор команды
+appointment_command	appointment_id	UUID	NOT NULL, FK → appointment ON DELETE RESTRICT
+appointment_command	request_hash	TEXT	NOT NULL; SHA-256 канонического тела команды
+appointment_command	result	JSONB	NOT NULL; снимок подтверждённого ответа для повтора
+appointment_command	created_at	TIMESTAMPTZ	NOT NULL, DEFAULT clock_timestamp()
+login_attempt	id	BIGSERIAL	PK
+login_attempt	login	TEXT	NOT NULL; нормализованный логин, без пароля
+login_attempt	ip	INET	NULL; адрес клиента gateway пока не передаёт
+login_attempt	at	TIMESTAMPTZ	NOT NULL; время неудачи для окна 15 минут
+bi_publish.clinic_monthly	month_start	DATE	PK (month_start, specialty); месяц Europe/Moscow
+bi_publish.clinic_monthly	specialty	TEXT	PK (month_start, specialty); текущая специальность
+bi_publish.clinic_monthly	working_minutes	NUMERIC	NOT NULL, CHECK >= 0
+bi_publish.clinic_monthly	completed_minutes	NUMERIC	NOT NULL, CHECK >= 0; CHECK completed_minutes <= working_minutes
+bi_publish.clinic_monthly	completed_count	BIGINT	NOT NULL, CHECK >= 0
+bi_publish.clinic_monthly	bookings	BIGINT	NOT NULL, CHECK >= 0
+bi_publish.clinic_monthly	cancelled	BIGINT	NOT NULL, CHECK cancelled >= 0 AND cancelled <= bookings
+bi_publish.clinic_monthly	refreshed_at	TIMESTAMPTZ	NOT NULL; общий штамп публикации
+bi_publish.snapshot_run	id	BIGSERIAL	PK
+bi_publish.snapshot_run	refreshed_at	TIMESTAMPTZ	NOT NULL; штамп публикации
+bi_publish.snapshot_run	capacity_rows	BIGINT	NOT NULL; число строк витрины ёмкости
+bi_publish.snapshot_run	booking_rows	BIGINT	NOT NULL; число строк витрины броней
+bi_publish.snapshot_run	source	TEXT	NOT NULL, DEFAULT 'manual'; источник вызова
+schema_version	applied	INTEGER	Число записей журнала, включая seed-маркер
+schema_version	updated_at	TIMESTAMPTZ	Время последней записи журнала
