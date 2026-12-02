@@ -1,0 +1,140 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # A real PostgreSQL is part of the gate: without it the integration tests skip
+    # themselves and a green run would prove nothing. The database is throwaway and
+    # reachable only from the job, so trust authentication is enough.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: mis
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mis"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Create throwaway env
+        run: |
+          umask 077
+          for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do
+            printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+          done > .env
+          set -a; . ./.env; set +a
+          for value in "$OWNER_PASSWORD" "$MIS_DB_PASSWORD" "$DEMO_PASSWORD" "$TOKEN_SECRET"; do
+            echo "::add-mask::$value"
+          done
+          # Credentials for db/init.sh and the tests. The owner DSN is overridden in
+          # the init step, because migrations must run as the database owner.
+          cat .env >> "$GITHUB_ENV"
+          {
+            echo "TEST_DATABASE_URL=postgresql://postgres:${OWNER_PASSWORD}@localhost:5432/mis"
+            echo "DATABASE_URL=postgresql://mis_app:${MIS_DB_PASSWORD}@localhost:5432/mis"
+          } >> "$GITHUB_ENV"
+
+      - name: Install PostgreSQL client
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          psql --version
+
+      - name: Initialize schema and demo data
+        env:
+          DATABASE_URL: postgresql://postgres@localhost:5432/mis
+          MIS_SEED: demo
+        run: |
+          set -a; . ./.env; set +a
+          export MIS_DB_PASSWORD DEMO_PASSWORD
+          bash db/init.sh
+
+      - name: Go build
+        working-directory: backend
+        run: go build ./...
+
+      - name: Go tests against PostgreSQL (no skips)
+        working-directory: backend
+        run: |
+          test -n "$TEST_DATABASE_URL"
+          test -n "$DATABASE_URL"
+          gotest=/tmp/gotest.json
+          status=0
+          go test -json -count=1 ./... >"$gotest" || status=$?
+          mkdir -p ../artifacts
+          cp "$gotest" ../artifacts/gotest.json
+          jq -r 'select(.Action=="fail" and .Test != null) | "FAIL \(.Package) \(.Test)"' "$gotest" >&2 || true
+          jq -r 'select(.Action=="pass" and .Test != null) | "PASS \(.Package) \(.Test)"' "$gotest" || true
+          # Package-level skip events are emitted for directories without test files;
+          # only a skipped *test* means the gate proved nothing.
+          jq -s -e '[.[] | select(.Action=="skip" and .Test != null)] | length == 0' "$gotest" >/dev/null \
+            || { echo "ci: a test was skipped; the domain checks did not run" >&2; exit 1; }
+          jq -s -e '[.[] | select(.Action=="fail")] | length == 0' "$gotest" >/dev/null || exit 1
+          exit "$status"
+
+      - name: Gate (linter, layers, frontend, guardrails)
+        run: bash scripts/check-all.sh --no-db
+
+      - name: Docker images
+        run: |
+          docker build --build-arg GIT_SHA=${{ github.sha }} -t mis-backend ./backend
+          docker build --build-arg GIT_SHA=${{ github.sha }} -t mis-frontend ./frontend
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence
+          path: |
+            artifacts/gotest.json
+            tests/e2e/test-results/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  slow:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create throwaway env
+        run: |
+          umask 077
+          for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do
+            printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
+          done > .env
+      - name: Full acceptance
+        run: make verify-quality
