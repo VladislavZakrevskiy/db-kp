@@ -1,0 +1,164 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - depguard
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - revive
+    - staticcheck
+    - unused
+  settings:
+    errcheck:
+      # A deferred Close on a response body has no error consumer in a handler.
+      exclude-functions:
+        - (io.ReadCloser).Close
+    depguard:
+      # The rules are disjoint — platform, contexts, everything else — so every
+      # import is judged by exactly one boundary rule.
+      rules:
+        # platform is the leaf layer: it must not know the application or a context.
+        platform-is-leaf:
+          files:
+            - "**/internal/platform/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/application
+              desc: platform must not import the application layer
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/iam
+              desc: platform must not import a domain context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/registry
+              desc: platform must not import a domain context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
+              desc: platform must not import a domain context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
+              desc: platform must not import a domain context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
+              desc: platform must not import a domain context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1
+              desc: platform must not import generated API types
+        # A context talks to another one through an interface declared by the consumer,
+        # so a direct import of a sibling context is a boundary violation. The rule is
+        # written per context instead of one blanket list: `pkg` matches as a prefix,
+        # so a single list that names `internal/iam` also forbids `internal/iam/sql`,
+        # which is the context's own SQL layer, not a sibling. A context may import:
+        # its own `internal/<ctx>/sql`, generated `gen/mis/v1` (the RPC data layer used
+        # by use cases) and `internal/audit`/`platform`; never a sibling context.
+        context-iam:
+          files:
+            - "**/internal/iam/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/registry
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
+              desc: a context must not import a sibling context
+        context-registry:
+          files:
+            - "**/internal/registry/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/iam
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
+              desc: a context must not import a sibling context
+        context-clinical:
+          files:
+            - "**/internal/clinical/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/iam
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/registry
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
+              desc: a context must not import a sibling context
+        context-analytics:
+          files:
+            - "**/internal/analytics/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/iam
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/registry
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
+              desc: a context must not import a sibling context
+        context-audit:
+          files:
+            - "**/internal/audit/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/iam
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/registry
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
+              desc: a context must not import a sibling context
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
+              desc: a context must not import a sibling context
+        # Generated API types are wired by the process entry point and the use cases only.
+        generated-api-wiring:
+          files:
+            - $all
+            - "!$test"
+            - "!**/internal/platform/**"
+            # Domain contexts carry the generated RPC types as their data layer.
+            - "!**/internal/iam/**"
+            - "!**/internal/registry/**"
+            - "!**/internal/clinical/**"
+            - "!**/internal/analytics/**"
+            - "!**/internal/audit/**"
+            - "!**/backend/*.go"
+            - "!**/internal/application/**"
+            - "!**/internal/transport/**"
+          deny:
+            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1
+              desc: generated API types are allowed in main, application, transport and the domain contexts
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: if-return
+        - name: increment-decrement
+        - name: var-naming
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        - name: empty-block
+        - name: superfluous-else
+        - name: unreachable-code
+        - name: redefines-builtin-id
+  exclusions:
+    generated: lax
+    paths:
+      - backend/gen/.*
+      - ".*\\.pb\\.go"
+      - ".*\\.pb\\.gw\\.go"
+      - ".*_grpc\\.pb\\.go"
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - revive
+          - unused
+
