@@ -1,0 +1,526 @@
+syntax = "proto3";
+package mis.v1;
+option go_package = "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1;misv1";
+import "google/api/annotations.proto";
+import "google/protobuf/wrappers.proto";
+import "google/protobuf/empty.proto";
+service MIS {
+  rpc Login(LoginRequest) returns (Session) { option (google.api.http) = { post: "/v1/sessions:login" body: "*" }; }
+  rpc ListPatients(ListPatientsRequest) returns (ListPatientsResponse) { option (google.api.http) = { get: "/v1/patients" }; }
+  rpc GetPatient(GetPatientRequest) returns (Patient) { option (google.api.http) = { get: "/v1/{name=patients/*}" }; }
+  rpc CreatePatient(CreatePatientRequest) returns (Registration) { option (google.api.http) = { post: "/v1/patients" body: "*" }; }
+  rpc UpdatePatient(UpdatePatientRequest) returns (Patient) { option (google.api.http) = { patch: "/v1/{resource.name=patients/*}" body: "*" }; }
+  rpc ListStaff(ListStaffRequest) returns (ListStaffResponse) { option (google.api.http) = { get: "/v1/staff" }; }
+  rpc GetStaff(GetStaffRequest) returns (Staff) { option (google.api.http) = { get: "/v1/{name=staff/*}" }; }
+  rpc CreateStaff(CreateStaffRequest) returns (Staff) { option (google.api.http) = { post: "/v1/staff" body: "*" }; }
+  rpc UpdateStaff(UpdateStaffRequest) returns (Staff) { option (google.api.http) = { patch: "/v1/{resource.name=staff/*}" body: "*" }; }
+  rpc ListSchedules(ListSchedulesRequest) returns (ListSchedulesResponse) { option (google.api.http) = { get: "/v1/schedules" }; }
+  rpc GetSchedule(GetScheduleRequest) returns (Schedule) { option (google.api.http) = { get: "/v1/{name=schedules/*}" }; }
+  rpc CreateSchedule(CreateScheduleRequest) returns (Schedule) { option (google.api.http) = { post: "/v1/schedules" body: "*" }; }
+  rpc UpdateSchedule(UpdateScheduleRequest) returns (Schedule) { option (google.api.http) = { patch: "/v1/{resource.name=schedules/*}" body: "*" }; }
+  rpc DeleteSchedule(DeleteScheduleRequest) returns (google.protobuf.Empty) { option (google.api.http) = { delete: "/v1/{name=schedules/*}" }; }
+  rpc ListAppointments(ListAppointmentsRequest) returns (ListAppointmentsResponse) { option (google.api.http) = { get: "/v1/appointments" }; }
+  rpc GetAppointment(GetAppointmentRequest) returns (Appointment) { option (google.api.http) = { get: "/v1/{name=appointments/*}" }; }
+  rpc CreateAppointment(CreateAppointmentRequest) returns (Appointment) { option (google.api.http) = { post: "/v1/appointments" body: "*" }; }
+  rpc ListEncounters(ListEncountersRequest) returns (ListEncountersResponse) { option (google.api.http) = { get: "/v1/encounters" }; }
+  rpc GetEncounter(GetEncounterRequest) returns (Encounter) { option (google.api.http) = { get: "/v1/{name=encounters/*}" }; }
+  rpc ListRecords(ListRecordsRequest) returns (ListRecordsResponse) { option (google.api.http) = { get: "/v1/records" }; }
+  rpc GetRecord(GetRecordRequest) returns (Record) { option (google.api.http) = { get: "/v1/{name=records/*}" }; }
+  rpc CreateRecord(CreateRecordRequest) returns (Record) { option (google.api.http) = { post: "/v1/records" body: "*" }; }
+  rpc ListPrescriptions(ListPrescriptionsRequest) returns (ListPrescriptionsResponse) { option (google.api.http) = { get: "/v1/prescriptions" }; }
+  rpc GetPrescription(GetPrescriptionRequest) returns (Prescription) { option (google.api.http) = { get: "/v1/{name=prescriptions/*}" }; }
+  rpc CreatePrescription(CreatePrescriptionRequest) returns (Prescription) { option (google.api.http) = { post: "/v1/prescriptions" body: "*" }; }
+  rpc ListReferrals(ListReferralsRequest) returns (ListReferralsResponse) { option (google.api.http) = { get: "/v1/referrals" }; }
+  rpc GetReferral(GetReferralRequest) returns (Referral) { option (google.api.http) = { get: "/v1/{name=referrals/*}" }; }
+  rpc CreateReferral(CreateReferralRequest) returns (Referral) { option (google.api.http) = { post: "/v1/referrals" body: "*" }; }
+  rpc ListResults(ListResultsRequest) returns (ListResultsResponse) { option (google.api.http) = { get: "/v1/results" }; }
+  rpc GetResult(GetResultRequest) returns (Result) { option (google.api.http) = { get: "/v1/{name=results/*}" }; }
+  rpc CreateResult(CreateResultRequest) returns (Result) { option (google.api.http) = { post: "/v1/results" body: "*" }; }
+  rpc ListReviews(ListReviewsRequest) returns (ListReviewsResponse) { option (google.api.http) = { get: "/v1/reviews" }; }
+  rpc GetReview(GetReviewRequest) returns (Review) { option (google.api.http) = { get: "/v1/{name=reviews/*}" }; }
+  rpc CreateReview(CreateReviewRequest) returns (Review) { option (google.api.http) = { post: "/v1/reviews" body: "*" }; }
+  rpc ListAuditEntries(ListAuditEntriesRequest) returns (ListAuditEntriesResponse) { option (google.api.http) = { get: "/v1/auditEntries" }; }
+  rpc ListMonthlyWorkloads(ListMonthlyWorkloadsRequest) returns (ListMonthlyWorkloadsResponse) { option (google.api.http) = { get: "/v1/monthlyWorkloads" }; }
+  rpc GetAnalyticsStatus(google.protobuf.Empty) returns (AnalyticsStatus) { option (google.api.http) = { get: "/v1/analytics/status" }; }
+  rpc RefreshAnalytics(google.protobuf.Empty) returns (AnalyticsStatus) { option (google.api.http) = { post: "/v1/analytics:refresh" body: "*" }; }
+  rpc ListTransferItems(ListTransferItemsRequest) returns (ListTransferItemsResponse) { option (google.api.http) = { get: "/v1/transferItems" }; }
+  rpc RescheduleAppointment(RescheduleAppointmentRequest) returns (Appointment) { option (google.api.http) = { post: "/v1/{name=appointments/*}:reschedule" body: "*" }; }
+  rpc CancelAppointment(CancelAppointmentRequest) returns (Appointment) { option (google.api.http) = { post: "/v1/{name=appointments/*}:cancel" body: "*" }; }
+  rpc StartAppointment(StartAppointmentRequest) returns (Encounter) { option (google.api.http) = { post: "/v1/{name=appointments/*}:start" body: "*" }; }
+  rpc CompleteEncounter(CompleteEncounterRequest) returns (Encounter) { option (google.api.http) = { post: "/v1/{name=encounters/*}:complete" body: "*" }; }
+  rpc CancelReferral(CancelReferralRequest) returns (Referral) { option (google.api.http) = { post: "/v1/{name=referrals/*}:cancel" body: "*" }; }
+  rpc CancelPrescription(CancelPrescriptionRequest) returns (Prescription) { option (google.api.http) = { post: "/v1/{name=prescriptions/*}:cancel" body: "*" }; }
+  rpc TransferEncounter(TransferEncounterRequest) returns (TransferItem) { option (google.api.http) = { post: "/v1/{name=encounters/*}:transfer" body: "*" }; }
+  rpc TransferReferral(TransferReferralRequest) returns (TransferItem) { option (google.api.http) = { post: "/v1/{name=referrals/*}:transfer" body: "*" }; }
+  rpc DisableStaff(DisableStaffRequest) returns (Staff) { option (google.api.http) = { post: "/v1/{name=staff/*}:disable" body: "*" }; }
+  rpc GetChart(GetChartRequest) returns (Chart) { option (google.api.http) = { get: "/v1/{name=patients/*}/chart" }; }
+  rpc ListResultQueue(ListResultQueueRequest) returns (ListResultQueueResponse) { option (google.api.http) = { get: "/v1/resultQueue" }; }
+}
+message Session {
+  string token = 1;
+  Staff staff = 2;
+}
+message Patient {
+  string name = 1;
+  string full_name = 2;
+  string birth_date = 3;
+  string phone = 4;
+  string identity_ref = 5;
+  string etag = 6;
+}
+message Staff {
+  string name = 1;
+  string full_name = 2;
+  string specialty = 3;
+  string login = 4;
+  string role = 5;
+  bool active = 6;
+  string etag = 7;
+}
+message Schedule {
+  string name = 1;
+  string doctor = 2;
+  string starts_at = 3;
+  string ends_at = 4;
+  string etag = 5;
+}
+message Appointment {
+  string name = 1;
+  string patient = 2;
+  string doctor = 3;
+  string schedule = 4;
+  string starts_at = 5;
+  string ends_at = 6;
+  string status = 7;
+  string etag = 8;
+  string cancel_reason = 9;
+  // Output only. ФИО из справочника на момент чтения; не участвует в etag.
+  string patient_full_name = 10;
+  // Output only. ФИО из справочника на момент чтения; не участвует в etag.
+  string doctor_full_name = 11;
+}
+message Encounter {
+  string name = 1;
+  string appointment = 2;
+  string responsible_doctor = 3;
+  string opened_at = 4;
+  string closed_at = 5;
+  string etag = 6;
+  // Output only. Derived from the appointment; not part of TransferItem.
+  string patient = 7;
+}
+message Record {
+  string name = 1;
+  string encounter = 2;
+  int32 version = 3;
+  string author = 4;
+  string created_at = 5;
+  string complaints = 6;
+  string history = 7;
+  string examination = 8;
+  string diagnosis = 9;
+  string recommendations = 10;
+  string correction_reason = 11;
+}
+message Prescription {
+  string name = 1;
+  string encounter = 2;
+  string author = 3;
+  string created_at = 4;
+  string text = 5;
+  string cancelled_at = 6;
+  string cancel_reason = 7;
+  // Строковое представление version; "1" до первой отмены.
+  string etag = 8;
+}
+message Referral {
+  string name = 1;
+  string encounter = 2;
+  string responsible_doctor = 3;
+  string author = 4;
+  string created_at = 5;
+  string study = 6;
+  string cancelled_at = 7;
+  string cancel_reason = 8;
+  string etag = 9;
+}
+message Result {
+  string name = 1;
+  string referral = 2;
+  int32 version = 3;
+  string author = 4;
+  string entered_at = 5;
+  string performed_at = 6;
+  string source = 7;
+  string result_text = 8;
+  string correction_reason = 9;
+}
+message Review {
+  string name = 1;
+  string result = 2;
+  int32 version = 3;
+  string doctor = 4;
+  string reviewed_at = 5;
+  string conclusion = 6;
+  string correction_reason = 7;
+}
+message Audit {
+  string name = 1;
+  string actor = 2;
+  string event_at = 3;
+  string action = 4;
+  string entity_type = 5;
+  string entity_id = 6;
+  string outcome = 7;
+  string old_doctor = 8;
+  string new_doctor = 9;
+  string reason = 10;
+}
+message Workload {
+  string doctor = 1;
+  string month = 2;
+  double working_minutes = 3;
+  double completed_minutes = 4;
+  int32 completed_count = 5;
+  google.protobuf.DoubleValue utilization = 6;
+  google.protobuf.DoubleValue delta = 7;
+  string refreshed_at = 8;
+}
+message TransferItem {
+  string name = 1;
+  string responsible_doctor = 2;
+  string specialty = 3;
+  string etag = 4;
+}
+message Chart {
+  Patient patient = 1;
+  repeated Encounter encounters = 2;
+  repeated Record records = 3;
+  repeated Prescription prescriptions = 4;
+  repeated Referral referrals = 5;
+  repeated Result results = 6;
+  repeated Review reviews = 7;
+}
+message Registration {
+  Patient patient = 1;
+  repeated Patient duplicates = 2;
+}
+message LoginRequest {
+  string login = 1;
+  string password = 2;
+}
+message ListPatientsResponse {
+  repeated Patient items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListPatientsRequest {
+  string query = 1;
+  string birth_date = 2;
+  string identity_ref = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+message GetPatientRequest {
+  string name = 1;
+}
+message CreatePatientRequest {
+  Patient resource = 1;
+  bool confirm_distinct = 2;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 3;
+}
+message UpdatePatientRequest {
+  Patient resource = 1;
+}
+message ListStaffResponse {
+  repeated Staff items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListStaffRequest {
+  string role = 1;
+  bool active_only = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+message GetStaffRequest {
+  string name = 1;
+}
+message CreateStaffRequest {
+  Staff resource = 1;
+  string password = 2;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 3;
+}
+message UpdateStaffRequest {
+  Staff resource = 1;
+}
+message ListSchedulesResponse {
+  repeated Schedule items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListSchedulesRequest {
+  string doctor = 1;
+  string starts_at = 2;
+  string ends_at = 3;
+  int32 page_size = 4;
+  string page_token = 5;
+}
+message GetScheduleRequest {
+  string name = 1;
+}
+message CreateScheduleRequest {
+  Schedule resource = 1;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 2;
+}
+message UpdateScheduleRequest {
+  Schedule resource = 1;
+}
+message DeleteScheduleRequest {
+  string name = 1;
+  string etag = 2;
+}
+message ListAppointmentsResponse {
+  repeated Appointment items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListAppointmentsRequest {
+  string doctor = 1;
+  string patient = 2;
+  string starts_at = 3;
+  string ends_at = 4;
+  string status = 5;
+  int32 page_size = 6;
+  string page_token = 7;
+}
+message GetAppointmentRequest {
+  string name = 1;
+}
+message CreateAppointmentRequest {
+  Appointment resource = 1;
+  string request_id = 2;
+}
+message ListEncountersResponse {
+  repeated Encounter items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListEncountersRequest {
+  string doctor = 1;
+  string patient = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+message GetEncounterRequest {
+  string name = 1;
+}
+message ListRecordsResponse {
+  repeated Record items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListRecordsRequest {
+  string encounter = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message GetRecordRequest {
+  string name = 1;
+}
+message CreateRecordRequest {
+  Record resource = 1;
+  string etag = 2;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 3;
+}
+message ListPrescriptionsResponse {
+  repeated Prescription items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListPrescriptionsRequest {
+  string encounter = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message GetPrescriptionRequest {
+  string name = 1;
+}
+message CreatePrescriptionRequest {
+  Prescription resource = 1;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 2;
+}
+message ListReferralsResponse {
+  repeated Referral items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListReferralsRequest {
+  string encounter = 1;
+  string responsible_doctor = 2;
+  int32 page_size = 3;
+  string page_token = 4;
+}
+message GetReferralRequest {
+  string name = 1;
+}
+message CreateReferralRequest {
+  Referral resource = 1;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 2;
+}
+message ListResultsResponse {
+  repeated Result items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListResultsRequest {
+  string referral = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message GetResultRequest {
+  string name = 1;
+}
+message CreateResultRequest {
+  Result resource = 1;
+  string etag = 2;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 3;
+}
+message ListReviewsResponse {
+  repeated Review items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListReviewsRequest {
+  string result = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message GetReviewRequest {
+  string name = 1;
+}
+message CreateReviewRequest {
+  Review resource = 1;
+  string etag = 2;
+  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
+  string request_id = 3;
+}
+message ListAuditEntriesResponse {
+  repeated Audit items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListAuditEntriesRequest {
+  string entity_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message ListMonthlyWorkloadsResponse {
+  repeated Workload items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListMonthlyWorkloadsRequest {
+  string month = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message ListTransferItemsResponse {
+  repeated TransferItem items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListTransferItemsRequest {
+  string doctor = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+  // Only closed encounters for this explicitly selected doctor, regardless of activity.
+  bool closed_encounters = 4;
+}
+message RescheduleAppointmentRequest {
+  string name = 1;
+  string etag = 2;
+  string schedule = 3;
+  string doctor = 4;
+  string starts_at = 5;
+  string ends_at = 6;
+  string request_id = 7;
+}
+message CancelAppointmentRequest {
+  string name = 1;
+  string etag = 2;
+  string reason = 3;
+  string request_id = 4;
+}
+message StartAppointmentRequest {
+  string name = 1;
+  string etag = 2;
+}
+message CompleteEncounterRequest {
+  string name = 1;
+  string etag = 2;
+}
+message CancelReferralRequest {
+  string name = 1;
+  string etag = 2;
+  string reason = 3;
+}
+message CancelPrescriptionRequest {
+  string name = 1;
+  string etag = 2;
+  string reason = 3;
+}
+message TransferEncounterRequest {
+  string name = 1;
+  string etag = 2;
+  string old_doctor = 3;
+  string new_doctor = 4;
+  string reason = 5;
+}
+message TransferReferralRequest {
+  string name = 1;
+  string etag = 2;
+  string old_doctor = 3;
+  string new_doctor = 4;
+  string reason = 5;
+}
+message DisableStaffRequest {
+  string name = 1;
+  string etag = 2;
+}
+message GetChartRequest {
+  string name = 1;
+}
+message ListResultQueueResponse {
+  repeated Result items = 1;
+  string next_page_token = 2;
+  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
+  int32 total_count = 3;
+}
+message ListResultQueueRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message AnalyticsStatus {
+  optional string refreshed_at = 1; // Last committed publication, RFC 3339 UTC; absent before first refresh.
+}
