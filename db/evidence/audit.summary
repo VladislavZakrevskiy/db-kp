@@ -1,0 +1,11 @@
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
+audit_entry_entity_event_idx	candidate	set1	1622016	492	3	99.4	t	f	f	t	t	f	KEEP
+audit_entry_entity_event_idx	candidate	set2	1622016	498	5	99.0	t	f	f	t	t	f	KEEP
+audit_entry_entity_event_idx	candidate	set3	1622016	492	3	99.4	t	f	f	t	t	f	KEEP
+audit_entry_entity_event_idx	candidate	set4	1622016	492	3	99.4	t	f	f	t	t	f	KEEP
+decision for audit_entry_entity_event_idx: KEEP (worst set 2)
+audit_entry_event_idx	candidate	set1	368640	498	11	97.8	t	f	f	t	t	f	KEEP
+audit_entry_event_idx	candidate	set2	368640	498	14	97.2	t	f	f	t	t	f	KEEP
+audit_entry_event_idx	candidate	set3	368640	498	552	-10.8	t	f	f	t	t	f	KEEP
+audit_entry_event_idx	candidate	set4	368640	498	819	-64.5	t	f	f	t	t	f	KEEP
+decision for audit_entry_event_idx: KEEP (worst set 1)

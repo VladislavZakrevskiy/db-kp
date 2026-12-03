@@ -1,0 +1,15 @@
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
+record_version_encounter_id_version_key	baseline	set1	1466368	3	3	0.0	f	f	t	t	f	f	KEEP
+record_version_encounter_id_version_key	baseline	set2	1466368	2	2	0.0	f	f	t	t	f	f	KEEP
+record_version_encounter_id_version_key	baseline	set3	1466368	3	3	0.0	f	f	t	t	f	f	KEEP
+decision for record_version_encounter_id_version_key: KEEP (worst set 1)
+referral_encounter_idx	candidate	set1	1220608	468	6	98.7	t	t	f	t	t	f	KEEP
+referral_encounter_idx	candidate	set2	1220608	468	5	98.9	t	t	f	t	t	f	KEEP
+referral_encounter_idx	candidate	set3	1220608	468	6	98.7	t	t	f	t	t	f	KEEP
+referral_encounter_idx	candidate	set4	1220608	468	6	98.7	t	t	f	t	t	f	KEEP
+decision for referral_encounter_idx: KEEP (worst set 1)
+prescription_encounter_idx	candidate	set1	1220608	377	6	98.4	t	t	f	t	t	f	KEEP
+prescription_encounter_idx	candidate	set2	1220608	377	5	98.7	t	t	f	t	t	f	KEEP
+prescription_encounter_idx	candidate	set3	1220608	377	6	98.4	t	t	f	t	t	f	KEEP
+prescription_encounter_idx	candidate	set4	1220608	377	6	98.4	t	t	f	t	t	f	KEEP
+decision for prescription_encounter_idx: KEEP (worst set 1)

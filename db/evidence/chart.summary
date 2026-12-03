@@ -1,0 +1,6 @@
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
+appointment_patient_starts_idx	baseline	set1	1392640	4120	4120	0.0	f	f	t	t	f	f	KEEP
+appointment_patient_starts_idx	baseline	set2	1392640	4029	4029	0.0	f	f	t	t	f	f	KEEP
+appointment_patient_starts_idx	baseline	set3	1392640	4030	4030	0.0	f	f	t	t	f	f	KEEP
+appointment_patient_starts_idx	baseline	set4	1392640	4030	4030	0.0	f	f	t	t	f	f	KEEP
+decision for appointment_patient_starts_idx: KEEP (worst set 1)

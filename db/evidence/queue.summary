@@ -1,0 +1,6 @@
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
+referral_responsible_active_idx	candidate	set1	2195456	1536	1375	10.5	t	t	f	t	t	f	KEEP
+referral_responsible_active_idx	candidate	set2	2195456	465	3	99.4	t	t	f	t	t	f	KEEP
+referral_responsible_active_idx	candidate	set3	2195456	1536	1375	10.5	t	t	f	t	t	f	KEEP
+referral_responsible_active_idx	candidate	set4	2195456	1536	1375	10.5	t	t	f	t	t	f	KEEP
+decision for referral_responsible_active_idx: KEEP (worst set 1)

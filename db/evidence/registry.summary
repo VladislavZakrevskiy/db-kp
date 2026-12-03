@@ -1,0 +1,16 @@
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
+appointment_doctor_starts_idx	candidate	set1	2793472	769	26	96.6	t	t	f	t	t	f	KEEP
+appointment_doctor_starts_idx	candidate	set2	2793472	175	3	98.3	t	f	f	t	f	f	KEEP
+appointment_doctor_starts_idx	candidate	set3	2793472	175	3	98.3	t	f	f	t	f	f	KEEP
+appointment_doctor_starts_idx	candidate	set4	2793472	769	26	96.6	t	t	f	t	t	f	KEEP
+decision for appointment_doctor_starts_idx: KEEP (worst set 1)
+appointment_patient_starts_idx	candidate	set1	1392640	761	37	95.1	t	t	f	t	t	f	KEEP
+appointment_patient_starts_idx	candidate	set2	1392640	761	37	95.1	t	t	f	t	t	f	KEEP
+appointment_patient_starts_idx	candidate	set3	1392640	314	4	98.7	t	t	f	t	f	f	KEEP
+appointment_patient_starts_idx	candidate	set4	1392640	761	37	95.1	t	t	f	t	t	f	KEEP
+decision for appointment_patient_starts_idx: KEEP (worst set 1)
+encounter_responsible_idx	candidate	set1	319488	530	458	13.6	t	t	f	t	t	f	KEEP
+encounter_responsible_idx	candidate	set2	319488	377	5	98.7	t	t	f	t	t	f	KEEP
+encounter_responsible_idx	candidate	set3	319488	680	609	10.4	t	t	f	t	t	f	KEEP
+encounter_responsible_idx	candidate	set4	319488	683	611	10.5	t	t	f	t	t	f	KEEP
+decision for encounter_responsible_idx: KEEP (worst set 4)
