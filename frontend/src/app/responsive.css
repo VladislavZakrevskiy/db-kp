@@ -1,0 +1,115 @@
+@media (max-width: 1024px) {
+  .auth,
+  .cabinet-hero,
+  .admin-top {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-aside {
+    min-height: 320px;
+  }
+
+  .span-4,
+  .span-6,
+  .span-8 {
+    grid-column: span 12;
+  }
+
+  .cabinet-role {
+    justify-items: start;
+  }
+
+  .workplace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workplace-rail,
+  .workplace-inspector {
+    position: static;
+    top: auto;
+    max-height: none;
+  }
+
+  .workplace-inspector {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    max-height: 50vh;
+    overflow: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .workplace-inspector {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    max-height: none;
+    border-radius: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .shell {
+    --shell-head-height: 56px;
+  }
+
+  .shell-head .wrap {
+    min-height: 56px;
+    padding-block: 0;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .shell-brand {
+    font-size: 17px;
+    white-space: nowrap;
+  }
+
+  .shell-nav {
+    display: none;
+  }
+
+  .shell-menu-button {
+    display: inline-flex;
+  }
+
+  .shell-user {
+    min-width: 0;
+    gap: var(--space-2);
+  }
+
+  .shell-user .who {
+    min-width: 0;
+  }
+
+  .shell-user .who b,
+  .shell-user .who-specialty,
+  .shell-user .shell-state,
+  .shell-user .shell-logout {
+    display: none;
+  }
+
+  .shell-user .who span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shell-foot .tech {
+    display: none;
+  }
+
+  .wrap {
+    width: min(100% - 28px, 1180px);
+  }
+
+  .meta-list div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+}

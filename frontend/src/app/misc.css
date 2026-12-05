@@ -1,0 +1,145 @@
+.link-button {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+
+.link-button:hover {
+  color: var(--brand);
+  border-color: currentColor;
+}
+
+.chip-ok,
+.chip-live,
+.chip-wait {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+
+.chip-ok {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.chip-live {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chip-wait {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.workplace-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.workplace-head h1 {
+  font-size: clamp(32px, 4.5vw, 52px);
+  letter-spacing: -0.05em;
+  line-height: 1.04;
+  margin: 6px 0 0;
+}
+
+.workplace-head p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.workplace > .panel:first-of-type,
+.workplace > div > .panel:first-of-type {
+  margin-top: 0;
+}
+
+.demo-strip {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12.5px;
+  line-height: 1.5;
+  padding: 9px 0;
+}
+
+.demo-strip .wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-strip b {
+  color: var(--on-brand);
+  font-weight: 600;
+}
+
+.demo-strip a {
+  color: var(--sand);
+}
+
+.field > input,
+input[type="checkbox"] {
+  border-color: var(--line-strong);
+  border-radius: var(--r-s);
+}
+
+.field > input:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.panel {
+  border-color: var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+
+.rhythm-hero {
+  display: block;
+  width: min(300px, 60%);
+  height: 20px;
+  margin-top: 22px;
+  color: var(--brand);
+  opacity: 0.55;
+}
+
+.confirm-body {
+  display: grid;
+  gap: 12px;
+}
+
+.confirm-body p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.confirm-body code {
+  overflow-wrap: anywhere;
+}
+
+.table-skeleton {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.table-skeleton-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 16px;
+}
