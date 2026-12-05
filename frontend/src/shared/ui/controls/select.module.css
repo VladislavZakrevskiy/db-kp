@@ -1,0 +1,3 @@
+.field {
+  composes: field from "./field.module.css";
+}

@@ -1,0 +1,53 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  border: 1px solid;
+  border-radius: var(--r-pill);
+  font-weight: 400;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.pill_size_s {
+  padding: 0 var(--space-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.pill_size_m {
+  padding: 0 var(--space-3);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.pill_info {
+  color: var(--info);
+  background: var(--brand-soft);
+  border-color: var(--info);
+}
+
+.pill_success {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.pill_warning {
+  color: var(--warning);
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+
+.pill_danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.pill_muted {
+  color: var(--ink-2);
+  background: var(--surface);
+  border-color: var(--line);
+}

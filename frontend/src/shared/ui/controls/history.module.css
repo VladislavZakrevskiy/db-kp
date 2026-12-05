@@ -1,0 +1,10 @@
+.entry {
+  border-left: 3px solid var(--line);
+  padding-left: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.empty {
+  margin: 0;
+  color: var(--ink-2);
+}

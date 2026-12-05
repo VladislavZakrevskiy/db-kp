@@ -1,0 +1,14 @@
+.body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.body p {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.body code {
+  overflow-wrap: anywhere;
+}
