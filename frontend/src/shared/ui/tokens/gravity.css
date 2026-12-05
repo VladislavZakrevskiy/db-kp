@@ -1,0 +1,39 @@
+.g-root_theme_light,
+.g-root_theme_dark {
+
+  --g-color-text-primary: var(--ink);
+  --g-color-text-secondary: var(--ink-2);
+  --g-color-text-complementary: var(--ink-2);
+  --g-color-text-hint: var(--ink-2);
+  --g-color-text-brand: var(--brand);
+  --g-color-text-brand-contrast: var(--on-brand);
+  --g-color-text-info-heavy: var(--info);
+  --g-color-text-positive-heavy: var(--success);
+  --g-color-text-warning-heavy: var(--warning);
+  --g-color-text-danger-heavy: var(--danger);
+
+  --g-color-base-background: var(--paper);
+  --g-color-base-float: var(--surface);
+  --g-color-base-modal: var(--surface);
+  --g-color-base-generic: var(--sand);
+  --g-color-base-brand: var(--brand);
+  --g-color-base-brand-hover: var(--brand-hover);
+  --g-color-base-positive-heavy: var(--success);
+  --g-color-base-warning-heavy: var(--warning);
+  --g-color-base-danger-heavy: var(--danger);
+  --g-color-base-info-light: var(--brand-soft);
+  --g-color-base-positive-light: var(--success-soft);
+  --g-color-base-warning-light: var(--warning-soft);
+  --g-color-base-danger-light: var(--danger-soft);
+
+  --g-color-line-generic: var(--line-strong);
+  --g-color-line-generic-accent: var(--line-strong);
+  --g-color-line-generic-hover: var(--brand);
+  --g-color-line-generic-active: var(--brand);
+  --g-color-line-focus: var(--focus);
+
+  --g-border-radius-xs: var(--r-xs);
+  --g-border-radius-s: var(--r-s);
+  --g-border-radius-l: var(--r-m);
+  --g-border-radius-xl: var(--r-l);
+}
