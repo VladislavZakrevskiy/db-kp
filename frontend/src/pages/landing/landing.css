@@ -1,0 +1,348 @@
+.landing {
+  background: var(--paper);
+  min-height: 100vh;
+}
+
+.demo-strip {
+  padding: var(--space-3) 0;
+  background: var(--brand-hover);
+  color: var(--on-brand);
+  border-radius: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.demo-strip .wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.demo-strip b {
+  color: var(--on-brand);
+  font-weight: 600;
+}
+
+.landing-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.landing-head .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  padding: var(--space-3) 0;
+}
+
+.landing-head .landing-brand {
+  letter-spacing: 0.02em;
+}
+
+.brand-glyph {
+  display: inline-flex;
+  align-items: center;
+  color: var(--brand);
+}
+
+.landing-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.landing-nav a {
+  color: var(--ink-2);
+  text-decoration: none;
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.landing-nav a:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.landing-phone {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--t-fast) ease;
+}
+
+.landing-phone:hover {
+  border-color: var(--ink);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+  padding: clamp(40px, 6vw, 80px) 0;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.hero h1 {
+  font: var(--text-display-1) var(--display);
+  letter-spacing: -0.02em;
+  margin: var(--space-4) 0;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.hero-lede {
+  font: var(--text-lede) var(--sans);
+  color: var(--ink-2);
+  margin: 0;
+  max-width: 52ch;
+}
+
+.hero-cta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-top: var(--space-6);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-m);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--t-fast) ease,
+    border-color var(--t-fast) ease;
+}
+
+.btn-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+}
+
+.btn-primary:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: var(--on-brand);
+}
+
+.btn-primary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.hero-call {
+  display: grid;
+  gap: 2px;
+}
+
+.hero-phone {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-hours {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.hero-alt {
+  display: inline-block;
+  margin-top: var(--space-4);
+  color: var(--brand);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.board {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  padding: var(--space-5);
+}
+
+.board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.board-top strong {
+  font-size: 15px;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: var(--r-pill);
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 14px;
+}
+
+.board-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.board-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.board-row b {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.board-row small {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.trust {
+  border-block: 1px solid var(--line);
+}
+
+.trust .wrap {
+  padding: clamp(32px, 5vw, 64px) 0;
+}
+
+.trust-head {
+  margin-bottom: var(--space-6);
+}
+
+.trust-head h2 {
+  font: var(--text-display-2) var(--display);
+  letter-spacing: -0.02em;
+  margin: var(--space-3) 0 0;
+}
+
+.trust-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.trust-item {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: 0 var(--space-5);
+  border-left: 1px solid var(--line);
+}
+
+.trust-item:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.trust-index {
+  color: var(--ink-2);
+}
+
+.trust-item h3 {
+  margin: 0;
+  font: var(--text-h3) var(--display);
+}
+
+.trust-item p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+}
+
+.tile {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+}
+
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-s);
+  background: var(--sand);
+  color: var(--brand);
+}
+
+.tile h3 {
+  margin: 0;
+  font: var(--text-h3) var(--display);
+}
+
+.tile p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
