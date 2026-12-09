@@ -1,0 +1,240 @@
+.cabinetHero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  align-items: end;
+  padding: var(--space-6);
+  border-radius: var(--r-l);
+  background:
+    radial-gradient(500px 260px at 92% 0%, var(--brand-soft) 0%, transparent 65%),
+    var(--surface);
+  border: 1px solid var(--line);
+}
+
+.cabinetHero h1 {
+  font-family: var(--display);
+  font-size: clamp(32px, 4.2vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  margin: 10px 0 12px;
+}
+
+.cabinetHero p {
+  margin: 0;
+  color: var(--ink-2);
+  max-width: 58ch;
+}
+
+.cabinetRole {
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.roleNote {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.icon {
+  color: var(--brand);
+}
+
+.cabinetGrid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.span4 {
+  grid-column: span 4;
+}
+
+.span6 {
+  grid-column: span 6;
+}
+
+.span8 {
+  grid-column: span 8;
+}
+
+.span12 {
+  grid-column: span 12;
+}
+
+.stat {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+}
+
+.cap {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.stat b {
+  font-family: var(--display);
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.stat span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.panelCard {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  padding: var(--space-5);
+}
+
+.panelCard > header {
+  padding: 0;
+  background: none;
+  border: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.panelCard h2 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.caption {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.cardAction {
+  margin-top: 16px;
+}
+
+.tableMeta {
+  margin-top: 10px;
+}
+
+.note {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.65;
+}
+
+.intervals {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--display);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.panelCard header a,
+.panelCard header button {
+  font-size: 13px;
+}
+
+.metaList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.metaList div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.metaList div:last-child {
+  border-bottom: 0;
+}
+
+.metaList dt {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.metaList dd {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.quickGrid {
+  display: grid;
+  gap: 12px;
+}
+
+.quickButton {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.quickBody {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+
+.quickBody b {
+  font-size: 15px;
+}
+
+.quickBody span {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+@media (max-width: 960px) {
+  .cabinetHero {
+    grid-template-columns: 1fr;
+  }
+
+  .cabinetRole {
+    justify-items: start;
+  }
+
+  .span4,
+  .span6,
+  .span8 {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 620px) {
+  .metaList div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
