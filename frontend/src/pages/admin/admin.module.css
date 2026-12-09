@@ -1,0 +1,183 @@
+.adminTop {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.adminTop h1 {
+  font-family: var(--display);
+  font-size: clamp(30px, 3.6vw, 46px);
+  letter-spacing: -0.04em;
+  margin: 0 0 16px;
+  line-height: 1.05;
+}
+
+.adminTop p {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+.stat {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+}
+
+.cap {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-m);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.navLink[aria-current="page"] {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line-strong);
+  font-weight: 600;
+}
+
+.filterNote {
+  display: block;
+  margin: 0 0 var(--space-4);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.readingNote {
+  display: none;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  background: var(--sand);
+  border-radius: var(--r-m);
+  color: var(--ink-2);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.dangerZone {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--r-l);
+  background: var(--danger-soft);
+}
+
+.dangerZone h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 16px;
+}
+
+.dangerZone p {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-2);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.transferFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.transferFacts > div {
+  display: grid;
+  gap: 4px;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+
+.transferFacts span {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.auditLink {
+  margin: var(--space-3) 0;
+}
+
+.publishState {
+  padding: var(--space-3);
+  background: var(--warning-soft);
+  border-radius: var(--r-m);
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .adminTop {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .filterNote {
+  display: block;
+  margin: 0 0 var(--space-4);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.readingNote {
+    display: block;
+  }
+
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .navLink {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 620px) {
+  .admin form,
+  .admin button {
+    display: none;
+  }
+}
