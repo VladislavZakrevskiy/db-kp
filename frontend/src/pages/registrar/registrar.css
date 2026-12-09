@@ -1,0 +1,235 @@
+.registrar {
+  min-width: 0;
+}
+
+.board-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+  gap: 0 var(--space-3);
+  align-items: start;
+}
+
+.board-filters > * {
+  min-width: 0;
+}
+
+.board-filters .g-select {
+  max-width: 100%;
+}
+
+.board-filters .actions {
+  margin: var(--space-4) 0 0;
+}
+
+.board-day {
+  position: sticky;
+  top: calc(var(--shell-head-height) + var(--space-2));
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.board-day .now {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.board-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.board-empty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  color: var(--ink-2);
+}
+
+.slot-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.slot-hour {
+  min-width: 0;
+}
+
+.slot-hour-title {
+  display: none;
+  margin: 0 0 var(--space-2);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.slot-doctor {
+  margin: 0 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.slot-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr));
+  gap: var(--space-2);
+}
+
+.slot {
+  display: grid;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+}
+
+.slot-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot-name {
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.slot_free {
+  border-color: var(--line-strong);
+}
+
+.slot_free:hover {
+  border-color: var(--brand);
+}
+
+.slot_busy {
+  background: var(--sand);
+}
+
+.slot_cancelled {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.slot_cancelled .slot-name {
+  color: var(--danger);
+  text-decoration: line-through;
+}
+
+.slot_live {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.slot_live .slot-name {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.slot_break {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.slot_picked {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+@media (max-width: 620px) {
+  .slot-hour-title {
+    display: block;
+  }
+
+  .slot-row {
+    grid-template-columns: 1fr;
+  }
+
+  .slot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .registrar .workplace-inspector {
+    position: static;
+    max-height: none;
+  }
+}
+
+.inspector-title {
+  margin: var(--space-1) 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.inspector-doctor {
+  margin: 0 0 var(--space-3);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.inspector-patient h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.inspector-patient p {
+  margin: 0 0 var(--space-1);
+}
+
+.inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.inspector-outcome {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--success);
+  border-radius: var(--r-s);
+  background: var(--success-soft);
+}
+
+.inspector-outcome p {
+  margin: 0;
+}
+
+.intervals-error {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
