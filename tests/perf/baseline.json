@@ -1,0 +1,26 @@
+{
+  "source": "tests/perf/results/d9428b6639540948a95db6cd95d1977ae197f65b (schema 001-006)",
+  "revision": "d9428b6639540948a95db6cd95d1977ae197f65b",
+  "metric": "median p95 over 3 repeats, ms",
+  "threshold": 1.5,
+  "p95": {
+    "10": {
+      "schedule": 4.714,
+      "resultQueue": 12.196,
+      "monthly": 11.787,
+      "book": 14.803
+    },
+    "25": {
+      "schedule": 4.166,
+      "resultQueue": 11.489,
+      "monthly": 5.107,
+      "book": 8.101
+    },
+    "50": {
+      "schedule": 3.842,
+      "resultQueue": 10.238,
+      "monthly": 5.233,
+      "book": 6.173
+    }
+  }
+}
