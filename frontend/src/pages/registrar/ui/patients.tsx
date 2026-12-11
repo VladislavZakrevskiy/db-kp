@@ -1,16 +1,10 @@
-import { useState } from "react";
+import { Button, Icon, TextInput } from "@gravity-ui/uikit";
+import { Magnifier } from "@gravity-ui/icons";
+import { useRef, useState } from "react";
 import { api } from "../../../shared/api";
 import { useLiveList } from "../../../features";
 import { useAction, useDraft, withRequestId } from "../../../shared/lib";
-import {
-  Btn,
-  Field,
-  Form,
-  Notice,
-  Pages,
-  Panel,
-  Table,
-} from "../../../shared/ui";
+import { Btn, Field, Form, Notice, Pages } from "../../../shared/ui";
 import type { Patient } from "./types";
 
 const EMPTY_CARD = { fullName: "", birthDate: "", phone: "", identityRef: "" };
@@ -32,6 +26,9 @@ export function Patients({
     identityRef: "",
   });
   const [filter, setFilter] = useState(search);
+  const editor = useRef<HTMLElement>(null);
+  const picked = useRef<HTMLSpanElement>(null);
+  const [showMatches, setShowMatches] = useState(true);
   const patients = useLiveList({
     load: api.patients,
     query: filter,
@@ -42,6 +39,8 @@ export function Patients({
   const a = useAction();
   const handlePick = (p?: Patient) => {
     onPick(p);
+    setShowMatches(!p);
+    if (p) requestAnimationFrame(() => picked.current?.focus());
     patch({
       fullName: p?.fullName ?? "",
       birthDate: p?.birthDate ?? "",
@@ -77,8 +76,7 @@ export function Patients({
         );
 
         if (!r.patient?.name) {
-          if (!r.duplicates?.length)
-            throw new Error("Создание не подтверждено сервером.");
+          if (!r.duplicates?.length) throw new Error("Создание не подтверждено сервером.");
 
           setDups(r.duplicates);
           return;
@@ -94,64 +92,112 @@ export function Patients({
 
   return (
     <>
-      <Panel kicker="01 · Пациенты" title="Поиск пациента">
+      <section className="reg-search" aria-label="Поиск пациента">
         <Form
           onSubmit={() => {
             setFilter({ ...search });
             patients.reload();
+            setShowMatches(true);
           }}
         >
-          <div className="grid">
-            <Field
-              label="Поиск по ФИО"
-              value={search.query}
-              onChange={(query) => patchSearch({ query })}
-            />
-            <Field
-              label="Дата рождения для поиска"
-              type="date"
-              value={search.birthDate}
-              onChange={(birthDate) => patchSearch({ birthDate })}
-            />
-            <Field
-              label="Документ для поиска"
-              value={search.identityRef}
-              onChange={(identityRef) => patchSearch({ identityRef })}
-            />
+          <div className="reg-fields">
+            <label>
+              Поиск по ФИО
+              <TextInput
+                size="l"
+                hasClear
+                placeholder="Фамилия, имя, отчество"
+                startContent={<Icon data={Magnifier} />}
+                controlProps={{ "aria-label": "Поиск по ФИО" }}
+                value={search.query}
+                onUpdate={(query) => patchSearch({ query })}
+              />
+            </label>
+            <label>
+              Дата рождения
+              <input
+                type="date"
+                aria-label="Дата рождения для поиска"
+                value={search.birthDate}
+                onChange={(e) => patchSearch({ birthDate: e.target.value })}
+              />
+            </label>
+            <label>
+              Документ
+              <TextInput
+                size="l"
+                hasClear
+                controlProps={{ "aria-label": "Документ для поиска" }}
+                value={search.identityRef}
+                onUpdate={(identityRef) => patchSearch({ identityRef })}
+              />
+            </label>
+            <Button size="l" view="action" type="submit">
+              Найти пациента
+            </Button>
           </div>
-          <Btn submit>Найти пациента</Btn>
         </Form>
         <Notice error={patients.error} />
-        <Table
-          cols={["Пациент", "Дата рождения", "Документ", "Действие"]}
-          rows={patients.items.map((p) => [
-            p.fullName,
-            p.birthDate,
-            p.identityRef,
-            <Btn
-              disabled={isLocked}
-              ariaLabel={`Выбрать пациента: ${p.fullName}`}
-              onClick={() => handlePick(p)}
-            >
-              Выбрать пациента
-            </Btn>,
-          ])}
-          loading={patients.loading}
-          error={patients.error}
-          empty="Пациенты не найдены"
-          emptyAction={{ label: "Сбросить поиск", onClick: handleResetSearch }}
-        />
-        <Pages p={patients} />
-      </Panel>
+        {showMatches && (
+          <>
+            <div className="reg-matches">
+              <table aria-label="Найденные пациенты">
+                <tbody>
+                  {patients.items.map((p) => (
+                    <tr key={p.name}>
+                      <th scope="row">
+                        <button
+                          type="button"
+                          className="reg-name"
+                          disabled={isLocked}
+                          aria-label={`Выбрать пациента: ${p.fullName}`}
+                          onClick={() => handlePick(p)}
+                        >
+                          {p.fullName}
+                        </button>
+                      </th>
+                      <td>{p.birthDate}</td>
+                      <td>{p.identityRef || "Без документа"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {patients.loading && <p role="status">Ищем пациентов…</p>}
+              {!patients.loading && !patients.error && !patients.items.length && (
+                <p role="status">
+                  Пациенты не найдены <Button onClick={handleResetSearch}>Сбросить поиск</Button>
+                </p>
+              )}
+            </div>
+            <Pages p={patients} />
+          </>
+        )}
+        <div className="reg-tools">
+          {selected && (
+            <span role="status" tabIndex={-1} ref={picked}>
+              Выбран: {selected.fullName}
+            </span>
+          )}
+          <Button view="flat" onClick={() => editor.current?.focus()}>
+            {selected ? "Открыть карточку" : "Новый пациент"}
+          </Button>
+        </div>
+      </section>
 
-      <Panel title={selected ? "Карточка пациента" : "Новая карточка пациента"}>
+      <section
+        className="reg-editor panel"
+        ref={editor}
+        tabIndex={-1}
+        aria-labelledby="patient-editor"
+      >
+        <h2 id="patient-editor">{selected ? "Карточка пациента" : "Новая карточка пациента"}</h2>
         {selected && (
           <p>
-            Выбран: <strong>{selected.fullName}</strong>
+            <strong>{selected.fullName}</strong>
           </p>
         )}
         <Form onSubmit={() => handleSave()}>
-          <div className="grid">
+          <div className="reg-card-fields">
             <Field
               label="ФИО пациента"
               required
@@ -195,8 +241,7 @@ export function Patients({
             <p>Сверьте реквизиты. Карточки не объединяются.</p>
             {dups.map((p) => (
               <p key={p.name}>
-                {p.fullName} · {p.birthDate} ·{" "}
-                {p.identityRef || "Документ не указан"}{" "}
+                {p.fullName} · {p.birthDate} · {p.identityRef || "Документ не указан"}{" "}
                 <Btn
                   disabled={isLocked}
                   ariaLabel={`Открыть найденную карточку: ${p.fullName}`}
@@ -212,7 +257,7 @@ export function Patients({
           </fieldset>
         )}
         <Notice {...a} />
-      </Panel>
+      </section>
     </>
   );
 }

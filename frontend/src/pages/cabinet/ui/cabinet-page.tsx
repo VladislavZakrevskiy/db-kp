@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { Button, Label } from "@gravity-ui/uikit";
-import { ShieldCheck } from "@gravity-ui/icons";
 import { useNavigate } from "@tanstack/react-router";
 import type { Domain } from "effector";
 import { useUnit } from "effector-react";
@@ -14,25 +13,12 @@ import {
 import { useLiveList, useLiveRead } from "../../../features";
 import { api } from "../../../shared/api";
 import { useFactoryInstance } from "../../../shared/effector/factories";
-import {
-  $session,
-  bounds,
-  fmt,
-  signedOut,
-  statusLabel,
-  today,
-  useRead,
-} from "../../../shared/lib";
+import { $session, bounds, fmt, statusLabel, today, useRead } from "../../../shared/lib";
 import { Meta, Table } from "../../../shared/ui";
 import { createCabinetPageModel, type CabinetPageDeps } from "../model";
 import styles from "../cabinet.module.css";
-import {
-  CabinetCard,
-  ProfileCard,
-  QuickActions,
-  ShiftCard,
-} from "./cards";
-import { ROLE_NAMES, ROLE_PATHS } from "./roles";
+import { Profile, Section } from "./cards";
+import { ROLE_PATHS } from "./roles";
 
 const DAY_FORMAT = new Intl.DateTimeFormat("ru-RU", {
   weekday: "long",
@@ -41,121 +27,25 @@ const DAY_FORMAT = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Europe/Moscow",
 });
 
-function greeting() {
-  const hour = Number(
-    new Intl.DateTimeFormat("ru-RU", {
-      timeZone: "Europe/Moscow",
-      hour: "2-digit",
-      hour12: false,
-    }).format(new Date()),
-  );
-
-  if (hour < 6) return "Доброй ночи";
-  if (hour < 12) return "Доброе утро";
-  if (hour < 18) return "Добрый день";
-  return "Добрый вечер";
-}
-
-const ROLE_HINTS: Record<string, string> = {
-  registrar:
-    "Запись, перенос и отмена. Каждое действие фиксируется в аудите, а конфликт слота не меняет прежнее время.",
-  doctor:
-    "Сегодняшние записи, открытый приём и очередь результатов. Полная карта открывается только по действующему основанию.",
-  admin:
-    "Сотрудники, передача ответственности, аудит и публикация аналитических витрин.",
-};
-
 const CABINET_DEPS: CabinetPageDeps = { appointments: appointmentApi };
 
-const createCabinetModel = (domain: Domain) =>
-  createCabinetPageModel(domain, CABINET_DEPS);
-
-function Stat({
-  cap,
-  value,
-  note,
-}: {
-  cap: string;
-  value: string | number;
-  note: string;
-}) {
-  return (
-    <div className={`${styles.span4} ${styles.stat}`}>
-      <span className={styles.cap}>{cap}</span>
-      <b>{value}</b>
-      <span>{note}</span>
-    </div>
-  );
-}
-
-function SecurityCard({ role }: { role: string }) {
-  const nav = useNavigate();
-
-  return (
-    <CabinetCard
-      title="Безопасность"
-      icon={<ShieldCheck width={18} height={18} className={styles.icon} />}
-    >
-      <dl className={styles.metaList}>
-        <div>
-          <dt>Сессия</dt>
-          <dd>
-            <Label theme="success" size="s">
-              Сессия активна
-            </Label>
-          </dd>
-        </div>
-        <div>
-          <dt>Роль</dt>
-          <dd>{ROLE_NAMES[role] ?? role}</dd>
-        </div>
-        <div>
-          <dt>Карта пациента</dt>
-          <dd>
-            {role === "doctor"
-              ? "Только по действующему основанию"
-              : "Запрещена"}
-          </dd>
-        </div>
-      </dl>
-
-      <div className={styles.cardAction}>
-        <Button
-          view="outlined"
-          size="m"
-          onClick={() => {
-            signedOut();
-            void nav({ to: "/", replace: true });
-          }}
-        >
-          Выйти
-        </Button>
-      </div>
-    </CabinetCard>
-  );
-}
+const createCabinetModel = (domain: Domain) => createCabinetPageModel(domain, CABINET_DEPS);
 
 export function CabinetPage() {
   const session = useUnit($session);
   const nav = useNavigate();
   const model = useFactoryInstance(createCabinetModel);
-  const [
-    gate,
-    dayItems,
-    dayPending,
-    dayError,
-    dayHasNext,
-    reloadDay,
-    revision,
-  ] = useUnit([
-    model.gate,
-    model.appointments.$items,
-    model.appointments.$isPending,
-    model.appointments.$error,
-    model.appointments.$hasNext,
-    model.appointments.reload,
-    model.$revision,
-  ]);
+  const [gate, dayItems, dayPending, dayError, dayHasNext, reloadDay, revision, refreshQueue] =
+    useUnit([
+      model.gate,
+      model.appointments.$items,
+      model.appointments.$isPending,
+      model.appointments.$error,
+      model.appointments.$hasNext,
+      model.appointments.reload,
+      model.$revision,
+      model.touch,
+    ]);
   const staff = session?.staff;
   const role = staff?.role ?? "";
   const doctor = role === "doctor" ? (staff?.name ?? "") : "";
@@ -178,11 +68,8 @@ export function CabinetPage() {
   const dayFilter =
     role === "doctor" ? (doctor ? { doctor } : null) : role === "registrar" ? {} : null;
   const dayStats = useRead(
-    dayFilter === null
-      ? null
-      : JSON.stringify(["cabinet-day", day, dayFilter, revision]),
-    (signal) =>
-      api.appointments({ ...bounds(day), ...dayFilter, pageSize: 1 }, signal),
+    dayFilter === null ? null : JSON.stringify(["cabinet-day", day, dayFilter, revision]),
+    (signal) => api.appointments({ ...bounds(day), ...dayFilter, pageSize: 1 }, signal),
   );
   const dayTotal = dayStats.data?.totalCount;
 
@@ -220,10 +107,12 @@ export function CabinetPage() {
 
   if (!session || !staff) return null;
 
-  const intervals = shifts.items
-    .filter((item) => item.startsAt && item.endsAt)
-    .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))
-    .map((item) => `${fmt(item.startsAt).slice(11)}–${fmt(item.endsAt).slice(11)}`);
+  const intervals = doctor
+    ? shifts.items
+        .filter((item) => item.startsAt && item.endsAt)
+        .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))
+        .map((item) => `${fmt(item.startsAt).slice(11)}–${fmt(item.endsAt).slice(11)}`)
+    : [];
 
   const appointmentRows = appointments.items.map((row) => [
     `${fmt(row.startsAt).slice(11)}–${fmt(row.endsAt).slice(11)}`,
@@ -240,166 +129,195 @@ export function CabinetPage() {
     fmt(row.enteredAt),
   ]);
 
-  const next = appointments.items
-    .filter((a) => isBooked(a.status) || isInProgress(a.status))
-    .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))[0];
+  const now = Date.now();
+  const next =
+    appointments.items.find((row) => isInProgress(row.status)) ??
+    appointments.items
+      .filter((row) => isBooked(row.status) && row.startsAt && Date.parse(row.startsAt) >= now)
+      .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))[0];
+  const openAdmin = (section: "snapshots" | "analytics") =>
+    void nav({ to: "/admin/$section", params: { section } });
 
+  const shift = role === "admin" ? publication : shifts;
   return (
-    <div>
-      <section className={styles.cabinetHero}>
+    <div className={styles.cabinet}>
+      <div className={styles.heading}>
+        <h1>Личный кабинет</h1>
+        <Button view="action" size="l" onClick={openWorkplace}>
+          {role === "registrar"
+            ? "Открыть расписание"
+            : role === "admin"
+              ? "К сотрудникам"
+              : "Открыть рабочее место"}
+        </Button>
+      </div>
+      <div className={styles.columns}>
+        <Profile staff={staff} />
         <div>
-          <span className="eyebrow">Личный кабинет</span>
-          <h1>{greeting()}.</h1>
-          <p>{ROLE_HINTS[role] ?? "Рабочее место сотрудника клиники."}</p>
-        </div>
-        <div className={styles.cabinetRole}>
-          <Label theme="info" size="m">
-            {ROLE_NAMES[role] ?? role}
-          </Label>
-          {staff.specialty && (
-            <span className={styles.roleNote}>{staff.specialty}</span>
-          )}
-          <Button view="action" size="m" onClick={openWorkplace}>
-            Открыть рабочее место
-          </Button>
-        </div>
-      </section>
-
-      <div className={styles.cabinetGrid}>
-        <Stat
-          cap="Сегодня"
-          value={doctor ? (dayTotal ?? appointments.items.length) : "—"}
-          note={
-            doctor
-              ? dayTotal === undefined
-                ? `на странице ${appointments.items.length}, итог неизвестен`
-                : "записей в моём расписании"
-              : "сводка доступна в рабочем месте"
-          }
-        />
-
-        <Stat
-          cap="Очередь результатов"
-          value={doctor ? (queue.total ?? queue.items.length) : "—"}
-          note={
-            doctor
-              ? queue.total === undefined
-                ? `на странице ${queue.items.length}, итог неизвестен`
-                : "направлений ждут заключения"
-              : "доступно врачу по направлениям"
-          }
-        />
-
-        <Stat
-          cap="Ближайшая запись"
-          value={
-            next?.startsAt ? fmt(next.startsAt).slice(11) : doctor ? "нет" : "—"
-          }
-          note={
-            next
-              ? statusLabel(next.status)
-              : doctor
-                ? "нет запланированных"
-                : "записи врача — в рабочем месте"
-          }
-        />
-
-        <ProfileCard staff={staff} role={role} />
-        <ShiftCard
-          role={role}
-          dayLabel={dayLabel}
-          intervals={intervals}
-          dayTotal={dayTotal}
-          loading={shifts.loading}
-          error={shifts.error ?? publication.error}
-          publishedAt={publication.data?.refreshedAt}
-          onOpen={openWorkplace}
-        />
-        <SecurityCard role={role} />
-        <QuickActions role={role} />
-
-        {doctor && (
-          <>
-            <CabinetCard
-              title="Записи на сегодня"
-              caption={dayLabel}
-              className={styles.span8}
-              aside={
-                <Button view="flat" size="s" onClick={refreshDay}>
-                  Обновить
+          <Section
+            title={role === "admin" ? "Витрины" : "Смена сегодня"}
+            aside={<span className={styles.date}>{dayLabel} · МСК</span>}
+          >
+            {shift.error ? (
+              <p role="alert" className="error">
+                {shift.error}
+              </p>
+            ) : shift.loading ? (
+              <p role="status">Загрузка…</p>
+            ) : role === "admin" ? (
+              <p>
+                {publication.data?.refreshedAt
+                  ? `Последняя публикация: ${fmt(publication.data.refreshedAt)}`
+                  : "Витрины не публиковались"}
+              </p>
+            ) : doctor ? (
+              <p className={styles.name}>{intervals.join(", ") || "Смена не опубликована"}</p>
+            ) : (
+              <p>
+                Интервалов смен: <b>{shifts.total ?? shifts.items.length}</b>
+                {shifts.total === undefined && shifts.hasNext && " на странице"}
+              </p>
+            )}
+            {role === "admin" ? (
+              <div className={styles.actions}>
+                <Button view="outlined" onClick={() => openAdmin("snapshots")}>
+                  К витринам
                 </Button>
-              }
-            >
-              {appointments.error && appointments.items.length > 0 && (
-                <p role="alert" className="error">
-                  {appointments.error}
-                </p>
-              )}
-              <Table
-                cols={["Время", "Статус"]}
-                rows={appointmentRows}
-                rowKey={(_, index) =>
-                  appointments.items[index]?.name ?? String(index)
+                <Button view="flat" onClick={() => openAdmin("analytics")}>
+                  Открыть аналитику
+                </Button>
+              </div>
+            ) : (
+              <>
+                {dayStats.error && (
+                  <p role="alert" className="error">
+                    {dayStats.error}
+                  </p>
+                )}
+                <dl className={styles.facts}>
+                  <div>
+                    <dt>Сегодня</dt>
+                    <dd>
+                      {dayStats.loading ? (
+                        "Загрузка…"
+                      ) : dayTotal !== undefined ? (
+                        <>
+                          <b>{dayTotal}</b>{" "}
+                          {doctor ? "записей в моём расписании" : "записей в клинике"}
+                        </>
+                      ) : doctor && !appointments.error && !appointments.loading ? (
+                        <span>
+                          на странице <b>{appointments.items.length}</b>, итог неизвестен
+                        </span>
+                      ) : (
+                        "Итог неизвестен"
+                      )}
+                    </dd>
+                  </div>
+                  {doctor && (
+                    <>
+                      <div>
+                        <dt>Очередь результатов</dt>
+                        <dd>
+                          {queue.loading ? (
+                            "Загрузка…"
+                          ) : queue.error ? (
+                            "Не загружена"
+                          ) : (
+                            <>
+                              <b>{queue.total ?? queue.items.length}</b>
+                              {queue.total === undefined && " на странице"}
+                            </>
+                          )}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Ближайшая запись</dt>
+                        <dd>
+                          {appointments.loading ? (
+                            "Загрузка…"
+                          ) : appointments.error ? (
+                            "Не загружена"
+                          ) : next?.startsAt ? (
+                            <>
+                              <b>{fmt(next.startsAt).slice(11)}</b> · {statusLabel(next.status)}
+                            </>
+                          ) : appointments.hasNext ? (
+                            "Нет на странице"
+                          ) : (
+                            "Нет запланированных"
+                          )}
+                        </dd>
+                      </div>
+                    </>
+                  )}
+                </dl>
+              </>
+            )}
+          </Section>
+          {doctor && (
+            <>
+              <Section
+                title="Записи на сегодня"
+                aside={
+                  <Button view="flat" size="s" onClick={refreshDay}>
+                    Обновить
+                  </Button>
                 }
-                loading={appointments.loading}
-                error={appointments.error}
-                empty="На сегодня записей нет."
-                emptyAction={{ label: "К записям", onClick: openWorkplace }}
-              />
-              <div className={styles.tableMeta}>
-                <Meta
-                  page={1}
-                  pageSize={25}
-                  hasNext={appointments.hasNext}
-                  total={dayTotal}
+              >
+                {appointments.error && appointments.items.length > 0 && (
+                  <p role="alert" className="error">
+                    {appointments.error}
+                  </p>
+                )}
+                <Table
+                  cols={["Время", "Статус"]}
+                  rows={appointmentRows}
+                  rowKey={(_, index) => appointments.items[index]?.name ?? String(index)}
+                  loading={appointments.loading}
+                  error={appointments.error}
+                  empty="На сегодня записей нет."
+                  emptyAction={{ label: "К записям", onClick: openWorkplace }}
                 />
-              </div>
-            </CabinetCard>
+                <div className={styles.tableMeta}>
+                  <Meta page={1} pageSize={25} hasNext={appointments.hasNext} total={dayTotal} />
+                </div>
+              </Section>
 
-            <CabinetCard
-              title="Очередь результатов"
-              className={styles.span12}
-              aside={
-                <Button view="flat" size="s" onClick={queue.reload}>
-                  Обновить
-                </Button>
-              }
-            >
-              {queue.error && queue.items.length > 0 && (
-                <p role="alert" className="error">
-                  {queue.error}
-                </p>
-              )}
-              <Table
-                cols={["Версия", "Результат", "Внесено"]}
-                rows={queueRows}
-                rowKey={(_, index) => queue.items[index]?.name ?? String(index)}
-                loading={queue.loading}
-                error={queue.error}
-                empty="Нерассмотренных результатов нет."
-                emptyAction={{ label: "Обновить", onClick: queue.reload }}
-              />
-              <div className={styles.tableMeta}>
-                <Meta
-                  page={queue.page}
-                  pageSize={25}
-                  hasNext={queue.hasNext}
-                  total={queue.total}
+              <Section
+                title="Очередь результатов"
+                aside={
+                  <Button view="flat" size="s" onClick={refreshQueue}>
+                    Обновить
+                  </Button>
+                }
+              >
+                {queue.error && queue.items.length > 0 && (
+                  <p role="alert" className="error">
+                    {queue.error}
+                  </p>
+                )}
+                <Table
+                  cols={["Версия", "Результат", "Внесено"]}
+                  rows={queueRows}
+                  rowKey={(_, index) => queue.items[index]?.name ?? String(index)}
+                  loading={queue.loading}
+                  error={queue.error}
+                  empty="Нерассмотренных результатов нет."
+                  emptyAction={{ label: "Обновить", onClick: refreshQueue }}
                 />
-              </div>
-            </CabinetCard>
-          </>
-        )}
-
-        {role !== "doctor" && (
-          <CabinetCard title="Что дальше" className={styles.span12}>
-            <p className={styles.note}>
-              {role === "admin"
-                ? "В рабочем месте доступны сотрудники, передача ответственности, технический аудит и публикация витрин. Личный кабинет не дублирует управление — он показывает профиль и состояние доступа."
-                : "В рабочем месте доступны поиск пациента, расписание и запись. Личный кабинет показывает профиль и состояние доступа, чтобы не смешивать личные и рабочие действия."}
-            </p>
-          </CabinetCard>
-        )}
+                <div className={styles.tableMeta}>
+                  <Meta
+                    page={queue.page}
+                    pageSize={25}
+                    hasNext={queue.hasNext}
+                    total={queue.total}
+                  />
+                </div>
+              </Section>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

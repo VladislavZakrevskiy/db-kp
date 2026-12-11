@@ -1,26 +1,15 @@
-import { Button } from "@gravity-ui/uikit";
-import { useEffect, useState } from "react";
+import { Button, Select } from "@gravity-ui/uikit";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { Results, useLiveList, useLiveRead } from "../../../features";
+import type { Appointment } from "../../../entities/appointment";
+import { useLiveList, useLiveRead } from "../../../features";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { fmt } from "../../../shared/lib";
-import {
-  Btn,
-  Empty,
-  Facts,
-  History,
-  Notice,
-  Pages,
-  Panel,
-  Table,
-  TableSkeleton,
-} from "../../../shared/ui";
-import { useNarrow } from "./day";
+import { Facts, History, Notice, Pages } from "../../../shared/ui";
+import { patientName } from "./day";
 
-type QueueResult = MisApiTypes.components["schemas"]["v1Result"];
-
-function Chart({
+export function Chart({
   patient,
   revision,
   close,
@@ -36,11 +25,14 @@ function Chart({
   }, [r.reload]);
 
   return (
-    <Panel title="Полная медицинская карта">
-      <div className="bar">
-        <Btn onClick={r.reload}>Проверить доступ и перечитать карту</Btn>
-        <Btn onClick={close}>Закрыть карту</Btn>
+    <section className="dr-chart" aria-label="Полная медицинская карта">
+      <div className="dr-row">
+        <h2>Полная медицинская карта</h2>
+        <Button onClick={close}>Закрыть карту</Button>
       </div>
+      <Button view="flat" onClick={r.reload}>
+        Проверить доступ и перечитать карту
+      </Button>
       <Notice {...r} />
       {r.data && (
         <>
@@ -53,242 +45,181 @@ function Chart({
           <History title="Заключения" items={r.data.reviews ?? []} />
         </>
       )}
-    </Panel>
+    </section>
   );
 }
 
-export type QueueProps = {
+type QueueProps = {
   doctor: string;
-  referral?: string;
-  preferred?: string;
-  patient?: string;
   revision: number;
+  appointments: Appointment[];
+  encounters: {
+    items: MisApiTypes.components["schemas"]["v1Encounter"][];
+    total?: number;
+    error?: string;
+    loading: boolean;
+    page: number;
+    hasNext: boolean;
+    next: () => void;
+    prev: () => void;
+  };
+  selected?: string;
   onSaved: () => void;
   onOpenReferral: (name: string, preferred?: string) => void;
   onOpenEncounter: (name: string) => void;
-  onClosePatient: () => void;
+  children: ReactNode;
 };
+
+function count(value?: number) {
+  return value === undefined ? "" : ` · ${value}`;
+}
 
 export function Queue({
   doctor,
-  referral,
-  preferred,
-  patient,
   revision,
+  appointments,
+  encounters,
+  selected,
   onSaved,
   onOpenReferral,
   onOpenEncounter,
-  onClosePatient,
+  children,
 }: QueueProps) {
-  const narrow = useNarrow();
+  const [view, setView] = useState("day");
   const queue = useLiveList({ load: api.resultQueue, query: {}, revision });
   const referrals = useLiveList({
     load: api.referrals,
     query: { responsibleDoctor: doctor },
     revision,
   });
-
-  const referralOf = (r: QueueResult) =>
-    referrals.items.find((ref) => ref.name === r.referral);
-  const studyOf = (r: QueueResult) => referralOf(r)?.study ?? "";
-  const queueAction = (r: QueueResult) => {
-    const referral = referralOf(r);
-
-    return (
-      <div className="doctor-actions">
-        {referral?.encounter ? (
-          <Button
-            size="s"
-            view="outlined"
-            aria-label={`Открыть приём по результату версии ${r.version}: строка не готова к рассмотрению`}
-            onClick={() => onOpenEncounter(referral.encounter ?? "")}
-          >
-            К приёму
-          </Button>
-        ) : referral ? (
-          <Button
-            size="s"
-            view="outlined"
-            aria-label={`Открыть результаты по исследованию ${referral.study ?? ""}`}
-            onClick={() => {
-              if (referral.name) onOpenReferral(referral.name, r.name);
-            }}
-          >
-            К результатам
-          </Button>
-        ) : (
-          <span className="hint">Не готова к рассмотрению</span>
-        )}
-      </div>
-    );
-  };
-  const referralAction = (r: (typeof referrals.items)[number]) => (
-    <div className="doctor-actions">
-      <Button
-        size="s"
-        view="outlined"
-        aria-label={`Результаты и заключения по исследованию ${r.study}`}
-        onClick={() => {
-          if (r.name) onOpenReferral(r.name);
-        }}
-      >
-        Результаты и заключения
-      </Button>
-    </div>
-  );
-
+  const options = [
+    { value: "day", content: "Мои записи" },
+    { value: "work", content: `Приёмы и передача${count(encounters.total)}` },
+    { value: "queue", content: `На рассмотрении${count(queue.total)}` },
+    { value: "refs", content: `Направления${count(referrals.total)}` },
+    { value: "history", content: "Прежние протоколы и заключения" },
+  ];
+  const list = view === "queue" ? queue : view === "work" ? encounters : referrals;
   return (
     <>
-      <Panel kicker="02 · Исследования" title="Очередь рассмотрения">
-        <Btn onClick={queue.reload}>Обновить очередь</Btn>
-        <Notice error={queue.error} />
-        {!narrow && (
-          <Table
-            cols={[
-              "Пациент",
-              "Исследование",
-              "Версия результата",
-              "Время ввода (МСК)",
-              "Действие",
-            ]}
-            rows={(queue.items as QueueResult[]).map((r) => [
-              "Пациент не указан",
-              studyOf(r) || "Исследование не указано",
-              r.version,
-              fmt(r.enteredAt),
-              queueAction(r),
-            ])}
-            loading={queue.loading}
-            error={queue.error}
-            empty="Нет результатов, ожидающих рассмотрения"
-            emptyAction={{ label: "Обновить очередь", onClick: queue.reload }}
-          />
-        )}
-        {narrow && queue.items.length === 0 && queue.loading && (
-          <TableSkeleton cols={5} />
-        )}
-        {narrow && queue.items.length === 0 && !queue.loading && (
-          <Empty
-            title="Нет результатов, ожидающих рассмотрения"
-            action={{ label: "Обновить очередь", onClick: queue.reload }}
-          />
-        )}
-        {narrow && queue.items.length > 0 && (
-          <ul className="queue-cards">
-            {(queue.items as QueueResult[]).map((r) => (
-              <li
-                className="doctor-card"
-                key={r.name ?? `${r.referral}:${r.version}`}
-              >
-                <div className="doctor-card-head">
-                  <span className="doctor-card-time">Пациент не указан</span>
-                  <span className="doctor-card-source">
-                    Версия {r.version}
-                  </span>
-                </div>
-                <p className="doctor-card-patient">
-                  {studyOf(r) || "Исследование не указано"} · {fmt(r.enteredAt)}
-                </p>
-                {queueAction(r)}
-              </li>
-            ))}
-          </ul>
-        )}
-        <Pages p={queue} />
-      </Panel>
-
-      <Panel kicker="03 · Направления" title="Все мои направления">
-        <Notice error={referrals.error} />
-        {!narrow && (
-          <Table
-            cols={["Исследование", "Состояние", "Действие"]}
-            rows={referrals.items.map((r) => [
-              r.study,
-              r.cancelledAt ? "Отменено" : "Действует",
-              referralAction(r),
-            ])}
-            loading={referrals.loading}
-            error={referrals.error}
-            empty="Направлений нет"
-            emptyAction={{
-              label: "Обновить направления",
-              onClick: referrals.reload,
-            }}
-          />
-        )}
-        {narrow && referrals.items.length === 0 && referrals.loading && (
-          <TableSkeleton cols={3} />
-        )}
-        {narrow && referrals.items.length === 0 && !referrals.loading && (
-          <Empty
-            title="Направлений нет"
-            action={{ label: "Обновить направления", onClick: referrals.reload }}
-          />
-        )}
-        {narrow && referrals.items.length > 0 && (
-          <ul className="queue-cards">
-            {referrals.items.map((r) => (
-              <li className="doctor-card" key={r.name ?? r.study}>
-                <div className="doctor-card-head">
-                  <span className="doctor-card-time">
-                    {r.study ?? "Исследование"}
-                  </span>
-                  <span className="doctor-card-source">
-                    {r.cancelledAt ? "Отменено" : "Действует"}
-                  </span>
-                </div>
-                {referralAction(r)}
-              </li>
-            ))}
-          </ul>
-        )}
-        <Pages p={referrals} />
-      </Panel>
-      {referral && (
-        <Results
-          key={`${referral}:${preferred}`}
-          name={referral}
-          preferred={preferred}
-          doctor={doctor}
-          revision={revision}
-          onSaved={onSaved}
+      <div className="dr-row">
+        <Select
+          size="l"
+          width="max"
+          aria-label="Рабочий список"
+          options={options}
+          value={[view]}
+          onUpdate={([v]) => setView(v ?? "day")}
         />
+        <Button size="l" onClick={onSaved} aria-label="Обновить рабочее место">
+          Обновить
+        </Button>
+      </div>
+      <div hidden={view !== "day"}>{children}</div>
+      {view === "history" ? (
+        <AuthorHistory revision={revision} />
+      ) : (
+        view !== "day" && (
+          <section
+            aria-label={
+              view === "queue"
+                ? "Очередь рассмотрения"
+                : view === "work"
+                  ? "Мои приёмы и переданная работа"
+                  : "Все мои направления"
+            }
+          >
+            <Notice error={list.error} loading={list.loading} />
+            {!list.error && !list.loading && !list.items.length && (
+              <p>
+                {view === "queue"
+                  ? "Нет результатов, ожидающих рассмотрения"
+                  : view === "work"
+                    ? "Приёмов нет"
+                    : "Направлений нет"}
+              </p>
+            )}
+            <ul className="dr-list">
+              {view === "work" &&
+                encounters.items.map((e) => {
+                  const slot = appointments.find((a) => a.name === e.appointment);
+                  return (
+                    <li key={e.name} aria-current={selected === e.name || undefined}>
+                      <strong>{slot ? patientName(slot) : `Приём ${fmt(e.openedAt)}`}</strong>
+                      <span>
+                        {slot && `${fmt(e.openedAt)} · `}
+                        {e.closedAt ? "Закрыт" : "Открыт"}
+                      </span>
+                      <Button
+                        disabled={!e.name}
+                        aria-label={`Открыть приём, начатый ${fmt(e.openedAt)}`}
+                        onClick={() => e.name && onOpenEncounter(e.name)}
+                      >
+                        Открыть приём
+                      </Button>
+                    </li>
+                  );
+                })}
+              {view === "queue" &&
+                queue.items.map((r) => {
+                  const ref = referrals.items.find((item) => item.name === r.referral);
+                  return (
+                    <li key={r.name}>
+                      <strong>{ref?.study || r.source || "Исследование не указано"}</strong>
+                      <span>
+                        {fmt(r.enteredAt)} · версия {r.version}
+                      </span>
+                      <div className="dr-actions">
+                        <Button
+                          disabled={!r.referral}
+                          onClick={() => r.referral && onOpenReferral(r.referral, r.name)}
+                        >
+                          К результатам
+                        </Button>
+                        {ref?.encounter && (
+                          <Button
+                            view="flat"
+                            onClick={() => ref.encounter && onOpenEncounter(ref.encounter)}
+                          >
+                            К приёму
+                          </Button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              {view === "refs" &&
+                referrals.items.map((r) => (
+                  <li key={r.name}>
+                    <strong>{r.study}</strong>
+                    <span>
+                      {fmt(r.createdAt)} · {r.cancelledAt ? "Отменено" : "Действует"}
+                    </span>
+                    <Button disabled={!r.name} onClick={() => r.name && onOpenReferral(r.name)}>
+                      Результаты и заключения
+                    </Button>
+                  </li>
+                ))}
+            </ul>
+            <Pages p={list} />
+          </section>
+        )
       )}
-
-      <Panel kicker="04 · История" title="Доступ к карте пациента">
-        <p>
-          Полная карта открывается только из записи или приёма и только при
-          действующем основании доступа. Вводить идентификатор вручную не нужно.
-        </p>
-      </Panel>
-      {patient && <Chart patient={patient} revision={revision} close={onClosePatient} />}
-      <AuthorHistory revision={revision} />
     </>
   );
 }
 
 function AuthorHistory({ revision }: { revision: number }) {
-  const [open, setOpen] = useState(false);
-  const r = useLiveList({
-      load: api.records,
-      query: open ? {} : null,
-      revision,
-    }),
-    v = useLiveList({
-      load: api.reviews,
-      query: open ? {} : null,
-      revision,
-    });
-
+  const r = useLiveList({ load: api.records, query: {}, revision });
+  const v = useLiveList({ load: api.reviews, query: {}, revision });
   return (
-    <details className="panel" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>Доступные прежние протоколы и заключения</summary>
+    <section aria-label="Доступные прежние протоколы и заключения">
       <Notice {...r} />
       <History title="Протоколы" items={r.items} />
       <Pages p={r} />
       <Notice {...v} />
       <History title="Заключения" items={v.items} />
       <Pages p={v} />
-    </details>
+    </section>
   );
 }

@@ -3,9 +3,8 @@
   color-scheme: light dark;
   background: Canvas;
 
-  --sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Golos Text Variable", system-ui, sans-serif;
+  --display: var(--sans);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -32,24 +31,24 @@
   background: var(--paper);
   color: var(--ink);
 
-  --ink: #17211e;
-  --ink-2: #4e5f59;
-  --paper: #f7f4ec;
-  --surface: #fffdf9;
-  --line: #d8d1c0;
-  --line-strong: #7e8c86;
-  --sand: #eadfc7;
-  --brand: #17564c;
-  --brand-hover: #0c3a33;
-  --brand-soft: #e3e9e4;
+  --ink: #192425;
+  --ink-2: #526165;
+  --paper: #fff;
+  --surface: #fff;
+  --line: #e0e6e5;
+  --line-strong: #899794;
+  --sand: #f0f4f3;
+  --brand: #126555;
+  --brand-hover: #0b5044;
+  --brand-soft: #e0f1ec;
   --success: #2e6b4c;
   --success-soft: #e6ebe4;
   --warning: #8a5a00;
   --warning-soft: #f1e9db;
   --danger: #a33b2b;
   --danger-soft: #f4e6e0;
-  --disabled-bg: #efeae0;
-  --disabled-text: #6f7a74;
+  --disabled-bg: #f0f2f2;
+  --disabled-text: #63706f;
   --on-brand: #ffffff;
   --focus: var(--brand);
   --info: var(--brand);
@@ -60,18 +59,17 @@
   background: var(--paper);
   color: var(--ink);
 
-  --ink: #ecf1ec;
-  --ink-2: #a8b6af;
-  --paper: #121714;
-  --surface: #1a211d;
-  --line: #2e3a34;
-  --line-strong: #5e6e67;
-  --sand: #2b2e25;
-  --brand: #7acfb4;
-  --brand-hover: #93dbc5;
-
-  --brand-soft: #26362f;
-  --success: #74c79a;
+  --ink: #edf2f2;
+  --ink-2: #b0bfbe;
+  --paper: #151a1c;
+  --surface: #1d2426;
+  --line: #354042;
+  --line-strong: #738482;
+  --sand: #293232;
+  --brand: #82dcc2;
+  --brand-hover: #9de8d2;
+  --brand-soft: #204039;
+  --success: #82d3a9;
   --success-soft: #25352c;
   --warning: #d9a84e;
   --warning-soft: #313123;

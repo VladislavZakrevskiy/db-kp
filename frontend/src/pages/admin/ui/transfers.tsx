@@ -1,282 +1,289 @@
-import { useState } from "react";
-
-import {
-  Button,
-  Checkbox,
-  Dialog,
-  Select,
-  Text,
-  TextInput,
-} from "@gravity-ui/uikit";
+import { useRef, useState } from "react";
+import { Button, Checkbox, Select, Text, TextArea } from "@gravity-ui/uikit";
 import { Link } from "@tanstack/react-router";
-
+import type { Staff } from "../../../entities/staff";
 import { useLiveList } from "../../../features";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { useAction, useDraft } from "../../../shared/lib";
 import styles from "../admin.module.css";
-import { AdminCard, AdminNotice, AdminPagination, AdminTable } from "./admin-kit";
+import {
+  AdminNotice,
+  AdminPagination,
+  AdminTable,
+  Editor,
+  Section,
+  useReadOnly,
+} from "./admin-kit";
 
-type TransferItem = MisApiTypes.components["schemas"]["v1TransferItem"] & {
-  label?: string;
-};
-
-const kind = (name?: string) =>
-  name?.startsWith("encounters/") ? "Приём" : "Направление";
-
-const itemLabel = (item: TransferItem) =>
-  item.label ?? (item.name ? kind(item.name) : "Объект без подписи");
+type TransferItem = MisApiTypes.components["schemas"]["v1TransferItem"] & { label?: string };
+const kind = (name?: string) => (name?.startsWith("encounters/") ? "Приём" : "Направление");
+function objectLabel(item: TransferItem) {
+  return item.label || (item.name ? `${kind(item.name)} · ${item.name}` : "Объект без подписи");
+}
 
 export function Transfers({
   revision,
   onSaved,
+  staff,
+  error,
 }: {
   revision: number;
   onSaved: () => void;
+  staff: Staff[];
+  error?: string;
 }) {
-  const doctors = useLiveList({
-    load: api.staff,
-    query: { role: "doctor" },
-    revision,
-  });
-  const [d, patch] = useDraft({
-    doctor: "",
-    newDoctor: "",
-    reason: "",
-    closedEncounters: false,
-  });
+  const readOnly = useReadOnly();
+  const [d, patch] = useDraft({ doctor: "", closedEncounters: false });
+  const [selection, select] = useState<TransferItem>();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const reload = useRef<HTMLButtonElement>(null);
+  const needsDoctor = d.closedEncounters && !d.doctor;
   const rows = useLiveList({
     load: api.transferItems,
-    query:
-      d.closedEncounters && !d.doctor
-        ? null
-        : { doctor: d.doctor, closedEncounters: d.closedEncounters },
+    query: needsDoctor ? null : { doctor: d.doctor, closedEncounters: d.closedEncounters },
     revision,
   });
-  const [selection, select] = useState<TransferItem>();
-  const [confirmed, setConfirmed] = useState(false);
-  const a = useAction();
-  const options = doctors.items.map((s) => ({
+  const doctors = staff.filter((s) => s.role === "doctor");
+  const doctorOption = (s: Staff) => ({
     value: s.name ?? "",
-    content: `${s.fullName ?? "Без имени"} · ${s.specialty ?? "без специальности"}${s.active ? "" : " (отключён)"}`,
-  }));
+    content: `${s.fullName ?? "Без имени"} · ${s.specialty || "без специальности"}${s.active ? "" : " (отключён)"}`,
+  });
+  const options = doctors.map(doctorOption);
   const doctorName = (name?: string) =>
-    doctors.items.find((s) => s.name === name)?.fullName ?? "Не указан";
-
-  const closeTransfer = () => {
-    if (a.busy) return;
-    select(undefined);
-    patch({ newDoctor: "", reason: "" });
+    doctors.find((s) => s.name === name)?.fullName ?? "Не указан";
+  const split = selection && !readOnly;
+  const open = (item: TransferItem) => {
+    select(item);
+    setNote("");
   };
-
+  const close = () => {
+    select(undefined);
+    reload.current?.focus();
+  };
+  const buttonTitle = (r: TransferItem) =>
+    `Выбрать для передачи: ${kind(r.name)}, ${r.specialty || "специальность не указана"}, ${r.name}`;
   return (
-    <AdminCard kicker="Ответственность" title="Передача работы">
-      <Checkbox
-        checked={d.closedEncounters}
-        onUpdate={(closedEncounters) => {
-          patch({ closedEncounters, newDoctor: "", reason: "" });
-          select(undefined);
-        }}
-        content="Закрытые приёмы для исправления протокола"
-      />
-
-      <Select
-        label="Текущий ответственный врач"
-        aria-label="Текущий ответственный врач"
-        placeholder={d.closedEncounters ? "Выберите врача" : "Все врачи"}
-        value={d.doctor ? [d.doctor] : []}
-        onUpdate={(value) => {
-          patch({ doctor: value[0] ?? "" });
-          select(undefined);
-        }}
-        options={options}
-      />
-      {d.closedEncounters && !d.doctor && (
-        <Text as="p" variant="body-1" role="status">
-          Для поиска закрытых приёмов выберите текущего ответственного врача.
-        </Text>
-      )}
-
+    <Section title="Передача работы" editable count={rows.total}>
       <div className={styles.toolbar}>
-        <Button
-          view="outlined"
-          disabled={d.closedEncounters && !d.doctor}
-          onClick={rows.reload}
-        >
+        <Select
+          className={styles.search}
+          size="l"
+          filterable
+          hasClear
+          disabled={busy}
+          aria-label="Текущий ответственный врач"
+          placeholder={d.closedEncounters ? "Выберите врача" : "Все врачи"}
+          value={d.doctor ? [d.doctor] : []}
+          options={options}
+          onUpdate={([doctor]) => {
+            patch({ doctor: doctor ?? "" });
+            select(undefined);
+          }}
+        />
+        <Checkbox
+          checked={d.closedEncounters}
+          disabled={busy}
+          onUpdate={(closedEncounters) => {
+            patch({ closedEncounters });
+            select(undefined);
+          }}
+          content="Закрытые приёмы для исправления протокола"
+        />
+        <Button ref={reload} size="l" disabled={needsDoctor || busy} onClick={onSaved}>
           Перечитать список передачи
         </Button>
       </div>
-
-      <AdminTable
-        data={rows.items}
-        columns={[
-          {
-            id: "object",
-            name: "Объект",
-            template: (r: TransferItem) => itemLabel(r),
-          },
-          {
-            id: "responsibleDoctor",
-            name: "Текущий ответственный",
-            template: (r: TransferItem) => doctorName(r.responsibleDoctor),
-          },
-          {
-            id: "specialty",
-            name: "Специальность",
-            template: (r: TransferItem) => r.specialty || "—",
-          },
-          {
-            id: "actions",
-            name: "Действие",
-            template: (r: TransferItem) => (
-              <Button
-                view="outlined"
-                size="s"
-                aria-label={`Выбрать для передачи: ${kind(r.name)}, ${r.specialty || "специальность не указана"}`}
-                onClick={() => {
-                  select(r);
-                  patch({ newDoctor: "", reason: "" });
-                  setConfirmed(false);
-                }}
-              >
-                Выбрать для передачи
-              </Button>
-            ),
-          },
-        ]}
-        getRowId={(r) => r.name ?? itemLabel(r)}
-        loading={rows.loading}
-        error={rows.error || doctors.error}
-        emptyMessage="Объектов для передачи нет"
-        emptyAction={{
-          label: "Перечитать список передачи",
-          onClick: rows.reload,
-        }}
-      />
-      <AdminPagination p={rows} />
-
-      {confirmed && (
-        <Text as="p" variant="body-1" className={styles.auditLink}>
-          Передача записана в аудит.{" "}
+      {note && (
+        <div role="status">
+          {note}{" "}
           <Link to="/admin/$section" params={{ section: "audit" }}>
             Открыть аудит
           </Link>
-        </Text>
+        </div>
       )}
-
-      <Dialog
-        open={Boolean(selection)}
-        onClose={closeTransfer}
-        maxWidth="m"
-        aria-label="Передача ответственности"
-      >
-        <Dialog.Header caption="Передача ответственности" as="h2" />
-        <Dialog.Body>
-          {selection && (
-            <>
-              <p>Передаётся: {kind(selection.name)}.</p>
-              <dl className={styles.transferFacts}>
-                <div>
-                  <dt>
-                    <Text variant="caption-2" color="secondary">
-                      Текущий ответственный врач
-                    </Text>
-                  </dt>
-                  <dd>
-                    <Text variant="body-2">
-                      {doctorName(selection.responsibleDoctor)}
-                    </Text>
-                  </dd>
-                </div>
-                <div>
-                  <dt>
-                    <Text variant="caption-2" color="secondary">
-                      Новый ответственный врач
-                    </Text>
-                  </dt>
-                  <dd>
-                    <Text variant="body-2">
-                      {d.newDoctor ? doctorName(d.newDoctor) : "выберите врача"}
-                    </Text>
-                  </dd>
-                </div>
-              </dl>
-              <Text as="h3" variant="subheader-3">
-                Переносится
-              </Text>
-              <ul>
-                <li>
-                  {itemLabel(selection)}
-                  {selection.specialty ? ` · ${selection.specialty}` : ""}
-                </li>
-              </ul>
-              <p>
-                Ответственность переходит вместе с действующими направлениями;
-                исходное авторство сохраняется.
-              </p>
-              <Select
-                label="Новый ответственный"
-                aria-label="Новый ответственный"
-                placeholder="Выберите врача"
-                value={d.newDoctor ? [d.newDoctor] : []}
-                onUpdate={(value) => patch({ newDoctor: value[0] ?? "" })}
-                options={options.filter((o) =>
-                  doctors.items.some(
-                    (s) =>
-                      s.name === o.value &&
-                      s.name !== selection.responsibleDoctor &&
-                      s.active &&
-                      s.specialty === selection.specialty,
-                  ),
-                )}
-              />
-              <TextInput
-                label="Организационная причина передачи"
-                value={d.reason}
-                controlProps={{ required: true }}
-                onUpdate={(reason) => patch({ reason })}
-              />
-              {a.error && <p role="alert">{a.error}</p>}
-            </>
+      {needsDoctor ? (
+        <Text role="status">
+          Для поиска закрытых приёмов выберите текущего ответственного врача.
+        </Text>
+      ) : (
+        <div className={split ? styles.split : undefined}>
+          <div>
+            <AdminTable<TransferItem>
+              data={rows.items}
+              loading={rows.loading}
+              error={rows.error || error}
+              getRowId={(r) => r.name ?? objectLabel(r)}
+              emptyMessage="Объектов для передачи нет"
+              compact={
+                split
+                  ? (r) => (
+                      <button
+                        className={styles.entry}
+                        disabled={busy}
+                        aria-pressed={selection.name === r.name}
+                        aria-label={buttonTitle(r)}
+                        onClick={() => open(r)}
+                      >
+                        <span>
+                          <b>{objectLabel(r)}</b>
+                          <small>
+                            {doctorName(r.responsibleDoctor)} · {r.specialty || "—"}
+                          </small>
+                        </span>
+                      </button>
+                    )
+                  : undefined
+              }
+              columns={[
+                { id: "object", name: "Объект", template: objectLabel },
+                {
+                  id: "responsibleDoctor",
+                  name: "Текущий ответственный",
+                  template: (r) => doctorName(r.responsibleDoctor),
+                },
+                { id: "specialty", name: "Специальность", template: (r) => r.specialty || "—" },
+                ...(readOnly
+                  ? []
+                  : [
+                      {
+                        id: "actions",
+                        name: "Действие",
+                        template: (r: TransferItem) => (
+                          <Button aria-label={buttonTitle(r)} onClick={() => open(r)}>
+                            Выбрать для передачи
+                          </Button>
+                        ),
+                      },
+                    ]),
+              ]}
+            />
+            <AdminPagination p={rows} />
+          </div>
+          {split && (
+            <TransferEditor
+              key={selection.name}
+              item={selection}
+              current={doctorName(selection.responsibleDoctor)}
+              options={doctors
+                .filter(
+                  (s) =>
+                    s.active &&
+                    s.name !== selection.responsibleDoctor &&
+                    s.specialty === selection.specialty,
+                )
+                .map(doctorOption)}
+              close={close}
+              setBusy={setBusy}
+              saved={(name) => {
+                setNote(`Передача подтверждена. Новый ответственный: ${doctorName(name)}.`);
+                close();
+                onSaved();
+              }}
+            />
           )}
-        </Dialog.Body>
+        </div>
+      )}
+    </Section>
+  );
+}
 
-        <Dialog.Footer
-          preset="default"
-          textButtonApply="Передать ответственность"
-          textButtonCancel="Отмена"
-          loading={a.busy}
-          propsButtonApply={{
-            disabled: a.busy || !d.newDoctor || !d.reason.trim(),
-          }}
-          propsButtonCancel={{ disabled: a.busy }}
-          onClickButtonCancel={closeTransfer}
-          onClickButtonApply={() =>
-            a.run(async () => {
-              if (!selection?.name || !d.newDoctor) return;
-              const cmd = selection.name.startsWith("encounters/")
+function TransferEditor({
+  item,
+  current,
+  options,
+  close,
+  setBusy,
+  saved,
+}: {
+  item: TransferItem;
+  current: string;
+  options: { value: string; content: string }[];
+  close: () => void;
+  setBusy: (busy: boolean) => void;
+  saved: (name?: string) => void;
+}) {
+  const [d, patch] = useDraft({ newDoctor: "", reason: "" });
+  const action = useAction();
+  const valid = options.some((o) => o.value === d.newDoctor) && Boolean(d.reason.trim());
+  return (
+    <Editor title="Передача ответственности" busy={action.busy} onClose={close}>
+      <div>
+        Передаётся: {kind(item.name)}. {item.specialty}
+        <br />
+        <Text color="secondary">{item.label || `Технический идентификатор: ${item.name}`}</Text>
+      </div>
+      <div>
+        <Text color="secondary">Текущий ответственный врач</Text>
+        <br />
+        {current}
+      </div>
+      <form
+        className={styles.form}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const name = item.name;
+          if (!valid || !name || action.busy) return;
+          setBusy(true);
+          action.run(async () => {
+            try {
+              const cmd = name.startsWith("encounters/")
                 ? api.transferEncounter
                 : api.transferReferral;
-              const r = await cmd(selection.name, {
-                oldDoctor: selection.responsibleDoctor,
+              const result = await cmd(name, {
+                oldDoctor: item.responsibleDoctor,
                 newDoctor: d.newDoctor,
-                etag: selection.etag,
+                etag: item.etag,
                 reason: d.reason,
               });
-
-              select(undefined);
-              patch({ newDoctor: "", reason: "" });
-              setConfirmed(true);
-              rows.reload();
-              onSaved();
-              a.setNote(
-                `Передача подтверждена. Новый ответственный: ${doctorName(r.responsibleDoctor)}.`,
-              );
-            })
-          }
-        />
-      </Dialog>
-      <AdminNotice error={a.error} note={a.note} loading={a.busy} />
-    </AdminCard>
+              saved(result.responsibleDoctor);
+            } finally {
+              setBusy(false);
+            }
+          });
+        }}
+      >
+        <label>
+          Новый ответственный врач
+          <Select
+            width="max"
+            size="l"
+            filterable
+            aria-label="Новый ответственный"
+            placeholder="Выберите врача"
+            value={d.newDoctor ? [d.newDoctor] : []}
+            onUpdate={([newDoctor]) => patch({ newDoctor })}
+            options={options}
+          />
+        </label>
+        {!options.length && (
+          <Text role="status">Нет других действующих врачей этой специальности.</Text>
+        )}
+        <label>
+          Организационная причина передачи
+          <TextArea
+            rows={3}
+            size="l"
+            value={d.reason}
+            controlProps={{ required: true }}
+            onUpdate={(reason) => patch({ reason })}
+          />
+        </label>
+        <Text color="secondary">
+          Ответственность переходит вместе с действующими направлениями; исходное авторство
+          сохраняется.
+        </Text>
+        <AdminNotice error={action.error} />
+        <div className={styles.toolbar}>
+          <Button view="action" type="submit" size="l" loading={action.busy} disabled={!valid}>
+            Передать ответственность
+          </Button>
+          <Button size="l" disabled={action.busy} onClick={close}>
+            Отмена
+          </Button>
+        </div>
+      </form>
+    </Editor>
   );
 }

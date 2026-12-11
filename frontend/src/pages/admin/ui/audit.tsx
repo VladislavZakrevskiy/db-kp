@@ -1,27 +1,19 @@
 import { useState } from "react";
 
-import { Button, Text, TextInput } from "@gravity-ui/uikit";
+import { Button, Label, Text, TextInput } from "@gravity-ui/uikit";
+import type { Staff } from "../../../entities/staff";
 
 import { useLiveList } from "../../../features";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { fmt } from "../../../shared/lib";
 import styles from "../admin.module.css";
-import { AdminCard, AdminPagination, AdminTable } from "./admin-kit";
+import { Section, AdminPagination, AdminTable } from "./admin-kit";
 
 type AuditRow = MisApiTypes.components["schemas"]["v1Audit"] & {
   actorName?: string;
   entityLabel?: string;
 };
-
-type AuditQuery = NonNullable<
-  MisApiTypes.operations["MIS_ListAuditEntries"]["parameters"]["query"]
->;
-
-type AuditFilter = AuditQuery;
-
-const loadAudit = (query: AuditFilter, signal?: AbortSignal) =>
-  api.audit(query, signal);
 
 const ENTITY_TYPES: Record<string, string> = {
   Appointment: "Запись",
@@ -31,8 +23,6 @@ const ENTITY_TYPES: Record<string, string> = {
   Patient: "Пациент",
   audit_entry: "Событие аудита",
 };
-
-const BLANK = { entityId: "" };
 
 const ACTIONS = [
   { value: "appointment.reschedule", label: "Перенос записи" },
@@ -45,52 +35,63 @@ const ACTIONS = [
 
 const OUTCOMES = [
   { value: "SUCCESS", label: "Успешно" },
+  { value: "OK", label: "Успешно" },
   { value: "DENIED", label: "Отказано" },
 ];
 
-export function Audit({ revision }: { revision: number }) {
-  const staff = useLiveList({ load: api.staff, query: {}, revision });
-  const [draft, setDraft] = useState(BLANK);
-  const [filter, setFilter] = useState<AuditFilter>({});
-  const audit = useLiveList({ load: loadAudit, query: filter, revision });
-  const rows = audit.items as AuditRow[];
-
-  const staffName = (name?: string) =>
-    staff.items.find((s) => s.name === name)?.fullName;
-
+export function Audit({
+  revision,
+  staff,
+  error,
+}: {
+  revision: number;
+  staff: Staff[];
+  error?: string;
+}) {
+  const [draft, setDraft] = useState("");
+  const [filter, setFilter] = useState("");
+  const [refresh, reload] = useState(0);
+  const audit = useLiveList({
+    load: api.audit,
+    query: filter ? { entityId: filter } : {},
+    revision: revision + refresh,
+  });
+  const rows: AuditRow[] = audit.items;
+  const names = new Map(staff.map((s) => [s.name, s.fullName]));
   const resetFilter = () => {
-    setDraft(BLANK);
-    setFilter({});
-    audit.reload();
+    setDraft("");
+    setFilter("");
+    reload((n) => n + 1);
   };
 
   return (
-    <AdminCard kicker="Контроль" title="Технический аудит">
+    <Section title="Технический аудит" count={audit.total}>
       <form
-        className={styles.filters}
+        className={styles.toolbar}
         onSubmit={(event) => {
           event.preventDefault();
-          setFilter({ ...draft });
-          audit.reload();
+          setFilter(draft.trim());
+          reload((n) => n + 1);
         }}
       >
         <TextInput
-          label="Идентификатор объекта"
-          value={draft.entityId}
-          onUpdate={(entityId) => setDraft({ entityId })}
+          className={styles.search}
+          size="l"
+          hasClear
+          placeholder="Идентификатор объекта"
+          controlProps={{ "aria-label": "Идентификатор объекта" }}
+          value={draft}
+          onUpdate={setDraft}
         />
-        <div>
-          <Button type="submit" view="action">
-            Показать события
+        <Button size="l" type="submit" view="action">
+          Показать события
+        </Button>
+        {(filter || draft) && (
+          <Button size="l" view="flat" onClick={resetFilter}>
+            Сбросить
           </Button>
-        </div>
+        )}
       </form>
-      <Text as="p" variant="body-1" color="secondary" className={styles.filterNote}>
-        Фильтры по сотруднику, действию и периоду появятся после BE-C. Сейчас
-        доступен только идентификатор объекта; подписи людей берутся из
-        справочника сотрудников.
-      </Text>
-
       <AdminTable
         data={rows}
         columns={[
@@ -103,7 +104,7 @@ export function Audit({ revision }: { revision: number }) {
             id: "actor",
             name: "Автор",
             template: (r) => {
-              const name = r.actorName ?? staffName(r.actor);
+              const name = r.actorName ?? names.get(r.actor);
               if (name) return name;
               return r.actor ? "Сотрудник без подписи" : "Не установлен";
             },
@@ -115,10 +116,10 @@ export function Audit({ revision }: { revision: number }) {
               const action = ACTIONS.find((a) => a.value === r.action);
               return (
                 <>
-                  {action?.label ?? "Действие без подписи"}
+                  {action?.label ?? (r.action ? null : "Действие без подписи")}
                   {r.action ? (
                     <>
-                      <br />
+                      {action && <br />}
                       <Text variant="code-1" color="secondary">
                         {r.action}
                       </Text>
@@ -131,17 +132,40 @@ export function Audit({ revision }: { revision: number }) {
           {
             id: "object",
             name: "Объект",
-            template: (r) =>
-              r.entityLabel ??
-              ENTITY_TYPES[r.entityType ?? ""] ??
-              (r.entityType ? `Тип: ${r.entityType}` : "Объект без подписи"),
+            template: (r) => (
+              <>
+                {r.entityLabel ??
+                  ENTITY_TYPES[r.entityType ?? ""] ??
+                  r.entityType ??
+                  "Объект без подписи"}
+                {r.entityId && (
+                  <>
+                    <br />
+                    <Text variant="code-1" color="secondary">
+                      {r.entityId}
+                    </Text>
+                  </>
+                )}
+              </>
+            ),
           },
           {
             id: "outcome",
             name: "Исход",
             template: (r) => (
               <>
-                {OUTCOMES.find((o) => o.value === r.outcome)?.label ?? "—"}{" "}
+                <Label
+                  size="s"
+                  theme={
+                    r.outcome === "DENIED"
+                      ? "danger"
+                      : r.outcome === "SUCCESS" || r.outcome === "OK"
+                        ? "success"
+                        : "normal"
+                  }
+                >
+                  {OUTCOMES.find((o) => o.value === r.outcome)?.label ?? "Неизвестно"}
+                </Label>{" "}
                 <Text variant="code-1" color="secondary">
                   {r.outcome ?? "—"}
                 </Text>
@@ -154,17 +178,17 @@ export function Audit({ revision }: { revision: number }) {
             template: (r) => {
               const moves = [r.oldDoctor, r.newDoctor].some(Boolean)
                 ? [
-                    staffName(r.oldDoctor) ?? "Не указан",
-                    staffName(r.newDoctor) ?? "Не указан",
+                    names.get(r.oldDoctor) ?? "Не указан",
+                    names.get(r.newDoctor) ?? "Не указан",
                   ].join(" → ")
                 : "";
               return [moves, r.reason].filter(Boolean).join(" · ") || "—";
             },
           },
         ]}
-        getRowId={(r) => [r.eventAt, r.action, r.entityId].filter(Boolean).join("|")}
+        getRowId={(r) => r.name ?? [r.eventAt, r.action, r.entityId].filter(Boolean).join("|")}
         loading={audit.loading}
-        error={audit.error}
+        error={audit.error || error}
         emptyMessage="Событий нет"
         emptyAction={{
           label: "Показать все события",
@@ -172,6 +196,6 @@ export function Audit({ revision }: { revision: number }) {
         }}
       />
       <AdminPagination p={audit} />
-    </AdminCard>
+    </Section>
   );
 }

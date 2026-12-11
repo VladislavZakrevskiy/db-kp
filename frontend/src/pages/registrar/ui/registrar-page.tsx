@@ -7,10 +7,10 @@ import { appointmentApi } from "../../../entities/appointment";
 import { patientApi } from "../../../entities/patient";
 import { scheduleApi } from "../../../entities/schedule";
 import { staffApi } from "../../../entities/staff";
-import { bookingCommands, useLiveList } from "../../../features";
+import { bookingCommands } from "../../../features";
 import { api, ApiError } from "../../../shared/api";
 import { useFactoryInstance } from "../../../shared/effector/factories";
-import { bounds, fmt, local, stamp, today, useAction } from "../../../shared/lib";
+import { bounds, collect, fmt, local, stamp, today, useAction, useRead } from "../../../shared/lib";
 import { createRegistrarPageModel, type RegistrarPageDeps } from "../model";
 import { DayBoard } from "./day-board";
 import { DayRegister } from "./day-register";
@@ -31,40 +31,65 @@ const REGISTRAR_DEPS: RegistrarPageDeps = {
   booking: bookingCommands,
 };
 
-const createRegistrarModel = (domain: Domain) =>
-  createRegistrarPageModel(domain, REGISTRAR_DEPS);
+const createRegistrarModel = (domain: Domain) => createRegistrarPageModel(domain, REGISTRAR_DEPS);
 
 export function Registrar() {
   const search = useSearch({ from: "/registrar" });
   const nav = useNavigate();
   const model = useFactoryInstance(createRegistrarModel);
-  const [patient, selectPatient, target, selectAppointment, doctors, schedules] =
-    useUnit([
-      model.$selectedPatient, model.selectPatient,
-      model.$selectedAppointment, model.selectAppointment,
-      model.$doctors, model.$schedules,
-    ]);
+  const [patient, selectPatient, target, selectAppointment, doctors, schedules] = useUnit([
+    model.$selectedPatient,
+    model.selectPatient,
+    model.$selectedAppointment,
+    model.selectAppointment,
+    model.$doctors,
+    model.$schedules,
+  ]);
   const [schedulesPending, schedulesError, draft, patchDraft] = useUnit([
-    model.schedule.$isPending, model.schedule.$error,
-    model.draft.$values, model.draft.patch,
+    model.schedule.$isPending,
+    model.schedule.$error,
+    model.draft.$values,
+    model.draft.patch,
   ]);
   const [gateSchedule, gateDoctors, reloadSchedule, revision, touch] = useUnit([
-    model.schedule.gate, model.doctors.gate,
-    model.schedule.reload, model.$revision, model.touch,
+    model.schedule.gate,
+    model.doctors.gate,
+    model.schedule.reload,
+    model.$revision,
+    model.touch,
   ]);
 
   const filter = {
     doctor: fullResourceName("staff", search.doctor) ?? "",
     date: search.date ?? today(),
   };
-  const appts = useLiveList({
-    load: api.appointments,
-    query: { doctor: filter.doctor, ...bounds(filter.date) },
-    revision,
-  });
+  const [hasMore, nextSchedule] = useUnit([model.schedule.$hasNext, model.schedule.next]);
+  useEffect(() => {
+    if (hasMore && !schedulesPending && !schedulesError) nextSchedule();
+  }, [hasMore, schedulesPending, schedulesError, nextSchedule]);
+
+  // Занятость не должна зависеть от открытой страницы реестра.
+  const day = useRead(JSON.stringify([filter, revision]), (signal) =>
+    collect<Appointment>(
+      (pageToken, s) =>
+        api.appointments(
+          {
+            doctor: filter.doctor,
+            ...bounds(filter.date),
+            pageToken,
+            pageSize: 100,
+          },
+          s,
+        ),
+      signal,
+    ),
+  );
+  const appts = { items: day.data ?? [], loading: day.loading, error: day.error };
+  const inspector = useRef<HTMLDivElement>(null);
   const a = useAction();
   const retry = useRef<{ requestId: string; resource: Appointment }>();
   const slotFocus = useRef<HTMLElement | null>(null);
+  const [manual, setManual] = useState(false);
   const [isUncertain, setIsUncertain] = useState(false);
   const idempotency = useRef<{ key: string; requestId: string }>();
 
@@ -104,6 +129,7 @@ export function Registrar() {
 
   const handleSelectRow = (r?: Appointment) => {
     selectAppointment(r ?? null);
+    setManual(false);
     patchDraft({
       schedule: r?.schedule ?? "",
       start: local(r?.startsAt),
@@ -113,11 +139,14 @@ export function Registrar() {
   };
 
   const handlePickSlot = (slot: SlotPick) => {
+    setManual(false);
     slotFocus.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     patchDraft({ schedule: slot.schedule, start: slot.start, end: slot.end });
+    requestAnimationFrame(() => {
+      const node = inspector.current;
+      if (node && node.getBoundingClientRect().top > window.innerHeight * 0.6) node.focus();
+    });
   };
 
   function handleReserve() {
@@ -130,8 +159,13 @@ export function Registrar() {
         if (!patient?.name) throw new Error("Сначала выберите пациента.");
         retry.current = {
           requestId: crypto.randomUUID(),
-          resource: { patient: patient.name, doctor, schedule: draft.schedule,
-            startsAt: stamp(draft.start), endsAt: stamp(draft.end) },
+          resource: {
+            patient: patient.name,
+            doctor,
+            schedule: draft.schedule,
+            startsAt: stamp(draft.start),
+            endsAt: stamp(draft.end),
+          },
         };
       }
 
@@ -167,8 +201,15 @@ export function Registrar() {
         endsAt: stamp(draft.end),
         etag: target.etag,
         requestId: commandId(
-          ["reschedule", target.name, target.etag, doctor, draft.schedule,
-            stamp(draft.start), stamp(draft.end)].join("|"),
+          [
+            "reschedule",
+            target.name,
+            target.etag,
+            doctor,
+            draft.schedule,
+            stamp(draft.start),
+            stamp(draft.end),
+          ].join("|"),
         ),
       });
 
@@ -197,47 +238,60 @@ export function Registrar() {
   const handleChooseSlot = () => {
     handleSelectRow();
     requestAnimationFrame(() => {
-      document.querySelector<HTMLElement>(".slot_free")?.focus();
+      document.querySelector<HTMLElement>(".registrar .slot_free")?.focus();
     });
   };
 
   const readError = appts.error || schedulesError?.message;
 
   return (
-    <>
-      <div className="workplace-grid registrar">
-        <div className="workplace-rail">
-          <Patients
-            selected={patient ?? undefined}
-            onPick={(p) => selectPatient(p ?? null)}
-            revision={revision}
-            isLocked={isUncertain}
-          />
-        </div>
-        <div className="workplace-board">
-          <DayBoard
-            filter={filter} onFilter={handleFilter} doctors={doctors}
-            appts={appts} schedules={schedules}
-            schedulesLoading={schedulesPending} schedulesError={schedulesError?.message}
-            pickedStart={draft.start} onPick={handlePickSlot} onReload={handleReload}
-          />
-          <DayRegister
-            doctors={doctors} appts={appts} patient={patient ?? undefined}
-            isUncertain={isUncertain} onSelect={handleSelectRow} onReload={handleReload}
-          />
-        </div>
-
-        <div
-          className="workplace-inspector"
-          ref={(node) => node && (node.inert = Boolean(readError))}
-        >
+    <div className="registrar">
+      <div className="reg-layout">
+        <Patients
+          selected={patient ?? undefined}
+          onPick={(p) => {
+            if (target && target.patient !== p?.name) handleSelectRow();
+            selectPatient(p ?? null);
+          }}
+          revision={revision}
+          isLocked={isUncertain || a.busy}
+        />
+        <DayBoard
+          filter={filter}
+          onFilter={handleFilter}
+          doctors={doctors}
+          appts={appts}
+          schedules={schedules}
+          schedulesLoading={schedulesPending || hasMore}
+          schedulesError={schedulesError?.message}
+          pickedSchedule={draft.schedule}
+          patient={patient?.name}
+          locked={a.busy || isUncertain}
+          onSelect={handleSelectRow}
+          pickedStart={draft.start}
+          onPick={handlePickSlot}
+          onReload={handleReload}
+        />
+        <div className="reg-inspector" ref={inspector} tabIndex={-1}>
           <BookingInspector
-            patient={patient ?? undefined} target={target ?? undefined}
-            appointments={appts.items} draft={draft} patch={patchDraft}
-            schedules={schedules} doctors={doctors}
-            isUncertain={isUncertain} retryPatient={retry.current?.resource.patient}
-            isBusy={a.busy} error={a.error} note={a.note}
-            onReserve={handleReserve} onReschedule={handleReschedule}
+            patient={patient ?? undefined}
+            target={target ?? undefined}
+            appointments={appts.items}
+            draft={draft}
+            manual={manual}
+            patch={(change) => {
+              if (change.reason === undefined) setManual(true);
+              patchDraft(change);
+            }}
+            schedules={schedules}
+            doctors={doctors}
+            isUncertain={isUncertain}
+            retryPatient={retry.current?.resource.patient}
+            isBusy={a.busy || Boolean(readError) || day.loading || schedulesPending || hasMore}
+            error={a.error}
+            note={a.note}
+            onReserve={handleReserve}
+            onReschedule={handleReschedule}
             onCancel={handleCancel}
             onCancelRetry={() => {
               retry.current = undefined;
@@ -249,16 +303,28 @@ export function Registrar() {
             restoreSlotFocus={() => slotFocus.current?.focus()}
           />
         </div>
+        <DayRegister
+          key={`${filter.date}:${filter.doctor}`}
+          doctors={doctors}
+          appts={appts}
+          patient={patient ?? undefined}
+          isUncertain={isUncertain || a.busy}
+          onSelect={(row) => {
+            handleSelectRow(row);
+            inspector.current?.focus();
+          }}
+          onReload={handleReload}
+        />
+        <Intervals
+          doctors={doctors}
+          key={filter.doctor}
+          doctor={filter.doctor}
+          schedules={schedules}
+          loading={schedulesPending}
+          error={schedulesError?.message}
+          reload={handleReload}
+        />
       </div>
-
-      <Intervals
-        key={filter.doctor}
-        doctor={filter.doctor}
-        schedules={schedules}
-        loading={schedulesPending}
-        error={schedulesError?.message}
-        reload={handleReload}
-      />
-    </>
+    </div>
   );
 }

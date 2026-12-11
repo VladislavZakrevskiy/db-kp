@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "@tanstack/react-router";
-import { ThemeProvider } from "@gravity-ui/uikit";
+import { Appearance } from "../shared/ui";
 import "@gravity-ui/uikit/styles/styles.css";
 import "./theme.css";
 import { router } from "./router";
@@ -11,9 +11,9 @@ const container = document.getElementById("root");
 if (!container) throw new Error("Не найден корневой элемент приложения.");
 
 createRoot(container).render(
-  <ThemeProvider theme="system">
+  <Appearance>
     <ErrorBoundary>
       <RouterProvider router={router} />
     </ErrorBoundary>
-  </ThemeProvider>,
+  </Appearance>,
 );

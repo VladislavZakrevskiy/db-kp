@@ -1,20 +1,9 @@
 import { useEffect, useState } from "react";
 import { Button, Dialog, Select as GravitySelect } from "@gravity-ui/uikit";
 
-import {
-  isBooked,
-  isCancelled,
-  isInProgress,
-} from "../../../entities/appointment";
+import { isBooked, isCancelled } from "../../../entities/appointment";
 import { fmt, local } from "../../../shared/lib";
-import {
-  Btn,
-  Confirm,
-  Field,
-  InlineError,
-  Inspector,
-  Notice,
-} from "../../../shared/ui";
+import { Btn, Confirm, Field, InlineError, Inspector, Notice } from "../../../shared/ui";
 import type { Appointment, Patient, Schedule, Staff } from "./types";
 
 export type BookingDraft = {
@@ -32,6 +21,7 @@ export function BookingInspector({
   appointments,
   draft,
   patch,
+  manual,
   schedules,
   doctors,
   isUncertain,
@@ -51,6 +41,7 @@ export function BookingInspector({
   appointments: Appointment[];
   draft: BookingDraft;
   patch: (value: Partial<BookingDraft>) => void;
+  manual: boolean;
   schedules: Schedule[];
   doctors: Staff[];
   isUncertain: boolean;
@@ -75,57 +66,67 @@ export function BookingInspector({
   const doctorName = schedule?.doctor ?? target?.doctor ?? "";
   const doctor = doctors.find((s) => s.name === doctorName);
   const inactive = doctor?.active === false;
-  const at = appointments.find(
-    (a) => a.schedule === draft.schedule && local(a.startsAt) === draft.start,
+  const busy = appointments.some(
+    (a) =>
+      a.doctor === doctorName &&
+      !isCancelled(a.status) &&
+      local(a.startsAt) < draft.end &&
+      local(a.endsAt) > draft.start &&
+      (!target || a.name !== target.name),
   );
-  const busy = !!at && (isBooked(at.status) || isInProgress(at.status));
   const booked = !!target && isBooked(target.status);
   const cancelled = !!target && isCancelled(target.status);
-  const canCreate =
-    !!patient?.name &&
-    !busy &&
-    !booked &&
-    !isUncertain &&
-    !!draft.schedule &&
-    !inactive;
-  const canTransfer =
-    !!target &&
-    isBooked(target.status) &&
-    !busy &&
-    !!draft.schedule &&
-    !inactive &&
-    draft.start !== local(target.startsAt);
-  const canDirect =
-    !!target &&
-    isBooked(target.status) &&
+  const invalidRange = !!draft.start && !!draft.end && draft.start >= draft.end;
+  const ready =
+    !!schedule &&
     !!draft.start &&
     !!draft.end &&
-    (draft.start !== local(target.startsAt) || draft.end !== local(target.endsAt));
+    !invalidRange &&
+    !inactive &&
+    !busy &&
+    !isBusy &&
+    !isUncertain;
+  const canCreate = ready && !!patient?.name && !booked;
+  const canTransfer =
+    ready &&
+    booked &&
+    patient?.name === target.patient &&
+    (draft.schedule !== target.schedule ||
+      draft.start !== local(target.startsAt) ||
+      draft.end !== local(target.endsAt));
   const reasonReady = draft.reason.trim().length > 0;
-  const patientName =
-    patient?.fullName ?? target?.patientName ?? "пациент не выбран";
+  const patientName = patient?.fullName ?? target?.patientName ?? "пациент не выбран";
   const slotTitle =
-    draft.start && draft.end
-      ? `Слот ${time(draft.start)} — ${time(draft.end)}`
-      : "Слот не выбран";
+    draft.start && draft.end ? `Слот ${time(draft.start)} — ${time(draft.end)}` : "Слот не выбран";
 
   return (
     <Inspector
       label="Инспектор записи"
       header={
         <>
-          <span className="eyebrow">Инспектор записи</span>
-          <h2 className="inspector-title">{slotTitle}</h2>
+          <h2>{booked ? "Перенос или отмена" : "Запись на приём"}</h2>
+          {booked && (
+            <div className="reg-source">
+              <strong>Исходная запись · {fmt(target.startsAt)}</strong>
+              <p>
+                {target.doctorFullName || doctors.find((d) => d.name === target.doctor)?.fullName}
+              </p>
+              <Button view="flat" disabled={isBusy} onClick={onChooseSlot}>
+                Снять выбор записи
+              </Button>
+            </div>
+          )}
+          <div className="reg-time" role="status">
+            {slotTitle}
+          </div>
         </>
       }
     >
       <p className="inspector-doctor">
         {doctor
-          ? `${doctor.fullName} · ${doctor.specialty}${
-              inactive ? " (отключён)" : ""
-            }`
+          ? `${doctor.fullName} · ${doctor.specialty}${inactive ? " (отключён)" : ""}`
           : "Врач не выбран"}
-        {draft.start && ` · ${busy ? "занят" : "свободен"}`}
+        {draft.start && ` · ${draft.start.slice(0, 10)}`}
       </p>
 
       <div className="inspector-patient">
@@ -136,41 +137,43 @@ export function BookingInspector({
         <p className="hint">
           {patient
             ? `${patient.birthDate} · ${patient.identityRef || "документ не указан"}`
-            : "Выберите карточку в поиске слева."}
+            : "Выберите пациента в поиске."}
         </p>
       </div>
 
-      <GravitySelect
-        size="l"
-        width="max"
-        label="Рабочий интервал для записи"
-        aria-label="Рабочий интервал для записи"
-        placeholder="Выберите интервал"
-        value={draft.schedule ? [draft.schedule] : []}
-        options={schedules.map((s) => {
-          const owner = doctors.find((x) => x.name === s.doctor);
+      <div className="reg-interval">
+        Рабочий интервал для записи
+        <GravitySelect
+          size="l"
+          width="max"
+          disabled={isUncertain || isBusy}
+          aria-label="Рабочий интервал для записи"
+          placeholder="Выберите интервал"
+          value={draft.schedule ? [draft.schedule] : []}
+          options={schedules.map((s) => {
+            const owner = doctors.find((x) => x.name === s.doctor);
 
-          return {
-            value: s.name ?? "",
-            content: `${owner?.fullName ?? "Врач"} · ${owner?.specialty ?? ""}${
-              owner?.active === false ? " (отключён)" : ""
-            }`,
-            disabled: owner?.active === false,
-          };
-        })}
-        onUpdate={(value) => patch({ schedule: value[0] ?? "" })}
-      />
+            return {
+              value: s.name ?? "",
+              content: `${time(local(s.startsAt))}–${time(local(s.endsAt))} · ${owner?.fullName ?? "Врач"} · ${owner?.specialty ?? ""}${
+                owner?.active === false ? " (отключён)" : ""
+              }`,
+              disabled: owner?.active === false,
+            };
+          })}
+          onUpdate={(value) => patch({ schedule: value[0] ?? "" })}
+        />
+      </div>
       {inactive && (
-        <InlineError>
-          Врач отключён. Выберите активного врача, чтобы записать пациента.
-        </InlineError>
+        <InlineError>Врач отключён. Выберите активного врача, чтобы записать пациента.</InlineError>
       )}
 
-      <div className="grid">
+      <div className="reg-times">
         <Field
           required
           type="datetime-local"
           label="Начало записи (МСК)"
+          disabled={isUncertain || isBusy}
           value={draft.start}
           onChange={(start) => patch({ start })}
         />
@@ -178,24 +181,26 @@ export function BookingInspector({
           required
           type="datetime-local"
           label="Конец записи (МСК)"
+          disabled={isUncertain || isBusy}
+          error={invalidRange ? "Конец должен быть позже начала." : undefined}
           value={draft.end}
           onChange={(end) => patch({ end })}
         />
       </div>
 
+      {busy && <InlineError>Время занято. Выберите другой интервал.</InlineError>}
       <div className="inspector-actions">
-        <Btn primary disabled={!canCreate || isBusy} onClick={onReserve}>
-          {isUncertain ? "Повторить исходную команду" : "Записать"}
-        </Btn>
-        <Btn disabled={!canTransfer || isBusy} onClick={() => setTransferOpen(true)}>
-          Перенести сюда
-        </Btn>
-        {booked && (
+        {!booked ? (
+          <Btn primary disabled={isUncertain ? isBusy : !canCreate} onClick={onReserve}>
+            {isUncertain ? "Повторить исходную команду" : "Записать"}
+          </Btn>
+        ) : (
           <Btn
-            disabled={!canDirect || isBusy || isUncertain}
-            onClick={onReschedule}
+            primary
+            disabled={!canTransfer}
+            onClick={manual ? onReschedule : () => setTransferOpen(true)}
           >
-            Перенести запись
+            {manual ? "Перенести запись" : "Перенести сюда"}
           </Btn>
         )}
         {booked && (
@@ -213,8 +218,7 @@ export function BookingInspector({
         <div className="inspector-outcome" role="status">
           <strong>Запись отменена</strong>
           <p className="hint">
-            {fmt(target.startsAt)} ·{" "}
-            {target.cancelReason || draft.reason || "причина не указана"}
+            {fmt(target.startsAt)} · {target.cancelReason || draft.reason || "причина не указана"}
           </p>
           <Btn onClick={onChooseSlot}>Выбрать другой слот</Btn>
         </div>
@@ -223,12 +227,10 @@ export function BookingInspector({
       {isUncertain && (
         <>
           <p role="alert">
-            Исход не подтверждён. Повтор будет отправлен с исходными данными и
-            защитой от дубля. Пациент зафиксирован: {patient?.fullName ?? retryPatient}.
+            Исход не подтверждён. Повтор будет отправлен с исходными данными и защитой от дубля.
+            Пациент зафиксирован: {patient?.fullName ?? retryPatient}.
           </p>
-          <Btn onClick={onCancelRetry}>
-            Отменить повтор и выбрать другого пациента
-          </Btn>
+          <Btn onClick={onCancelRetry}>Отменить повтор и выбрать другого пациента</Btn>
         </>
       )}
 
@@ -245,12 +247,11 @@ export function BookingInspector({
         onConfirm={onCancel}
       >
         <p>
-          Время {fmt(target?.startsAt)} — {fmt(target?.endsAt)} освободится для
-          других пациентов.
+          Время {fmt(target?.startsAt)} — {fmt(target?.endsAt)} освободится для других пациентов.
         </p>
         <p>
-          Отмена и причина останутся в истории записи и техническом аудите.
-          Отменить отмену нельзя — при необходимости создайте новую запись.
+          Отмена и причина останутся в истории записи и техническом аудите. Отменить отмену нельзя —
+          при необходимости создайте новую запись.
         </p>
         <Field
           label="Причина отмены"
@@ -284,7 +285,9 @@ export function BookingInspector({
           <p>
             было {time(local(target?.startsAt))} → станет {time(draft.start)}
           </p>
-          <p className="hint">{fmt(target?.startsAt).slice(0, 10)}</p>
+          <p className="hint">
+            {fmt(target?.startsAt).slice(0, 10)} → {draft.start.slice(0, 10)} · МСК
+          </p>
         </Dialog.Body>
 
         <Dialog.Footer

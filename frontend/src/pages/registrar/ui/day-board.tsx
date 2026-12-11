@@ -1,8 +1,8 @@
-import { Fragment, useMemo } from "react";
-import { Select as GravitySelect } from "@gravity-ui/uikit";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { Button, Select as GravitySelect } from "@gravity-ui/uikit";
 
-import { Btn, Empty, Field, Notice } from "../../../shared/ui";
-import { today } from "../../../shared/lib";
+import { Btn, Empty, Notice } from "../../../shared/ui";
+import { local } from "../../../shared/lib";
 import { SlotGrid, slotsFor, type SlotPick } from "./slot-grid";
 import type { Appointment, Schedule, Staff } from "./types";
 
@@ -28,18 +28,9 @@ function records(value: number) {
   const tail = value % 100;
   if (last === 1 && tail !== 11) return `${value} запись`;
 
-  if (last >= 2 && last <= 4 && (tail < 12 || tail > 14))
-    return `${value} записи`;
+  if (last >= 2 && last <= 4 && (tail < 12 || tail > 14)) return `${value} записи`;
 
   return `${value} записей`;
-}
-
-function nowClock() {
-  return new Intl.DateTimeFormat("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Moscow",
-  }).format(new Date());
 }
 
 export function DayBoard({
@@ -51,6 +42,10 @@ export function DayBoard({
   schedulesLoading,
   schedulesError,
   pickedStart,
+  pickedSchedule,
+  patient,
+  onSelect,
+  locked,
   onPick,
   onReload,
 }: {
@@ -62,6 +57,10 @@ export function DayBoard({
   schedulesLoading: boolean;
   schedulesError?: string;
   pickedStart?: string;
+  pickedSchedule: string;
+  patient?: string;
+  onSelect: (appointment: Appointment) => void;
+  locked: boolean;
   onPick: (pick: SlotPick) => void;
   onReload: () => void;
 }) {
@@ -69,8 +68,20 @@ export function DayBoard({
     () => slotsFor(filter.date, schedules, appts.items),
     [filter.date, schedules, appts.items],
   );
-  const free = slots.filter((slot) => slot.status === "free");
-  const firstFree = free[0];
+  const [clock, setClock] = useState(() => local(new Date().toISOString()));
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(local(new Date().toISOString())), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const free = useMemo(() => {
+    const inactive = new Set(doctors.filter((d) => d.active === false).map((d) => d.name));
+    return slots.filter(
+      (slot) =>
+        (slot.status === "free" || slot.status === "cancelled") && !inactive.has(slot.doctor),
+    );
+  }, [slots, doctors]);
+  const nearest = free.find((slot) => slot.start >= clock);
+  const firstFree = nearest ?? free[0];
   const error = appts.error || schedulesError;
   const loading = appts.loading || schedulesLoading;
   const reliable = !error && !loading;
@@ -78,46 +89,70 @@ export function DayBoard({
     dayTitle(filter.date),
     reliable ? records(appts.items.length) : "",
     reliable ? `${free.length} свободно` : "",
-    reliable && filter.date === today() ? `сейчас ${nowClock()}` : "",
+    reliable && filter.date === clock.slice(0, 10) ? `сейчас ${clock.slice(11)}` : "",
   ].filter(Boolean);
 
   return (
     <section className="day-board" role="region" aria-label="Доска дня">
       <div className="board-filters">
-        <Field
-          label="День расписания (МСК)"
-          type="date"
-          value={filter.date}
-          onChange={(date) => onFilter({ date })}
-        />
-        <GravitySelect
-          size="l"
-          width="max"
-          hasClear
-          label="Врач расписания"
-          aria-label="Врач расписания"
-          placeholder="Все врачи"
-          value={filter.doctor ? [filter.doctor] : []}
-          onUpdate={(value) => onFilter({ doctor: value[0] ?? "" })}
-          options={doctors.map((s) => ({
-            value: s.name ?? "",
-            content: `${s.fullName} · ${s.specialty}${s.active ? "" : " (отключён)"}`,
-            disabled: s.active === false,
-          }))}
-        />
-        <div className="actions">
-          <Btn onClick={onReload}>Перечитать расписание</Btn>
+        <label>
+          День расписания (МСК)
+          <input
+            type="date"
+            aria-label="День расписания (МСК)"
+            value={filter.date}
+            onChange={(e) => onFilter({ date: e.target.value })}
+          />
+        </label>
+        <div>
+          Врач расписания
+          <GravitySelect
+            size="l"
+            width="max"
+            hasClear
+            filterable
+            aria-label="Врач расписания"
+            placeholder="Все врачи"
+            value={filter.doctor ? [filter.doctor] : []}
+            onUpdate={(value) => onFilter({ doctor: value[0] ?? "" })}
+            options={doctors.map((s) => ({
+              value: s.name ?? "",
+              content: `${s.fullName} · ${s.specialty}${s.active ? "" : " (отключён)"}`,
+              disabled: s.active === false,
+            }))}
+          />
         </div>
+        <Button size="l" onClick={onReload}>
+          Перечитать расписание
+        </Button>
       </div>
 
-      <p className="board-day" role="status" aria-live="polite">
-        {summary.map((part, index) => (
-          <Fragment key={part}>
-            {index > 0 && <span aria-hidden="true">·</span>}
-            <span className={index === 0 ? undefined : "now"}>{part}</span>
-          </Fragment>
-        ))}
-      </p>
+      <div className="reg-summary">
+        <p className="board-day" role="status" aria-live="polite">
+          {summary.map((part, index) => (
+            <Fragment key={part}>
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <span className={index === 0 ? undefined : "now"}>{part}</span>
+            </Fragment>
+          ))}
+        </p>
+        {reliable && firstFree && (
+          <Button
+            size="l"
+            view="outlined-action"
+            disabled={locked}
+            aria-label={
+              nearest && appts.items.length
+                ? `Ближайшее время: ${firstFree.time}`
+                : "Первый свободный слот"
+            }
+            onClick={() => onPick(firstFree)}
+          >
+            {nearest && appts.items.length ? "Ближайшее время" : "Первый свободный слот"} ·{" "}
+            {firstFree.time}
+          </Button>
+        )}
+      </div>
       {error && (
         <div className="board-error">
           <Notice error={error} />
@@ -136,21 +171,16 @@ export function DayBoard({
           action={{ label: "Перечитать", onClick: onReload }}
         />
       )}
-      {!error && slots.length > 0 && appts.items.length === 0 && (
-        <div className="board-empty">
-          <span>Записей нет</span>
-          {firstFree ? (
-            <Btn onClick={() => onPick(firstFree)}>Первый свободный слот</Btn>
-          ) : (
-            <Btn onClick={onReload}>Перечитать</Btn>
-          )}
-        </div>
-      )}
-      {!error && slots.length > 0 && (
+      {reliable && slots.length > 0 && !appts.items.length && <p>Записей нет</p>}
+      {reliable && slots.length > 0 && (
         <SlotGrid
           slots={slots}
           doctors={doctors}
           pickedStart={pickedStart}
+          pickedSchedule={pickedSchedule}
+          patient={patient}
+          onSelect={onSelect}
+          locked={locked}
           onPick={onPick}
         />
       )}

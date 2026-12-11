@@ -1,25 +1,12 @@
-import {
-  Btn,
-  Pages,
-  Panel,
-  Table,
-} from "../../../shared/ui";
+import { Button, Table } from "@gravity-ui/uikit";
+import { useState } from "react";
+import { Empty, Pages, TableSkeleton } from "../../../shared/ui";
 import { fmt, statusLabel } from "../../../shared/lib";
 import { isBooked } from "../../../entities/appointment";
-import {
-  appointmentPatientName,
-  type Appointment,
-  type Patient,
-  type Staff,
-} from "./types";
+import { appointmentPatientName, type Appointment, type Patient, type Staff } from "./types";
 
 type AppointmentsPage = {
   items: Appointment[];
-  page: number;
-  totalPages?: number;
-  hasNext: boolean;
-  next: () => void;
-  prev: () => void;
   error?: string;
   loading: boolean;
 };
@@ -38,49 +25,77 @@ export function DayRegister({
   onSelect: (r?: Appointment) => void;
   onReload: () => void;
 }) {
+  const [position, setPosition] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(appts.items.length / 25));
+  const page = Math.min(position, totalPages);
+  const items = appts.items.slice((page - 1) * 25, page * 25);
   return (
-    <Panel kicker="02 · Реестр" title="Дневной реестр">
-      {!patient && (
-        <p className="hint">
-          Выберите пациента в поиске выше, чтобы переносить и отменять его
-          записи.
-        </p>
+    <section className="reg-register panel" aria-labelledby="reg-title">
+      <h2 id="reg-title">Дневной реестр</h2>
+      {!patient && <p>Для переноса или отмены выберите пациента в поиске.</p>}
+      {appts.loading ? (
+        <TableSkeleton cols={5} />
+      ) : items.length ? (
+        <div className="reg-scroll">
+          <Table
+            data={items}
+            width="max"
+            verticalAlign="middle"
+            wordWrap
+            getRowDescriptor={(r) => ({ id: r.name ?? "" })}
+            columns={[
+              {
+                id: "time",
+                name: "Время (МСК)",
+                template: (r) => `${fmt(r.startsAt).slice(11)} — ${fmt(r.endsAt).slice(11)}`,
+              },
+              {
+                id: "patient",
+                name: "Пациент",
+                template: (r) => appointmentPatientName(r) ?? "Пациент не указан",
+              },
+              {
+                id: "doctor",
+                name: "Врач",
+                template: (r) => r.doctorFullName?.trim() || "Врач не указан",
+              },
+              {
+                id: "status",
+                name: "Статус",
+                template: (r) =>
+                  [statusLabel(r.status), r.cancelReason].filter(Boolean).join(" · "),
+              },
+              {
+                id: "action",
+                name: "Действие",
+                template: (r) => (
+                  <Button
+                    disabled={!isBooked(r.status) || isUncertain || r.patient !== patient?.name}
+                    aria-label={`Выбрать запись на ${fmt(r.startsAt)}`}
+                    onClick={() => onSelect(r)}
+                  >
+                    Выбрать запись
+                  </Button>
+                ),
+              },
+            ]}
+          />
+        </div>
+      ) : (
+        <Empty
+          title={appts.error || "На этот день записей нет"}
+          action={{ label: "Перечитать", onClick: onReload }}
+        />
       )}
-      <Table
-        cols={[
-          "Пациент",
-          "Врач",
-          "Начало (МСК)",
-          "Конец (МСК)",
-          "Статус",
-          "Действие",
-        ]}
-        rows={appts.items.map((r) => [
-          appointmentPatientName(r) ?? "Пациент не указан",
-          r.doctorFullName?.trim() || "Врач не указан",
-          fmt(r.startsAt),
-          fmt(r.endsAt),
-          <>
-            {statusLabel(r.status)}
-            <br />
-            {r.cancelReason}
-          </>,
-          <Btn
-            disabled={
-              !isBooked(r.status) || isUncertain || r.patient !== patient?.name
-            }
-            ariaLabel={`Выбрать запись на ${fmt(r.startsAt)}`}
-            onClick={() => onSelect(r)}
-          >
-            Выбрать запись
-          </Btn>,
-        ])}
-        loading={appts.loading}
-        error={appts.error}
-        empty="На этот день записей нет"
-        emptyAction={{ label: "Перечитать", onClick: onReload }}
+      <Pages
+        p={{
+          page,
+          totalPages,
+          hasNext: page < totalPages,
+          next: () => setPosition(page + 1),
+          prev: () => setPosition(page - 1),
+        }}
       />
-      <Pages p={appts} />
-    </Panel>
+    </section>
   );
 }

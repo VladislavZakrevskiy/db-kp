@@ -1,113 +1,229 @@
-.now-card {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-3);
-}
-
-.now-card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.now-card-time {
-  font-size: clamp(24px, 4vw, 32px);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  font-weight: 600;
-}
-
-.now-card-patient {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+.dr-workspace {
+  container: doctor / inline-size;
+  color: var(--ink);
+  font: 14px/1.45 var(--sans);
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.now-card-hint {
-  margin: 0;
-  max-width: 52ch;
-  font-size: 13px;
-  color: var(--ink-2);
+.dr-split {
+  display: grid;
+  grid-template-columns: clamp(304px, 30%, 388px) minmax(0, 1fr);
+  height: calc(100dvh - 160px);
+  min-height: 420px;
 }
 
-.day-tools {
+.dr-queue,
+.dr-detail {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 110px 72px;
+}
+
+.dr-queue {
+  padding: 2px 20px 20px 2px;
+  border-right: 1px solid var(--line);
+}
+
+.dr-detail {
+  padding: 2px 4px 24px clamp(20px, 2.4vw, 36px);
+  container: visit / inline-size;
+}
+
+.dr-workspace :is(.dr-queue, .dr-detail):focus-visible {
+  outline: 2px solid var(--g-color-line-focus);
+  outline-offset: -2px;
+}
+
+.dr-workspace .dr-detail .panel {
+  margin: 16px 0;
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+.dr-workspace .dr-detail .panel > small {
+  display: none;
+}
+.dr-workspace [hidden] {
+  display: none;
+}
+.dr-workspace h2 {
+  font: 600 23px/1.25 var(--display);
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+
+.dr-row,
+.dr-actions,
+.dr-date {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin: var(--space-2) 0 var(--space-4);
+  gap: 8px;
 }
-
-.day-cards,
-.queue-cards {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-4);
+.dr-row {
+  justify-content: space-between;
+}
+.dr-queue > div > .dr-row {
+  flex-wrap: nowrap;
+}
+.dr-queue > div > .dr-row > :first-child {
+  min-width: 0;
+  flex: 1;
+}
+.dr-date {
+  align-items: flex-end;
+  margin: 14px 0 12px;
+}
+.dr-date > label {
+  flex: 1;
+  margin: 0;
+}
+.dr-date input {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.dr-date > button {
+  margin-bottom: 2px;
+}
+.dr-list {
+  margin: 14px 0;
   padding: 0;
   list-style: none;
 }
-
-.doctor-card {
+.dr-list li {
   display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--surface);
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
 }
-
-.doctor-card-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  width: 100%;
+.dr-list li:last-child {
+  border-bottom: 1px solid var(--line);
 }
-
-.doctor-card-time {
-  font-size: 16px;
-  line-height: 1.3;
+.dr-list li[aria-current="true"] {
+  background: var(--brand-soft);
+  box-shadow: inset 3px 0 var(--brand);
+}
+.dr-list li > button {
+  justify-self: start;
+}
+.dr-list time {
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
-  overflow-wrap: anywhere;
 }
-
-.doctor-card-source {
-  font-size: 13px;
+.dr-list strong {
+  font-size: 15px;
+  font-weight: 550;
+  white-space: pre-wrap;
+}
+.dr-list li > span,
+.dr-header .dr-actions,
+.dr-protocol [role="status"],
+.dr-empty,
+.dr-finish span {
   color: var(--ink-2);
-  overflow-wrap: anywhere;
+  font-size: 13px;
 }
-
-.doctor-card-patient {
+.dr-header {
+  position: sticky;
+  top: -2px;
+  z-index: 2;
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  background: var(--surface);
+}
+.dr-tabs {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+.dr-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 16px 0;
+}
+.dr-fields label {
   margin: 0;
-  font-size: 14px;
-  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+.dr-fields [data-field="recommendations"],
+.dr-fields [data-field="correctionReason"] {
+  grid-column: 1 / -1;
+}
+.dr-workspace textarea {
+  font: 15px/1.5 var(--sans);
+}
+.dr-workspace summary {
+  cursor: pointer;
+  color: var(--brand);
+  padding: 10px 0;
+}
+.dr-finish {
+  position: sticky;
+  bottom: -1px;
+  z-index: 1;
+  margin-top: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.dr-conflict {
+  border-left: 3px solid var(--g-color-line-warning);
+  padding-left: 12px;
+}
+.dr-chart > .dr-row {
+  margin-bottom: 12px;
+}
+.dr-empty {
+  margin: 8px 0;
+  font-size: 15px;
 }
 
-.doctor-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  min-width: 0;
-  max-width: 100%;
+@container visit (width < 560px) {
+  .dr-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dr-header h2 {
+    font-size: 20px;
+  }
+  .dr-header,
+  .dr-finish {
+    position: static;
+  }
+  .dr-workspace .g-button {
+    max-width: 100%;
+  }
+  .dr-workspace .g-button__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
-.drawer-summary {
-  margin: 0 0 var(--space-3);
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-.drawer-hint {
-  margin-right: auto;
-  max-width: 34ch;
-  font-size: 12px;
-  color: var(--ink-2);
+@container doctor (width < 820px) {
+  .dr-split {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+  }
+  .dr-split[data-detail="false"] .dr-detail,
+  .dr-split[data-detail="true"][data-chart="false"] .dr-queue,
+  .dr-split[data-chart="true"] .dr-detail {
+    display: none;
+  }
+  .dr-queue,
+  .dr-detail {
+    border: none;
+    padding: 2px;
+    overflow: visible;
+  }
+  .dr-list li {
+    padding: 12px 8px;
+  }
+  .dr-actions button {
+    min-height: 32px;
+  }
 }

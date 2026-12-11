@@ -1,195 +1,133 @@
-import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
-import { Bars } from "@gravity-ui/icons";
-import { Button, Label, Popover } from "@gravity-ui/uikit";
+import { useState, type ReactNode } from "react";
+
+import {
+  ArrowRightArrowLeft,
+  Bars,
+  Calendar,
+  ChartColumn,
+  ChevronLeft,
+  ChevronRight,
+  ClockArrowRotateLeft,
+  Database,
+  Person,
+  Persons,
+  Stethoscope,
+} from "@gravity-ui/icons";
+import { Button, DropdownMenu, Icon, Text } from "@gravity-ui/uikit";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useUnit } from "effector-react";
-import { $session, signedOut } from "../auth";
 
-const ROLE_NAMES: Record<string, string> = {
-  registrar: "Регистратор",
-  doctor: "Врач",
-  admin: "Администратор",
+import { RitmBrand, RitmMark, ThemeSwitcher } from "../../shared/ui";
+import { $session, isRole, signedOut } from "../auth";
+
+const workplaces = {
+  admin: [
+    { href: "/admin/staff", title: "Сотрудники", icon: Persons },
+    { href: "/admin/transfers", title: "Передача", icon: ArrowRightArrowLeft },
+    { href: "/admin/audit", title: "Аудит", icon: ClockArrowRotateLeft },
+    { href: "/admin/snapshots", title: "Витрины", icon: Database },
+    { href: "/admin/analytics", title: "Аналитика", icon: ChartColumn },
+  ],
+  doctor: [{ href: "/doctor", title: "Кабинет врача", icon: Stethoscope }],
+  registrar: [{ href: "/registrar", title: "Регистратура", icon: Calendar }],
 };
-
-const ROLE_PATHS: Record<string, string> = {
-  registrar: "/registrar",
-  doctor: "/doctor",
-  admin: "/admin",
-};
-
-function NavLinks({
-  authed,
-  workspace,
-  onGo,
-  hideAbout = false,
-}: {
-  authed: boolean;
-  workspace?: string;
-  onGo: (path: string) => void;
-  hideAbout?: boolean;
-}) {
-  return (
-    <>
-      {authed && workspace && (
-        <Button view="flat" size="s" onClick={() => onGo(workspace)}>
-          Рабочее место
-        </Button>
-      )}
-      {authed && (
-        <Button view="flat" size="s" onClick={() => onGo("/cabinet")}>
-          Личный кабинет
-        </Button>
-      )}
-      {!hideAbout && (
-        <Button view="flat" size="s" onClick={() => onGo("/")}>
-          О системе
-        </Button>
-      )}
-    </>
-  );
-}
+const roles = { admin: "Администратор", doctor: "Врач", registrar: "Регистратор" };
+const profile = { href: "/cabinet", title: "Личный кабинет", icon: Person };
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const session = useUnit($session);
-  const nav = useNavigate();
+  const staff = useUnit($session)?.staff;
+  const navigate = useNavigate();
   const location = useLocation();
+  const [compact, setCompact] = useState(() => window.innerWidth < 1200);
   const [menuOpen, setMenuOpen] = useState(false);
-  const role = session?.staff?.role ?? "";
-  const workspace = ROLE_PATHS[role];
+  const role = staff?.role;
+  if (!staff || !isRole(role)) return null;
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMenuOpen(false);
-      document.getElementById("shell-menu-button")?.focus();
-    };
+  const active = location.pathname === "/admin"
+    ? new URLSearchParams(location.searchStr).get("tab") === "analytics" ? "/admin/analytics" : "/admin/staff"
+    : location.pathname;
+  const links = [...workplaces[role], profile];
+  const toggleLabel = compact ? "Развернуть меню" : "Свернуть меню";
 
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
-
-  const go = (path: string) => {
-    setMenuOpen(false);
-    void nav({ to: path });
-  };
-  const leave = () => {
-    setMenuOpen(false);
+  function leave() {
     signedOut();
-    void nav({ to: "/", replace: true });
-  };
+    void navigate({ to: "/", replace: true });
+  }
 
   return (
-    <div className="shell">
-      <a className="skip" href="#main">
-        К содержимому
-      </a>
-
-      <header className="shell-head">
-        <div className="wrap">
-          <a
-            className="shell-brand"
-            href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              go("/");
-            }}
-          >
-            <span className="mark" aria-hidden="true">
-              +
-            </span>
-            Амбулатория
-          </a>
-
-          <nav className="shell-nav" aria-label="Навигация">
-            <NavLinks
-              authed={Boolean(session)}
-              workspace={workspace}
-              hideAbout={location.pathname.startsWith("/admin")}
-              onGo={go}
-            />
-          </nav>
-
-          <div className="shell-user">
-            {session ? (
-              <>
-                <div className="who">
-                  <b>{session.staff?.fullName}</b>
-                  <span>
-                    {ROLE_NAMES[role] ?? role}
-                    {session.staff?.specialty ? (
-                      <span className="who-specialty">
-                        {" · "}
-                        {session.staff.specialty}
-                      </span>
-                    ) : null}
-                  </span>
-                </div>
-                <span className="shell-state">
-                  <Label
-                    theme={role === "admin" ? "warning" : role === "doctor" ? "success" : "info"}
-                    size="s"
-                  >
-                    {session.staff?.active ? "Активен" : "Отключён"}
-                  </Label>
-                </span>
-                <Button className="shell-logout" view="flat" size="s" onClick={leave}>
-                  Выйти
-                </Button>
-              </>
-            ) : (
-              <Button view="action" size="s" onClick={() => void nav({ to: "/login" })}>
-                Войти
-              </Button>
-            )}
-
-            <Popover
-              open={menuOpen}
-              onOpenChange={setMenuOpen}
-              placement="bottom-end"
-              content={
-                <nav id="shell-menu" className="shell-menu" aria-label="Навигация">
-                  <NavLinks
-              authed={Boolean(session)}
-              workspace={workspace}
-              hideAbout={location.pathname.startsWith("/admin")}
-              onGo={go}
-            />
-                  {session && (
-                    <Button view="flat" size="s" onClick={leave}>
-                      Выйти
-                    </Button>
-                  )}
-                </nav>
-              }
-            >
-              <Button
-                id="shell-menu-button"
-                className="shell-menu-button"
-                view="flat"
-                size="s"
-                aria-label="Меню"
-                aria-expanded={menuOpen}
-                aria-controls="shell-menu"
-              >
-                <Bars width={18} height={18} aria-hidden="true" />
-              </Button>
-            </Popover>
+    <>
+      <a className="skip" href="#main">К содержимому</a>
+      <div className="shell">
+        <nav className="shell-rail" aria-label="Разделы" data-compact={compact}>
+          <div className="shell-logo">
+            {compact ? <RitmMark width={26} height={26} /> : <RitmBrand />}
           </div>
+          {links.map(({ href, title, icon }) => (
+            <Button
+              key={href}
+              href={href}
+              title={title}
+              aria-label={title}
+              aria-current={active === href ? "page" : undefined}
+              selected={active === href}
+              view="flat"
+              size="xl"
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();
+                if (active !== href) void navigate({ to: href });
+              }}
+            >
+              <Icon data={icon} size={18} />
+              {!compact && title}
+            </Button>
+          ))}
+          <Button
+            title={toggleLabel}
+            aria-label={toggleLabel}
+            aria-expanded={!compact}
+            view="flat-secondary"
+            size="l"
+            onClick={() => setCompact(!compact)}
+          >
+            <Icon data={compact ? ChevronRight : ChevronLeft} />
+          </Button>
+        </nav>
+        <div className="shell-content">
+          <header className="shell-head">
+            <div className="shell-mobile">
+              <DropdownMenu
+                icon={<Icon data={Bars} size={20} />}
+                open={menuOpen}
+                onOpenToggle={setMenuOpen}
+                defaultSwitcherProps={{
+                  view: "flat",
+                  "aria-label": "Меню",
+                  "aria-haspopup": "menu",
+                  "aria-expanded": menuOpen,
+                }}
+                size="l"
+                items={links.map(({ href, title, icon }) => ({
+                  text: title,
+                  iconStart: <Icon data={icon} />,
+                  selected: active === href,
+                  action: () => { if (active !== href) void navigate({ to: href }); },
+                }))}
+              />
+              <RitmBrand />
+            </div>
+            <Text className="shell-role" color="secondary">
+              {roles[role]}{staff.specialty && ` · ${staff.specialty}`}
+            </Text>
+            <div className="shell-user">
+              <Text ellipsis className="shell-name">{staff.fullName}</Text>
+              <ThemeSwitcher />
+              <Button view="flat-secondary" onClick={leave}>Выйти</Button>
+            </div>
+          </header>
+          <main className="shell-main" id="main" tabIndex={-1}>{children}</main>
         </div>
-      </header>
-
-      <main id="main" tabIndex={-1} className="shell-main">
-        {children}
-      </main>
-
-      <footer className="shell-foot">
-        <div className="wrap">
-          <span>Учебный стенд МИС амбулаторного приёма · синтетические данные</span>
-          <span className="tech">PostgreSQL 17 · gRPC · Gravity UI</span>
-        </div>
-      </footer>
-    </div>
+      </div>
+    </>
   );
 }

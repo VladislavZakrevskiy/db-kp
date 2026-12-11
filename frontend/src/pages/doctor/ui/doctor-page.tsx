@@ -1,32 +1,32 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router";
 import type { Domain } from "effector";
 import { useUnit } from "effector-react";
-import { useEffect, useState } from "react";
+import { Button } from "@gravity-ui/uikit";
+import { useEffect, useRef, useState } from "react";
 
-import {
-  type Appointment,
-  appointmentApi,
-} from "../../../entities/appointment";
+import { type Appointment, appointmentApi, isInProgress } from "../../../entities/appointment";
 import { createEncounterApi } from "../../../entities/encounter";
 import { createReferralApi } from "../../../entities/referral";
 import { createResultApi } from "../../../entities/result";
 import {
-  EncounterWork,
+  Results,
   encounterCommands,
   resultsCommands,
   useLiveList,
+  useLiveRead,
 } from "../../../features";
 import { api } from "../../../shared/api";
 import { useFactoryInstance } from "../../../shared/effector/factories";
-import { bounds, today, useDraft } from "../../../shared/lib";
+import { bounds, collect, today, useAction } from "../../../shared/lib";
+import { Confirm, Notice } from "../../../shared/ui";
 import { createDoctorPageModel, type DoctorPageDeps } from "../model";
 import "../doctor.css";
 import { Day } from "./day";
 import { EncounterPanel } from "./encounter";
 // eslint-disable-next-line boundaries/dependencies -- pages-local helper, shared не расширяем (FE-14)
 import { fullResourceName, shortResourceId } from "../../lib/ids";
-import { NowCard } from "./now-card";
-import { Queue } from "./queue";
+import { Chart, Queue } from "./queue";
+import type { VisitDraft } from "./protocol";
 import { StartEncounterDialog } from "./start-encounter-dialog";
 
 const ENCOUNTER_API = createEncounterApi({
@@ -55,8 +55,7 @@ const DOCTOR_DEPS: DoctorPageDeps = {
   resultsCommands,
 };
 
-const createDoctorModel = (domain: Domain) =>
-  createDoctorPageModel(domain, DOCTOR_DEPS);
+const createDoctorModel = (domain: Domain) => createDoctorPageModel(domain, DOCTOR_DEPS);
 
 export type DoctorProps = {
   doctor: string;
@@ -66,14 +65,7 @@ export function Doctor({ doctor }: DoctorProps) {
   const search = useSearch({ from: "/doctor" });
   const nav = useNavigate();
   const model = useFactoryInstance(createDoctorModel);
-  const [
-    encounterName,
-    referralName,
-    selectEncounter,
-    selectReferral,
-    revision,
-    touch,
-  ] = useUnit([
+  const [encounterName, referralName, selectEncounter, selectReferral, revision, touch] = useUnit([
     model.$selectedEncounterName,
     model.$selectedReferralName,
     model.selectEncounter,
@@ -83,129 +75,237 @@ export function Doctor({ doctor }: DoctorProps) {
   ]);
   const [preferred, setPreferred] = useState("");
   const [starting, setStarting] = useState<Appointment | null>(null);
-  const [d, patch] = useDraft({ date: search.date ?? today() });
+  const date = search.date ?? today();
   const day = useLiveList({
     load: api.appointments,
-    query: { doctor, ...bounds(d.date) },
+    query: { doctor, ...bounds(date) },
     revision,
   });
+  const encounters = useLiveList({ load: api.encounters, query: { doctor }, revision });
+  const [section, setSection] = useState({ visit: "", tab: "protocol" });
+  const patient = fullResourceName("patients", search.patient);
+  const [drafts] = useState(() => new Map<string, VisitDraft>());
+  const resume = useAction();
+  const editor = useRef<HTMLElement>(null);
+  const queue = useRef<HTMLElement>(null);
+  const origin = useRef<HTMLElement | null>(null);
+  const initial = useRef(!search.encounter && !search.patient && !search.referral);
+  const current = useLiveRead(
+    encounterName,
+    (signal) => api.encounter(encounterName ?? "", signal),
+    revision,
+  );
+  const slot = day.items.find((a) => a.name === current.data?.appointment);
+  const hasDetail = Boolean(encounterName || referralName || patient);
+  const alongside = patient && !referralName && patient === current.data?.patient;
 
   useEffect(() => {
-    const encounter = fullResourceName("encounters", search.encounter);
-    if (encounter) selectEncounter(encounter);
+    selectEncounter(fullResourceName("encounters", search.encounter) ?? null);
     const referral = fullResourceName("referrals", search.referral);
-    selectReferral(referral === undefined ? null : { name: referral, version: null });
+    selectReferral(referral ? { name: referral, version: null } : null);
   }, [search.encounter, search.referral, selectEncounter, selectReferral]);
 
-  const handleDate = (date: string) => {
-    patch({ date });
-    void nav({
-      to: "/doctor",
-      search: { ...search, date: date || undefined },
-      replace: true,
-    });
-  };
+  useEffect(() => {
+    if (!initial.current || day.loading || encounters.loading) return;
+    initial.current = false;
+    if (hasDetail || !window.matchMedia("(min-width: 1050px)").matches) return;
+    const active = day.items.find((a) => isInProgress(a.status));
+    const visit =
+      active && encounters.items.find((e) => e.appointment === active.name && !e.closedAt);
+    if (visit?.name) {
+      void nav({
+        to: "/doctor",
+        search: { ...search, encounter: shortResourceId("encounters", visit.name) },
+        replace: true,
+      });
+    }
+  }, [day.items, day.loading, encounters.items, encounters.loading, hasDetail, nav, search]);
 
-  const handleOpenEncounter = (name: string) => {
-    selectEncounter(name);
-    void nav({
-      to: "/doctor",
-      search: { ...search, encounter: shortResourceId("encounters", name) },
-      replace: true,
-    });
-  };
+  useEffect(() => {
+    if (hasDetail) {
+      const pane = alongside ? queue.current : editor.current;
+      if (origin.current || patient || referralName) pane?.focus();
+      if (pane) pane.scrollTop = 0;
+    } else if (origin.current) {
+      if (origin.current.isConnected) origin.current.focus();
+      else queue.current?.focus();
+      origin.current = null;
+    }
+  }, [hasDetail, encounterName, referralName, patient, alongside]);
 
-  const handleCloseEncounter = () => {
-    selectEncounter(null);
-    void nav({
-      to: "/doctor",
-      search: { ...search, encounter: undefined },
-      replace: true,
-    });
-  };
+  const exit = useBlocker({
+    shouldBlockFn: ({ next }) =>
+      drafts.size > 0 && next.pathname !== "/doctor" && next.pathname !== "/login",
+    enableBeforeUnload: () => drafts.size > 0,
+    withResolver: true,
+  });
 
-  const handleOpenPatient = (patient: string) => {
-    void nav({
-      to: "/doctor",
-      search: { ...search, patient: shortResourceId("patients", patient) },
-      replace: true,
-    });
-  };
+  function navigate(detail: { encounter?: string; referral?: string; patient?: string }) {
+    initial.current = false;
+    if (
+      document.activeElement instanceof HTMLElement &&
+      queue.current?.contains(document.activeElement)
+    ) {
+      origin.current = document.activeElement;
+    }
+    void nav({ to: "/doctor", search: { date: search.date, ...detail }, replace: true });
+  }
 
-  const handleClosePatient = () => {
-    void nav({
-      to: "/doctor",
-      search: { ...search, patient: undefined },
-      replace: true,
-    });
-  };
+  function openEncounter(name: string) {
+    navigate({ encounter: shortResourceId("encounters", name) });
+  }
 
-  const handleOpenReferral = (name: string, result?: string) => {
+  function continueVisit(appointment: Appointment) {
+    const match = encounters.items.find((e) => e.appointment === appointment.name && !e.closedAt);
+    if (match?.name) return openEncounter(match.name);
+    resume.run(async () => {
+      const visits = await collect(
+        (pageToken, s) =>
+          api.encounters(
+            {
+              doctor,
+              patient: appointment.patient,
+              pageToken,
+              pageSize: 100,
+            },
+            s,
+          ),
+        new AbortController().signal,
+      );
+      const visit = visits.find((e) => e.appointment === appointment.name && !e.closedAt);
+      if (!visit?.name)
+        throw new Error(
+          "Открытый приём не найден. Обновите записи или проверьте переданную работу.",
+        );
+      openEncounter(visit.name);
+    });
+  }
+
+  function openReferral(name: string, result?: string, encounter?: string) {
     setPreferred(result ?? "");
-    selectReferral({ name, version: null });
-    void nav({
-      to: "/doctor",
-      search: { ...search, referral: shortResourceId("referrals", name) },
-      replace: true,
-    });
-  };
+    navigate({ referral: shortResourceId("referrals", name), encounter });
+  }
+
+  const chart = patient && (
+    <Chart
+      patient={patient}
+      revision={revision}
+      close={() => navigate({ encounter: search.encounter, referral: search.referral })}
+    />
+  );
 
   return (
-    <>
-      <NowCard
-        doctor={doctor}
-        items={day.items}
-        revision={revision}
-        onStart={setStarting}
-        onOpenEncounter={handleOpenEncounter}
-      />
-
-      <Day
-        date={d.date}
-        appoint={day}
-        onDate={handleDate}
-        onStart={setStarting}
-        onOpenPatient={handleOpenPatient}
-      />
-
+    <div className="dr-workspace">
+      <div className="dr-split" data-detail={hasDetail} data-chart={Boolean(alongside)}>
+        <aside className="dr-queue" aria-label="Очередь врача" tabIndex={-1} ref={queue}>
+          <div hidden={Boolean(alongside)}>
+            <Queue
+              doctor={doctor}
+              revision={revision}
+              appointments={day.items}
+              encounters={encounters}
+              selected={encounterName ?? undefined}
+              onSaved={touch}
+              onOpenEncounter={openEncounter}
+              onOpenReferral={openReferral}
+            >
+              <Notice loading={resume.busy} error={resume.error} />
+              <Day
+                date={date}
+                appoint={day}
+                selected={current.data?.appointment}
+                onDate={(value) => {
+                  initial.current = false;
+                  void nav({ to: "/doctor", search: { ...search, date: value }, replace: true });
+                }}
+                onStart={setStarting}
+                onResume={continueVisit}
+                onOpenPatient={(name) => navigate({ patient: shortResourceId("patients", name) })}
+              />
+            </Queue>
+          </div>
+          {alongside && chart}
+        </aside>
+        <section
+          className="dr-detail"
+          ref={editor}
+          tabIndex={-1}
+          aria-label="Рабочая область врача"
+        >
+          {!hasDetail && (
+            <p className="dr-empty">Выберите запись, приём или исследование в очереди.</p>
+          )}
+          {patient && !alongside && chart}
+          {referralName && !patient && (
+            <>
+              <Button view="flat" onClick={() => navigate({ encounter: search.encounter })}>
+                {search.encounter ? "К приёму" : "К очереди"}
+              </Button>
+              <Results
+                key={`${referralName}:${preferred}`}
+                name={referralName}
+                preferred={preferred}
+                doctor={doctor}
+                revision={revision}
+                onSaved={touch}
+              />
+            </>
+          )}
+          {encounterName && (
+            <div hidden={Boolean(referralName || (patient && !alongside))}>
+              <div className="dr-row">
+                <Button view="flat" onClick={() => navigate({})}>
+                  К очереди
+                </Button>
+                <Button view="flat-secondary" onClick={touch}>
+                  Перечитать приём
+                </Button>
+              </div>
+              <Notice loading={current.loading} error={current.error} />
+              {current.data && (
+                <EncounterPanel
+                  key={encounterName}
+                  doctor={doctor}
+                  name={encounterName}
+                  encounter={current.data}
+                  slot={slot}
+                  revision={revision}
+                  drafts={drafts}
+                  onSaved={touch}
+                  tab={section.visit === encounterName ? section.tab : "protocol"}
+                  onTab={(tab) => setSection({ visit: encounterName, tab })}
+                  onReferral={(name) => openReferral(name, undefined, search.encounter)}
+                  onPatient={(name) =>
+                    navigate({
+                      encounter: search.encounter,
+                      patient: shortResourceId("patients", name),
+                    })
+                  }
+                />
+              )}
+            </div>
+          )}
+        </section>
+      </div>
+      {exit.status === "blocked" && (
+        <Confirm
+          open
+          title="Уйти из кабинета?"
+          confirmLabel="Уйти без сохранения"
+          onClose={exit.reset}
+          onConfirm={exit.proceed}
+        >
+          Несохранённые черновики приёмов будут удалены.
+        </Confirm>
+      )}
       <StartEncounterDialog
         appointment={starting}
         onClose={() => setStarting(null)}
-        onStarted={() => touch()}
+        onStarted={(name) => {
+          touch();
+          openEncounter(name);
+        }}
       />
-
-      <EncounterPanel
-        doctor={doctor}
-        revision={revision}
-        onSaved={touch}
-        onOpenEncounter={handleOpenEncounter}
-        onReferral={handleOpenReferral}
-        onPatient={handleOpenPatient}
-      />
-      {encounterName && (
-        <EncounterWork
-          key={encounterName}
-          name={encounterName}
-          doctor={doctor}
-          revision={revision}
-          onSaved={touch}
-          onReferral={handleOpenReferral}
-          onPatient={handleOpenPatient}
-          onClose={handleCloseEncounter}
-        />
-      )}
-
-      <Queue
-        doctor={doctor}
-        referral={referralName ?? undefined}
-        preferred={preferred}
-        patient={fullResourceName("patients", search.patient)}
-        revision={revision}
-        onSaved={touch}
-        onOpenReferral={handleOpenReferral}
-        onOpenEncounter={handleOpenEncounter}
-        onClosePatient={handleClosePatient}
-      />
-    </>
+    </div>
   );
 }

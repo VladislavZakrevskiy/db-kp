@@ -1,235 +1,364 @@
 .registrar {
+  container: registrar / inline-size;
+  color: var(--ink);
+  font: 14px/1.45 var(--sans);
   min-width: 0;
 }
 
-.board-filters {
+.reg-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
-  gap: 0 var(--space-3);
+  grid-template-columns: minmax(0, 1fr) clamp(296px, 26%, 360px);
+  grid-template-areas: "search inspector" "day inspector" "register register" "editor editor" "intervals intervals";
+  gap: 20px 24px;
   align-items: start;
 }
 
-.board-filters > * {
+.reg-layout > * {
   min-width: 0;
 }
-
-.board-filters .g-select {
-  max-width: 100%;
+.reg-search {
+  grid-area: search;
 }
-
-.board-filters .actions {
-  margin: var(--space-4) 0 0;
+.reg-editor {
+  grid-area: editor;
 }
-
-.board-day {
-  position: sticky;
-  top: calc(var(--shell-head-height) + var(--space-2));
-  z-index: 6;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-m);
-  background: var(--surface);
-  font-size: 14px;
+.reg-register {
+  grid-area: register;
+}
+.registrar .intervals {
+  grid-area: intervals;
+}
+.registrar .day-board {
+  grid-area: day;
+}
+.registrar .panel {
+  background: none;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 0 0;
+  box-shadow: none;
+}
+.registrar h2 {
+  font: 600 20px/1.25 var(--display);
+  margin: 0 0 14px;
+}
+.registrar p {
+  margin: 4px 0;
+}
+.registrar summary {
+  cursor: pointer;
   font-weight: 600;
 }
-
-.board-day .now {
+.registrar .hint,
+.registrar .now,
+.reg-matches td {
+  color: var(--ink-2);
+}
+.reg-fields,
+.registrar .board-filters,
+.reg-card-fields,
+.registrar .intervals .grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1.6fr) 155px minmax(0, 1fr) auto;
+  align-items: end;
+}
+.registrar .board-filters {
+  grid-template-columns: 180px minmax(0, 1fr) auto;
+}
+.reg-card-fields,
+.registrar .intervals .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.reg-fields > label,
+.registrar .board-filters > :not(button),
+.reg-interval {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.registrar input:is([type="date"], [type="datetime-local"]) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  font: 400 14px var(--sans);
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--g-color-line-generic);
+  border-radius: var(--g-border-radius-l, 8px);
+}
+.registrar :is(input, .slot, .reg-name, [tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--g-color-line-focus);
+  outline-offset: -2px;
+}
+.reg-tools,
+.reg-summary,
+.registrar .board-day,
+.registrar .inspector-actions,
+.registrar .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.reg-tools,
+.reg-summary {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.reg-tools {
+  margin-bottom: 0;
+}
+.reg-matches,
+.reg-scroll,
+.registrar .slot-grid {
+  overflow: auto;
+}
+.reg-matches {
+  max-height: 120px;
+  margin-top: 8px;
+}
+.reg-matches table,
+.registrar .slot-grid table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.reg-matches :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 0 8px;
+  overflow-wrap: anywhere;
+}
+.reg-matches td:first-of-type {
+  white-space: nowrap;
+}
+.reg-matches tr:hover,
+.reg-matches tr:focus-within {
+  background: var(--brand-soft);
+}
+.reg-name {
+  font: 500 14px/20px var(--sans);
+  color: var(--g-color-text-link);
+  background: transparent;
+  border: none;
+  text-align: left;
+  width: 100%;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.registrar .slot-grid {
+  max-height: clamp(280px, 48dvh, 640px);
+  scroll-padding: 80px 0 0 66px;
+  border-block: 1px solid var(--line);
+}
+.registrar .slot-grid th {
+  position: sticky;
+  z-index: 1;
+  padding: 10px 8px;
+  background: var(--surface);
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.registrar .slot-grid thead th {
+  top: 0;
+  min-width: 144px;
+  vertical-align: top;
+}
+.registrar .slot-grid tr > th:first-child {
+  left: 0;
+  min-width: 52px;
+  width: 52px;
+}
+.registrar .slot-grid thead th:first-child {
+  z-index: 2;
+}
+.registrar .slot-grid small {
+  display: block;
   color: var(--ink-2);
   font-weight: 400;
 }
-
-.board-error {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
+.registrar .slot-grid td {
+  padding: 2px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--line);
 }
-
-.board-empty {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  color: var(--ink-2);
-}
-
-.slot-grid {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.slot-hour {
-  min-width: 0;
-}
-
-.slot-hour-title {
-  display: none;
-  margin: 0 0 var(--space-2);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.slot-doctor {
-  margin: 0 0 var(--space-2);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.slot-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr));
-  gap: var(--space-2);
-}
-
-.slot {
-  display: grid;
-  gap: 2px;
-  min-height: 56px;
-  padding: var(--space-2) var(--space-3);
+.registrar .slot {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 9px;
   text-align: left;
-  font: inherit;
+  font: 500 13px/18px var(--sans);
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-s);
+  background: var(--g-color-base-misc-light);
+  overflow-wrap: anywhere;
 }
-
-.slot-time {
+.registrar .slot_free,
+.registrar .slot_cancelled {
+  background: var(--brand-soft);
+  color: var(--g-color-text-link);
+}
+.registrar .slot_live {
+  background: var(--g-color-base-info-light);
+}
+.registrar .slot_break,
+.registrar .slot-gap {
+  background: var(--paper);
+  color: var(--ink-2);
+}
+.registrar .slot_cancelled .slot-name {
+  text-decoration: line-through;
+  color: var(--ink-2);
+}
+.registrar .slot:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+.registrar .slot:not([aria-disabled="true"]):hover {
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.registrar .slot_picked {
+  background: var(--g-color-base-brand);
+  color: var(--g-color-text-brand-contrast);
+}
+.registrar .slot_picked :is(small, .slot-name) {
+  color: inherit;
+}
+.registrar .inspector,
+.registrar .inspector-head,
+.registrar .inspector-body {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.reg-inspector {
+  grid-area: inspector;
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 20px;
+}
+.registrar .inspector-patient,
+.reg-source {
+  padding: 12px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.registrar .inspector-patient h3 {
+  margin: 0;
+  color: var(--ink-2);
+  font: 400 13px var(--sans);
+}
+.reg-time {
+  font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-
-.slot-name {
-  font-size: 12px;
-  color: var(--ink-2);
-  overflow-wrap: anywhere;
-}
-
-.slot_free {
-  border-color: var(--line-strong);
-}
-
-.slot_free:hover {
-  border-color: var(--brand);
-}
-
-.slot_busy {
-  background: var(--sand);
-}
-
-.slot_cancelled {
-  border-color: var(--danger);
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.slot_cancelled .slot-name {
-  color: var(--danger);
-  text-decoration: line-through;
-}
-
-.slot_live {
-  border-color: var(--brand);
-  background: var(--brand-soft);
-}
-
-.slot_live .slot-name {
-  color: var(--brand);
-  font-weight: 600;
-}
-
-.slot_break {
-  border-style: dashed;
-  background: transparent;
+.registrar .inspector-doctor {
   color: var(--ink-2);
 }
-
-.slot_picked {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-@media (max-width: 620px) {
-  .slot-hour-title {
-    display: block;
-  }
-
-  .slot-row {
-    grid-template-columns: 1fr;
-  }
-
-  .slot {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-3);
-    min-height: 44px;
-  }
-}
-
-@media (max-width: 768px) {
-  .registrar .workplace-inspector {
-    position: static;
-    max-height: none;
-  }
-}
-
-.inspector-title {
-  margin: var(--space-1) 0 0;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.inspector-doctor {
-  margin: 0 0 var(--space-3);
-  color: var(--ink-2);
-  font-size: 13px;
-}
-
-.inspector-patient h3 {
-  margin: 0 0 var(--space-1);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.inspector-patient p {
-  margin: 0 0 var(--space-1);
-}
-
-.inspector-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-}
-
-.inspector-outcome {
+.reg-times {
   display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--success);
-  border-radius: var(--r-s);
-  background: var(--success-soft);
+  gap: 10px;
+  margin: 12px 0;
 }
-
-.inspector-outcome p {
+.reg-times > label {
   margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+.registrar .inspector-actions {
+  margin: 16px 0;
+}
+.registrar .inspector-actions > button:first-child {
+  flex: 1;
 }
 
-.intervals-error {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
+@container registrar (max-width: 1010px) {
+  .reg-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .registrar .board-filters {
+    grid-template-columns: 174px minmax(0, 1fr);
+  }
+  .registrar .board-filters > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@container registrar (max-width: 830px) {
+  .reg-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "search" "day" "inspector" "register" "editor" "intervals";
+  }
+  .reg-inspector {
+    padding: 16px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .reg-times {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+}
+@container registrar (max-width: 450px) {
+  .reg-fields,
+  .registrar .board-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .reg-fields > :first-child,
+  .reg-fields > button {
+    grid-column: 1 / -1;
+  }
+  .registrar .board-filters > :is(label, div) {
+    font-size: 12px;
+  }
+  .registrar .reg-fields input[type="date"],
+  .registrar .board-filters input[type="date"] {
+    padding: 0 4px;
+  }
+  .reg-layout {
+    row-gap: 12px;
+  }
+  .reg-tools,
+  .reg-summary {
+    margin: 4px 0;
+  }
+  .reg-matches {
+    max-height: 84px;
+  }
+  .reg-matches tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+  .reg-matches th {
+    grid-column: 1 / -1;
+  }
+  .reg-matches :is(th, td) {
+    border: 0;
+    padding-left: 0;
+  }
+  .reg-matches td {
+    font-size: 12px;
+  }
+  .reg-name {
+    padding: 6px 0;
+  }
+  .registrar .slot-grid thead th {
+    min-width: 126px;
+  }
+  .registrar .board-day {
+    font-size: 13px;
+  }
 }

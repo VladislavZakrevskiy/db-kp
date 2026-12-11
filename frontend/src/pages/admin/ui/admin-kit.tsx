@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 
-import { CircleInfo } from "@gravity-ui/icons";
+import { CircleInfo, Xmark } from "@gravity-ui/icons";
 import {
   Alert,
-  Card,
+  Button,
+  Icon,
   Dialog,
   Pagination,
   PlaceholderContainer,
@@ -20,29 +21,97 @@ import styles from "../admin.module.css";
 // произвольную страницу недоступен: Pagination показывает только шаги.
 const PAGE_SIZE = 25;
 
-export function AdminCard({
-  kicker,
+const mobile = window.matchMedia?.("(max-width: 767px)");
+
+function subscribe(listener: () => void) {
+  mobile?.addEventListener("change", listener);
+  return () => mobile?.removeEventListener("change", listener);
+}
+
+export function useReadOnly() {
+  return useSyncExternalStore(subscribe, () => mobile?.matches ?? false);
+}
+
+export function Section({
   title,
+  count,
+  children,
+  actions,
+  editable,
+}: {
+  title: string;
+  count?: number;
+  children: ReactNode;
+  actions?: ReactNode;
+  editable?: boolean;
+}) {
+  const readOnly = useReadOnly();
+  return (
+    <section className={styles.section} aria-label={title}>
+      <header className={styles.heading}>
+        <h1>{title}</h1>
+        {count !== undefined && (
+          <span className={styles.count} role="status">
+            {count}
+          </span>
+        )}
+        {actions && <div className={styles.actions}>{actions}</div>}
+      </header>
+      {editable && readOnly && (
+        <Text color="secondary">
+          Изменения доступны на десктопе; на телефоне раздел только для чтения.
+        </Text>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function Editor({
+  title,
+  onClose,
+  busy,
   children,
 }: {
-  kicker?: string;
   title: string;
+  onClose: () => void;
+  busy: boolean;
   children: ReactNode;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [title]);
   return (
-    <Card view="outlined" className={styles.card}>
-      <div className={styles.cardHead}>
-        {kicker ? (
-          <Text variant="caption-2" color="secondary">
-            {kicker}
-          </Text>
-        ) : null}
-        <Text as="h2" variant="header-2">
+    <aside
+      className={styles.editor}
+      aria-label={title}
+      onKeyDown={(event) => {
+        if (
+          event.key === "Escape" &&
+          event.currentTarget.contains(event.target as Node) &&
+          !event.defaultPrevented &&
+          !busy
+        )
+          onClose();
+      }}
+    >
+      <div className={styles.heading}>
+        <h2 tabIndex={-1} ref={heading}>
           {title}
-        </Text>
+        </h2>
+        <Button
+          className={styles.close}
+          view="flat"
+          aria-label="Закрыть"
+          onClick={onClose}
+          disabled={busy}
+        >
+          <Icon data={Xmark} />
+        </Button>
       </div>
       {children}
-    </Card>
+    </aside>
   );
 }
 
@@ -60,9 +129,7 @@ export function AdminNotice({
     <div className={styles.notice}>
       {error ? <Alert theme="danger" view="outlined" message={error} /> : null}
       {loading ? <Alert theme="info" view="outlined" message="Загрузка…" /> : null}
-      {!loading && note ? (
-        <Alert theme="success" view="outlined" message={note} />
-      ) : null}
+      {!loading && note ? <Alert theme="success" view="outlined" message={note} /> : null}
     </div>
   );
 }
@@ -75,15 +142,21 @@ export function AdminTable<I extends TableDataItem>({
   error,
   emptyMessage,
   emptyAction,
+  compact,
 }: {
   data: I[];
-  columns: TableColumnConfig<I>[];
+  columns: (Omit<TableColumnConfig<I>, "name" | "template"> & {
+    name: string;
+    template: (item: I) => ReactNode;
+  })[];
+  compact?: (item: I) => ReactNode;
   getRowId: (item: I) => string;
   loading?: boolean;
   error?: string;
   emptyMessage: string;
   emptyAction?: { label: string; onClick: () => void };
 }) {
+  const readOnly = useReadOnly();
   return (
     <div className={styles.table}>
       {error ? <Alert theme="danger" view="outlined" message={error} /> : null}
@@ -113,8 +186,29 @@ export function AdminTable<I extends TableDataItem>({
               : undefined
           }
         />
+      ) : compact || readOnly ? (
+        <ul className={styles.list}>
+          {data.map((item) => (
+            <li key={getRowId(item)}>
+              {compact ? (
+                compact(item)
+              ) : (
+                <dl className={styles.facts}>
+                  {columns.map((column) => (
+                    <div key={column.id}>
+                      <dt>{column.name}</dt>
+                      <dd>{column.template(item)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          ))}
+        </ul>
       ) : (
         <Table
+          width="max"
+          verticalAlign="middle"
           data={data}
           columns={columns}
           getRowDescriptor={(item) => ({ id: getRowId(item) })}

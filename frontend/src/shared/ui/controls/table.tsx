@@ -50,6 +50,7 @@ export function Table({
   return (
     <div className={styles.scroll}>
       <GravityTable
+        width="max"
         data={data}
         columns={columns}
         getRowDescriptor={(row) => ({ id: row.id })}

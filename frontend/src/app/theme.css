@@ -1,10 +1,10 @@
 @import "../shared/ui/tokens/tokens.css";
 @import "../shared/ui/tokens/gravity.css";
+@import "@fontsource-variable/golos-text";
 @import "../shared/ui/tokens/fonts/fonts.css";
 @import "./base.css";
 @import "./shell.css";
-@import "./cabinet.css";
 @import "./responsive.css";
-@import "./misc.css";
+@import "./public.css";
 
 @import "../shared/ui/tokens/typography.css";

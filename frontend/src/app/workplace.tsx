@@ -37,12 +37,7 @@ export function Workplace({ role }: { role?: Role }) {
     <AppShell>
       <div className="workplace">
         {active !== "admin" && (
-          <div className="workplace-head">
-            <div>
-              <span className="eyebrow">Рабочее место</span>
-              <h1>{ROLES[active]}</h1>
-            </div>
-          </div>
+          <h1 className="workplace-title">{ROLES[active]}</h1>
         )}
         <Page>
           {active === "registrar" ? (
