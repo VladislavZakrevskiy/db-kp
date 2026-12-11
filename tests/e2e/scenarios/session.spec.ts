@@ -39,15 +39,15 @@ test.describe("сессия и URL рабочего места", () => {
   test("F5 сохраняет сессию регистратора", async ({ page }) => {
     const login = new LoginPage(page);
     await login.open();
+    await expect(page.getByRole("heading", { name: "Продолжить работу" })).toBeVisible();
+    await expect(page.getByRole("main")).toContainText("Ритм");
+    await expect(page.getByRole("button", { name: "Войти", exact: true })).toBeDisabled();
+    await expect(page.getByLabel("Пароль", { exact: true })).toHaveAttribute("type", "password");
     await login.signIn("registrar", "secret");
-    await expect(
-      page.getByRole("heading", { name: "Регистратура", exact: true }),
-    ).toBeVisible();
-
+    const register = page.getByRole("heading", { name: "Дневной реестр" });
+    await expect(register).toBeVisible();
     await page.reload();
-    await expect(
-      page.getByRole("heading", { name: "Регистратура", exact: true }),
-    ).toBeVisible();
+    await expect(register).toBeVisible();
     expect(new URL(page.url()).pathname).toBe("/registrar");
     const stored = await page.evaluate(
       (key) => sessionStorage.getItem(key),
@@ -66,23 +66,24 @@ test.describe("сессия и URL рабочего места", () => {
     await expect(page).toHaveURL(/\/registrar\?date=2026-12-21$/);
   });
 
-  test("?tab= — состояние вкладки администрирования и переживает F5", async ({
-    page,
-  }) => {
+  test("раздел администрирования сохраняется в URL после F5", async ({ page }) => {
     await seedSession(page, ADMIN);
-    await page.goto("/admin?tab=analytics");
-    const analytics = page.getByRole("tab", {
-      name: "Аналитика",
-      exact: true,
-    });
-    await expect(analytics).toHaveAttribute("aria-selected", "true");
-
-    await page.getByRole("tab", { name: "Управление", exact: true }).click();
-    await expect(page).toHaveURL(/\/admin\?tab=management$/);
+    await page.goto("/cabinet");
+    await page.getByRole("button", { name: "Открыть аналитику" }).click();
+    await expect(page).toHaveURL(/\/admin\/analytics$/);
     await page.reload();
-    await expect(
-      page.getByRole("tab", { name: "Управление", exact: true }),
-    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: "Месячная загрузка врачей" })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/analytics$/);
+    const analytics = page.getByRole("link", { name: "Аналитика", exact: true });
+    const staff = page.getByRole("link", { name: "Сотрудники", exact: true });
+    await expect(analytics).toHaveAttribute("aria-current", "page");
+    await staff.click();
+    await expect(page).toHaveURL(/\/admin\/staff$/);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Сотрудники", exact: true })).toBeVisible();
+    await expect(staff).toHaveAttribute("aria-current", "page");
+    await expect(analytics).not.toHaveAttribute("aria-current", "page");
+    await expect(page).toHaveURL(/\/admin\/staff$/);
   });
 
   test("перенос и отмена несут разные requestId", async ({ page, api }) => {

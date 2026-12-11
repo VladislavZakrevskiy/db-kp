@@ -67,7 +67,7 @@ try {
 
   const trigger = mobile.page.getByRole("button", { name: "Меню" });
   await trigger.click();
-  const menu = mobile.page.locator("#shell-menu");
+  const menu = mobile.page.getByRole("menu");
   await menu.waitFor({ state: "visible" });
   assert.equal(
     await trigger.getAttribute("aria-expanded"),
@@ -82,8 +82,7 @@ try {
     "false",
     "aria-expanded после Esc",
   );
-  const focused = await mobile.page.evaluate(() => document.activeElement?.id);
-  assert.equal(focused, "shell-menu-button", `фокус после Esc: ${focused}`);
+  assert.ok(await trigger.evaluate((el) => el === document.activeElement), "фокус после Esc");
   console.log("PASS: menu-escape");
 
   await shot(mobile.page, "shell-360");

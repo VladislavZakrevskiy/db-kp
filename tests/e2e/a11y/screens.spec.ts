@@ -29,13 +29,13 @@ const SCREENS: Screen[] = [
     id: "registrar",
     path: `/registrar?date=${DAY}`,
     role: "registrar",
-    heading: "Дневной реестр",
+    heading: "Регистратура",
   },
   {
     id: "doctor",
     path: `/doctor?date=${DAY}`,
     role: "doctor",
-    heading: "Мои записи",
+    heading: "Кабинет врача",
   },
   {
     id: "admin",
@@ -43,7 +43,7 @@ const SCREENS: Screen[] = [
     role: "admin",
     heading: "Сотрудники",
   },
-  { id: "cabinet", path: "/cabinet", role: "admin", heading: /Добр/ },
+  { id: "cabinet", path: "/cabinet", role: "admin", heading: "Личный кабинет" },
 ];
 
 const SESSIONS = {

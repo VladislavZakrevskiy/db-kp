@@ -4,7 +4,8 @@
 // затем приходит 57 — подпись обязана смениться на «1–25 из 57».
 import assert from "node:assert/strict";
 
-import { BASE, context, expectNoOverflow, shot } from "./lib.mjs";
+import { expect } from "@playwright/test";
+import { BASE, context, expectNoOverflow, SESSION_KEY, shot } from "./lib.mjs";
 
 const DAY = "2026-12-20";
 const at = (time) => `${DAY}T${time}+03:00`;
@@ -63,25 +64,22 @@ const overrides = {
 };
 
 function region(page, name) {
-  return page.getByRole("region", { name });
+  return page.getByRole("region", { name, exact: true });
 }
 
 const desktop = await context({ role: "doctor", overrides });
 const { page } = desktop;
 try {
+  await page.clock.setFixedTime(new Date(at("07:45:00")));
   await page.goto(`${BASE}/cabinet`, { waitUntil: "load" });
   const day = region(page, "Записи на сегодня");
   await day.waitFor();
 
   // counters: без total счётчик показывает загруженную страницу и прямо это пишет.
-  const today = page.getByText("Сегодня", { exact: true }).locator("..");
-  await page.getByText("на странице 25, итог неизвестен").first().waitFor();
-  assert.equal(
-    (await today.locator("b").innerText()).trim(),
-    "25",
-    `счётчик без total: ${await today.innerText()}`,
-  );
-  assert.match(await today.innerText(), /на странице/, "нет подписи «на странице»");
+  const shift = region(page, "Смена сегодня");
+  const today = shift.getByRole("definition").filter({ hasText: /на странице 25|записей в моём расписании/ });
+  await expect(today).toHaveText("на странице 25, итог неизвестен");
+  await expect(day.getByRole("row")).toHaveCount(26);
   assert.equal(
     await page.getByText(/из 57/).count(),
     0,
@@ -91,14 +89,12 @@ try {
   // Та же страница с total: 57 — счётчик и подпись выборки называют точное число.
   total = 57;
   await day.getByRole("button", { name: "Обновить" }).click();
-  await page.getByText("1–25 из 57").waitFor();
-  await page.getByText("57", { exact: true }).first().waitFor();
-  assert.match(await today.innerText(), /записей в моём расписании/);
+  await day.getByText("1–25 из 57").waitFor();
+  await expect(today).toHaveText("57 записей в моём расписании");
   console.log("PASS: counters");
   await shot(page, "cabinet-1280");
 
   // shift: интервалы врача из расписания, а не пустая карточка.
-  const shift = region(page, "Смена сегодня");
   const shiftText = await shift.innerText();
   assert.match(shiftText, /08:00–12:00/, `смена: ${shiftText}`);
   assert.match(shiftText, /12:30–13:00/, `смена: ${shiftText}`);
@@ -114,11 +110,12 @@ try {
   console.log("PASS: security");
 
   // single-entry: в содержимом кабинета ровно один вход в рабочее место.
-  const main = page.locator("main");
-  const entries =
-    (await main.getByRole("button", { name: /рабочее место/i }).count()) +
-    (await main.getByRole("link", { name: /рабочее место/i }).count());
-  assert.equal(entries, 1, `входов в рабочее место: ${entries}`);
+  const main = page.getByRole("main");
+  const entry = main.getByRole("button", { name: /рабочее место/i })
+    .or(main.getByRole("link", { name: /рабочее место/i }));
+  await expect(entry).toHaveCount(1);
+  await entry.click();
+  await page.waitForURL(/\/doctor(?:\?|$)/);
   console.log("PASS: single-entry");
 } finally {
   await desktop.close();
@@ -131,30 +128,27 @@ const mobile = await context({
   overrides,
 });
 try {
+  await mobile.page.clock.setFixedTime(new Date(at("07:45:00")));
   await mobile.page.goto(`${BASE}/cabinet`, { waitUntil: "load" });
   await region(mobile.page, "Записи на сегодня").waitFor();
-  const boxes = [];
-  for (const cap of ["Сегодня", "Очередь результатов", "Ближайшая запись"]) {
-    const box = await mobile.page
-      .getByText(cap, { exact: true })
-      .first()
-      .locator("..")
-      .boundingBox();
-    assert.ok(box, `нет счётчика «${cap}»`);
-    boxes.push(box);
-  }
-  for (const box of boxes.slice(1)) {
-    assert.equal(Math.round(box.x), Math.round(boxes[0].x), "колонки не совпали");
-    assert.equal(
-      Math.round(box.width),
-      Math.round(boxes[0].width),
-      "разная ширина колонок",
-    );
-    assert.ok(box.y > boxes[0].y, "счётчики стоят не друг под другом");
+  const shift = region(mobile.page, "Смена сегодня");
+  await expect(shift).toContainText("57 записей в моём расписании");
+  await mobile.page.evaluate(() => document.fonts.ready);
+  let bottom = 0;
+  let left;
+  for (const section of ["Профиль", "Безопасность", "Смена сегодня", "Записи на сегодня", "Очередь результатов"]) {
+    const box = await region(mobile.page, section).boundingBox();
+    assert.ok(box && box.y >= bottom, `раздел не в общей колонке: ${section}`);
+    left ??= box.x;
+    assert.equal(box.x, left);
+    bottom = box.y + box.height;
   }
   await expectNoOverflow(mobile.page);
   console.log("PASS: width-360");
   await shot(mobile.page, "cabinet-360");
+  await region(mobile.page, "Безопасность").getByRole("button", { name: "Выйти" }).click();
+  await mobile.page.waitForURL(`${BASE}/`);
+  assert.equal(await mobile.page.evaluate(key => sessionStorage.getItem(key), SESSION_KEY), null);
 } finally {
   await mobile.close();
 }

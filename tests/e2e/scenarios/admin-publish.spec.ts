@@ -18,7 +18,7 @@ test("администратор публикует витрины", async ({ pa
   const admin = new AdminPage(page);
 
   await test.step("диалог публикации открыт", async () => {
-    await admin.open("management");
+    await admin.open("snapshots");
     await expect(
       page.getByRole("heading", { name: "Обновление витрин", exact: true }),
     ).toBeVisible();

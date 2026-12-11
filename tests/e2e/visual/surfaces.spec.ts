@@ -50,7 +50,7 @@ test("visual: личный кабинет", async ({ page }) => {
   await test.step("кабинет администратора", async () => {
     await prepare(page);
     await seedSession(page, sessionFor("admin", "Тестовый Администратор"));
-    await open(page, "/cabinet", /Добр/);
+    await open(page, "/cabinet", "Личный кабинет");
     await stepShot(page, "cabinet", 1);
   });
   await expect(page).toHaveScreenshot("cabinet.png", {

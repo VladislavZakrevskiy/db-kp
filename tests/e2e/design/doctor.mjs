@@ -1,7 +1,8 @@
-// DS-T16: врач видит «Сейчас», пациентов в дне и диалог старта приёма.
+// DS-T16: очередь врача, подтверждение старта и редактор приёма.
 // Фикстура: 09:00 идёт приём, 10:00 запись, 11:00 отмена. Старт 10:00 —
 // единственный POST :start; отмена диалога не создаёт приём.
 import assert from "node:assert/strict";
+import { expect } from "@playwright/test";
 
 import {
   BASE,
@@ -46,8 +47,7 @@ const startedEncounter = {
   etag: "1",
 };
 
-// Порядок в ответе намеренно «неправильный»: открытый приём обязан всплыть
-// клиентским сортировщиком (до BE-E).
+// API возвращает записи не по времени.
 const list = (started) => [
   appt("a2", sokolova, "10:00:00", started ? "IN_PROGRESS" : "BOOKED", "1"),
   appt("a3", orlov, "11:00:00", "CANCELLED", "1"),
@@ -111,6 +111,7 @@ const overrides = {
   "/v1/appointments": (route) => json(route, { items: list(started) }),
   "/v1/encounters": (route) =>
     json(route, { items: started ? [startedEncounter, mine] : [mine] }),
+  "/v1/encounters/e1": (route) => json(route, mine),
   "/v1/encounters/e2": (route) => json(route, startedEncounter),
   "/v1/appointments/a2:start": (route) => {
     started = true;
@@ -135,6 +136,8 @@ const overrides = {
           body: JSON.stringify({ code: 10, message: "aborted: version mismatch" }),
         });
       }
+      assert.equal(body.etag, "2");
+      assert.equal(body.resource.diagnosis, "ОРВИ");
       recordVersion = Number(body?.etag ?? 0) + 1;
       return json(
         route,
@@ -142,7 +145,9 @@ const overrides = {
       );
     }
     return json(route, {
-      items: [protocolRecord(recordVersion, recordVersion > 1 ? "Грипп" : "")],
+      items: new URL(request.url()).searchParams.get("encounter") === mine.name
+        ? []
+        : [protocolRecord(recordVersion, ["", "", "Грипп", "ОРВИ"][recordVersion])],
     });
   },
 };
@@ -150,14 +155,20 @@ const overrides = {
 const countStarts = (requests) =>
   requests.filter((r) => r.method === "POST" && r.path.endsWith(":start")).length;
 
+async function showQueue(page) {
+  await page.getByRole("combobox", { name: "Рабочий список" }).click();
+  await page.getByRole("option", { name: /^На рассмотрении/ }).click();
+  return page.getByRole("region", { name: "Очередь рассмотрения" });
+}
+
 const desktop = await context({ role: "doctor", overrides });
 const { page, requests } = desktop;
 try {
   await page.goto(`${BASE}/doctor?date=${DAY}`, { waitUntil: "load" });
-  await page.getByRole("region", { name: "Сейчас" }).waitFor();
+  await page.getByRole("complementary", { name: "Очередь врача" }).waitFor();
 
   const day = page.getByRole("region", { name: "Мои записи" });
-  const row = (time) => day.getByRole("row").filter({ hasText: time });
+  const row = (time) => day.getByRole("listitem").filter({ hasText: time });
   await row("09:00").waitFor();
 
   // patient-column: имя из patientFullName, а не «Другой пациент».
@@ -171,7 +182,7 @@ try {
   await shot(page, "doctor-1280");
 
   // open-first: идущий приём выше будущей записи, хотя API отдал его ниже.
-  const rows = await day.getByRole("row").allTextContents();
+  const rows = await day.getByRole("listitem").allTextContents();
   const index = (time) => rows.findIndex((text) => text.includes(time));
   assert.ok(
     index("09:00") < index("10:00") && index("10:00") < index("11:00"),
@@ -197,7 +208,8 @@ try {
 
   const trigger = row("10:00").getByRole("button", { name: /Начать приём/ });
   const startDialog = page.getByRole("dialog", { name: "Начать приём?" });
-  const drawer = page.getByRole("dialog", { name: /^Приём/ });
+  const editor = page.getByRole("region", { name: "Рабочая область врача" });
+  const visit = editor.getByRole("region", { name: "Ведение приёма" });
 
   // start-dialog: предмет диалога и последствие названы до подтверждения.
   await trigger.click();
@@ -231,78 +243,69 @@ try {
   );
   console.log("PASS: cancel-no-post");
 
-  // confirm-post: ровно один POST :start, приём выбран и открыт drawer'ом.
   await trigger.click();
-  await startDialog.waitFor();
   await startDialog.getByRole("button", { name: "Начать приём" }).click();
-  await startDialog.waitFor({ state: "hidden" });
-  // Старт не открывает drawer сам: «Сейчас» показывает «Продолжить приём».
-  const nowButton = page.getByRole("button", { name: "Продолжить приём" });
-  await nowButton.waitFor();
-  assert.equal(countStarts(requests), 1, `POST :start = ${countStarts(requests)}`);
+  await expect(startDialog).toBeHidden();
+  await expect(page).toHaveURL(/encounter=e2/);
+  await expect(visit.getByRole("heading", { name: sokolova.fullName })).toBeVisible();
+  await expect(visit).toContainText("10:00–10:30 МСК");
+  await expect(visit).not.toContainText("patients/");
+  await expect(row("10:00")).toHaveAttribute("aria-current", "true");
+  assert.equal(countStarts(requests), 1);
+  for (const tab of ["Протокол", "Назначения", "Направления", "Результаты"]) {
+    await expect(visit.getByRole("tab", { name: tab })).toBeVisible();
+  }
   console.log("PASS: confirm-post");
 
-  // Приём открывается drawer'ом с вкладками; Esc закрывает и возвращает фокус.
-  await nowButton.click();
-  await drawer.waitFor();
-  assert.match(await drawer.innerText(), /Приём/);
-  await page
-    .getByRole("dialog", { name: /^Приём \d{2}:\d{2}–\d{2}:\d{2}$/ })
-    .waitFor();
-  assert.doesNotMatch(await drawer.innerText(), /patients\//);
-  for (const tab of ["Протокол", "Назначения", "Направления", "Результаты"]) {
-    await drawer.getByRole("tab", { name: tab }).waitFor();
-  }
-  await page.keyboard.press("Escape");
-  await drawer.waitFor({ state: "hidden" });
-  await page.waitForFunction(
-    () => document.activeElement?.textContent?.trim() === "Продолжить приём",
-  );
-  console.log("PASS: drawer-esc");
+  const resume = row("10:00").getByRole("button", { name: "Продолжить приём" });
+  const back = editor.getByRole("button", { name: "К очереди" });
+  await back.click();
+  await expect(visit).toBeHidden();
+  await resume.click();
+  await expect(editor).toBeFocused();
+  await back.click();
+  await expect(resume).toBeFocused();
+  await resume.click();
+  await expect(visit).toContainText(sokolova.fullName);
+  assert.equal(countStarts(requests), 1);
+  console.log("PASS: editor-focus");
 
-  await nowButton.click();
-  await drawer.waitFor();
-  const complete = drawer.getByRole("button", { name: "Завершить приём" });
-  assert.equal(await complete.isDisabled(), true, "завершение до диагноза доступно");
-  assert.match(await drawer.innerText(), /Сначала сохраните протокол с диагнозом/);
+  const complete = visit.getByRole("button", { name: "Завершить приём" });
+  await expect(complete).toBeDisabled();
+  await expect(visit).toContainText("Сначала сохраните протокол с диагнозом");
   console.log("PASS: diagnosis-gate");
 
-  const diagnosis = drawer.locator('textarea[aria-label="Диагноз"]');
+  const diagnosis = visit.getByLabel("Диагноз", { exact: true });
+  const save = visit.getByRole("button", { name: "Сохранить версию" });
   await diagnosis.fill("ОРВИ");
-  await drawer.getByRole("button", { name: "Сохранить версию" }).click();
-  await drawer.getByText("Ваша версия 1, текущая 2").waitFor();
-  assert.equal(await diagnosis.inputValue(), "ОРВИ", "конфликт стёр ввод");
-  await drawer.getByRole("button", { name: "Перечитать", exact: true }).waitFor();
-  await drawer.getByRole("button", { name: "Принять текущую" }).waitFor();
+  await save.click();
+  const conflict = visit.getByText("Ваша версия 1, текущая 2");
+  await expect(conflict).toBeVisible();
+  await expect(diagnosis).toHaveValue("ОРВИ");
+  await expect(visit.getByRole("button", { name: "Принять текущую" })).toBeVisible();
+  await expect(save).toBeDisabled();
+  const reread = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/v1/records" && response.request().method() === "GET");
+  await visit.getByRole("button", { name: "Перечитать", exact: true }).click();
+  await reread;
+  await expect(diagnosis).toHaveValue("ОРВИ");
+  await visit.getByRole("button", { name: "Сверил версии: оставить мой ввод" }).click();
+  await expect(conflict).toBeHidden();
+  await save.click();
+  await expect(visit).toContainText("Сохранена версия протокола 3.");
+  await expect(complete).toBeEnabled();
+  await shot(page, "doctor-editor-1280");
   console.log("PASS: version-conflict");
 
-  // После перечитывания база — текущая версия, ввод остаётся, сохранение проходит.
-  await drawer.getByRole("button", { name: "Перечитать", exact: true }).click();
-  await drawer.getByText("Ваша версия 1, текущая 2").waitFor({ state: "hidden" });
-  // Форма перечитывает приём: дожидаемся, пока протокол вернётся в DOM.
-  await diagnosis.waitFor({ state: "attached" });
-  assert.equal(await diagnosis.inputValue(), "ОРВИ", "перечитывание стёрло ввод");
-  await drawer.getByRole("button", { name: "Сохранить версию" }).click();
-  await page.waitForFunction(
-    () =>
-      [...document.querySelectorAll("button")].some(
-        (b) => b.textContent?.trim() === "Завершить приём" && !b.disabled,
-      ),
-  );
-  await shot(page, "doctor-drawer-1280");
-
-  await page.keyboard.press("Escape");
-  await drawer.waitFor({ state: "hidden" });
-
-  // Очередь: пациент и исследование в строке, без BE-B — fallback и приём.
-  const queue = page.getByRole("region", { name: "Очередь рассмотрения" });
-  const oac = queue.getByRole("row").filter({ hasText: "ОАК" });
-  await oac.waitFor();
-  assert.match(await oac.innerText(), /Пациент не указан/);
-  assert.match(await oac.innerText(), /К приёму/);
-  const fallback = queue.getByRole("row").filter({ hasText: "Биохимия" });
-  assert.match(await fallback.innerText(), /Пациент не указан/);
-  assert.match(await fallback.innerText(), /К приёму/);
+  await back.click();
+  const queue = await showQueue(page);
+  for (const [study, version] of [["ОАК", 2], ["Биохимия", 1]]) {
+    const item = queue.getByRole("listitem").filter({ hasText: study });
+    await expect(item).toContainText(`версия ${version}`);
+    await expect(item).not.toContainText("patients/");
+    await expect(item.getByRole("button", { name: "К приёму" })).toBeEnabled();
+    await expect(item.getByRole("button", { name: "К результатам" })).toBeEnabled();
+  }
   console.log("PASS: queue-row");
 
   assert.deepEqual(desktop.consoleErrors, [], `console: ${desktop.consoleErrors}`);
@@ -312,39 +315,43 @@ try {
 }
 
 // Один live-region на регион: пока очередь грузится, статус ровно один.
+let releaseQueue;
+const pending = new Promise((resolve) => { releaseQueue = resolve; });
 const live = await context({
   role: "doctor",
   overrides: {
     "/v1/resultQueue": async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      return json(route, { items: [queueResult] });
+      await pending;
+      return json(route, { items: [{ ...queueResult, source: "" }] });
     },
   },
 });
 try {
   await live.page.goto(`${BASE}/doctor?date=${DAY}`, { waitUntil: "load" });
-  const queueRegion = live.page.getByRole("region", {
-    name: "Очередь рассмотрения",
-  });
-  await queueRegion.waitFor();
-  const statuses = await queueRegion.locator('[role="status"]').count();
-  assert.equal(statuses, 1, `live-region в очереди: ${statuses}`);
+  const queueRegion = await showQueue(live.page);
+  await expect(queueRegion.getByRole("status")).toHaveCount(1);
+  releaseQueue();
   await queueRegion.getByText("Исследование не указано").waitFor();
   console.log("PASS: live-region");
 } finally {
+  releaseQueue();
   await live.close();
 }
 
 const mobile = await context({ role: "doctor", viewport: { width: 360, height: 800 } });
 try {
   await mobile.page.goto(`${BASE}/doctor?date=${DAY}`, { waitUntil: "load" });
-  await mobile.page.getByRole("region", { name: "Сейчас" }).waitFor();
+  await mobile.page.getByRole("button", { name: /^Начать приём по записи/ }).waitFor();
   await expectNoOverflow(mobile.page);
 
   const width = mobile.page.viewportSize().width;
   const regions = ["Мои записи", "Очередь рассмотрения"];
   for (const name of regions) {
-    const region = mobile.page.getByRole("region", { name });
+    const region = name === "Мои записи"
+      ? mobile.page.getByRole("region", { name })
+      : await showQueue(mobile.page);
+    await region.getByRole("listitem").first().waitFor();
+    await expectNoOverflow(mobile.page);
 
     // Действия не выходят за viewport: внутренний скролл таблицы их обрезал.
     const buttons = region.getByRole("button");
@@ -364,26 +371,9 @@ try {
     }
     assert.ok(visible > 0, `${name}: нет видимых действий на 360`);
 
-    // Таблица дня/очереди на 360 заменена карточками: .g-table без скролла.
-    const tables = await region.evaluate((el) =>
-      [...el.querySelectorAll(".g-table")].map((t) => ({
-        scroll: t.scrollWidth,
-        client: t.clientWidth,
-      })),
-    );
-    for (const t of tables) {
-      assert.ok(
-        t.scroll <= t.client + 1,
-        `${name}: .g-table скроллится ${t.scroll} > ${t.client}`,
-      );
-    }
-    assert.equal(
-      tables.length,
-      0,
-      `${name}: на 360 остаётся таблица вместо карточек`,
-    );
-    await region.locator(".day-cards, .queue-cards").first().waitFor();
-    console.log(`360 ${name}: actions=${visible}, maxRight=${Math.round(maxRight)}, tables=${tables.length}`);
+    await expect(region.getByRole("table")).toHaveCount(0);
+    assert.ok(await region.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+    console.log(`360 ${name}: actions=${visible}, maxRight=${Math.round(maxRight)}`);
   }
 
   await shot(mobile.page, "doctor-360");

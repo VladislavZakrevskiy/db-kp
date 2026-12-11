@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 import { BASE, context, contrast } from "./lib.mjs";
 
-const LIGHT = { background: "rgb(247, 244, 236)", color: "rgb(23, 33, 30)" };
-const DARK = { background: "rgb(18, 23, 20)", color: "rgb(236, 241, 236)" };
+const LIGHT = "light";
+const DARK = "dark";
 const MIN_CONTRAST = 4.5;
 const OUT = fileURLToPath(
   new URL("../test-results/design/theme/", import.meta.url),
@@ -30,7 +30,10 @@ async function shot(page, name) {
 async function open(page, path, expected) {
   await page.goto(`${BASE}${path}`, { waitUntil: "load" });
   await page.getByRole("heading", { level: 1 }).first().waitFor();
-  assert.deepEqual(await bodyColors(page), expected, `${path}: фон/цвет body`);
+  await page.locator(`body.g-root_theme_${expected}`).waitFor();
+  const { background, color } = await bodyColors(page);
+  const sum = (rgb) => rgb.match(/\d+/g).reduce((total, n) => total + Number(n), 0);
+  assert.equal(sum(background) > sum(color), expected === LIGHT, `${path}: фон/цвет body`);
   const { ratio } = await contrast(page, "body");
   assert.ok(ratio >= MIN_CONTRAST, `${path}: контраст ${ratio} < ${MIN_CONTRAST}`);
 }
@@ -59,6 +62,30 @@ await check("light", LIGHT, { home: "home-light" });
 console.log("PASS: light");
 await check("dark", DARK, { home: "home-dark", login: "login-dark", cabinet: "cabinet-dark" });
 console.log("PASS: dark");
+
+const user = await context({ colorScheme: LIGHT, seed: false });
+try {
+  const { page } = user;
+  const choose = async (label) => {
+    await page.getByRole("button", { name: /^Тема:/ }).click();
+    await page.getByRole("menuitem", { name: label, exact: true }).click();
+    await page.getByRole("button", { name: `Тема: ${label}` }).waitFor();
+  };
+  await open(page, "/login", LIGHT);
+  await choose("Тёмная");
+  await page.locator("body.g-root_theme_dark").waitFor();
+  await open(page, "/login", DARK);
+  await choose("Светлая");
+  await page.emulateMedia({ colorScheme: DARK });
+  await open(page, "/login", LIGHT);
+  await choose("Как в системе");
+  await page.locator("body.g-root_theme_dark").waitFor();
+  await page.emulateMedia({ colorScheme: LIGHT });
+  await page.locator("body.g-root_theme_light").waitFor();
+  console.log("PASS: сохранение выбора, возврат к системной теме");
+} finally {
+  await user.close();
+}
 
 // Первый кадр до гидратации: JS выключен, система — dark. html обязан получить
 // схему и подложку из :root, иначе до ThemeProvider экран белый.

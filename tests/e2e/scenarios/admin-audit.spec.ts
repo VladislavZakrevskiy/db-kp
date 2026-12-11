@@ -18,7 +18,7 @@ test("администратор видит события техническо�
   const admin = new AdminPage(page);
 
   await test.step("аудит открыт", async () => {
-    await admin.open("management");
+    await admin.open("audit");
     await expect(
       page.getByRole("heading", { name: "Технический аудит", exact: true }),
     ).toBeVisible();
@@ -27,8 +27,9 @@ test("администратор видит события техническо�
 
   await test.step("события показаны", async () => {
     await admin.showAudit();
-    await expect(page.getByText("TransferEncounter", { exact: true })).toBeVisible();
-    await expect(page.getByText("SUCCESS", { exact: true })).toBeVisible();
+    const event = page.getByRole("row").filter({ hasText: "TransferEncounter" });
+    await expect(event).toContainText("SUCCESS");
+    await expect(event).toContainText("Проверка передачи");
     await shot(page, "admin-audit", 2);
   });
 });

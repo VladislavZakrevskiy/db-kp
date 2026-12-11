@@ -2,7 +2,7 @@ import { expect, seedSession, sessionFor, test } from "../fixtures";
 
 test("диалог публикации: Esc закрывает и возвращает фокус", async ({ page }) => {
   await seedSession(page, sessionFor("admin", "Тестовый Администратор"));
-  await page.goto("/admin?tab=management");
+  await page.goto("/admin/snapshots");
   const trigger = page.getByRole("button", {
     name: "Обновить витрины",
     exact: true,

@@ -16,7 +16,16 @@ export class RegistrarPage {
     await this.dayField.fill(day);
   }
 
-  async findPatient(): Promise<void> {
+  get inspector() {
+    return this.page.getByRole("region", { name: "Инспектор записи" });
+  }
+
+  async pickFreeSlot(time: string): Promise<void> {
+    await this.page.getByRole("button", { name: `${time} свободно`, exact: true }).click();
+  }
+
+  async findPatient(fullName = ""): Promise<void> {
+    await this.page.getByLabel("Поиск по ФИО", { exact: true }).fill(fullName);
     await this.page
       .getByRole("button", { name: "Найти пациента", exact: true })
       .click();
@@ -30,6 +39,7 @@ export class RegistrarPage {
 
   async pickAppointment(): Promise<void> {
     await this.page
+      .getByRole("region", { name: "Дневной реестр" })
       .getByRole("button", { name: /^Выбрать запись на/ })
       .click();
   }

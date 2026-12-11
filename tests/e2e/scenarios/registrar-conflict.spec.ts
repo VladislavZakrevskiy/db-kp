@@ -28,15 +28,10 @@ test("конфликт слота не стирает введённую фор�
 
   await test.step("пациент и слот выбраны", async () => {
     await registrar.open(DAY);
-    await registrar.findPatient();
+    await registrar.findPatient(api.data.patient.fullName);
     await registrar.pickPatient(api.data.patient.fullName);
-    await page.getByLabel("Рабочий интервал для записи", { exact: true }).click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: /Врач Проверочный/ })
-      .last()
-      .click();
-    await registrar.fillSlot(`${DAY}T12:00`, `${DAY}T12:30`);
+    await registrar.pickFreeSlot("12:00");
+    await expect(registrar.inspector).toContainText(api.data.patient.fullName);
     await shot(page, "registrar-conflict", 1);
   });
 
@@ -55,6 +50,8 @@ test("конфликт слота не стирает введённую фор�
     await expect(
       page.getByLabel("Конец записи (МСК)", { exact: true }),
     ).toHaveValue(`${DAY}T12:30`);
+    await expect(registrar.inspector).toContainText(api.data.patient.fullName);
+    await expect(registrar.inspector).toContainText(api.data.doctor.fullName);
     await shot(page, "registrar-conflict", 2);
   });
 });

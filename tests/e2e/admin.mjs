@@ -12,14 +12,14 @@ import {
   field,
   button,
   row,
-  section,
   local,
-  password,
 } from "./harness.mjs";
 import { diagnosis, resultText } from "./clinical.mjs";
 export async function administer(reg, admin, doc, other, shift, main, patient) {
   const p = admin.page,
-    transfers = section(p, "Передача работы"),
+    section = (name) => p.getByRole("region", { name, exact: true }),
+    navigate = (name) => p.getByRole("link", { name, exact: true }).click(),
+    transfers = section("Передача работы"),
     old = doc.staff.name,
     next = other.staff.name;
   const month = local(Date.now()).slice(0, 7);
@@ -121,12 +121,14 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
       "responsibleDoctor",
       "specialty",
     ]);
+  await p.goto("/admin/staff");
   await button(p, "Перечитать сотрудников").click();
-  await button(
-    row(section(p, "Сотрудники"), doc.staff.login),
-    /^Выбрать сотрудника/,
-  ).click();
-  await button(section(p, "Сотрудники"), /^Отключить сотрудника:/).click();
+  await field(p, "Поиск сотрудников").fill(doc.staff.login);
+  const employee = section("Сотрудники").getByRole("row").filter({
+    has: p.getByRole("cell", { name: doc.staff.login, exact: true }),
+  });
+  await button(employee, `Выбрать сотрудника: ${doc.staff.fullName}`).click();
+  await button(section("Сотрудники"), `Отключить сотрудника: ${doc.staff.fullName}`).click();
   const disableDialog = p.getByRole("dialog");
   await disableDialog.waitFor();
   await submit(p, "Отключить сотрудника", old + ":disable", 0, disableDialog);
@@ -138,6 +140,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     id(open.e.name),
   );
   assert.equal(openBefore.closed_at, null);
+  await navigate("Передача");
   await choose(
     p,
     "Текущий ответственный врач",
@@ -146,19 +149,22 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
   const reason = "Замещение на приёме";
   async function transfer(name, why) {
     await button(row(transfers, name), /^Выбрать для передачи/).click();
+    const editor = p.getByRole("complementary", { name: "Передача ответственности" });
+    await expect(editor).toContainText(name);
     await choose(
       p,
       "Новый ответственный",
       `${other.staff.fullName} · ${other.staff.specialty}`,
     );
-    await field(transfers, "Организационная причина передачи").fill(why);
+    await field(editor, "Организационная причина передачи").fill(why);
     const result = await submit(
       p,
       "Передать ответственность",
       name + ":transfer",
       0,
-      transfers,
+      editor,
     );
+    await expect(editor).toBeHidden();
     assert.equal(result.responsibleDoctor, next);
     const evt = await one(
       `SELECT actor_id,old_doctor_id,new_doctor_id,reason FROM audit_entry WHERE entity_id=$1 AND action=$2 AND outcome='SUCCESS'`,
@@ -205,7 +211,8 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
   assert.deepEqual(raw, { count: 2, minutes: 60 });
   const stale = await workload();
   assert.deepEqual(stale, initial);
-  await button(section(p, "Обновление витрин"), "Обновить витрины").click();
+  await navigate("Витрины");
+  await button(section("Обновление витрин"), "Обновить витрины").click();
   const publishDialog = p.getByRole("dialog");
   await publishDialog.waitFor();
   const refreshed = await submit(
@@ -216,7 +223,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     publishDialog,
   );
   assert.ok(Number.isFinite(Date.parse(refreshed.refreshedAt)));
-  await expect(section(p, "Обновление витрин")).toContainText(
+  await expect(section("Обновление витрин")).toContainText(
     "Последнее успешное обновление (МСК)",
   );
   const after = await workload();
@@ -224,7 +231,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     count: initial.count + 2,
     minutes: initial.minutes + 60,
   });
-  await p.getByRole("tab", { name: "Аналитика", exact: true }).click();
+  await navigate("Аналитика");
   await expect(
     p.getByText("BI-студия не подключена", { exact: true }),
   ).toBeVisible();
@@ -233,8 +240,8 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
   );
   await field(p, "Месяц нагрузки").fill(month);
   await button(p, "Перечитать сводку").click();
-  const summary = section(p, "Месячная загрузка врачей"),
-    summaryRow = row(summary, old).filter({
+  const summary = section("Месячная загрузка врачей"),
+    summaryRow = row(summary, doc.staff.fullName).filter({
       has: p.getByText(month, { exact: true }),
     });
   await expect(summaryRow.getByRole("cell").nth(3)).toHaveText(
@@ -256,7 +263,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
       independentBaseTables: raw,
     },
   );
-  await p.getByRole("tab", { name: "Управление", exact: true }).click();
+  await navigate("Передача");
   await choose(
     p,
     "Текущий ответственный врач",
@@ -296,10 +303,11 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     ).author_id,
     id(old),
   );
-  await field(p, "UUID объекта аудита").fill(id(open.e.name));
+  await p.getByRole("link", { name: "Открыть аудит" }).click();
+  await field(p, "Идентификатор объекта").fill(id(open.e.name));
   await button(p, "Показать события").click();
-  const audit = section(p, "Технический аудит");
-  await expect(row(audit, "TransferEncounter")).toContainText(reason);
+  const audit = section("Технический аудит");
+  await expect(row(audit, "TransferEncounter").filter({ hasText: id(open.e.name) })).toContainText(reason);
   await shot(audit, "07-transfer-audit");
   await expect(p.locator("main")).not.toContainText(diagnosis);
   await expect(p.locator("main")).not.toContainText(resultText);

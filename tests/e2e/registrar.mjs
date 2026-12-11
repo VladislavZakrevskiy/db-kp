@@ -17,7 +17,6 @@ import {
   field,
   button,
   row,
-  section,
   tabTo,
   booking,
   snapshot,
@@ -42,6 +41,13 @@ async function enterTime(page, input, timestamp) {
 export async function registrar(reg, admin, doctor, base, shifts) {
   const p = reg.page,
     [shift, second] = shifts;
+  const inspector = p.getByRole("region", { name: "Инспектор записи" });
+  const register = p.getByRole("region", { name: "Дневной реестр" });
+  const entry = (appointment) =>
+    register.getByRole("row").filter({
+      has: button(p, `Выбрать запись на ${local(appointment.startsAt).replace("T", " ")}`),
+    });
+  await button(p, "Новый пациент").click();
   const fullName = "Пациент Приёмочный",
     birth = "1988-01-19";
   await field(p, "ФИО пациента").fill(fullName);
@@ -89,7 +95,8 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   await expect(patientRow).toContainText(fullName);
   await tabTo(p, button(patientRow, /^Выбрать пациента/));
   await p.keyboard.press("Enter");
-  await expect(section(p, "Карточка пациента")).toContainText(fullName);
+  await expect(inspector).toContainText(fullName);
+  await expect(inspector).toContainText("E2E-A");
   proof(
     "ФТ-1: отказ несовершеннолетнему, предупреждение без слияния, поиск с клавиатуры",
     { patient: patient.name, distinct: otherPatient.name },
@@ -242,12 +249,12 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   await end.fill(local(base + 70 * min));
   const move = first.name + ":reschedule";
   await submit(p, "Перенести запись", move, 9);
-  const alert = section(p, "Перенос или отмена").getByRole("alert");
-  await expect(alert).toContainText("занят");
-  await button(p, "Обновить реестр без сброса формы").click();
+  await expect(inspector.getByRole("alert")).toContainText("занят");
+  await button(p, "Перечитать расписание").click();
+  await expect(entry(first)).toBeVisible();
   await expect(start).toHaveValue(local(base + 40 * min));
   await expect(end).toHaveValue(local(base + 70 * min));
-  await shot(section(p, "Перенос или отмена"), "01-conflict");
+  await shot(inspector, "01-conflict");
   await api(
     reg,
     move,
@@ -267,28 +274,22 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   assert.equal(moved.name, first.name);
   assert.equal(Number(moved.etag), Number(first.etag) + 1);
   await checkBooking(reg, moved);
-  const moving = section(p, "Перенос или отмена");
-  await expect(moving).toContainText("Запланирована");
-  const roster = row(
-    section(p, "Дневной реестр"),
-    local(moved.startsAt).replace("T", " "),
-  );
+  await expect(inspector).toContainText("Запись перенесена");
+  await expect(start).toHaveValue(local(base));
+  const roster = entry(moved);
   await expect(roster).toContainText("Запланирована");
-  await expect(roster).toContainText(local(base).replace("T", " "));
-  await shot(section(p, "Дневной реестр"), "02-roster");
+  await expect(roster).toContainText(local(base).slice(11));
+  await expect(roster).toContainText(fullName);
+  await shot(register, "02-roster");
   const dayField = field(p, "День расписания (МСК)");
   await dayField.fill(local(occupied.startsAt).slice(0, 10));
   await field(p, "Документ для поиска").fill("E2E-B");
   await button(p, "Найти пациента").click();
   await button(row(p, "E2E-B"), /^Выбрать пациента/).click();
-  const occupiedRow = row(
-    section(p, "Дневной реестр"),
-    local(occupied.startsAt).replace("T", " "),
-  );
+  const occupiedRow = entry(occupied);
   await button(occupiedRow, /^Выбрать запись/).click();
-  const bookingPanel = section(p, "Перенос или отмена");
-  await button(bookingPanel, /^Отменить запись/).click();
-  const cancelDialog = p.getByRole("dialog");
+  await button(inspector, /^Отменить запись/).click();
+  const cancelDialog = p.getByRole("dialog", { name: "Отменить запись?" });
   await cancelDialog.waitFor();
   await field(cancelDialog, "Причина отмены").fill("Смена времени");
   await submit(

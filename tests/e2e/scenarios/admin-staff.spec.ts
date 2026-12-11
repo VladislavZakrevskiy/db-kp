@@ -18,7 +18,7 @@ test("администратор изменяет сотрудника", async (
   const admin = new AdminPage(page);
 
   await test.step("сотрудник выбран", async () => {
-    await admin.open("management");
+    await admin.open("staff");
     await expect(
       page.getByRole("heading", { name: "Сотрудники", exact: true }),
     ).toBeVisible();
@@ -42,5 +42,7 @@ test("администратор изменяет сотрудника", async (
   const updated = api.requests.find(
     (item) => item.path === "/v1/staff/d1" && item.method === "PATCH",
   );
-  expect(updated).toBeDefined();
+  expect(updated?.body).toMatchObject({
+    resource: { fullName: "Врач Проверочный Обновлённый", login: "doctor-updated" },
+  });
 });

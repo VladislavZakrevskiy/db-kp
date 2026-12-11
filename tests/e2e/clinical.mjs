@@ -12,8 +12,6 @@ import {
   submit,
   field,
   button,
-  row,
-  section,
   tabTo,
   snapshot,
   checkBooking,
@@ -23,12 +21,20 @@ export const diagnosis = "Синтетический диагноз Д-11",
 export async function clinical(reg, admin, doc, other, { patient, moved }) {
   const p = doc.page,
     chartPath = patient.name + "/chart",
-    chartPanel = section(p, "Полная медицинская карта");
-  const apptRow = () =>
-    row(section(p, "Мои записи"), local(moved.startsAt).replace("T", " "));
+    chartPanel = p.getByRole("region", { name: "Полная медицинская карта" });
+  const work = p.getByRole("region", { name: "Ведение приёма" });
+  const apptRow = () => p.getByRole("region", { name: "Мои записи" })
+    .getByRole("listitem").filter({ hasText: local(moved.startsAt).slice(11) });
+  const list = async (name) => {
+    await field(p, "Рабочий список").click();
+    await p.getByRole("option", { name }).click();
+  };
+  const tab = (name) => work.getByRole("tab", { name, exact: true }).click();
+  let closedVisit = false;
   const chart = async (allowed) => {
     const response = await api(doc, chartPath, undefined, allowed ? 0 : 7);
-    await button(apptRow(), /^Открыть карту/).click();
+    if (closedVisit) await button(work, "Открыть полную карту").click();
+    else await button(apptRow(), /^Открыть карту/).click();
     if (allowed) {
       assert.equal(response.patient.name, patient.name);
       await expect(
@@ -36,8 +42,11 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
       ).toBeVisible();
     } else {
       await expect(chartPanel.getByRole("alert")).toContainText("прав");
-      await expect(chartPanel.locator("dd")).toHaveCount(0);
+      await expect(chartPanel.getByRole("definition")).toHaveCount(0);
+      await expect(chartPanel).not.toContainText(patient.fullName);
     }
+    await button(chartPanel, "Закрыть карту").click();
+    await expect(chartPanel).toBeHidden();
     return response;
   };
   for (const u of [reg, admin, other]) await api(u, chartPath, undefined, 7);
@@ -67,7 +76,9 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   await button(p, "Обновить рабочее место").first().click();
   await apptRow().waitFor();
   await chart(true);
-  const enc = await submit(p, /^Начать приём/, startPath, 0, apptRow());
+  await button(apptRow(), /^Начать приём/).click();
+  const enc = await submit(p, "Начать приём", startPath, 0,
+    p.getByRole("dialog", { name: "Начать приём?" }));
   assert.equal(enc.appointment, moved.name);
   await api(doc, startPath, tag, 10);
   assert.deepEqual(
@@ -91,18 +102,24 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
     "ТК-1/ФТ-3: отказ чужому врачу и отказ записи аудита откатывают D4/D5; повтор не создаёт второго приёма",
     { appointment: moved.name, encounter: enc.name, startEvents: 1 },
   );
-  const work = section(p, "Ведение приёма");
+  await expect(work.getByRole("heading", { name: patient.fullName })).toBeVisible();
   const complaints = field(work, "Жалобы");
   await tabTo(p, complaints);
   await p.keyboard.insertText("Синтетическая жалоба");
-  await submit(p, "Сохранить протокол", "records", 0, work, "POST", true);
+  await tabTo(p, button(work, "Сохранить версию"));
+  await p.keyboard.press("Enter");
+  await expect(field(work, "Диагноз")).toBeFocused();
+  await expect(work).toContainText("Введите диагноз");
+  await expect(button(work, "Завершить приём")).toBeDisabled();
+  // API принимает неполную версию, но не разрешает закрыть приём без диагноза.
+  const partial = await api(doc, "records", {
+    resource: { encounter: enc.name, complaints: "Синтетическая жалоба" }, etag: "0",
+  });
+  assert.equal(partial.version, 1);
   const complete = enc.name + ":complete";
-  await button(work, "Завершить приём").click();
-  const completeDialog = p.getByRole("dialog");
-  await completeDialog.waitFor();
-  await submit(p, "Завершить приём", complete, 9, completeDialog);
-  await button(completeDialog, "Отмена").click();
-  await expect(work.getByRole("alert")).toContainText("диагноз");
+  await api(doc, complete, { etag: enc.etag }, 9);
+  await button(p, "Перечитать приём").click();
+  await button(work, "Сверил версии: оставить мой ввод").click();
   await expect(complaints).toHaveValue("Синтетическая жалоба");
   assert.equal((await snapshot(moved.name)).status, "IN_PROGRESS");
   assert.equal(
@@ -115,7 +132,7 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   await field(work, "Причина исправления протокола").fill("Уточнение осмотра");
   const protocol = await submit(
     p,
-    "Сохранить протокол",
+    "Сохранить версию",
     "records",
     0,
     work,
@@ -138,14 +155,18 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
     ).n,
     2,
   );
+  await tab("Назначения");
   await field(work, "Препарат, дозировка, способ и длительность").fill(
     "Учебное назначение",
   );
   const rx = await submit(p, "Оформить назначение", "prescriptions", 0, work);
   assert.equal(rx.encounter, enc.name);
+  await tab("Направления");
   await field(work, "Наименование исследования").fill("Исследование МИС");
   const ref = await submit(p, "Оформить направление", "referrals", 0, work);
   assert.equal(ref.encounter, enc.name);
+  const detail = p.getByRole("region", { name: "Рабочая область врача" });
+  await button(detail, "К приёму").click();
   await button(work, "Завершить приём").click();
   const closeDialog = p.getByRole("dialog");
   await closeDialog.waitFor();
@@ -163,16 +184,15 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   const finalBooking = await api(reg, moved.name);
   assert.equal(finalBooking.status, "COMPLETED");
   await checkBooking(reg, finalBooking);
-  await expect(apptRow()).toContainText("Завершена");
-  await expect(
-    row(
-      section(p, "Мои приёмы и переданная работа"),
-      local(enc.openedAt).replace("T", " "),
-    ),
-  ).toContainText("Закрыт");
-  await expect(work.getByText("Версия объекта", { exact: true })).toHaveCount(
-    0,
-  );
+  await expect(apptRow()).toContainText("Завершён");
+  await expect(work).toContainText("Приём закрыт");
+  await expect(button(work, "Завершить приём")).toHaveCount(0);
+  await expect(work.getByText("Версия объекта", { exact: true })).toHaveCount(0);
+  closedVisit = true;
+  await list(/^Приёмы и передача/);
+  await expect(p.getByRole("region", { name: "Мои приёмы и переданная работа" })
+    .getByRole("listitem").filter({ hasText: local(enc.openedAt).replace("T", " ") }))
+    .toContainText("Закрыт");
   await api(
     doc,
     "prescriptions",
@@ -197,7 +217,12 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
       closedAt: closed.closedAt,
     },
   );
-  const results = section(p, "Результаты исследования");
+  const results = p.getByRole("region", { name: "Результаты исследования" });
+  const openResults = async () => {
+    await tab("Результаты");
+    await button(work.getByRole("listitem").filter({ hasText: ref.study }), "Открыть результаты").click();
+  };
+  await openResults();
   await field(results, "Время исследования (МСК)").fill(local(Date.now()));
   await field(results, "Источник результата").fill("Учебный бланк");
   await field(results, "Содержание результата").fill(resultText);
@@ -215,18 +240,33 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
       .cancelled_at,
     null,
   );
+  await button(detail, "К приёму").click();
   await chart(true);
-  const queue = section(p, "Очередь рассмотрения");
-  await expect(
-    row(queue, first.source).filter({ has: button(p, /^Рассмотреть/) }),
-  ).toBeVisible();
-  await field(results, "Заключение врача").fill("Заключение первое");
-  const rev1 = await submit(p, "Рассмотреть результат", "reviews", 0, results);
+  await list(/^На рассмотрении/);
+  const queue = p.getByRole("region", { name: "Очередь рассмотрения" });
+  const pending = queue.getByRole("listitem").filter({ hasText: ref.study });
+  await expect(pending).toContainText("версия 1");
+  await button(pending, "К результатам").click();
+  const review = p.getByRole("dialog", { name: "Заключение · версия 1" });
+  const saveReview = async (label, text, reason) => {
+    await button(results, label).click();
+    await field(review, "Заключение врача").fill(text);
+    if (reason) await field(review, "Причина исправления заключения").fill(reason);
+    const saved = await submit(p, label, "reviews", 0, review);
+    await expect(review).toBeHidden();
+    await expect(results.getByRole("article").filter({ hasText: text })).toBeVisible();
+    return saved;
+  };
+  const rev1 = await saveReview("Рассмотреть результат", "Заключение первое");
+  await expect(pending).toHaveCount(0);
+  await list(/^Приёмы и передача/);
+  await button(p, `Открыть приём, начатый ${local(enc.openedAt).replace("T", " ")}`).click();
   await chart(false);
-  await field(results, "Заключение врача").fill("Заключение уточнено");
-  await field(results, "Причина исправления заключения").fill("Опечатка");
-  const rev2 = await submit(p, "Исправить заключение", "reviews", 0, results);
+  await openResults();
+  const rev2 = await saveReview("Исправить заключение", "Заключение уточнено", "Опечатка");
+  await button(detail, "К приёму").click();
   await chart(false);
+  await openResults();
   await api(
     doc,
     "reviews",
@@ -251,6 +291,11 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
       doctor_id: id(doc.staff.name),
     })),
   );
+  await expect(results.getByRole("group", { name: "Рассмотрение результата · версия 1" })).toBeVisible();
+  const accept = button(results, "Сверил историю: принять версию 1");
+  if (await accept.isVisible()) await accept.click();
+  await field(results, "Время исследования (МСК)").fill(local(first.performedAt));
+  await field(results, "Источник результата").fill(first.source);
   await field(results, "Содержание результата").fill(
     "Синтетический показатель Р-2",
   );
@@ -264,13 +309,13 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   await expect(
     results.getByText("Повторная сверка", { exact: true }).first(),
   ).toBeVisible();
-  await expect(results.locator("legend")).toHaveText(
-    "Рассмотрение результата · версия 2",
-  );
-  await expect(
-    results.locator("fieldset dd").filter({ hasText: next.resultText }),
-  ).toBeVisible();
+  const reviewGroup = (version) => results.getByRole("group", {
+    name: `Рассмотрение результата · версия ${version}`,
+  });
+  await expect(reviewGroup(2)).toContainText(next.resultText);
+  await button(detail, "К приёму").click();
   const chart2 = await chart(true);
+  await openResults();
   assert.deepEqual(
     chart2.results.map((v) => v.name),
     [first.name, next.name],
@@ -300,9 +345,9 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   await button(results, "Открыть версию 1").click();
   for (const review of [rev1, rev2])
     await expect(
-      results.locator("article dd").filter({ hasText: review.conclusion }),
+      reviewGroup(1).getByText(review.conclusion, { exact: true }),
     ).toBeVisible();
-  await shot(results.locator("fieldset"), "04-review-history");
+  await shot(reviewGroup(1), "04-review-history");
   proof(
     "ФТ-4/ФТ-5: новая версия возвращает право карты; после заключения и его правки карта закрыта",
     {

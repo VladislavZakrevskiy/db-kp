@@ -19,22 +19,15 @@ test("регистратор создаёт запись на свободный
 
   await test.step("пациент найден и выбран", async () => {
     await registrar.open(DAY);
-    await registrar.findPatient();
+    await registrar.findPatient(api.data.patient.fullName);
     await registrar.pickPatient(api.data.patient.fullName);
-    await expect(
-      page.getByText(`Выбран: ${api.data.patient.fullName}`, { exact: false }),
-    ).toBeVisible();
+    await expect(registrar.inspector).toContainText(api.data.patient.fullName);
     await shot(page, "registrar-create", 1);
   });
 
   await test.step("слот заполнен и запись создана", async () => {
-    await page.getByLabel("Рабочий интервал для записи", { exact: true }).click();
-    await page
-      .getByRole("listbox")
-      .getByRole("option", { name: /Врач Проверочный/ })
-      .last()
-      .click();
-    await registrar.fillSlot(`${DAY}T11:00`, `${DAY}T11:30`);
+    await registrar.pickFreeSlot("11:00");
+    await expect(registrar.inspector).toContainText(api.data.doctor.fullName);
     await page
       .getByRole("button", { name: "Записать", exact: true })
       .click();
@@ -47,5 +40,13 @@ test("регистратор создаёт запись на свободный
   const created = api.requests.find(
     (item) => item.path === "/v1/appointments" && item.method === "POST",
   );
-  expect(created).toBeDefined();
+  expect(created?.body).toMatchObject({
+    resource: {
+      patient: api.data.patient.name,
+      doctor: api.data.doctor.name,
+      schedule: api.data.schedule.name,
+      startsAt: new Date(`${DAY}T11:00:00+03:00`).toISOString(),
+      endsAt: new Date(`${DAY}T11:30:00+03:00`).toISOString(),
+    },
+  });
 });

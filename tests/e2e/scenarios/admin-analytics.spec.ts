@@ -25,7 +25,10 @@ test("администратор видит месячную загрузку в
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByText("2026-12", { exact: true })).toBeVisible();
+    const workload = page.getByRole("row").filter({ hasText: "2026-12" });
+    await expect(workload).toContainText("Врач Проверочный");
+    await expect(workload.getByRole("cell", { name: "300", exact: true })).toBeVisible();
+    await expect(workload.getByRole("cell", { name: "5", exact: true })).toBeVisible();
     await shot(page, "admin-analytics", 1);
   });
 

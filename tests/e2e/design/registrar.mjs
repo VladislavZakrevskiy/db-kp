@@ -41,6 +41,7 @@ const board = await context({
 });
 try {
   const { page, consoleErrors } = board;
+  await page.clock.setFixedTime(new Date(at("09:00:00")));
   await page.goto(URL_DAY, { waitUntil: "load" });
   await page
     .getByRole("heading", { name: "Регистратура", exact: true })
@@ -53,7 +54,8 @@ try {
     name: "09:00 Ковалёв Иван Сергеевич",
   });
   await named.waitFor();
-  await named.locator(".slot-name").getByText("Ковалёв Иван Сергеевич").waitFor();
+  await named.getByText(booked.patientName, { exact: true }).waitFor();
+  await page.getByRole("columnheader", { name: new RegExp(doctor.fullName) }).waitFor();
   assert.match(
     await page.getByText("20 декабря", { exact: false }).first().innerText(),
     /20 декабря/,
@@ -62,6 +64,8 @@ try {
   await shot(page, "board");
 
   const free = page.getByRole("button", { name: "09:30 свободно" });
+  await page.getByRole("button", { name: "Ближайшее время: 09:30" }).click();
+  assert.equal(await free.getAttribute("aria-pressed"), "true");
   await free.click();
   assert.equal(
     await page.getByLabel("Начало записи (МСК)", { exact: true }).inputValue(),
@@ -129,15 +133,19 @@ try {
   await page.goto(URL_DAY, { waitUntil: "load" });
   await page.getByRole("button", { name: "09:30 свободно" }).waitFor();
   await expectNoOverflow(page);
-  assert.ok(
-    await page.locator(".slot-hour-title").first().isVisible(),
-    "360: часы не сгруппированы",
-  );
-  const columns = await page
-    .locator(".slot-row")
-    .first()
-    .evaluate((el) => getComputedStyle(el).gridTemplateColumns);
-  assert.ok(!columns.trim().includes(" "), `360: слоты не списком (${columns})`);
+  const grid = page.getByRole("table", { name: "Расписание врачей по времени" });
+  const times = grid.getByRole("rowheader");
+  const labels = await times.allTextContents();
+  assert.ok(labels.includes("09:00") && labels.includes("09:30"));
+  let bottom = 0;
+  for (const time of labels) {
+    const header = grid.getByRole("rowheader", { name: time, exact: true });
+    const slot = grid.getByRole("button", { name: new RegExp(`^${time} `) });
+    const box = await slot.boundingBox();
+    assert.ok(await header.isVisible() && box && box.y >= bottom, `360: строка ${time}`);
+    assert.ok(box.x >= 0 && box.x + box.width <= 361, `360: слот ${time} обрезан`);
+    bottom = box.y + box.height;
+  }
   assert.deepEqual(consoleErrors, [], `ошибки консоли: ${consoleErrors.join(" | ")}`);
   console.log("PASS: width-360");
   await shot(page, "board-360");
@@ -182,17 +190,14 @@ try {
   await gone.waitFor();
   assert.equal(await gone.getAttribute("title"), "Не пришёл");
   assert.equal(
-    await gone.locator(".slot-name").evaluate((el) => getComputedStyle(el).textDecorationLine),
+    await gone.getByText(/Петров Пётр/).evaluate((el) => getComputedStyle(el).textDecorationLine),
     "line-through",
   );
   await page.getByRole("button", { name: "13:30 Сидоров Илья · идёт приём" }).waitFor();
-  assert.equal(await page.locator(".slot_break").count(), 4);
+  assert.equal(await page.getByRole("button", { name: /перерыв$/ }).count(), 4);
   await page.getByRole("button", { name: "10:30 свободно" }).focus();
   await page.keyboard.press("ArrowDown");
-  assert.match(
-    await page.evaluate(() => document.activeElement?.className ?? ""),
-    /slot_break/,
-  );
+  assert.equal(await focusedLabel(page), "11:00 перерыв");
 } finally {
   await statuses.close();
 }
@@ -203,6 +208,7 @@ const empty = await context({
 });
 try {
   const { page } = empty;
+  await page.clock.setFixedTime(new Date(at("07:30:00")));
   await page.goto(URL_DAY, { waitUntil: "load" });
   await page.getByText("Записей нет", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Первый свободный слот" }).click();
@@ -247,7 +253,7 @@ try {
   await page
     .getByRole("button", { name: "Выбрать пациента: Пациент Проверочный" })
     .click();
-  await page.getByRole("button", { name: /^Выбрать запись на/ }).click();
+  await page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }).click();
   await page.getByRole("button", { name: "09:30 свободно" }).click();
   await page.getByRole("button", { name: "Перенести сюда" }).click();
   const dialog = page.getByRole("dialog", { name: "Перенос записи" });
@@ -270,7 +276,7 @@ try {
   transferClicks.value = 0;
   await click(
     transferClicks,
-    page.getByRole("button", { name: /^Выбрать запись на/ }),
+    page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }),
   );
   await click(
     transferClicks,
@@ -320,7 +326,7 @@ try {
   });
   await pickPatient.waitFor();
   await pickPatient.click();
-  await click(cancelClicks, page.getByRole("button", { name: /^Выбрать запись на/ }));
+  await click(cancelClicks, page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }));
   await click(cancelClicks, page.getByRole("button", { name: /^Отменить запись…/ }));
   const dialog = page.getByRole("dialog", { name: "Отменить запись?" });
   await dialog.getByLabel("Причина отмены", { exact: true }).fill("Просьба пациента");
@@ -337,7 +343,7 @@ try {
 
   await next.click();
   await page.waitForFunction(
-    () => document.activeElement?.classList.contains("slot_free") === true,
+    () => document.activeElement?.getAttribute("aria-label")?.endsWith(" свободно"),
     null,
     { timeout: 3000 },
   );
@@ -393,10 +399,7 @@ try {
   await combo.click();
   const option = page.getByRole("option", { name: /Врач Отключённая/ }).first();
   await option.waitFor();
-  assert.match(
-    await page.locator('[class*="option_disabled"]').first().getAttribute("class"),
-    /disabled/,
-  );
+  assert.equal(await option.getAttribute("aria-disabled"), "true");
   await option.click({ force: true });
   assert.match(await combo.innerText(), /Врач Отключённая/);
   await page.keyboard.press("Escape");

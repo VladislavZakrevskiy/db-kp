@@ -18,13 +18,14 @@ test("администратор передаёт ответственность
   const admin = new AdminPage(page);
 
   await test.step("объект выбран для передачи", async () => {
-    await admin.open("management");
+    await admin.open("transfers");
     await expect(
       page.getByRole("heading", { name: "Передача работы", exact: true }),
     ).toBeVisible();
     await admin.pickTransfer();
     await expect(
-      page.getByText("Передаётся: Приём.", { exact: false }),
+      page.getByRole("complementary", { name: "Передача ответственности" })
+        .getByText("Передаётся: Приём.", { exact: false }),
     ).toBeVisible();
     await shot(page, "admin-transfer", 1);
   });
@@ -40,5 +41,8 @@ test("администратор передаёт ответственность
   const transfer = api.requests.find(
     (item) => item.path === "/v1/encounters/e1:transfer",
   );
-  expect(transfer).toBeDefined();
+  expect(transfer?.body).toMatchObject({
+    newDoctor: "staff/d2",
+    reason: "Проверка передачи",
+  });
 });

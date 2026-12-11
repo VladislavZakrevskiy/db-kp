@@ -1,11 +1,11 @@
 import type { Page } from "@playwright/test";
 
-/** Администрирование: вкладки, сотрудники, передача, аудит, витрины. */
+/** Адресуемые разделы администрирования. */
 export class AdminPage {
   constructor(private readonly page: Page) {}
 
-  async open(tab: "management" | "analytics"): Promise<void> {
-    await this.page.goto(`/admin?tab=${tab}`);
+  async open(section: "staff" | "transfers" | "audit" | "snapshots" | "analytics"): Promise<void> {
+    await this.page.goto(`/admin/${section}`);
   }
 
   async selectStaff(fullName: string): Promise<void> {
@@ -40,8 +40,7 @@ export class AdminPage {
     await this.page.getByLabel(label, { exact: true }).click();
     await this.page
       .getByRole("listbox")
-      .getByRole("option", { name: option })
-      .last()
+      .getByRole("option", { name: option, exact: true })
       .click();
   }
 
