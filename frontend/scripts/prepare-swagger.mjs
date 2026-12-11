@@ -16,4 +16,8 @@ for (const file of [
 ]) {
   await copyFile(resolve(dist, file), resolve(target, file));
 }
-await copyFile(resolve(repo, "openapi", "mis.json"), resolve(frontend, "public", "openapi.json"));
+try {
+  await copyFile(resolve(repo, "openapi", "mis.json"), resolve(frontend, "public", "openapi.json"));
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}

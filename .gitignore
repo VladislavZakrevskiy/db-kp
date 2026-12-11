@@ -32,7 +32,6 @@ tests/e2e/screenshots/
 tests/e2e/test-results/
 tests/e2e/artifacts/
 tests/perf/results/
-frontend/public/openapi.json
 frontend/public/swagger/swagger-ui.css
 frontend/public/swagger/swagger-ui-bundle.js
 frontend/public/swagger/swagger-ui-standalone-preset.js
