@@ -1,0 +1,396 @@
+import {
+  assert,
+  choose,
+  expect,
+  id,
+  local,
+  utc,
+  rows,
+  one,
+  proof,
+  shot,
+  api,
+  request,
+  submit,
+  login,
+  password,
+  field,
+  button,
+  row,
+  section,
+  tabTo,
+  booking,
+  snapshot,
+  checkBooking,
+} from "./harness.mjs";
+const min = 60000;
+// The pinned Chromium's native controls expose month/day/year, hour/minute, AM/PM.
+// Tab traverses the actual page; assert the value before submitting the form.
+async function enterTime(page, input, timestamp) {
+  const value = local(timestamp),
+    [year, month, day, hour, minute] = value.split(/[-T:]/);
+  await tabTo(page, input);
+  await page.keyboard.type(month + day + year);
+  await page.keyboard.press("Tab");
+  await page.keyboard.type(
+    String(Number(hour) % 12 || 12).padStart(2, "0") +
+      minute +
+      (Number(hour) < 12 ? "a" : "p"),
+  );
+  await expect(input).toHaveValue(value);
+}
+export async function registrar(reg, admin, doctor, base, shifts) {
+  const p = reg.page,
+    [shift, second] = shifts;
+  const fullName = "Пациент Приёмочный",
+    birth = "1988-01-19";
+  await field(p, "ФИО пациента").fill(fullName);
+  await field(p, "Дата рождения").fill(local(Date.now()).slice(0, 10));
+  await field(p, "Реквизиты документа").fill("E2E-A");
+  await submit(p, "Создать пациента", "patients", 3);
+  await expect(p.getByRole("alert")).toContainText("совершеннолет");
+  await expect(field(p, "ФИО пациента")).toHaveValue(fullName);
+  assert.deepEqual(
+    await rows("SELECT id FROM patient WHERE identity_ref='E2E-A'"),
+    [],
+  );
+  await field(p, "Дата рождения").fill(birth);
+  const patient = (await submit(p, "Создать пациента", "patients")).patient;
+  await button(p, "Новая карточка").click();
+  await field(p, "ФИО пациента").fill(fullName);
+  await field(p, "Дата рождения").fill(birth);
+  await field(p, "Реквизиты документа").fill("E2E-B");
+  const warning = await submit(p, "Создать пациента", "patients");
+  assert.deepEqual(
+    warning.duplicates.map((v) => v.name),
+    [patient.name],
+  );
+  await expect(
+    p.getByText("Сверьте реквизиты. Карточки не объединяются."),
+  ).toBeVisible();
+  assert.equal(
+    (
+      await one(
+        "SELECT count(*)::int n FROM patient WHERE full_name=$1",
+        fullName,
+      )
+    ).n,
+    1,
+  );
+  const otherPatient = (
+    await submit(p, "Подтверждаю: это другой человек", "patients")
+  ).patient;
+  assert.notEqual(patient.name, otherPatient.name);
+  await tabTo(p, field(p, "Документ для поиска"));
+  await p.keyboard.type("E2E-A");
+  await tabTo(p, button(p, "Найти пациента"));
+  await p.keyboard.press("Enter");
+  const patientRow = row(p, "E2E-A");
+  await expect(patientRow).toContainText(fullName);
+  await tabTo(p, button(patientRow, /^Выбрать пациента/));
+  await p.keyboard.press("Enter");
+  await expect(section(p, "Карточка пациента")).toContainText(fullName);
+  proof(
+    "ФТ-1: отказ несовершеннолетнему, предупреждение без слияния, поиск с клавиатуры",
+    { patient: patient.name, distinct: otherPatient.name },
+  );
+  await choose(
+    p,
+    "Врач расписания",
+    `${doctor.staff.fullName} · ${doctor.staff.specialty}`,
+  );
+  const start = field(p, "Начало записи (МСК)"),
+    end = field(p, "Конец записи (МСК)"),
+    sc = field(p, "Рабочий интервал для записи");
+  await sc.click();
+  await p.keyboard.press("End");
+  await p.keyboard.press("Enter");
+  await enterTime(p, start, base + min);
+  await enterTime(p, end, base + 31 * min);
+  // Forward the real request and lose only its response after the gateway commits.
+  let committed, originalPayload;
+  await p.route(
+    "**/v1/appointments",
+    async (route) => {
+      originalPayload = route.request().postDataJSON();
+      const r = await route.fetch();
+      assert.ok(r.ok());
+      committed = await r.json();
+      await route.abort("connectionreset");
+    },
+    { times: 1 },
+  );
+  await tabTo(p, button(p, "Записать"));
+  await p.keyboard.press("Enter");
+  await expect(
+    p.getByText("Исход не подтверждён.", { exact: false }),
+  ).toBeVisible();
+  const retry = p.waitForRequest(
+    (r) =>
+      r.method() === "POST" && new URL(r.url()).pathname === "/v1/appointments",
+  );
+  const first = await submit(
+    p,
+    "Повторить исходную команду",
+    "appointments",
+    0,
+    p,
+    "POST",
+    true,
+  );
+  assert.deepEqual((await retry).postDataJSON(), originalPayload);
+  assert.deepEqual(first, committed);
+  assert.equal(
+    (
+      await one(
+        "SELECT count(*)::int n FROM audit_entry WHERE entity_id=$1 AND action='CreateAppointment' AND outcome='SUCCESS'",
+        id(first.name),
+      )
+    ).n,
+    1,
+  );
+  const initial = await checkBooking(reg, first);
+  assert.equal(initial.patient_id, id(patient.name));
+  const far = base + 2 * 86400000;
+  await api(admin, "staff", {
+    resource: {
+      role: "registrar",
+      fullName: "Вторая регистратура",
+      login: "e2e-registrar",
+    },
+    password,
+  });
+  const secondReg = await login("e2e-registrar"),
+    staff = [reg, secondReg];
+  const race = async (reqs, label) => {
+    const responses = await Promise.all(
+      reqs.map((b, i) => request(staff[i], "appointments", b)),
+    );
+    assert.deepEqual(
+      responses.map((r) => r.code).sort((a, b) => a - b),
+      [0, 9],
+    );
+    const i = responses.findIndex((r) => r.code === 0),
+      a = responses[i].data;
+    const winners = await rows(
+      "SELECT id FROM appointment WHERE request_id=ANY($1::uuid[])",
+      reqs.map((r) => r.requestId),
+    );
+    assert.deepEqual(winners, [{ id: id(a.name) }]);
+    assert.deepEqual(
+      await rows(
+        "SELECT entity_id FROM audit_entry WHERE entity_id=$1 AND outcome='SUCCESS' AND action='CreateAppointment'",
+        id(a.name),
+      ),
+      [{ entity_id: id(a.name) }],
+    );
+    proof(label, {
+      appointment: a.name,
+      codes: responses.map((r) => r.code),
+      registrars: staff.map((s) => s.staff.name),
+    });
+    return [a, reqs[i], staff[i]];
+  };
+  const [booked, original, winner] = await race(
+    [patient, otherPatient].map((pt) =>
+      booking(pt.name, shift, far, far + 30 * min),
+    ),
+    "ФТ-2: два пациента, один врач, один слот",
+  );
+  await race(
+    [shift, second].map((s) =>
+      booking(otherPatient.name, s, far + 30 * min, far + 60 * min),
+    ),
+    "ФТ-2: один пациент, разные врачи, смежный слот",
+  );
+  assert.equal((await api(winner, "appointments", original)).name, booked.name);
+  await api(
+    winner,
+    "appointments",
+    {
+      ...original,
+      resource: { ...original.resource, endsAt: utc(far + 31 * min) },
+    },
+    3,
+  );
+  assert.equal(
+    (
+      await one(
+        "SELECT count(*)::int n FROM audit_entry WHERE entity_id=$1 AND action='CreateAppointment' AND outcome='SUCCESS'",
+        id(booked.name),
+      )
+    ).n,
+    1,
+  );
+  await api(
+    reg,
+    "appointments",
+    booking(
+      patient.name,
+      shift,
+      far + 20 * 86400000,
+      far + 20 * 86400000 + min,
+    ),
+    9,
+  );
+  const occupied = await api(
+    reg,
+    "appointments",
+    booking(otherPatient.name, shift, base + 40 * min, base + 70 * min),
+  );
+  await start.fill(local(base + 40 * min));
+  await end.fill(local(base + 70 * min));
+  const move = first.name + ":reschedule";
+  await submit(p, "Перенести запись", move, 9);
+  const alert = section(p, "Перенос или отмена").getByRole("alert");
+  await expect(alert).toContainText("занят");
+  await button(p, "Обновить реестр без сброса формы").click();
+  await expect(start).toHaveValue(local(base + 40 * min));
+  await expect(end).toHaveValue(local(base + 70 * min));
+  await shot(section(p, "Перенос или отмена"), "01-conflict");
+  await api(
+    reg,
+    move,
+    {
+      doctor: shift.doctor,
+      schedule: shift.name,
+      startsAt: occupied.startsAt,
+      endsAt: occupied.endsAt,
+      etag: first.etag,
+    },
+    9,
+  );
+  assert.deepEqual(await snapshot(first.name), initial);
+  await start.fill(local(base));
+  await end.fill(local(base + 30 * min));
+  const moved = await submit(p, "Перенести запись", move);
+  assert.equal(moved.name, first.name);
+  assert.equal(Number(moved.etag), Number(first.etag) + 1);
+  await checkBooking(reg, moved);
+  const moving = section(p, "Перенос или отмена");
+  await expect(moving).toContainText("Запланирована");
+  const roster = row(
+    section(p, "Дневной реестр"),
+    local(moved.startsAt).replace("T", " "),
+  );
+  await expect(roster).toContainText("Запланирована");
+  await expect(roster).toContainText(local(base).replace("T", " "));
+  await shot(section(p, "Дневной реестр"), "02-roster");
+  const dayField = field(p, "День расписания (МСК)");
+  await dayField.fill(local(occupied.startsAt).slice(0, 10));
+  await field(p, "Документ для поиска").fill("E2E-B");
+  await button(p, "Найти пациента").click();
+  await button(row(p, "E2E-B"), /^Выбрать пациента/).click();
+  const occupiedRow = row(
+    section(p, "Дневной реестр"),
+    local(occupied.startsAt).replace("T", " "),
+  );
+  await button(occupiedRow, /^Выбрать запись/).click();
+  const bookingPanel = section(p, "Перенос или отмена");
+  await button(bookingPanel, /^Отменить запись/).click();
+  const cancelDialog = p.getByRole("dialog");
+  await cancelDialog.waitFor();
+  await field(cancelDialog, "Причина отмены").fill("Смена времени");
+  await submit(
+    p,
+    "Отменить запись",
+    occupied.name + ":cancel",
+    0,
+    cancelDialog,
+  );
+  await expect(occupiedRow).toContainText("Отменена");
+  await expect(occupiedRow).toContainText("Смена времени");
+  await dayField.fill(local(base).slice(0, 10));
+  const cancelled = await snapshot(occupied.name);
+  assert.equal(cancelled.status, "CANCELLED");
+  assert.equal(cancelled.cancel_reason, "Смена времени");
+  // The UI must supply request_id, otherwise a lost response cannot be replayed.
+  assert.deepEqual(
+    await rows(
+      "SELECT action FROM appointment_command WHERE appointment_id=$1",
+      id(first.name),
+    ),
+    [{ action: "RescheduleAppointment" }],
+  );
+  assert.deepEqual(
+    await rows(
+      "SELECT action FROM appointment_command WHERE appointment_id=$1",
+      id(occupied.name),
+    ),
+    [{ action: "CancelAppointment" }],
+  );
+  await api(
+    reg,
+    "appointments",
+    booking(otherPatient.name, shift, base + 40 * min, base + 70 * min),
+  );
+  proof(
+    "ФТ-2/ТК-2/ТК-3: отказ UI и API без изменений, перенос, повтор, отмена и повторная бронь",
+    {
+      id: moved.name,
+      oldVersion: first.etag,
+      newVersion: moved.etag,
+      start: moved.startsAt,
+      status: moved.status,
+    },
+  );
+  // Two independently authenticated registrar forms retain different drafts based on the same etag.
+  const q = secondReg.page;
+  await choose(
+    q,
+    "Врач расписания",
+    `${doctor.staff.fullName} · ${doctor.staff.specialty}`,
+  );
+  for (const page of [p, q]) {
+    await page.getByText("Ведение рабочих интервалов", { exact: true }).click();
+    await button(page, /^Редактировать интервал/)
+      .first()
+      .click();
+  }
+  const endLabel = "Конец рабочего интервала (МСК)";
+  await field(p, endLabel).fill(local(far + 3 * 86400000));
+  await field(q, endLabel).fill(local(far + 4 * 86400000));
+  const updated = await submit(
+    p,
+    "Сохранить интервал",
+    shift.name,
+    0,
+    p,
+    "PATCH",
+  );
+  await submit(q, "Сохранить интервал", shift.name, 10, q, "PATCH");
+  await expect(field(q, endLabel)).toHaveValue(local(far + 4 * 86400000));
+  assert.equal(
+    utc(
+      (await one("SELECT ends_at FROM schedule WHERE id=$1", id(shift.name)))
+        .ends_at,
+    ),
+    utc(updated.endsAt),
+  );
+  await button(p, /^Удалить рабочий интервал/).click();
+  let deleteDialog = p.getByRole("dialog");
+  await deleteDialog.waitFor();
+  await submit(p, "Удалить интервал", shift.name, 9, deleteDialog, "DELETE");
+  await button(deleteDialog, "Отмена").click();
+  await button(p, "Новый интервал").click();
+  await field(p, "Начало рабочего интервала (МСК)").fill(
+    local(base + 8 * 86400000),
+  );
+  await field(p, endLabel).fill(local(base + 8 * 86400000 + 30 * min));
+  const unused = await submit(p, "Создать рабочий интервал", "schedules");
+  await api(reg, unused.name + "?etag=0", undefined, 10, "DELETE");
+  await button(p, /^Удалить рабочий интервал/).click();
+  deleteDialog = p.getByRole("dialog");
+  await deleteDialog.waitFor();
+  await submit(p, "Удалить интервал", unused.name, 0, deleteDialog, "DELETE");
+  assert.deepEqual(
+    await rows("SELECT id FROM schedule WHERE id=$1", id(unused.name)),
+    [],
+  );
+  proof(
+    "ФТ-2: две формы расписания; DeleteSchedule защищает версию и историю",
+    { schedule: shift.name, etag: updated.etag, deleted: unused.name },
+  );
+  await q.context().close();
+  return { patient, otherPatient, moved };
+}

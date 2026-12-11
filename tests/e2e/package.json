@@ -1,0 +1,11 @@
+{
+  "name": "mis-browser-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.62.1",
+    "pg": "8.16.3"
+  }
+}
