@@ -5159,6 +5159,222 @@ func (x *AnalyticsStatus) GetRefreshedAt() string {
 	return ""
 }
 
+type GetPublicAvailabilityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Date          string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"` // YYYY-MM-DD, today (default) through today + 7 days, Europe/Moscow.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPublicAvailabilityRequest) Reset() {
+	*x = GetPublicAvailabilityRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[79]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPublicAvailabilityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPublicAvailabilityRequest) ProtoMessage() {}
+
+func (x *GetPublicAvailabilityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[79]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPublicAvailabilityRequest.ProtoReflect.Descriptor instead.
+func (*GetPublicAvailabilityRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{79}
+}
+
+func (x *GetPublicAvailabilityRequest) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+type PublicAvailability struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AsOf          string                 `protobuf:"bytes,1,opt,name=as_of,json=asOf,proto3" json:"as_of,omitempty"` // Snapshot time, RFC 3339 UTC.
+	Items         []*PublicDoctor        `protobuf:"bytes,2,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublicAvailability) Reset() {
+	*x = PublicAvailability{}
+	mi := &file_mis_v1_mis_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublicAvailability) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublicAvailability) ProtoMessage() {}
+
+func (x *PublicAvailability) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublicAvailability.ProtoReflect.Descriptor instead.
+func (*PublicAvailability) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *PublicAvailability) GetAsOf() string {
+	if x != nil {
+		return x.AsOf
+	}
+	return ""
+}
+
+func (x *PublicAvailability) GetItems() []*PublicDoctor {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type PublicDoctor struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FullName      string                 `protobuf:"bytes,1,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	Specialty     string                 `protobuf:"bytes,2,opt,name=specialty,proto3" json:"specialty,omitempty"`
+	StartsAt      []string               `protobuf:"bytes,3,rep,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"` // Free slot starts in chronological order, RFC 3339 UTC.
+	Shifts        []*PublicShift         `protobuf:"bytes,4,rep,name=shifts,proto3" json:"shifts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublicDoctor) Reset() {
+	*x = PublicDoctor{}
+	mi := &file_mis_v1_mis_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublicDoctor) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublicDoctor) ProtoMessage() {}
+
+func (x *PublicDoctor) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublicDoctor.ProtoReflect.Descriptor instead.
+func (*PublicDoctor) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *PublicDoctor) GetFullName() string {
+	if x != nil {
+		return x.FullName
+	}
+	return ""
+}
+
+func (x *PublicDoctor) GetSpecialty() string {
+	if x != nil {
+		return x.Specialty
+	}
+	return ""
+}
+
+func (x *PublicDoctor) GetStartsAt() []string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return nil
+}
+
+func (x *PublicDoctor) GetShifts() []*PublicShift {
+	if x != nil {
+		return x.Shifts
+	}
+	return nil
+}
+
+type PublicShift struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StartsAt      string                 `protobuf:"bytes,1,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	EndsAt        string                 `protobuf:"bytes,2,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublicShift) Reset() {
+	*x = PublicShift{}
+	mi := &file_mis_v1_mis_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublicShift) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublicShift) ProtoMessage() {}
+
+func (x *PublicShift) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublicShift.ProtoReflect.Descriptor instead.
+func (*PublicShift) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *PublicShift) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *PublicShift) GetEndsAt() string {
+	if x != nil {
+		return x.EndsAt
+	}
+	return ""
+}
+
 var File_mis_v1_mis_proto protoreflect.FileDescriptor
 
 const file_mis_v1_mis_proto_rawDesc = "" +
@@ -5592,7 +5808,20 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"page_token\x18\x02 \x01(\tR\tpageToken\"J\n" +
 	"\x0fAnalyticsStatus\x12&\n" +
 	"\frefreshed_at\x18\x01 \x01(\tH\x00R\vrefreshedAt\x88\x01\x01B\x0f\n" +
-	"\r_refreshed_at2\xd6'\n" +
+	"\r_refreshed_at\"2\n" +
+	"\x1cGetPublicAvailabilityRequest\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\"U\n" +
+	"\x12PublicAvailability\x12\x13\n" +
+	"\x05as_of\x18\x01 \x01(\tR\x04asOf\x12*\n" +
+	"\x05items\x18\x02 \x03(\v2\x14.mis.v1.PublicDoctorR\x05items\"\x93\x01\n" +
+	"\fPublicDoctor\x12\x1b\n" +
+	"\tfull_name\x18\x01 \x01(\tR\bfullName\x12\x1c\n" +
+	"\tspecialty\x18\x02 \x01(\tR\tspecialty\x12\x1b\n" +
+	"\tstarts_at\x18\x03 \x03(\tR\bstartsAt\x12+\n" +
+	"\x06shifts\x18\x04 \x03(\v2\x13.mis.v1.PublicShiftR\x06shifts\"C\n" +
+	"\vPublicShift\x12\x1b\n" +
+	"\tstarts_at\x18\x01 \x01(\tR\bstartsAt\x12\x17\n" +
+	"\aends_at\x18\x02 \x01(\tR\x06endsAt2\xd2(\n" +
 	"\x03MIS\x12M\n" +
 	"\x05Login\x12\x14.mis.v1.LoginRequest\x1a\x0f.mis.v1.Session\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/sessions:login\x12_\n" +
 	"\fListPatients\x12\x1b.mis.v1.ListPatientsRequest\x1a\x1c.mis.v1.ListPatientsResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/patients\x12W\n" +
@@ -5644,7 +5873,8 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\x10TransferReferral\x12\x1f.mis.v1.TransferReferralRequest\x1a\x14.mis.v1.TransferItem\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/{name=referrals/*}:transfer\x12a\n" +
 	"\fDisableStaff\x12\x1b.mis.v1.DisableStaffRequest\x1a\r.mis.v1.Staff\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/{name=staff/*}:disable\x12W\n" +
 	"\bGetChart\x12\x17.mis.v1.GetChartRequest\x1a\r.mis.v1.Chart\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{name=patients/*}/chart\x12k\n" +
-	"\x0fListResultQueue\x12\x1e.mis.v1.ListResultQueueRequest\x1a\x1f.mis.v1.ListResultQueueResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/resultQueueB?Z=github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1;misv1b\x06proto3"
+	"\x0fListResultQueue\x12\x1e.mis.v1.ListResultQueueRequest\x1a\x1f.mis.v1.ListResultQueueResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/resultQueue\x12z\n" +
+	"\x15GetPublicAvailability\x12$.mis.v1.GetPublicAvailabilityRequest\x1a\x1a.mis.v1.PublicAvailability\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/public/availabilityB?Z=github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1;misv1b\x06proto3"
 
 var (
 	file_mis_v1_mis_proto_rawDescOnce sync.Once
@@ -5658,7 +5888,7 @@ func file_mis_v1_mis_proto_rawDescGZIP() []byte {
 	return file_mis_v1_mis_proto_rawDescData
 }
 
-var file_mis_v1_mis_proto_msgTypes = make([]protoimpl.MessageInfo, 79)
+var file_mis_v1_mis_proto_msgTypes = make([]protoimpl.MessageInfo, 83)
 var file_mis_v1_mis_proto_goTypes = []any{
 	(*Session)(nil),                      // 0: mis.v1.Session
 	(*Patient)(nil),                      // 1: mis.v1.Patient
@@ -5739,13 +5969,17 @@ var file_mis_v1_mis_proto_goTypes = []any{
 	(*ListResultQueueResponse)(nil),      // 76: mis.v1.ListResultQueueResponse
 	(*ListResultQueueRequest)(nil),       // 77: mis.v1.ListResultQueueRequest
 	(*AnalyticsStatus)(nil),              // 78: mis.v1.AnalyticsStatus
-	(*wrapperspb.DoubleValue)(nil),       // 79: google.protobuf.DoubleValue
-	(*emptypb.Empty)(nil),                // 80: google.protobuf.Empty
+	(*GetPublicAvailabilityRequest)(nil), // 79: mis.v1.GetPublicAvailabilityRequest
+	(*PublicAvailability)(nil),           // 80: mis.v1.PublicAvailability
+	(*PublicDoctor)(nil),                 // 81: mis.v1.PublicDoctor
+	(*PublicShift)(nil),                  // 82: mis.v1.PublicShift
+	(*wrapperspb.DoubleValue)(nil),       // 83: google.protobuf.DoubleValue
+	(*emptypb.Empty)(nil),                // 84: google.protobuf.Empty
 }
 var file_mis_v1_mis_proto_depIdxs = []int32{
 	2,  // 0: mis.v1.Session.staff:type_name -> mis.v1.Staff
-	79, // 1: mis.v1.Workload.utilization:type_name -> google.protobuf.DoubleValue
-	79, // 2: mis.v1.Workload.delta:type_name -> google.protobuf.DoubleValue
+	83, // 1: mis.v1.Workload.utilization:type_name -> google.protobuf.DoubleValue
+	83, // 2: mis.v1.Workload.delta:type_name -> google.protobuf.DoubleValue
 	1,  // 3: mis.v1.Chart.patient:type_name -> mis.v1.Patient
 	5,  // 4: mis.v1.Chart.encounters:type_name -> mis.v1.Encounter
 	6,  // 5: mis.v1.Chart.records:type_name -> mis.v1.Record
@@ -5781,111 +6015,115 @@ var file_mis_v1_mis_proto_depIdxs = []int32{
 	12, // 35: mis.v1.ListMonthlyWorkloadsResponse.items:type_name -> mis.v1.Workload
 	13, // 36: mis.v1.ListTransferItemsResponse.items:type_name -> mis.v1.TransferItem
 	9,  // 37: mis.v1.ListResultQueueResponse.items:type_name -> mis.v1.Result
-	16, // 38: mis.v1.MIS.Login:input_type -> mis.v1.LoginRequest
-	18, // 39: mis.v1.MIS.ListPatients:input_type -> mis.v1.ListPatientsRequest
-	19, // 40: mis.v1.MIS.GetPatient:input_type -> mis.v1.GetPatientRequest
-	20, // 41: mis.v1.MIS.CreatePatient:input_type -> mis.v1.CreatePatientRequest
-	21, // 42: mis.v1.MIS.UpdatePatient:input_type -> mis.v1.UpdatePatientRequest
-	23, // 43: mis.v1.MIS.ListStaff:input_type -> mis.v1.ListStaffRequest
-	24, // 44: mis.v1.MIS.GetStaff:input_type -> mis.v1.GetStaffRequest
-	25, // 45: mis.v1.MIS.CreateStaff:input_type -> mis.v1.CreateStaffRequest
-	26, // 46: mis.v1.MIS.UpdateStaff:input_type -> mis.v1.UpdateStaffRequest
-	28, // 47: mis.v1.MIS.ListSchedules:input_type -> mis.v1.ListSchedulesRequest
-	29, // 48: mis.v1.MIS.GetSchedule:input_type -> mis.v1.GetScheduleRequest
-	30, // 49: mis.v1.MIS.CreateSchedule:input_type -> mis.v1.CreateScheduleRequest
-	31, // 50: mis.v1.MIS.UpdateSchedule:input_type -> mis.v1.UpdateScheduleRequest
-	32, // 51: mis.v1.MIS.DeleteSchedule:input_type -> mis.v1.DeleteScheduleRequest
-	34, // 52: mis.v1.MIS.ListAppointments:input_type -> mis.v1.ListAppointmentsRequest
-	35, // 53: mis.v1.MIS.GetAppointment:input_type -> mis.v1.GetAppointmentRequest
-	36, // 54: mis.v1.MIS.CreateAppointment:input_type -> mis.v1.CreateAppointmentRequest
-	38, // 55: mis.v1.MIS.ListEncounters:input_type -> mis.v1.ListEncountersRequest
-	39, // 56: mis.v1.MIS.GetEncounter:input_type -> mis.v1.GetEncounterRequest
-	41, // 57: mis.v1.MIS.ListRecords:input_type -> mis.v1.ListRecordsRequest
-	42, // 58: mis.v1.MIS.GetRecord:input_type -> mis.v1.GetRecordRequest
-	43, // 59: mis.v1.MIS.CreateRecord:input_type -> mis.v1.CreateRecordRequest
-	45, // 60: mis.v1.MIS.ListPrescriptions:input_type -> mis.v1.ListPrescriptionsRequest
-	46, // 61: mis.v1.MIS.GetPrescription:input_type -> mis.v1.GetPrescriptionRequest
-	47, // 62: mis.v1.MIS.CreatePrescription:input_type -> mis.v1.CreatePrescriptionRequest
-	49, // 63: mis.v1.MIS.ListReferrals:input_type -> mis.v1.ListReferralsRequest
-	50, // 64: mis.v1.MIS.GetReferral:input_type -> mis.v1.GetReferralRequest
-	51, // 65: mis.v1.MIS.CreateReferral:input_type -> mis.v1.CreateReferralRequest
-	53, // 66: mis.v1.MIS.ListResults:input_type -> mis.v1.ListResultsRequest
-	54, // 67: mis.v1.MIS.GetResult:input_type -> mis.v1.GetResultRequest
-	55, // 68: mis.v1.MIS.CreateResult:input_type -> mis.v1.CreateResultRequest
-	57, // 69: mis.v1.MIS.ListReviews:input_type -> mis.v1.ListReviewsRequest
-	58, // 70: mis.v1.MIS.GetReview:input_type -> mis.v1.GetReviewRequest
-	59, // 71: mis.v1.MIS.CreateReview:input_type -> mis.v1.CreateReviewRequest
-	61, // 72: mis.v1.MIS.ListAuditEntries:input_type -> mis.v1.ListAuditEntriesRequest
-	63, // 73: mis.v1.MIS.ListMonthlyWorkloads:input_type -> mis.v1.ListMonthlyWorkloadsRequest
-	80, // 74: mis.v1.MIS.GetAnalyticsStatus:input_type -> google.protobuf.Empty
-	80, // 75: mis.v1.MIS.RefreshAnalytics:input_type -> google.protobuf.Empty
-	65, // 76: mis.v1.MIS.ListTransferItems:input_type -> mis.v1.ListTransferItemsRequest
-	66, // 77: mis.v1.MIS.RescheduleAppointment:input_type -> mis.v1.RescheduleAppointmentRequest
-	67, // 78: mis.v1.MIS.CancelAppointment:input_type -> mis.v1.CancelAppointmentRequest
-	68, // 79: mis.v1.MIS.StartAppointment:input_type -> mis.v1.StartAppointmentRequest
-	69, // 80: mis.v1.MIS.CompleteEncounter:input_type -> mis.v1.CompleteEncounterRequest
-	70, // 81: mis.v1.MIS.CancelReferral:input_type -> mis.v1.CancelReferralRequest
-	71, // 82: mis.v1.MIS.CancelPrescription:input_type -> mis.v1.CancelPrescriptionRequest
-	72, // 83: mis.v1.MIS.TransferEncounter:input_type -> mis.v1.TransferEncounterRequest
-	73, // 84: mis.v1.MIS.TransferReferral:input_type -> mis.v1.TransferReferralRequest
-	74, // 85: mis.v1.MIS.DisableStaff:input_type -> mis.v1.DisableStaffRequest
-	75, // 86: mis.v1.MIS.GetChart:input_type -> mis.v1.GetChartRequest
-	77, // 87: mis.v1.MIS.ListResultQueue:input_type -> mis.v1.ListResultQueueRequest
-	0,  // 88: mis.v1.MIS.Login:output_type -> mis.v1.Session
-	17, // 89: mis.v1.MIS.ListPatients:output_type -> mis.v1.ListPatientsResponse
-	1,  // 90: mis.v1.MIS.GetPatient:output_type -> mis.v1.Patient
-	15, // 91: mis.v1.MIS.CreatePatient:output_type -> mis.v1.Registration
-	1,  // 92: mis.v1.MIS.UpdatePatient:output_type -> mis.v1.Patient
-	22, // 93: mis.v1.MIS.ListStaff:output_type -> mis.v1.ListStaffResponse
-	2,  // 94: mis.v1.MIS.GetStaff:output_type -> mis.v1.Staff
-	2,  // 95: mis.v1.MIS.CreateStaff:output_type -> mis.v1.Staff
-	2,  // 96: mis.v1.MIS.UpdateStaff:output_type -> mis.v1.Staff
-	27, // 97: mis.v1.MIS.ListSchedules:output_type -> mis.v1.ListSchedulesResponse
-	3,  // 98: mis.v1.MIS.GetSchedule:output_type -> mis.v1.Schedule
-	3,  // 99: mis.v1.MIS.CreateSchedule:output_type -> mis.v1.Schedule
-	3,  // 100: mis.v1.MIS.UpdateSchedule:output_type -> mis.v1.Schedule
-	80, // 101: mis.v1.MIS.DeleteSchedule:output_type -> google.protobuf.Empty
-	33, // 102: mis.v1.MIS.ListAppointments:output_type -> mis.v1.ListAppointmentsResponse
-	4,  // 103: mis.v1.MIS.GetAppointment:output_type -> mis.v1.Appointment
-	4,  // 104: mis.v1.MIS.CreateAppointment:output_type -> mis.v1.Appointment
-	37, // 105: mis.v1.MIS.ListEncounters:output_type -> mis.v1.ListEncountersResponse
-	5,  // 106: mis.v1.MIS.GetEncounter:output_type -> mis.v1.Encounter
-	40, // 107: mis.v1.MIS.ListRecords:output_type -> mis.v1.ListRecordsResponse
-	6,  // 108: mis.v1.MIS.GetRecord:output_type -> mis.v1.Record
-	6,  // 109: mis.v1.MIS.CreateRecord:output_type -> mis.v1.Record
-	44, // 110: mis.v1.MIS.ListPrescriptions:output_type -> mis.v1.ListPrescriptionsResponse
-	7,  // 111: mis.v1.MIS.GetPrescription:output_type -> mis.v1.Prescription
-	7,  // 112: mis.v1.MIS.CreatePrescription:output_type -> mis.v1.Prescription
-	48, // 113: mis.v1.MIS.ListReferrals:output_type -> mis.v1.ListReferralsResponse
-	8,  // 114: mis.v1.MIS.GetReferral:output_type -> mis.v1.Referral
-	8,  // 115: mis.v1.MIS.CreateReferral:output_type -> mis.v1.Referral
-	52, // 116: mis.v1.MIS.ListResults:output_type -> mis.v1.ListResultsResponse
-	9,  // 117: mis.v1.MIS.GetResult:output_type -> mis.v1.Result
-	9,  // 118: mis.v1.MIS.CreateResult:output_type -> mis.v1.Result
-	56, // 119: mis.v1.MIS.ListReviews:output_type -> mis.v1.ListReviewsResponse
-	10, // 120: mis.v1.MIS.GetReview:output_type -> mis.v1.Review
-	10, // 121: mis.v1.MIS.CreateReview:output_type -> mis.v1.Review
-	60, // 122: mis.v1.MIS.ListAuditEntries:output_type -> mis.v1.ListAuditEntriesResponse
-	62, // 123: mis.v1.MIS.ListMonthlyWorkloads:output_type -> mis.v1.ListMonthlyWorkloadsResponse
-	78, // 124: mis.v1.MIS.GetAnalyticsStatus:output_type -> mis.v1.AnalyticsStatus
-	78, // 125: mis.v1.MIS.RefreshAnalytics:output_type -> mis.v1.AnalyticsStatus
-	64, // 126: mis.v1.MIS.ListTransferItems:output_type -> mis.v1.ListTransferItemsResponse
-	4,  // 127: mis.v1.MIS.RescheduleAppointment:output_type -> mis.v1.Appointment
-	4,  // 128: mis.v1.MIS.CancelAppointment:output_type -> mis.v1.Appointment
-	5,  // 129: mis.v1.MIS.StartAppointment:output_type -> mis.v1.Encounter
-	5,  // 130: mis.v1.MIS.CompleteEncounter:output_type -> mis.v1.Encounter
-	8,  // 131: mis.v1.MIS.CancelReferral:output_type -> mis.v1.Referral
-	7,  // 132: mis.v1.MIS.CancelPrescription:output_type -> mis.v1.Prescription
-	13, // 133: mis.v1.MIS.TransferEncounter:output_type -> mis.v1.TransferItem
-	13, // 134: mis.v1.MIS.TransferReferral:output_type -> mis.v1.TransferItem
-	2,  // 135: mis.v1.MIS.DisableStaff:output_type -> mis.v1.Staff
-	14, // 136: mis.v1.MIS.GetChart:output_type -> mis.v1.Chart
-	76, // 137: mis.v1.MIS.ListResultQueue:output_type -> mis.v1.ListResultQueueResponse
-	88, // [88:138] is the sub-list for method output_type
-	38, // [38:88] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	81, // 38: mis.v1.PublicAvailability.items:type_name -> mis.v1.PublicDoctor
+	82, // 39: mis.v1.PublicDoctor.shifts:type_name -> mis.v1.PublicShift
+	16, // 40: mis.v1.MIS.Login:input_type -> mis.v1.LoginRequest
+	18, // 41: mis.v1.MIS.ListPatients:input_type -> mis.v1.ListPatientsRequest
+	19, // 42: mis.v1.MIS.GetPatient:input_type -> mis.v1.GetPatientRequest
+	20, // 43: mis.v1.MIS.CreatePatient:input_type -> mis.v1.CreatePatientRequest
+	21, // 44: mis.v1.MIS.UpdatePatient:input_type -> mis.v1.UpdatePatientRequest
+	23, // 45: mis.v1.MIS.ListStaff:input_type -> mis.v1.ListStaffRequest
+	24, // 46: mis.v1.MIS.GetStaff:input_type -> mis.v1.GetStaffRequest
+	25, // 47: mis.v1.MIS.CreateStaff:input_type -> mis.v1.CreateStaffRequest
+	26, // 48: mis.v1.MIS.UpdateStaff:input_type -> mis.v1.UpdateStaffRequest
+	28, // 49: mis.v1.MIS.ListSchedules:input_type -> mis.v1.ListSchedulesRequest
+	29, // 50: mis.v1.MIS.GetSchedule:input_type -> mis.v1.GetScheduleRequest
+	30, // 51: mis.v1.MIS.CreateSchedule:input_type -> mis.v1.CreateScheduleRequest
+	31, // 52: mis.v1.MIS.UpdateSchedule:input_type -> mis.v1.UpdateScheduleRequest
+	32, // 53: mis.v1.MIS.DeleteSchedule:input_type -> mis.v1.DeleteScheduleRequest
+	34, // 54: mis.v1.MIS.ListAppointments:input_type -> mis.v1.ListAppointmentsRequest
+	35, // 55: mis.v1.MIS.GetAppointment:input_type -> mis.v1.GetAppointmentRequest
+	36, // 56: mis.v1.MIS.CreateAppointment:input_type -> mis.v1.CreateAppointmentRequest
+	38, // 57: mis.v1.MIS.ListEncounters:input_type -> mis.v1.ListEncountersRequest
+	39, // 58: mis.v1.MIS.GetEncounter:input_type -> mis.v1.GetEncounterRequest
+	41, // 59: mis.v1.MIS.ListRecords:input_type -> mis.v1.ListRecordsRequest
+	42, // 60: mis.v1.MIS.GetRecord:input_type -> mis.v1.GetRecordRequest
+	43, // 61: mis.v1.MIS.CreateRecord:input_type -> mis.v1.CreateRecordRequest
+	45, // 62: mis.v1.MIS.ListPrescriptions:input_type -> mis.v1.ListPrescriptionsRequest
+	46, // 63: mis.v1.MIS.GetPrescription:input_type -> mis.v1.GetPrescriptionRequest
+	47, // 64: mis.v1.MIS.CreatePrescription:input_type -> mis.v1.CreatePrescriptionRequest
+	49, // 65: mis.v1.MIS.ListReferrals:input_type -> mis.v1.ListReferralsRequest
+	50, // 66: mis.v1.MIS.GetReferral:input_type -> mis.v1.GetReferralRequest
+	51, // 67: mis.v1.MIS.CreateReferral:input_type -> mis.v1.CreateReferralRequest
+	53, // 68: mis.v1.MIS.ListResults:input_type -> mis.v1.ListResultsRequest
+	54, // 69: mis.v1.MIS.GetResult:input_type -> mis.v1.GetResultRequest
+	55, // 70: mis.v1.MIS.CreateResult:input_type -> mis.v1.CreateResultRequest
+	57, // 71: mis.v1.MIS.ListReviews:input_type -> mis.v1.ListReviewsRequest
+	58, // 72: mis.v1.MIS.GetReview:input_type -> mis.v1.GetReviewRequest
+	59, // 73: mis.v1.MIS.CreateReview:input_type -> mis.v1.CreateReviewRequest
+	61, // 74: mis.v1.MIS.ListAuditEntries:input_type -> mis.v1.ListAuditEntriesRequest
+	63, // 75: mis.v1.MIS.ListMonthlyWorkloads:input_type -> mis.v1.ListMonthlyWorkloadsRequest
+	84, // 76: mis.v1.MIS.GetAnalyticsStatus:input_type -> google.protobuf.Empty
+	84, // 77: mis.v1.MIS.RefreshAnalytics:input_type -> google.protobuf.Empty
+	65, // 78: mis.v1.MIS.ListTransferItems:input_type -> mis.v1.ListTransferItemsRequest
+	66, // 79: mis.v1.MIS.RescheduleAppointment:input_type -> mis.v1.RescheduleAppointmentRequest
+	67, // 80: mis.v1.MIS.CancelAppointment:input_type -> mis.v1.CancelAppointmentRequest
+	68, // 81: mis.v1.MIS.StartAppointment:input_type -> mis.v1.StartAppointmentRequest
+	69, // 82: mis.v1.MIS.CompleteEncounter:input_type -> mis.v1.CompleteEncounterRequest
+	70, // 83: mis.v1.MIS.CancelReferral:input_type -> mis.v1.CancelReferralRequest
+	71, // 84: mis.v1.MIS.CancelPrescription:input_type -> mis.v1.CancelPrescriptionRequest
+	72, // 85: mis.v1.MIS.TransferEncounter:input_type -> mis.v1.TransferEncounterRequest
+	73, // 86: mis.v1.MIS.TransferReferral:input_type -> mis.v1.TransferReferralRequest
+	74, // 87: mis.v1.MIS.DisableStaff:input_type -> mis.v1.DisableStaffRequest
+	75, // 88: mis.v1.MIS.GetChart:input_type -> mis.v1.GetChartRequest
+	77, // 89: mis.v1.MIS.ListResultQueue:input_type -> mis.v1.ListResultQueueRequest
+	79, // 90: mis.v1.MIS.GetPublicAvailability:input_type -> mis.v1.GetPublicAvailabilityRequest
+	0,  // 91: mis.v1.MIS.Login:output_type -> mis.v1.Session
+	17, // 92: mis.v1.MIS.ListPatients:output_type -> mis.v1.ListPatientsResponse
+	1,  // 93: mis.v1.MIS.GetPatient:output_type -> mis.v1.Patient
+	15, // 94: mis.v1.MIS.CreatePatient:output_type -> mis.v1.Registration
+	1,  // 95: mis.v1.MIS.UpdatePatient:output_type -> mis.v1.Patient
+	22, // 96: mis.v1.MIS.ListStaff:output_type -> mis.v1.ListStaffResponse
+	2,  // 97: mis.v1.MIS.GetStaff:output_type -> mis.v1.Staff
+	2,  // 98: mis.v1.MIS.CreateStaff:output_type -> mis.v1.Staff
+	2,  // 99: mis.v1.MIS.UpdateStaff:output_type -> mis.v1.Staff
+	27, // 100: mis.v1.MIS.ListSchedules:output_type -> mis.v1.ListSchedulesResponse
+	3,  // 101: mis.v1.MIS.GetSchedule:output_type -> mis.v1.Schedule
+	3,  // 102: mis.v1.MIS.CreateSchedule:output_type -> mis.v1.Schedule
+	3,  // 103: mis.v1.MIS.UpdateSchedule:output_type -> mis.v1.Schedule
+	84, // 104: mis.v1.MIS.DeleteSchedule:output_type -> google.protobuf.Empty
+	33, // 105: mis.v1.MIS.ListAppointments:output_type -> mis.v1.ListAppointmentsResponse
+	4,  // 106: mis.v1.MIS.GetAppointment:output_type -> mis.v1.Appointment
+	4,  // 107: mis.v1.MIS.CreateAppointment:output_type -> mis.v1.Appointment
+	37, // 108: mis.v1.MIS.ListEncounters:output_type -> mis.v1.ListEncountersResponse
+	5,  // 109: mis.v1.MIS.GetEncounter:output_type -> mis.v1.Encounter
+	40, // 110: mis.v1.MIS.ListRecords:output_type -> mis.v1.ListRecordsResponse
+	6,  // 111: mis.v1.MIS.GetRecord:output_type -> mis.v1.Record
+	6,  // 112: mis.v1.MIS.CreateRecord:output_type -> mis.v1.Record
+	44, // 113: mis.v1.MIS.ListPrescriptions:output_type -> mis.v1.ListPrescriptionsResponse
+	7,  // 114: mis.v1.MIS.GetPrescription:output_type -> mis.v1.Prescription
+	7,  // 115: mis.v1.MIS.CreatePrescription:output_type -> mis.v1.Prescription
+	48, // 116: mis.v1.MIS.ListReferrals:output_type -> mis.v1.ListReferralsResponse
+	8,  // 117: mis.v1.MIS.GetReferral:output_type -> mis.v1.Referral
+	8,  // 118: mis.v1.MIS.CreateReferral:output_type -> mis.v1.Referral
+	52, // 119: mis.v1.MIS.ListResults:output_type -> mis.v1.ListResultsResponse
+	9,  // 120: mis.v1.MIS.GetResult:output_type -> mis.v1.Result
+	9,  // 121: mis.v1.MIS.CreateResult:output_type -> mis.v1.Result
+	56, // 122: mis.v1.MIS.ListReviews:output_type -> mis.v1.ListReviewsResponse
+	10, // 123: mis.v1.MIS.GetReview:output_type -> mis.v1.Review
+	10, // 124: mis.v1.MIS.CreateReview:output_type -> mis.v1.Review
+	60, // 125: mis.v1.MIS.ListAuditEntries:output_type -> mis.v1.ListAuditEntriesResponse
+	62, // 126: mis.v1.MIS.ListMonthlyWorkloads:output_type -> mis.v1.ListMonthlyWorkloadsResponse
+	78, // 127: mis.v1.MIS.GetAnalyticsStatus:output_type -> mis.v1.AnalyticsStatus
+	78, // 128: mis.v1.MIS.RefreshAnalytics:output_type -> mis.v1.AnalyticsStatus
+	64, // 129: mis.v1.MIS.ListTransferItems:output_type -> mis.v1.ListTransferItemsResponse
+	4,  // 130: mis.v1.MIS.RescheduleAppointment:output_type -> mis.v1.Appointment
+	4,  // 131: mis.v1.MIS.CancelAppointment:output_type -> mis.v1.Appointment
+	5,  // 132: mis.v1.MIS.StartAppointment:output_type -> mis.v1.Encounter
+	5,  // 133: mis.v1.MIS.CompleteEncounter:output_type -> mis.v1.Encounter
+	8,  // 134: mis.v1.MIS.CancelReferral:output_type -> mis.v1.Referral
+	7,  // 135: mis.v1.MIS.CancelPrescription:output_type -> mis.v1.Prescription
+	13, // 136: mis.v1.MIS.TransferEncounter:output_type -> mis.v1.TransferItem
+	13, // 137: mis.v1.MIS.TransferReferral:output_type -> mis.v1.TransferItem
+	2,  // 138: mis.v1.MIS.DisableStaff:output_type -> mis.v1.Staff
+	14, // 139: mis.v1.MIS.GetChart:output_type -> mis.v1.Chart
+	76, // 140: mis.v1.MIS.ListResultQueue:output_type -> mis.v1.ListResultQueueResponse
+	80, // 141: mis.v1.MIS.GetPublicAvailability:output_type -> mis.v1.PublicAvailability
+	91, // [91:142] is the sub-list for method output_type
+	40, // [40:91] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_mis_v1_mis_proto_init() }
@@ -5900,7 +6138,7 @@ func file_mis_v1_mis_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mis_v1_mis_proto_rawDesc), len(file_mis_v1_mis_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   79,
+			NumMessages:   83,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

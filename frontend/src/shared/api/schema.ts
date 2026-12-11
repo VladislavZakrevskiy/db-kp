@@ -132,6 +132,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public, read-only. Shifts and free 30-minute slots for one Moscow date. */
+        get: operations["MIS_GetPublicAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/records": {
         parameters: {
             query?: never;
@@ -976,6 +993,22 @@ export interface components {
             /** @description Строковое представление version; "1" до первой отмены. */
             etag?: string;
         };
+        v1PublicAvailability: {
+            /** @description Snapshot time, RFC 3339 UTC. */
+            asOf?: string;
+            items?: components["schemas"]["v1PublicDoctor"][];
+        };
+        v1PublicDoctor: {
+            fullName?: string;
+            specialty?: string;
+            /** @description Free slot starts in chronological order, RFC 3339 UTC. */
+            startsAt?: string[];
+            shifts?: components["schemas"]["v1PublicShift"][];
+        };
+        v1PublicShift: {
+            startsAt?: string;
+            endsAt?: string;
+        };
         v1Record: {
             name?: string;
             encounter?: string;
@@ -1430,6 +1463,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Prescription"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetPublicAvailability: {
+        parameters: {
+            query?: {
+                /** @description YYYY-MM-DD, today (default) through today + 7 days, Europe/Moscow. */
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PublicAvailability"];
                 };
             };
             /** @description An unexpected error response. */

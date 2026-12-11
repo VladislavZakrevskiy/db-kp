@@ -51,6 +51,10 @@ func (s *server) Login(ctx context.Context, r *pb.LoginRequest) (*pb.Session, er
 	return response(s.app.Login(ctx, r))
 }
 
+func (s *server) GetPublicAvailability(ctx context.Context, r *pb.GetPublicAvailabilityRequest) (*pb.PublicAvailability, error) {
+	return response(s.app.GetPublicAvailability(ctx, r.GetDate()))
+}
+
 func (s *server) ListPatients(ctx context.Context, r *pb.ListPatientsRequest) (*pb.ListPatientsResponse, error) {
 	return response(s.app.ListPatients(ctx, bearer(ctx), r))
 }

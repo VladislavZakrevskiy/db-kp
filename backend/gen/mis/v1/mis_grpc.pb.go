@@ -70,6 +70,7 @@ const (
 	MIS_DisableStaff_FullMethodName          = "/mis.v1.MIS/DisableStaff"
 	MIS_GetChart_FullMethodName              = "/mis.v1.MIS/GetChart"
 	MIS_ListResultQueue_FullMethodName       = "/mis.v1.MIS/ListResultQueue"
+	MIS_GetPublicAvailability_FullMethodName = "/mis.v1.MIS/GetPublicAvailability"
 )
 
 // MISClient is the client API for MIS service.
@@ -126,6 +127,8 @@ type MISClient interface {
 	DisableStaff(ctx context.Context, in *DisableStaffRequest, opts ...grpc.CallOption) (*Staff, error)
 	GetChart(ctx context.Context, in *GetChartRequest, opts ...grpc.CallOption) (*Chart, error)
 	ListResultQueue(ctx context.Context, in *ListResultQueueRequest, opts ...grpc.CallOption) (*ListResultQueueResponse, error)
+	// Public, read-only. Shifts and free 30-minute slots for one Moscow date.
+	GetPublicAvailability(ctx context.Context, in *GetPublicAvailabilityRequest, opts ...grpc.CallOption) (*PublicAvailability, error)
 }
 
 type mISClient struct {
@@ -636,6 +639,16 @@ func (c *mISClient) ListResultQueue(ctx context.Context, in *ListResultQueueRequ
 	return out, nil
 }
 
+func (c *mISClient) GetPublicAvailability(ctx context.Context, in *GetPublicAvailabilityRequest, opts ...grpc.CallOption) (*PublicAvailability, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PublicAvailability)
+	err := c.cc.Invoke(ctx, MIS_GetPublicAvailability_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MISServer is the server API for MIS service.
 // All implementations must embed UnimplementedMISServer
 // for forward compatibility.
@@ -690,6 +703,8 @@ type MISServer interface {
 	DisableStaff(context.Context, *DisableStaffRequest) (*Staff, error)
 	GetChart(context.Context, *GetChartRequest) (*Chart, error)
 	ListResultQueue(context.Context, *ListResultQueueRequest) (*ListResultQueueResponse, error)
+	// Public, read-only. Shifts and free 30-minute slots for one Moscow date.
+	GetPublicAvailability(context.Context, *GetPublicAvailabilityRequest) (*PublicAvailability, error)
 	mustEmbedUnimplementedMISServer()
 }
 
@@ -849,6 +864,9 @@ func (UnimplementedMISServer) GetChart(context.Context, *GetChartRequest) (*Char
 }
 func (UnimplementedMISServer) ListResultQueue(context.Context, *ListResultQueueRequest) (*ListResultQueueResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListResultQueue not implemented")
+}
+func (UnimplementedMISServer) GetPublicAvailability(context.Context, *GetPublicAvailabilityRequest) (*PublicAvailability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPublicAvailability not implemented")
 }
 func (UnimplementedMISServer) mustEmbedUnimplementedMISServer() {}
 func (UnimplementedMISServer) testEmbeddedByValue()             {}
@@ -1771,6 +1789,24 @@ func _MIS_ListResultQueue_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MIS_GetPublicAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPublicAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetPublicAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetPublicAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetPublicAvailability(ctx, req.(*GetPublicAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MIS_ServiceDesc is the grpc.ServiceDesc for MIS service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1977,6 +2013,10 @@ var MIS_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListResultQueue",
 			Handler:    _MIS_ListResultQueue_Handler,
+		},
+		{
+			MethodName: "GetPublicAvailability",
+			Handler:    _MIS_GetPublicAvailability_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

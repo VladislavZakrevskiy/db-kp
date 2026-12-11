@@ -461,6 +461,38 @@
         ]
       }
     },
+    "/v1/public/availability": {
+      "get": {
+        "summary": "Public, read-only. Shifts and free 30-minute slots for one Moscow date.",
+        "operationId": "MIS_GetPublicAvailability",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PublicAvailability"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "description": "YYYY-MM-DD, today (default) through today + 7 days, Europe/Moscow.",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "MIS"
+        ]
+      }
+    },
     "/v1/records": {
       "get": {
         "operationId": "MIS_ListRecords",
@@ -2736,6 +2768,58 @@
         "etag": {
           "type": "string",
           "description": "Строковое представление version; \"1\" до первой отмены."
+        }
+      }
+    },
+    "v1PublicAvailability": {
+      "type": "object",
+      "properties": {
+        "asOf": {
+          "type": "string",
+          "description": "Snapshot time, RFC 3339 UTC."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1PublicDoctor"
+          }
+        }
+      }
+    },
+    "v1PublicDoctor": {
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string"
+        },
+        "specialty": {
+          "type": "string"
+        },
+        "startsAt": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Free slot starts in chronological order, RFC 3339 UTC."
+        },
+        "shifts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1PublicShift"
+          }
+        }
+      }
+    },
+    "v1PublicShift": {
+      "type": "object",
+      "properties": {
+        "startsAt": {
+          "type": "string"
+        },
+        "endsAt": {
+          "type": "string"
         }
       }
     },

@@ -55,6 +55,8 @@ service MIS {
   rpc DisableStaff(DisableStaffRequest) returns (Staff) { option (google.api.http) = { post: "/v1/{name=staff/*}:disable" body: "*" }; }
   rpc GetChart(GetChartRequest) returns (Chart) { option (google.api.http) = { get: "/v1/{name=patients/*}/chart" }; }
   rpc ListResultQueue(ListResultQueueRequest) returns (ListResultQueueResponse) { option (google.api.http) = { get: "/v1/resultQueue" }; }
+  // Public, read-only. Shifts and free 30-minute slots for one Moscow date.
+  rpc GetPublicAvailability(GetPublicAvailabilityRequest) returns (PublicAvailability) { option (google.api.http) = { get: "/v1/public/availability" }; }
 }
 message Session {
   string token = 1;
@@ -523,4 +525,21 @@ message ListResultQueueRequest {
 }
 message AnalyticsStatus {
   optional string refreshed_at = 1; // Last committed publication, RFC 3339 UTC; absent before first refresh.
+}
+message GetPublicAvailabilityRequest {
+  string date = 1; // YYYY-MM-DD, today (default) through today + 7 days, Europe/Moscow.
+}
+message PublicAvailability {
+  string as_of = 1; // Snapshot time, RFC 3339 UTC.
+  repeated PublicDoctor items = 2;
+}
+message PublicDoctor {
+  string full_name = 1;
+  string specialty = 2;
+  repeated string starts_at = 3; // Free slot starts in chronological order, RFC 3339 UTC.
+  repeated PublicShift shifts = 4;
+}
+message PublicShift {
+  string starts_at = 1;
+  string ends_at = 2;
 }

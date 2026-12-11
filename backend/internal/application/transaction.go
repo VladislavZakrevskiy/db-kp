@@ -11,6 +11,7 @@ import (
 type Service struct {
 	pool   *pgxpool.Pool
 	secret []byte
+	public [publicDays]availabilityEntry
 }
 
 func New(pool *pgxpool.Pool, secret []byte) *Service { return &Service{pool: pool, secret: secret} }
