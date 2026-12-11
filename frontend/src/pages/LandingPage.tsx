@@ -1,62 +1,75 @@
-import { Button, Link } from "@gravity-ui/uikit";
+import "@fontsource/literata/500.css";
+import { ArrowUpRight, Plus } from "@gravity-ui/icons";
+import { Icon } from "@gravity-ui/uikit";
 
-import { Access } from "./landing/Access";
-import { Brand } from "./landing/Brand";
-import { Contact } from "./landing/Contact";
-import { Cta } from "./landing/Cta";
-import { clinic } from "./landing/content";
-import { Faq } from "./landing/Faq";
-import { Footer } from "./landing/Footer";
-import { Hero } from "./landing/Hero";
-import { Route } from "./landing/Route";
-import { Specialties } from "./landing/Specialties";
-import { Team } from "./landing/Team";
-import { Visit } from "./landing/Visit";
+import { RitmBrand, ThemeSwitcher } from "../shared/ui";
+import { clinic, faq } from "./landing/content";
+import { Directory } from "./landing/Directory";
+import "./landing/directory.css";
 import "./landing/landing.css";
 
 export function LandingPage() {
+  const staffLogin =
+    window.location.hostname === "landing.db-kp.ru" ? "https://db-kp.ru/login" : "/login";
   return (
     <div className="landing">
       <a className="landing-skip" href="#main">
         К содержимому
       </a>
       <header className="landing-head">
-        <div className="landing-wrap landing-head-grid">
-          <a className="landing-brand" href="/">
-            <Brand />
+        <a href="/" aria-label="Ритм — на главную">
+          <RitmBrand />
+        </a>
+        <span className="landing-tagline">Амбулаторная клиника</span>
+        <nav className="landing-actions" aria-label="Навигация">
+          <a className="landing-anchor" href="#visit">
+            Перед приёмом
           </a>
-          <nav className="landing-nav" aria-label="Разделы страницы">
-            <Link href="#specialties">Специальности</Link>
-            <Link href="#how">Как записаться</Link>
-            <Link href="#doctors">Кто вас встретит</Link>
-            <Link href="#faq">Вопросы</Link>
-          </nav>
-          <div className="landing-head-call">
-            <Link href={clinic.tel}>{clinic.phone}</Link>
-            <span>{clinic.hours}</span>
-          </div>
-        </div>
+          <a className="landing-anchor" href="#faq">
+            Вопросы
+          </a>
+          <ThemeSwitcher />
+          <a href={staffLogin} target="_blank" rel="noreferrer">
+            Сотрудникам <Icon data={ArrowUpRight} aria-hidden />
+          </a>
+        </nav>
       </header>
-
-      <main id="main">
-        <Hero />
-        <Route />
-        <Specialties />
-        <Team />
-        <Visit />
-        <Access />
-        <Faq />
-        <Contact />
-        <Cta />
+      <main id="main" tabIndex={-1}>
+        <Directory />
+        <address className="landing-address">
+          <strong>{clinic.address}</strong>
+          <span>{clinic.entrance}</span>
+          <a href={clinic.tel}>{clinic.phone}</a>
+        </address>
+        <div className="landing-spread landing-visit" id="visit">
+          <section aria-labelledby="visit-title">
+            <h2 id="visit-title">Перед приёмом</h2>
+            <p>
+              Возьмите паспорт. Если у вас есть направление, выписки или результаты анализов,
+              возьмите их с собой.
+            </p>
+            <p>Для переноса или отмены записи позвоните в регистратуру.</p>
+            <a href={clinic.tel}>{clinic.phone}</a>
+            <div>{clinic.hours}</div>
+          </section>
+          <section id="faq" aria-labelledby="faq-title">
+            <h2 id="faq-title">Вопросы о записи и приёме</h2>
+            {faq.map(({ name, text }) => (
+              <details key={name}>
+                <summary>
+                  {name}
+                  <Icon data={Plus} size={20} aria-hidden />
+                </summary>
+                <p>{text}</p>
+              </details>
+            ))}
+          </section>
+        </div>
       </main>
-
-      <Footer />
-
-      <div className="landing-callbar">
-        <Button view="action" size="l" href={clinic.tel} width="max">
-          Позвонить {clinic.phone}
-        </Button>
-      </div>
+      <footer className="landing-foot">
+        <span>Информация на сайте не заменяет консультацию врача.</span>
+        <a href="/about">О проекте</a>
+      </footer>
     </div>
   );
 }

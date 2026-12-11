@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 
+import { createApi } from "./endpoints";
 import { ApiError } from "./errors";
 import {
   createTransport,
@@ -16,6 +17,18 @@ function transportWith(overrides: Partial<TransportDeps>): Transport {
     ...overrides,
   });
 }
+
+test("public availability neither sends staff credentials nor expires the session on 401", async () => {
+  const onUnauthorized = vi.fn();
+  const fetchImpl = vi.fn<FetchLike>(async () => Response.json({ code: 16 }, { status: 401 }));
+  const api = createApi(transportWith({ fetchImpl, getToken: () => "staff", onUnauthorized }));
+
+  await expect(api.publicAvailability("2026-12-14")).rejects.toMatchObject({ code: 16 });
+  const [url, init] = fetchImpl.mock.calls[0]!;
+  expect(url).toBe("/v1/public/availability?date=2026-12-14");
+  expect(new Headers(init.headers).has("Authorization")).toBe(false);
+  expect(onUnauthorized).not.toHaveBeenCalled();
+});
 
 test("network failure → ApiError(kind=network)", async () => {
   const request = transportWith({

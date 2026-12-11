@@ -18,6 +18,8 @@ export default defineConfig({
     },
   },
   build: {
+    // Keep font subsets cacheable and load only the ranges used by the page.
+    assetsInlineLimit: (path) => (/\.woff2?$/.test(path) ? false : undefined),
     chunkSizeWarningLimit: 600,
   },
 });

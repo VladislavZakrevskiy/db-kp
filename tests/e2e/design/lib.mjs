@@ -76,6 +76,17 @@ function routeAPI(requests, overrides) {
       });
     if (overrides?.[pathname]) return overrides[pathname](route, request);
     switch (pathname) {
+      case "/v1/public/availability": {
+        const date = new URL(request.url()).searchParams.get("date");
+        return reply({
+          asOf: `${date}T05:00:00Z`,
+          items: [{
+            fullName: doctor.fullName, specialty: doctor.specialty,
+            shifts: [{ startsAt: `${date}T06:00:00Z`, endsAt: `${date}T15:00:00Z` }],
+            startsAt: [`${date}T06:30:00Z`],
+          }],
+        });
+      }
       case "/v1/sessions:login":
         return reply(session(body(request)?.login === "doctor" ? "doctor" : "registrar"));
       case "/v1/staff":

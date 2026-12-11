@@ -32,6 +32,12 @@ export function createApi(request: Transport) {
 
   return {
     login: post<"MIS_Login">("sessions:login"),
+    publicAvailability: (date: string, signal?: AbortSignal) =>
+      request<ApiOutput<"MIS_GetPublicAvailability">>(
+        "public/availability",
+        { method: "GET", anonymous: true, query: { date } },
+        signal,
+      ),
     patients: list<"MIS_ListPatients">("patients"),
     createPatient: post<"MIS_CreatePatient">("patients"),
     updatePatient: command<"MIS_UpdatePatient">("", "PATCH"),

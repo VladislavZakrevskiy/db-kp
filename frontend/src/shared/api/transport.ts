@@ -11,6 +11,7 @@ export type TransportMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
 export type TransportInit = {
   method: TransportMethod;
+  anonymous?: boolean;
   query?: Record<string, unknown>;
   body?: unknown;
 };
@@ -47,9 +48,9 @@ export function createTransport(deps: TransportDeps): Transport {
   function classifyFailure(
     signal: AbortSignal | undefined,
     combined: AbortSignal,
-    token: string | null,
+    token: string | null | undefined,
   ): ApiError | DOMException {
-    if (getToken() !== token) {
+    if (token !== undefined && getToken() !== token) {
       return new DOMException("Сессия изменена", "AbortError");
     }
 
@@ -73,7 +74,7 @@ export function createTransport(deps: TransportDeps): Transport {
     init: TransportInit,
     signal?: AbortSignal,
   ): Promise<T> {
-    const token = getToken();
+    const token = init.anonymous ? undefined : getToken();
     const query = buildQuery(init.query);
     const url = `${BASE_PATH}${path}${query ? `?${query}` : ""}`;
     const timeout = AbortSignal.timeout(timeoutMs);
@@ -96,14 +97,14 @@ export function createTransport(deps: TransportDeps): Transport {
       throw classifyFailure(signal, combined, token);
     }
 
-    if (getToken() !== token) {
+    if (token !== undefined && getToken() !== token) {
       throw new DOMException("Сессия изменена", "AbortError");
     }
 
     if (!response.ok) {
       const status = await readRpcStatus(response);
 
-      if (getToken() !== token) {
+      if (token !== undefined && getToken() !== token) {
         throw new DOMException("Сессия изменена", "AbortError");
       }
 

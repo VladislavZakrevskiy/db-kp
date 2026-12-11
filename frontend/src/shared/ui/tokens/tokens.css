@@ -5,6 +5,12 @@
 
   --sans: "Golos Text Variable", system-ui, sans-serif;
   --display: var(--sans);
+  --serif: "Literata", serif;
+  --directory-panel: #103f36;
+  --directory-text: #fffdf6;
+  --directory-subtle: #b6e3d6;
+  --directory-hover: #aaf2d8;
+  --directory-rule: #ffffff40;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -31,6 +37,10 @@
   background: var(--paper);
   color: var(--ink);
 
+  --landing-rule: #b8c5bb;
+  --landing-title: #124e40;
+  --landing-paper: #faf9f5;
+  --landing-ink: #182f2a;
   --ink: #192425;
   --ink-2: #526165;
   --paper: #fff;
@@ -59,6 +69,10 @@
   background: var(--paper);
   color: var(--ink);
 
+  --landing-rule: var(--line);
+  --landing-title: var(--brand);
+  --landing-paper: var(--paper);
+  --landing-ink: var(--ink);
   --ink: #edf2f2;
   --ink-2: #b0bfbe;
   --paper: #151a1c;

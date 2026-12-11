@@ -15,7 +15,8 @@ try {
   assert.match(await page.title(), TITLE, "домашняя: заголовок вкладки потерян");
   const hero = page.getByRole("heading", { level: 1 }).first();
   await hero.waitFor();
-  assert.match(await hero.innerText(), /Приём начинается с телефонного звонка/, "домашняя: не тот H1");
+  assert.match(await hero.innerText(), /Наши врачи/, "домашняя: не тот H1");
+  await page.getByRole("heading", { name: "Свободное время" }).waitFor();
   await expectNoOverflow(page);
   assert.deepEqual(consoleErrors, [], `домашняя: ошибки консоли: ${consoleErrors.join(" | ")}`);
   await shot(page, "home");

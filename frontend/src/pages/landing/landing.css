@@ -1,903 +1,279 @@
-/* Лендинг «Один звонок — один маршрут»: editorial-сетка на токенах DS.
-   Никаких новых HEX и фото: композиции — CSS/SVG. */
-
 .landing {
-  background: var(--paper);
-  color: var(--ink);
   min-height: 100vh;
+  padding-inline: max((100% - 1260px) / 2, 6vw);
+  background: var(--landing-paper);
+  color: var(--landing-ink);
+  font: 16px/1.5 var(--sans);
 }
 
-.landing-wrap {
-  width: min(1240px, 100% - 2 * clamp(20px, 5vw, 72px));
-  margin-inline: auto;
+.landing > main {
+  margin: 0;
+  padding: 0;
+}
+
+.landing a {
+  color: inherit;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+.landing a:hover,
+.landing summary:hover {
+  color: var(--brand);
+}
+
+.landing :is(a, summary):focus-visible {
+  outline: 2px solid var(--g-color-line-focus);
+  outline-offset: 4px;
 }
 
 .landing-skip {
   position: absolute;
-  left: 12px;
-  top: -48px;
-  z-index: 40;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  transform: translateY(-150%);
   padding: 10px 16px;
   background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
-  color: var(--ink);
-  text-decoration: none;
 }
 
-.landing-skip:focus-visible {
-  top: 12px;
+.landing-skip:focus {
+  transform: none;
 }
 
-.landing a:focus-visible,
-.landing button:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+.landing-head,
+.landing-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
-
-.landing .g-link_view_normal {
-  color: var(--ink);
-}
-
-.landing .g-link_view_normal:hover {
-  color: var(--brand);
-}
-
-.landing .g-link_view_secondary {
-  color: var(--ink-2);
-}
-
-.landing-eyebrow {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-.landing-eyebrow--onbrand {
-  color: var(--sand);
-}
-
-/* ---------- шапка ---------- */
 
 .landing-head {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  min-height: 82px;
+  border-bottom: 1px solid var(--landing-rule);
 }
 
-.landing-head-grid {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: clamp(16px, 3vw, 40px);
-  padding: 14px 0;
-}
-
-.landing-brand {
+.landing-head a {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--ink);
+  min-height: 44px;
+  gap: 4px;
   text-decoration: none;
 }
 
-.landing-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  flex-wrap: wrap;
-  font-size: 14px;
+.landing-actions {
+  margin-left: auto;
 }
 
-.landing-head-call {
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-  font-variant-numeric: tabular-nums;
+.landing .ritm-brand {
+  font-size: 30px;
 }
 
-.landing-head-call a {
-  font-weight: 600;
-  font-size: 16px;
-}
-
-.landing-head-call span {
-  color: var(--ink-2);
-  font-size: 12px;
-}
-
-/* ---------- герой ---------- */
-
-.landing-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(24px, 5vw, 72px);
-  align-items: start;
-  padding-top: clamp(48px, 7vw, 104px);
-  padding-bottom: clamp(64px, 8vw, 120px);
-}
-
-.landing-hero-copy {
-  animation: landing-in 240ms ease-out both;
-}
-
-.landing-hero h1 {
-  font-family: var(--display);
-  font-size: clamp(42px, 5.2vw, 76px);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  margin: 18px 0 20px;
-  max-width: 13ch;
-}
-
-.landing-lede {
-  font-size: clamp(17px, 1.5vw, 21px);
-  line-height: 1.55;
-  color: var(--ink-2);
-  margin: 0 0 28px;
-  max-width: 46ch;
-}
-
-.landing-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex-wrap: wrap;
-  margin-bottom: 40px;
-}
-
-.landing-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-}
-
-.landing-facts dt {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  margin-bottom: 6px;
-}
-
-.landing-facts dd {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.landing-hero-aside {
-  position: relative;
-  padding-left: clamp(0px, 2vw, 24px);
-  animation: landing-in 320ms ease-out both;
-}
-
-.landing-hero-index {
-  position: absolute;
-  top: -34px;
-  right: 0;
-  font-size: clamp(72px, 9vw, 132px);
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  color: var(--line-strong);
-  pointer-events: none;
-}
-
-.landing-hero-aside-title {
-  max-width: 24ch;
-  margin: 0 0 12px;
+.landing-anchor {
   font-size: 15px;
-  font-weight: 600;
-  color: var(--ink-2);
 }
 
-.landing-rhythm {
-  display: block;
-  width: 100%;
-  height: 24px;
-  color: var(--brand);
-  margin-bottom: 24px;
+.landing-catalog {
+  padding: clamp(36px, 6vh, 74px) 0 64px;
 }
 
-.landing-hero-scheme {
-  margin: 0;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  padding: clamp(14px, 2vw, 24px);
-}
-
-.landing-hero-scheme svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  color: var(--brand);
-}
-
-.landing-hero-scheme figcaption {
-  margin-top: 12px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-
-.landing-hero-call {
-  margin-top: 20px;
-  display: grid;
-  gap: 2px;
-}
-
-.landing-hero-call span,
-.landing-hero-call small {
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.landing-hero-call a {
-  font-size: clamp(24px, 2.4vw, 34px);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-/* ---------- общая секция ---------- */
-
-.landing-section {
-  padding: clamp(64px, 8vw, 120px) 0;
-  border-top: 1px solid var(--line);
-}
-
-.landing-section-head {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(20px, 4vw, 56px);
-  align-items: end;
-  margin-bottom: clamp(28px, 4vw, 48px);
-}
-
-.landing-section-head--wide {
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-}
-
-.landing-section-head h2 {
-  font-family: var(--display);
-  font-size: clamp(30px, 3.4vw, 46px);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-  margin: 12px 0 0;
-  max-width: 16ch;
-}
-
-.landing-section-head p {
-  margin: 0;
-  max-width: 52ch;
-  color: var(--ink-2);
-  font-size: 16px;
-  line-height: 1.6;
-}
-
-.landing-section h3 {
-  font-size: 19px;
-  line-height: 1.3;
-  margin: 0 0 8px;
-}
-
-.landing-section p {
-  margin: 0;
-}
-
-/* ---------- маршрут звонка ---------- */
-
-.landing-route-list {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 clamp(0px, 4vw, 48px);
-  border-left: 1px solid var(--line-strong);
-  display: grid;
-  gap: clamp(20px, 3vw, 36px);
-  max-width: 880px;
-}
-
-.landing-route-stop {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr);
-  gap: 16px;
-}
-
-.landing-route-index {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--brand);
-  font-variant-numeric: tabular-nums;
-}
-
-.landing-route-stop p {
-  max-width: 62ch;
-  color: var(--ink-2);
-  line-height: 1.6;
-}
-
-.landing-route-call {
+.landing-heading,
+.landing-notice {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
   flex-wrap: wrap;
-  margin-top: clamp(28px, 4vw, 44px);
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-}
-
-.landing-route-call p {
-  max-width: 56ch;
-  color: var(--ink-2);
-  line-height: 1.6;
-}
-
-/* ---------- специальности ---------- */
-
-.landing-specialties-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(28px, 4vw, 64px);
-}
-
-.landing-specialties-list li {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 12px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
-}
-
-.landing-specialty-index {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-}
-
-.landing-specialties-list p {
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-/* ---------- кто вас встретит ---------- */
-
-.landing-team-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: start;
-}
-
-.landing-team-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.landing-team-list li {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 16px;
-  padding: 22px 0;
-  border-top: 1px solid var(--line);
-}
-
-.landing-team-index {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-}
-
-.landing-team-zone {
-  display: inline-block;
-  margin: 0 0 8px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--brand);
-}
-
-.landing-team-list p {
-  color: var(--ink-2);
-  line-height: 1.6;
-  max-width: 54ch;
-}
-
-.landing-team-card {
-  padding: clamp(18px, 2.4vw, 28px);
-}
-
-.landing-team-drawing svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  color: var(--brand);
-}
-
-.landing-team-caption {
-  margin: 16px 0 0;
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--ink-2);
-}
-
-.landing-team-phone {
-  margin: 16px 0 0;
-  font-size: 14px;
-}
-
-.landing-team-phone a {
-  font-weight: 600;
-  color: var(--ink);
-}
-
-/* ---------- приём ---------- */
-
-.landing-visit-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: start;
-}
-
-.landing-visit-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
-}
-
-.landing-visit-list li {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 16px;
-  padding: 20px 0;
-  border-top: 1px solid var(--line);
-}
-
-.landing-visit-index {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-2);
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-}
-
-.landing-visit-list p {
-  color: var(--ink-2);
-  line-height: 1.6;
-  max-width: 54ch;
-}
-
-.landing-visit-aside {
-  background: var(--sand);
-  padding: clamp(20px, 3vw, 32px);
-}
-
-.landing-visit-aside h3 {
-  margin-top: 0;
-}
-
-.landing-visit-aside ul {
-  margin: 12px 0 0;
-  padding-left: 18px;
-  color: var(--ink);
-  line-height: 1.6;
-  font-size: 15px;
-}
-
-.landing-visit-note {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-strong);
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-/* ---------- доступ ---------- */
-
-.landing-access {
-  background: var(--brand);
-  color: var(--on-brand);
-}
-
-.landing-access-inner {
-  padding: clamp(56px, 7vw, 104px) 0;
-}
-
-.landing-access-head {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  gap: clamp(20px, 4vw, 56px);
-  align-items: end;
-  margin-bottom: clamp(28px, 4vw, 48px);
-}
-
-.landing-access-head h2 {
-  font-family: var(--display);
-  font-size: clamp(30px, 3.6vw, 50px);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  margin: 12px 0 0;
-  max-width: 18ch;
-}
-
-.landing-access-head p {
-  margin: 0;
-  color: var(--on-brand);
-  opacity: 0.86;
-  line-height: 1.6;
-  max-width: 56ch;
-}
-
-.landing-access-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(20px, 3vw, 40px);
-}
-
-.landing-access-list li {
-  padding-top: 18px;
-  border-top: 1px solid color-mix(in srgb, var(--on-brand) 35%, transparent);
-}
-
-.landing-access-index {
-  display: block;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--sand);
-  margin-bottom: 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-.landing-access-list h3 {
-  color: var(--on-brand);
-}
-
-.landing-access-list p {
-  color: var(--on-brand);
-  opacity: 0.88;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* ---------- вопросы ---------- */
-
-.landing-faq-list {
-  max-width: 920px;
-  border-top: 1px solid var(--line-strong);
-}
-
-.landing-faq-item {
-  border-bottom: 1px solid var(--line);
-  padding: 6px 0;
-}
-
-.landing-faq-item p {
-  max-width: 78ch;
-  padding: 4px 0 12px;
-  color: var(--ink-2);
-  line-height: 1.65;
-}
-
-.landing-faq-call {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 20px;
-  flex-wrap: wrap;
-  margin-top: 28px;
 }
 
-.landing-faq-call p {
-  color: var(--ink-2);
+.landing-address a {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
-/* ---------- адрес и часы ---------- */
-
-.landing-contact {
+.landing-spread {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(24px, 5vw, 64px);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 10%;
+  padding-block: clamp(54px, 8vh, 102px);
 }
 
-.landing-contact-facts {
-  margin: 24px 0 0;
-  display: grid;
-  gap: 14px;
+.landing h1 {
+  margin: 0;
+  color: var(--landing-title);
+  font: 500 clamp(54px, 6.6vw, 104px)/1.08 var(--serif);
+  letter-spacing: -0.055em;
 }
 
-.landing-contact-facts div {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
+.landing p {
+  max-width: 475px;
+  margin: 0 0 18px;
+}
+
+.landing-tel {
+  font-size: clamp(22px, 1.9vw, 30px);
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  text-decoration: underline;
+}
+
+.landing h2 {
+  margin: 8px 0 20px;
+  font: 550 21px/1.5 var(--display);
+}
+
+.landing summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  padding-block: 13px;
+  border-top: 1px solid var(--landing-rule);
+  font-size: clamp(19px, 1.6vw, 25px);
+  list-style: none;
+  cursor: pointer;
 }
 
-.landing-contact-facts dt {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.landing summary::-webkit-details-marker {
+  display: none;
+}
+
+.landing summary svg {
+  flex: none;
+}
+
+.landing details[open] svg {
+  transform: rotate(45deg);
+}
+
+.landing details p {
+  font-size: 16px;
   color: var(--ink-2);
 }
 
-.landing-contact-facts dd {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
+.landing-address,
+.landing-foot {
+  display: flex;
+  gap: 28px;
+  border-top: 1px solid var(--landing-rule);
+  padding-block: 24px;
+  font-style: normal;
 }
 
-.landing-contact-note {
-  margin: 20px 0 24px;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.6;
-  max-width: 52ch;
+.landing-address strong {
+  font-weight: 600;
 }
 
-.landing-contact-scheme {
-  margin: 0;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  padding: clamp(14px, 2vw, 24px);
+.landing-visit {
+  border-top: 1px solid var(--landing-rule);
 }
 
-.landing-contact-scheme svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  color: var(--brand);
+.landing-visit summary {
+  font-size: 18px;
 }
 
-.landing-contact-scheme figcaption {
-  margin-top: 12px;
-  font-size: 12px;
-  color: var(--ink-2);
+.landing-visit a,
+.landing-foot a {
+  text-decoration: underline;
 }
-
-/* ---------- финальный CTA ---------- */
-
-.landing-cta {
-  background: var(--sand);
-  border-top: 1px solid var(--line);
-}
-
-.landing-cta-inner {
-  padding: clamp(56px, 8vw, 112px) 0;
-  display: grid;
-  justify-items: start;
-  gap: 18px;
-}
-
-.landing-cta-inner h2 {
-  font-family: var(--display);
-  font-size: clamp(32px, 4.4vw, 58px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  margin: 0;
-  max-width: 20ch;
-}
-
-.landing-cta-phone {
-  font-size: clamp(36px, 6vw, 84px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink);
-  text-decoration: none;
-  line-height: 1;
-}
-
-.landing-cta-inner p {
-  max-width: 56ch;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-/* ---------- футер ---------- */
 
 .landing-foot {
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-}
-
-.landing-foot-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-  gap: clamp(24px, 4vw, 56px);
-  padding: clamp(40px, 5vw, 64px) 0 clamp(24px, 3vw, 36px);
-}
-
-.landing-foot-brand p {
-  margin: 14px 0 0;
-  max-width: 40ch;
-  color: var(--ink-2);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.landing-foot-nav,
-.landing-foot-contact {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.landing-foot-nav strong,
-.landing-foot-contact strong {
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
-
-.landing-foot-contact span {
-  color: var(--ink-2);
-}
-
-.landing-foot-legal {
-  display: flex;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 16px 0 28px;
-  border-top: 1px solid var(--line);
   color: var(--ink-2);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 14px;
 }
 
-/* ---------- мобильный CTA ---------- */
-
-.landing-callbar {
-  display: none;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 30;
-  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-}
-
-@keyframes landing-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-hero-copy,
-  .landing-hero-aside {
-    animation: none;
-  }
-}
-
-@media (max-width: 1080px) {
-  .landing-hero {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+@media (max-width: 980px) {
+  .landing-head .landing-anchor,
+  .landing-doctors button svg {
+    display: none;
   }
 
-  .landing-access-head {
+  .landing-directory {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .landing-access-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .landing-doctors {
+    flex-direction: row;
+  }
+
+  .landing-doctors button {
+    max-width: 85%;
+    padding: 12px 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .landing-doctors button b {
+    font-size: 17px;
+  }
+
+  .landing-address a {
+    margin-left: 0;
+  }
+  .landing-spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .landing-address,
+  .landing-foot {
+    flex-direction: column;
+    gap: 6px;
   }
 }
 
-@media (max-width: 900px) {
-  .landing-head-grid {
-    grid-template-columns: auto 1fr;
-  }
-
-  .landing-head-call {
-    grid-column: 1 / -1;
-    justify-items: start;
-  }
-
-  .landing-hero,
-  .landing-team-grid,
-  .landing-visit-grid,
-  .landing-contact,
-  .landing-section-head,
-  .landing-section-head--wide {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .landing-hero-index {
-    top: -18px;
-    font-size: 84px;
-  }
-
-  .landing-specialties-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .landing-access-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .landing-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .landing-foot-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 720px) {
+@media (max-width: 640px) {
   .landing {
-    padding-bottom: 84px;
+    padding-inline: 16px;
+    font-size: 14px;
   }
 
-  .landing-callbar {
-    display: flex;
+  .landing-tagline {
+    display: none;
   }
 
-  .landing-nav {
-    font-size: 13px;
-    gap: 12px;
+  .landing-head {
+    min-height: 68px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .landing-hero h1 {
-    font-size: clamp(36px, 11vw, 48px);
+  .landing-actions {
+    gap: 8px;
   }
 
-  .landing-facts {
-    grid-template-columns: minmax(0, 1fr);
+  .landing-spread {
+    padding-block: 36px;
   }
 
-  .landing-route-stop,
-  .landing-team-list li,
-  .landing-visit-list li {
-    grid-template-columns: 44px minmax(0, 1fr);
+  .landing .ritm-brand {
+    font-size: 22px;
   }
 
-  .landing-foot-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .landing h1 {
+    font-size: clamp(40px, 12.5vw, 47px);
   }
 
-  .landing-cta-phone {
-    font-size: clamp(32px, 10vw, 52px);
+  .landing-heading {
+    margin-bottom: 24px;
+  }
+
+  .landing-profile {
+    padding: 25px 20px;
+  }
+
+  .landing-filters {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .landing-tel {
+    font-size: 26px;
+  }
+
+  .landing-visit p {
+    font-size: 16px;
   }
 }
