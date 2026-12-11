@@ -1,50 +1,62 @@
-import { clinic } from "./landing/content";
+import { Button, Link } from "@gravity-ui/uikit";
+
+import { Access } from "./landing/Access";
 import { Brand } from "./landing/Brand";
-import { Hero } from "./landing/Hero";
-import { Trust } from "./landing/Trust";
-import { Specialties } from "./landing/Specialties";
-import { Steps } from "./landing/Steps";
-import { Doctors } from "./landing/Doctors";
-import { Security } from "./landing/Security";
-import { Faq } from "./landing/Faq";
+import { Contact } from "./landing/Contact";
 import { Cta } from "./landing/Cta";
+import { clinic } from "./landing/content";
+import { Faq } from "./landing/Faq";
 import { Footer } from "./landing/Footer";
+import { Hero } from "./landing/Hero";
+import { Route } from "./landing/Route";
+import { Specialties } from "./landing/Specialties";
+import { Team } from "./landing/Team";
+import { Visit } from "./landing/Visit";
 import "./landing/landing.css";
-import "./landing/landing-sections.css";
-import "./landing/landing-extra.css";
 
 export function LandingPage() {
   return (
     <div className="landing">
+      <a className="landing-skip" href="#main">
+        К содержимому
+      </a>
       <header className="landing-head">
-        <div className="wrap">
+        <div className="landing-wrap landing-head-grid">
           <a className="landing-brand" href="/">
             <Brand />
           </a>
           <nav className="landing-nav" aria-label="Разделы страницы">
-            <a href="#specialties">Специальности</a>
-            <a href="#doctors">Врачи</a>
-            <a href="#how">Как записаться</a>
-            <a href="#faq">Вопросы</a>
+            <Link href="#specialties">Специальности</Link>
+            <Link href="#how">Как записаться</Link>
+            <Link href="#doctors">Кто вас встретит</Link>
+            <Link href="#faq">Вопросы</Link>
           </nav>
-          <a className="landing-phone" href={clinic.tel}>
-            {clinic.phone}
-          </a>
+          <div className="landing-head-call">
+            <Link href={clinic.tel}>{clinic.phone}</Link>
+            <span>{clinic.hours}</span>
+          </div>
         </div>
       </header>
 
-      <main>
+      <main id="main">
         <Hero />
-        <Trust />
+        <Route />
         <Specialties />
-        <Steps />
-        <Doctors />
-        <Security />
+        <Team />
+        <Visit />
+        <Access />
         <Faq />
+        <Contact />
         <Cta />
       </main>
 
       <Footer />
+
+      <div className="landing-callbar">
+        <Button view="action" size="l" href={clinic.tel} width="max">
+          Позвонить {clinic.phone}
+        </Button>
+      </div>
     </div>
   );
 }

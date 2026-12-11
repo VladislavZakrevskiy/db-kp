@@ -1,58 +1,44 @@
-import { Disclosure } from "@gravity-ui/uikit";
+import { Button, Disclosure } from "@gravity-ui/uikit";
 
-const items = [
-  {
-    question: "Как записаться на приём?",
-    answer:
-      "Позвоните в регистратуру. Регистратор уточнит, что вас беспокоит, подберёт специальность, врача и свободное время. Онлайн-записи нет: время подтверждает регистратор, а не форма.",
-  },
-  {
-    question: "Что взять с собой?",
-    answer:
-      "Паспорт. Если есть направления, выписки или результаты анализов — возьмите их с собой: так врач увидит картину целиком, и приём пройдёт точнее.",
-  },
-  {
-    question: "Можно ли перенести или отменить запись?",
-    answer:
-      "Да, по телефону. Назовите новую дату — запись перенесут на другое время врача. Если планы изменились совсем, отмените: время освободится для другого пациента.",
-  },
-  {
-    question: "Кто увидит мою карту?",
-    answer:
-      "Врач, который вас ведёт, и только на время приёма или работы с вашим результатом. Регистратор не видит диагнозы и тексты приёма. Каждое открытие карты записывается в журнал.",
-  },
-  {
-    question: "Можно ли записать ребёнка?",
-    answer:
-      "Да, по телефону. У ребёнка отдельная карта. Доступ к ней у родителя открывается после проверки, что вы его законный представитель: одна фамилия или телефон доступа не дают.",
-  },
-];
+import { clinic, faq } from "./content";
 
 export function Faq() {
   return (
-    <section className="wrap section" id="faq" aria-labelledby="faq-title">
-      <div className="section-head">
+    <section
+      className="landing-wrap landing-section landing-faq"
+      id="faq"
+      aria-labelledby="faq-title"
+    >
+      <div className="landing-section-head">
         <div>
-          <span className="eyebrow">Вопросы</span>
+          <span className="landing-eyebrow">Вопросы</span>
           <h2 id="faq-title">До первого звонка</h2>
         </div>
         <p>
-          Пять ответов о записи, приёме и доступе к карте. Если вашего вопроса
+          Шесть ответов о записи, приёме и доступе к карте. Если вашего вопроса
           нет — позвоните, ответим.
         </p>
       </div>
 
-      <div className="faq">
-        {items.map((item) => (
+      <div className="landing-faq-list">
+        {faq.map((item, index) => (
           <Disclosure
-            className="faq-item"
+            className="landing-faq-item"
             key={item.question}
             size="l"
+            defaultExpanded={index === 0}
             summary={item.question}
           >
-            <p className="faq-answer">{item.answer}</p>
+            <p>{item.answer}</p>
           </Disclosure>
         ))}
+      </div>
+
+      <div className="landing-faq-call">
+        <p>Не нашли ответ? Регистратура работает ежедневно, {clinic.hours}.</p>
+        <Button view="outlined" size="m" href={clinic.tel}>
+          {clinic.phone}
+        </Button>
       </div>
     </section>
   );

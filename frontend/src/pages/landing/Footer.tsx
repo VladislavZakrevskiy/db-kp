@@ -1,3 +1,5 @@
+import { Link } from "@gravity-ui/uikit";
+
 import { Brand } from "./Brand";
 import { clinic } from "./content";
 
@@ -8,41 +10,45 @@ function staffLoginUrl(): string {
 
 export function Footer() {
   return (
-    <footer className="landing-foot wrap">
-      <div>
-        <a className="landing-brand" href="/">
-          <Brand />
-        </a>
-        <p className="landing-foot-note">
-          Амбулаторная клиника. Приём по предварительной записи, запись — по
-          телефону {clinic.phone}.
-        </p>
+    <footer className="landing-foot">
+      <div className="landing-wrap landing-foot-grid">
+        <div className="landing-foot-brand">
+          <a className="landing-brand" href="/">
+            <Brand />
+          </a>
+          <p>
+            Амбулаторная клиника. Приём по предварительной записи, запись — по
+            телефону.
+          </p>
+        </div>
+
+        <nav className="landing-foot-nav" aria-label="Разделы страницы">
+          <strong>Разделы</strong>
+          <Link href="#specialties">Специальности</Link>
+          <Link href="#how">Как записаться</Link>
+          <Link href="#doctors">Кто вас встретит</Link>
+          <Link href="#faq">Вопросы</Link>
+          <Link href="/about">О клинике</Link>
+        </nav>
+
+        <div className="landing-foot-contact">
+          <strong>Контакты</strong>
+          <Link href={clinic.tel}>{clinic.phone}</Link>
+          <span>{clinic.address}</span>
+          <span>{clinic.hours}</span>
+          <Link href={staffLoginUrl()} view="secondary">
+            Вход для сотрудников
+          </Link>
+        </div>
       </div>
 
-      <nav className="landing-foot-nav" aria-label="Разделы страницы">
-        <strong>Разделы</strong>
-        <a href="#specialties">Специальности</a>
-        <a href="#how">Как записаться</a>
-        <a href="#doctors">Врачи</a>
-        <a href="#faq">Вопросы</a>
-      </nav>
-
-      <div>
-        <strong>Сотрудникам</strong>
-        <a href={staffLoginUrl()}>Вход для сотрудников</a>
-        <span className="landing-foot-hint">
-          Логин и пароль выдаёт администратор клиники. Пациенту входить не
-          нужно: запись — по телефону.
+      <div className="landing-wrap landing-foot-legal">
+        <span>
+          © 2026 «РИТМ». Информация на сайте справочная и не заменяет
+          консультацию врача.
         </span>
-        <span className="landing-foot-clinic">
-          {clinic.address} · {clinic.hours}
-        </span>
+        <span>Медицинские данные здесь не вводите: сайт их не запрашивает.</span>
       </div>
-
-      <p className="landing-foot-legal">
-        © 2026 «РИТМ». Информация на сайте справочная и не заменяет консультацию
-        врача. Медицинские данные здесь не вводите: сайт их не запрашивает.
-      </p>
     </footer>
   );
 }

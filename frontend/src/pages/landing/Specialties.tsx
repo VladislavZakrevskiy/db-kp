@@ -3,13 +3,13 @@ import { specialties } from "./content";
 export function Specialties() {
   return (
     <section
-      className="wrap section"
+      className="landing-wrap landing-section landing-specialties"
       id="specialties"
       aria-labelledby="specialties-title"
     >
-      <div className="section-head">
+      <div className="landing-section-head landing-section-head--wide">
         <div>
-          <span className="eyebrow">Специальности</span>
+          <span className="landing-eyebrow">Специальности</span>
           <h2 id="specialties-title">С чем идти к врачу</h2>
         </div>
         <p>
@@ -18,11 +18,11 @@ export function Specialties() {
         </p>
       </div>
 
-      <ul className="tiles">
-        {specialties.map((item) => (
-          <li className="tile" key={item.name}>
-            <span className="tile-icon" aria-hidden="true">
-              {item.icon}
+      <ol className="landing-specialties-list">
+        {specialties.map((item, index) => (
+          <li key={item.name}>
+            <span className="landing-specialty-index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
             </span>
             <div>
               <h3>{item.name}</h3>
@@ -30,7 +30,7 @@ export function Specialties() {
             </div>
           </li>
         ))}
-      </ul>
+      </ol>
     </section>
   );
 }
