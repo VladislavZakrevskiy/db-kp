@@ -35,8 +35,12 @@ GRANT CONNECT ON DATABASE clinic_bi TO bi_reader;
 GRANT CONNECT ON DATABASE :"mis" TO bi_bridge;
 GRANT USAGE ON SCHEMA bi_publish TO bi_bridge;
 REVOKE ALL ON bi_publish.capacity_monthly, bi_publish.booking_monthly FROM bi_bridge;
+REVOKE ALL ON bi_publish.booking_daily_snapshot, bi_publish.patient_flow_monthly_snapshot,
+ bi_publish.result_queue_daily_snapshot, bi_publish.result_turnaround_monthly_snapshot FROM bi_bridge;
 GRANT SELECT ON bi_publish.clinic_monthly, bi_publish.snapshot, bi_publish.snapshot_run,
- bi_publish.snapshot_status TO bi_bridge;
+ bi_publish.snapshot_status, bi_publish.doctor_monthly, bi_publish.booking_daily,
+ bi_publish.patient_flow_monthly, bi_publish.result_queue_daily,
+ bi_publish.result_turnaround_monthly TO bi_bridge;
 ALTER DATABASE clinic_bi ALLOW_CONNECTIONS true;
 ALTER DATABASE metabase_app ALLOW_CONNECTIONS true;
 \connect clinic_bi
@@ -61,8 +65,37 @@ CREATE FOREIGN TABLE analytics.snapshot (
  snapshot_id bigint, refreshed_at timestamptz, age interval, stale boolean, current_status text, status text,
  schema_version integer, capacity_rows bigint, booking_rows bigint, clinic_rows bigint
 ) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'snapshot');
+DROP FOREIGN TABLE IF EXISTS analytics.doctor_monthly;
+DROP FOREIGN TABLE IF EXISTS analytics.booking_daily;
+DROP FOREIGN TABLE IF EXISTS analytics.patient_flow_monthly;
+DROP FOREIGN TABLE IF EXISTS analytics.result_queue_daily;
+DROP FOREIGN TABLE IF EXISTS analytics.result_turnaround_monthly;
+CREATE FOREIGN TABLE analytics.doctor_monthly (
+ doctor_id uuid, doctor_name text, current_specialty text, month_start date,
+ working_minutes numeric, completed_minutes numeric, completed_count bigint, bookings bigint,
+ booked bigint, in_progress bigint, completed bigint, cancelled bigint, utilization numeric,
+ delta numeric, is_complete boolean, refreshed_at timestamptz
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'doctor_monthly');
+CREATE FOREIGN TABLE analytics.booking_daily (
+ snapshot_id bigint, day date, current_specialty text, event text, event_count bigint
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'booking_daily');
+CREATE FOREIGN TABLE analytics.patient_flow_monthly (
+ snapshot_id bigint, month_start date, specialty text, is_complete boolean, visits bigint,
+ patients bigint, first_visits bigint, repeat_visits bigint, median_gap_days numeric
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'patient_flow_monthly');
+CREATE FOREIGN TABLE analytics.result_queue_daily (
+ snapshot_id bigint, day date, current_specialty text, study text, pending_count bigint,
+ median_age_hours numeric, p90_age_hours numeric, oldest_age_hours numeric, overdue_count bigint,
+ without_result_count bigint, sla_hours integer
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'result_queue_daily');
+CREATE FOREIGN TABLE analytics.result_turnaround_monthly (
+ snapshot_id bigint, month_start date, current_specialty text, study text, reviewed_count bigint,
+ median_minutes numeric, p90_minutes numeric, within_sla_count bigint, sla_hours integer
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'result_turnaround_monthly');
 GRANT USAGE ON SCHEMA analytics TO bi_reader;
-GRANT SELECT ON analytics.clinic_monthly, analytics.snapshot TO bi_reader;
+GRANT SELECT ON analytics.clinic_monthly, analytics.snapshot, analytics.doctor_monthly,
+ analytics.booking_daily, analytics.patient_flow_monthly, analytics.result_queue_daily,
+ analytics.result_turnaround_monthly TO bi_reader;
 COMMIT;
 SQL
 
@@ -85,8 +118,11 @@ DO $$ BEGIN
   OR has_any_column_privilege(c.oid,'INSERT,UPDATE,REFERENCES') OR (has_any_column_privilege(c.oid,'SELECT') AND NOT
   (n.nspname=CASE current_user WHEN 'bi_reader' THEN 'analytics' ELSE 'bi_publish' END
    AND c.relname::text = ANY(CASE current_user
-    WHEN 'bi_reader' THEN ARRAY['clinic_monthly','snapshot']
-    ELSE ARRAY['clinic_monthly','snapshot','snapshot_run','snapshot_status'] END)))))
+    WHEN 'bi_reader' THEN ARRAY['clinic_monthly','snapshot','doctor_monthly','booking_daily',
+     'patient_flow_monthly','result_queue_daily','result_turnaround_monthly']
+    ELSE ARRAY['clinic_monthly','snapshot','snapshot_run','snapshot_status','doctor_monthly',
+     'booking_daily','patient_flow_monthly','result_queue_daily',
+     'result_turnaround_monthly'] END)))))
  OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema')
   AND p.prosecdef AND has_function_privilege(p.oid,'EXECUTE'))
  THEN RAISE EXCEPTION 'Excess BI privileges: %',current_user; END IF;
@@ -96,8 +132,8 @@ SQL
 check_login metabase_app "$BI_APP_PASSWORD" metabase_app
 check_login bi_bridge "$BI_BRIDGE_PASSWORD" "$mis"
 check_login bi_reader "$BI_READER_PASSWORD" clinic_bi
-login bi_bridge "$BI_BRIDGE_PASSWORD" "$mis" -qc 'SELECT 1 FROM bi_publish.clinic_monthly LIMIT 1; SELECT 1 FROM bi_publish.snapshot LIMIT 1' >/dev/null
-login bi_reader "$BI_READER_PASSWORD" clinic_bi -qc 'SELECT 1 FROM analytics.clinic_monthly LIMIT 1; SELECT 1 FROM analytics.snapshot LIMIT 1' >/dev/null
+login bi_bridge "$BI_BRIDGE_PASSWORD" "$mis" -qc 'SELECT 1 FROM bi_publish.clinic_monthly LIMIT 1; SELECT 1 FROM bi_publish.snapshot LIMIT 1; SELECT 1 FROM bi_publish.doctor_monthly LIMIT 1; SELECT 1 FROM bi_publish.booking_daily LIMIT 1; SELECT 1 FROM bi_publish.patient_flow_monthly LIMIT 1; SELECT 1 FROM bi_publish.result_queue_daily LIMIT 1; SELECT 1 FROM bi_publish.result_turnaround_monthly LIMIT 1' >/dev/null
+login bi_reader "$BI_READER_PASSWORD" clinic_bi -qc 'SELECT 1 FROM analytics.clinic_monthly LIMIT 1; SELECT 1 FROM analytics.snapshot LIMIT 1; SELECT 1 FROM analytics.doctor_monthly LIMIT 1; SELECT 1 FROM analytics.booking_daily LIMIT 1; SELECT 1 FROM analytics.patient_flow_monthly LIMIT 1; SELECT 1 FROM analytics.result_queue_daily LIMIT 1; SELECT 1 FROM analytics.result_turnaround_monthly LIMIT 1' >/dev/null
 sql -q -f - <<'SQL'
 BEGIN;
 SELECT pg_advisory_xact_lock(8937141);

@@ -83,6 +83,16 @@ drift_check 'bi_publish.clinic_monthly vs analytics.clinic_monthly' \
  bi_publish.clinic_monthly analytics.clinic_monthly
 drift_check 'bi_publish.snapshot vs analytics.snapshot' \
  bi_publish.snapshot analytics.snapshot
+drift_check 'bi_publish.doctor_monthly vs analytics.doctor_monthly' \
+ bi_publish.doctor_monthly analytics.doctor_monthly
+drift_check 'bi_publish.booking_daily vs analytics.booking_daily' \
+ bi_publish.booking_daily analytics.booking_daily
+drift_check 'bi_publish.patient_flow_monthly vs analytics.patient_flow_monthly' \
+ bi_publish.patient_flow_monthly analytics.patient_flow_monthly
+drift_check 'bi_publish.result_queue_daily vs analytics.result_queue_daily' \
+ bi_publish.result_queue_daily analytics.result_queue_daily
+drift_check 'bi_publish.result_turnaround_monthly vs analytics.result_turnaround_monthly' \
+ bi_publish.result_turnaround_monthly analytics.result_turnaround_monthly
 
 load_version mis bi_publish.snapshot
 mis_version=$version
