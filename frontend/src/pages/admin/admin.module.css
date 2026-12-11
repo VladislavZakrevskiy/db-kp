@@ -219,13 +219,6 @@
   }
 }
 
-@media (max-width: 767px) {
-  .readingNote {
-    display: block;
-  }
-}
-
-/* На телефоне админка только читает: действия скрыты, причина выше. */
 @media (max-width: 640px) {
   .summary {
     grid-template-columns: minmax(0, 1fr);
@@ -237,12 +230,18 @@
   }
 }
 
-@media (max-width: 620px) {
+@media (max-width: 767px) {
+  .readingNote {
+    display: block;
+  }
+
   .admin form,
   .admin button {
     display: none;
   }
+}
 
+@media (max-width: 620px) {
   .card {
     padding: var(--g-spacing-4);
   }

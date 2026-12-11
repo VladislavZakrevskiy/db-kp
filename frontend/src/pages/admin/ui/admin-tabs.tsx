@@ -26,7 +26,7 @@ export function isAdminSection(value: string): value is AdminSection {
  * Вертикальное меню разделов на публичном Gravity `Menu`: в 7.51.1 нет MenuBar,
  * поэтому обёртка над `Menu`/`MenuItem` — единственный поддерживаемый путь.
  * Ссылка остаётся настоящей (`href`), а SPA-переход перехватывает только
- * левый клик без модификаторов — Ctrl/Cmd-клик открывает раздел в новой вкладке.
+ * обычный клик или активацию с клавиатуры — Ctrl/Cmd-клик открывает новую вкладку.
  */
 export function AdminMenuBar({ section }: { section: AdminSection }) {
   const navigate = useNavigate();
@@ -47,7 +47,7 @@ export function AdminMenuBar({ section }: { section: AdminSection }) {
                 event.ctrlKey ||
                 event.shiftKey ||
                 event.altKey ||
-                event.button !== 0
+                (event.type === "click" && event.button !== 0)
               ) {
                 return;
               }
