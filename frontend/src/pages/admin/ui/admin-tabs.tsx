@@ -1,6 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import type { Staff as StaffDto } from "../../../entities/staff";
+import { Menu, MenuItem } from "@gravity-ui/uikit";
+import { useNavigate } from "@tanstack/react-router";
 
+import type { Staff as StaffDto } from "../../../entities/staff";
 import styles from "../admin.module.css";
 import { Analytics, Snapshot } from "./analytics";
 import { Audit } from "./audit";
@@ -21,20 +22,46 @@ export function isAdminSection(value: string): value is AdminSection {
   return ADMIN_SECTIONS.some((section) => section.id === value);
 }
 
-export function AdminNav({ section }: { section: AdminSection }) {
+/**
+ * Вертикальное меню разделов на публичном Gravity `Menu`: в 7.51.1 нет MenuBar,
+ * поэтому обёртка над `Menu`/`MenuItem` — единственный поддерживаемый путь.
+ * Ссылка остаётся настоящей (`href`), а SPA-переход перехватывает только
+ * левый клик без модификаторов — Ctrl/Cmd-клик открывает раздел в новой вкладке.
+ */
+export function AdminMenuBar({ section }: { section: AdminSection }) {
+  const navigate = useNavigate();
   return (
-    <nav className={styles.nav} aria-label="Разделы администратора">
-      {ADMIN_SECTIONS.map((item) => (
-        <Link
-          key={item.id}
-          to="/admin/$section"
-          params={{ section: item.id }}
-          className={styles.navLink}
-          aria-current={item.id === section ? "page" : undefined}
-        >
-          {item.label}
-        </Link>
-      ))}
+    <nav className={styles.menu} aria-label="Разделы администратора">
+      <Menu size="l">
+        {ADMIN_SECTIONS.map((item) => (
+          <MenuItem
+            key={item.id}
+            href={`/admin/${item.id}`}
+            active={item.id === section}
+            extraProps={{
+              "aria-current": item.id === section ? "page" : undefined,
+            }}
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
+              event.preventDefault();
+              void navigate({
+                to: "/admin/$section",
+                params: { section: item.id },
+              });
+            }}
+          >
+            {item.label}
+          </MenuItem>
+        ))}
+      </Menu>
     </nav>
   );
 }

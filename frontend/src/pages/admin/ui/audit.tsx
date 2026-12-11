@@ -1,19 +1,13 @@
 import { useState } from "react";
 
+import { Button, Text, TextInput } from "@gravity-ui/uikit";
+
+import { useLiveList } from "../../../features";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
-import { useLiveList } from "../../../features";
 import { fmt } from "../../../shared/lib";
-import {
-  Btn,
-  Field,
-  Form,
-  Notice,
-  Pages,
-  Panel,
-  Table,
-} from "../../../shared/ui";
 import styles from "../admin.module.css";
+import { AdminCard, AdminPagination, AdminTable } from "./admin-kit";
 
 type AuditRow = MisApiTypes.components["schemas"]["v1Audit"] & {
   actorName?: string;
@@ -59,101 +53,125 @@ export function Audit({ revision }: { revision: number }) {
   const [draft, setDraft] = useState(BLANK);
   const [filter, setFilter] = useState<AuditFilter>({});
   const audit = useLiveList({ load: loadAudit, query: filter, revision });
+  const rows = audit.items as AuditRow[];
 
   const staffName = (name?: string) =>
     staff.items.find((s) => s.name === name)?.fullName;
 
+  const resetFilter = () => {
+    setDraft(BLANK);
+    setFilter({});
+    audit.reload();
+  };
+
   return (
-    <Panel kicker="Контроль" title="Технический аудит">
-      <Form
-        onSubmit={() => {
+    <AdminCard kicker="Контроль" title="Технический аудит">
+      <form
+        className={styles.filters}
+        onSubmit={(event) => {
+          event.preventDefault();
           setFilter({ ...draft });
           audit.reload();
         }}
       >
-        <div className={styles.filters}>
-          <Field
-            label="Идентификатор объекта"
-            value={draft.entityId}
-            onChange={(entityId) => setDraft({ entityId })}
-          />
+        <TextInput
+          label="Идентификатор объекта"
+          value={draft.entityId}
+          onUpdate={(entityId) => setDraft({ entityId })}
+        />
+        <div>
+          <Button type="submit" view="action">
+            Показать события
+          </Button>
         </div>
-        <p className={styles.filterNote}>
-          Фильтры по сотруднику, действию и периоду появятся после BE-C. Сейчас
-          доступен только идентификатор объекта; подписи людей берутся из
-          справочника сотрудников.
-        </p>
-        <Btn submit>Показать события</Btn>
-      </Form>
+      </form>
+      <Text as="p" variant="body-1" color="secondary" className={styles.filterNote}>
+        Фильтры по сотруднику, действию и периоду появятся после BE-C. Сейчас
+        доступен только идентификатор объекта; подписи людей берутся из
+        справочника сотрудников.
+      </Text>
 
-      <Notice
-        error={audit.error}
-        loading={audit.loading && audit.items.length > 0}
-      />
-
-      <Table
-        cols={[
-          "Время (МСК)",
-          "Автор",
-          "Действие",
-          "Объект",
-          "Исход",
-          "Передача / причина",
+      <AdminTable
+        data={rows}
+        columns={[
+          {
+            id: "eventAt",
+            name: "Время (МСК)",
+            template: (r) => fmt(r.eventAt),
+          },
+          {
+            id: "actor",
+            name: "Автор",
+            template: (r) => {
+              const name = r.actorName ?? staffName(r.actor);
+              if (name) return name;
+              return r.actor ? "Сотрудник без подписи" : "Не установлен";
+            },
+          },
+          {
+            id: "action",
+            name: "Действие",
+            template: (r) => {
+              const action = ACTIONS.find((a) => a.value === r.action);
+              return (
+                <>
+                  {action?.label ?? "Действие без подписи"}
+                  {r.action ? (
+                    <>
+                      <br />
+                      <Text variant="code-1" color="secondary">
+                        {r.action}
+                      </Text>
+                    </>
+                  ) : null}
+                </>
+              );
+            },
+          },
+          {
+            id: "object",
+            name: "Объект",
+            template: (r) =>
+              r.entityLabel ??
+              ENTITY_TYPES[r.entityType ?? ""] ??
+              (r.entityType ? `Тип: ${r.entityType}` : "Объект без подписи"),
+          },
+          {
+            id: "outcome",
+            name: "Исход",
+            template: (r) => (
+              <>
+                {OUTCOMES.find((o) => o.value === r.outcome)?.label ?? "—"}{" "}
+                <Text variant="code-1" color="secondary">
+                  {r.outcome ?? "—"}
+                </Text>
+              </>
+            ),
+          },
+          {
+            id: "transfer",
+            name: "Передача / причина",
+            template: (r) => {
+              const moves = [r.oldDoctor, r.newDoctor].some(Boolean)
+                ? [
+                    staffName(r.oldDoctor) ?? "Не указан",
+                    staffName(r.newDoctor) ?? "Не указан",
+                  ].join(" → ")
+                : "";
+              return [moves, r.reason].filter(Boolean).join(" · ") || "—";
+            },
+          },
         ]}
-        rows={audit.items.map((item) => {
-          const r = item as AuditRow;
-          const action = ACTIONS.find((a) => a.value === r.action);
-          const outcome = OUTCOMES.find((o) => o.value === r.outcome);
-
-          return [
-            fmt(r.eventAt),
-            r.actorName ??
-              staffName(r.actor) ??
-              (r.actor
-                ? `Сотрудник · технический идентификатор ${r.actor}`
-                : "Не установлен"),
-            <>
-              {action?.label ?? r.action ?? "—"}
-              {action ? (
-                <>
-                  <br />
-                  <code>{r.action}</code>
-                </>
-              ) : null}
-            </>,
-            <>
-              {r.entityLabel ?? ENTITY_TYPES[r.entityType ?? ""] ?? r.entityType}
-              <br />
-              {r.entityLabel ? (
-                <code>{r.entityId}</code>
-              ) : (
-                <>
-                  технический идентификатор{" "}
-                  <code>{r.entityId ?? "—"}</code>
-                </>
-              )}
-            </>,
-            <>
-              {outcome?.label ?? "—"} <code>{r.outcome ?? "—"}</code>
-            </>,
-            [r.oldDoctor, r.newDoctor, r.reason].filter(Boolean).join(" → ") ||
-              "—",
-          ];
-        })}
-        rowKey={(cells) => String(cells[0] ?? "")}
+        getRowId={(r) => [r.eventAt, r.action, r.entityId].filter(Boolean).join("|")}
         loading={audit.loading}
         error={audit.error}
-        empty="Событий нет"
+        emptyMessage="Событий нет"
         emptyAction={{
           label: "Показать все события",
-          onClick: () => {
-            setDraft(BLANK);
-            setFilter({});
-            audit.reload();
-          },
+          onClick: resetFilter,
         }}
       />
-      <Pages p={audit} />
-    </Panel>
+      <AdminPagination p={audit} />
+    </AdminCard>
   );
 }

@@ -1,0 +1,217 @@
+import type { ReactNode } from "react";
+
+import { CircleInfo } from "@gravity-ui/icons";
+import {
+  Alert,
+  Card,
+  Dialog,
+  Pagination,
+  PlaceholderContainer,
+  Skeleton,
+  Table,
+  Text,
+  type TableColumnConfig,
+  type TableDataItem,
+} from "@gravity-ui/uikit";
+
+import styles from "../admin.module.css";
+
+// Страницы админки передают pageToken по цепочке, поэтому «прыжок» на
+// произвольную страницу недоступен: Pagination показывает только шаги.
+const PAGE_SIZE = 25;
+
+export function AdminCard({
+  kicker,
+  title,
+  children,
+}: {
+  kicker?: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card view="outlined" className={styles.card}>
+      <div className={styles.cardHead}>
+        {kicker ? (
+          <Text variant="caption-2" color="secondary">
+            {kicker}
+          </Text>
+        ) : null}
+        <Text as="h2" variant="header-2">
+          {title}
+        </Text>
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+export function AdminNotice({
+  error,
+  note,
+  loading,
+}: {
+  error?: string;
+  note?: string;
+  loading?: boolean;
+}) {
+  if (!error && !note && !loading) return null;
+  return (
+    <div className={styles.notice}>
+      {error ? <Alert theme="danger" view="outlined" message={error} /> : null}
+      {loading ? <Alert theme="info" view="outlined" message="Загрузка…" /> : null}
+      {!loading && note ? (
+        <Alert theme="success" view="outlined" message={note} />
+      ) : null}
+    </div>
+  );
+}
+
+export function AdminTable<I extends TableDataItem>({
+  data,
+  columns,
+  getRowId,
+  loading = false,
+  error,
+  emptyMessage,
+  emptyAction,
+}: {
+  data: I[];
+  columns: TableColumnConfig<I>[];
+  getRowId: (item: I) => string;
+  loading?: boolean;
+  error?: string;
+  emptyMessage: string;
+  emptyAction?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div className={styles.table}>
+      {error ? <Alert theme="danger" view="outlined" message={error} /> : null}
+      {loading && data.length === 0 ? (
+        <div className={styles.skeleton} role="status" aria-label="Загрузка списка">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Skeleton key={index} variant="text" size="m" />
+          ))}
+        </div>
+      ) : data.length === 0 ? (
+        <PlaceholderContainer
+          size="s"
+          direction="column"
+          align="center"
+          title={emptyMessage}
+          image={<CircleInfo width={36} height={36} aria-hidden="true" />}
+          actions={
+            emptyAction
+              ? [
+                  {
+                    text: emptyAction.label,
+                    view: "outlined",
+                    size: "m",
+                    onClick: emptyAction.onClick,
+                  },
+                ]
+              : undefined
+          }
+        />
+      ) : (
+        <Table
+          data={data}
+          columns={columns}
+          getRowDescriptor={(item) => ({ id: getRowId(item) })}
+          emptyMessage={emptyMessage}
+          wordWrap
+        />
+      )}
+    </div>
+  );
+}
+
+type Pager = {
+  page: number;
+  total?: number;
+  totalPages?: number;
+  hasNext: boolean;
+  next: () => void;
+  prev: () => void;
+  reload?: () => void;
+  first?: () => void;
+};
+
+export function AdminPagination({ p }: { p: Pager }) {
+  if (p.page === 1 && !p.hasNext) return null;
+  const total = p.total ?? p.page * PAGE_SIZE + (p.hasNext ? 1 : 0);
+  const first = p.reload ?? p.first;
+  return (
+    <div className={styles.pager}>
+      <Pagination
+        size="m"
+        page={p.page}
+        pageSize={PAGE_SIZE}
+        total={total}
+        showPages={false}
+        showInput={false}
+        onUpdate={(page) => {
+          if (page === p.page + 1) p.next();
+          else if (page === p.page - 1) p.prev();
+          else if (page === 1) first?.();
+        }}
+      />
+      <Text variant="body-1" color="secondary">
+        Страница {p.page}
+        {p.totalPages === undefined ? "" : ` из ${p.totalPages}`}
+      </Text>
+    </div>
+  );
+}
+
+export function AdminConfirm({
+  open,
+  title,
+  confirmLabel,
+  busy = false,
+  disabled = false,
+  danger = true,
+  onClose,
+  onConfirm,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  confirmLabel: string;
+  busy?: boolean;
+  disabled?: boolean;
+  danger?: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Dialog
+      open={open}
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+      maxWidth="s"
+      initialFocus="cancel"
+      hasCloseButton={!busy}
+      disableEscapeKeyDown={busy}
+      disableOutsideClick={busy}
+      aria-label={title}
+    >
+      <Dialog.Header caption={title} as="h2" />
+      <Dialog.Body>{children}</Dialog.Body>
+      <Dialog.Footer
+        preset={danger ? "danger" : "default"}
+        textButtonApply={confirmLabel}
+        textButtonCancel="Отмена"
+        onClickButtonApply={onConfirm}
+        onClickButtonCancel={() => {
+          if (!busy) onClose();
+        }}
+        loading={busy}
+        propsButtonApply={{ disabled: busy || disabled }}
+        propsButtonCancel={{ disabled: busy }}
+      />
+    </Dialog>
+  );
+}

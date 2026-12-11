@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { api } from "../../../shared/api";
+
+import { Button, Link, Text } from "@gravity-ui/uikit";
+
 import { useLiveList, useLiveRead } from "../../../features";
-import { useAction, fmt } from "../../../shared/lib";
-import {
-  Btn,
-  Confirm,
-  Field,
-  Form,
-  Notice,
-  Pages,
-  Panel,
-  Table,
-} from "../../../shared/ui";
+import { api } from "../../../shared/api";
+import { fmt, useAction } from "../../../shared/lib";
 import styles from "../admin.module.css";
+import {
+  AdminCard,
+  AdminConfirm,
+  AdminNotice,
+  AdminPagination,
+  AdminTable,
+} from "./admin-kit";
 
 const PERCENT = new Intl.NumberFormat("ru-RU", {
   style: "percent",
@@ -74,79 +74,111 @@ export function Analytics({ revision }: { revision: number }) {
 
   return (
     <>
-      <Panel kicker="Исследования" title="BI-студия">
-        <Notice {...studio} />
-        {studio.data === null && <p>BI-студия не подключена</p>}
+      <AdminCard kicker="Исследования" title="BI-студия">
+        <AdminNotice error={studio.error} loading={studio.loading} />
+        {studio.data === null && <Text as="p">BI-студия не подключена</Text>}
         {studio.data && (
-          <p>
-            <a href={studio.data} target="_blank" rel="noopener noreferrer">
+          <Text as="p" variant="body-1">
+            <Link href={studio.data} target="_blank" rel="noopener noreferrer">
               Открыть BI-студию
-            </a>{" "}
+            </Link>{" "}
             · отдельное окно и отдельный вход
-          </p>
+          </Text>
         )}
-      </Panel>
+      </AdminCard>
 
-      <Panel kicker="Аналитика" title="Месячная загрузка врачей">
-        <p>
+      <AdminCard kicker="Аналитика" title="Месячная загрузка врачей">
+        <Text as="p" variant="body-1" color="secondary">
           Контрольная сверка по врачам. Это снимок, а не оперативное расписание.
-        </p>
-        <Form
-          onSubmit={() => {
+        </Text>
+        <form
+          className={styles.filters}
+          onSubmit={(event) => {
+            event.preventDefault();
             set(month);
             work.reload();
           }}
         >
-          <Field
-            label="Месяц нагрузки"
-            type="month"
-            value={month}
-            onChange={setMonth}
-          />
-          <Btn submit>Перечитать сводку</Btn>
-        </Form>
-        <Notice
-          error={work.error}
-          loading={work.loading && work.items.length > 0}
-        />
-        <Table
-          cols={[
-            "Месяц",
-            "Врач",
-            "Рабочие минуты",
-            "Завершено приёмов",
-            "Минут приёма",
-            "Загрузка",
-            "Изменение, п.п.",
-            "Снимок обновлён (МСК)",
+          <label className={styles.nativeField}>
+            <Text variant="body-1" color="secondary">
+              Месяц нагрузки
+            </Text>
+            <input
+              type="month"
+              value={month}
+              onChange={(event) => setMonth(event.target.value)}
+            />
+          </label>
+          <div>
+            <Button type="submit" view="action">
+              Перечитать сводку
+            </Button>
+          </div>
+        </form>
+
+        <AdminTable
+          data={work.items}
+          columns={[
+            { id: "month", name: "Месяц", template: (r) => r.month ?? "—" },
+            {
+              id: "doctor",
+              name: "Врач",
+              template: (r) =>
+                staffNames.get(r.doctor) ?? "Сотрудник без подписи",
+            },
+            {
+              id: "workingMinutes",
+              name: "Рабочие минуты",
+              template: (r) => r.workingMinutes ?? 0,
+            },
+            {
+              id: "completedCount",
+              name: "Завершено приёмов",
+              template: (r) => r.completedCount ?? 0,
+            },
+            {
+              id: "completedMinutes",
+              name: "Минут приёма",
+              template: (r) => r.completedMinutes ?? 0,
+            },
+            {
+              id: "utilization",
+              name: "Загрузка",
+              template: (r) =>
+                r.utilization == null ? "—" : PERCENT.format(r.utilization),
+            },
+            {
+              id: "delta",
+              name: "Изменение, п.п.",
+              template: (r) =>
+                r.delta == null
+                  ? "—"
+                  : (r.delta * 100).toLocaleString("ru-RU", {
+                      maximumFractionDigits: 2,
+                    }),
+            },
+            {
+              id: "refreshedAt",
+              name: "Снимок обновлён (МСК)",
+              template: (r) => (
+                <>
+                  {fmt(r.refreshedAt)}
+                  {r.refreshedAt &&
+                    Date.now() - Date.parse(r.refreshedAt) > 86400000 && (
+                      <Text color="warning"> · старше суток</Text>
+                    )}
+                </>
+              ),
+            },
           ]}
-          rows={work.items.map((r) => [
-            r.month,
-            staffNames.get(r.doctor) ?? r.doctor,
-            r.workingMinutes ?? 0,
-            r.completedCount ?? 0,
-            r.completedMinutes ?? 0,
-            r.utilization == null ? "—" : PERCENT.format(r.utilization),
-            r.delta == null
-              ? "—"
-              : (r.delta * 100).toLocaleString("ru-RU", {
-                  maximumFractionDigits: 2,
-                }),
-            <>
-              {fmt(r.refreshedAt)}
-              {r.refreshedAt &&
-                Date.now() - Date.parse(r.refreshedAt) > 86400000 && (
-                  <strong> · старше суток</strong>
-                )}
-            </>,
-          ])}
+          getRowId={(r) => [r.month, r.doctor].filter(Boolean).join("|")}
           loading={work.loading}
           error={work.error}
-          empty="За этот месяц данных нет"
+          emptyMessage="За этот месяц данных нет"
           emptyAction={{ label: "Перечитать сводку", onClick: work.reload }}
         />
-        <Pages p={work} />
-      </Panel>
+        <AdminPagination p={work} />
+      </AdminCard>
     </>
   );
 }
@@ -165,38 +197,42 @@ export function Snapshot({
   const publishedAt = status.data?.refreshedAt;
 
   return (
-    <Panel kicker="Публикация" title="Обновление витрин">
-      <Notice {...status} />
-      <p role="status">
+    <AdminCard kicker="Публикация" title="Обновление витрин">
+      <AdminNotice error={status.error} loading={status.loading} />
+      <Text as="p" variant="body-1" role="status">
         {publishedAt ? (
           <>
             Последнее успешное обновление (МСК): {fmt(publishedAt)}
             {Date.now() - Date.parse(publishedAt) > 86400000 && (
-              <strong> · старше суток</strong>
+              <Text color="warning"> · старше суток</Text>
             )}
           </>
         ) : (
           "Снимка пока нет."
         )}
-      </p>
+      </Text>
       {action.busy && (
-        <p className={styles.publishState}>
+        <Text as="p" variant="body-1" className={styles.publishState}>
           Публикация уже идёт
           {startedAt ? ` с ${fmt(startedAt)}` : ""}. Повторный запуск не нужен.
-        </p>
+        </Text>
       )}
 
-      <Btn
-        disabled={action.busy}
-        onClick={() => {
-          if (action.busy) return;
-          setConfirmPublish(true);
-        }}
-      >
-        {action.busy ? "Публикация уже идёт…" : "Обновить витрины"}
-      </Btn>
+      <div className={styles.toolbar}>
+        <Button
+          view="action"
+          loading={action.busy}
+          disabled={action.busy}
+          onClick={() => {
+            if (action.busy) return;
+            setConfirmPublish(true);
+          }}
+        >
+          {action.busy ? "Публикация уже идёт…" : "Обновить витрины"}
+        </Button>
+      </div>
 
-      <Confirm
+      <AdminConfirm
         open={confirmPublish}
         title="Обновить витрины?"
         confirmLabel={
@@ -204,6 +240,7 @@ export function Snapshot({
         }
         busy={action.busy}
         disabled={action.busy}
+        danger={false}
         onClose={() => setConfirmPublish(false)}
         onConfirm={() =>
           action.run(async () => {
@@ -234,8 +271,8 @@ export function Snapshot({
         )}
         <p>Действие видно в интерфейсе и сохранится в техническом аудите.</p>
         {action.error && <p role="alert">{action.error}</p>}
-      </Confirm>
-      <Notice {...action} />
-    </Panel>
+      </AdminConfirm>
+      <AdminNotice error={action.error} note={action.note} loading={action.busy} />
+    </AdminCard>
   );
 }

@@ -1,3 +1,4 @@
+import { Card, Text } from "@gravity-ui/uikit";
 import { useLocation, useParams, useSearch } from "@tanstack/react-router";
 import type { Domain } from "effector";
 import { useUnit } from "effector-react";
@@ -16,11 +17,14 @@ import { fmt } from "../../../shared/lib";
 import { createAdminPageModel, type AdminPageDeps } from "../model";
 import styles from "../admin.module.css";
 import {
-  AdminNav,
+  ADMIN_SECTIONS,
+  AdminMenuBar,
   AdminSectionView,
   isAdminSection,
   type AdminSection,
 } from "./admin-tabs";
+import { AnalyticsTab } from "./analytics-tab";
+import { ManagementTab } from "./management-tab";
 
 const ADMIN_DEPS: AdminPageDeps = {
   staff: staffApi,
@@ -32,21 +36,25 @@ const ADMIN_DEPS: AdminPageDeps = {
 const createAdminModel = (domain: Domain) =>
   createAdminPageModel(domain, ADMIN_DEPS);
 
-function Stat({
-  cap,
+function SummaryCard({
+  title,
   value,
   note,
 }: {
-  cap: string;
+  title: string;
   value: string | number;
   note: string;
 }) {
   return (
-    <div className={styles.stat}>
-      <span className={styles.cap}>{cap}</span>
-      <b>{value}</b>
-      <span>{note}</span>
-    </div>
+    <Card view="outlined" className={styles.summaryCard}>
+      <Text variant="caption-2" color="secondary">
+        {title}
+      </Text>
+      <Text variant="header-1">{value}</Text>
+      <Text variant="body-1" color="secondary">
+        {note}
+      </Text>
+    </Card>
   );
 }
 
@@ -64,8 +72,8 @@ export function AdminPage() {
   const params = useParams({ strict: false });
   const search = useSearch({ strict: false });
   const workers = staff.items;
-  const active = workers.filter((s) => s.active);
-  const doctors = active.filter((s) => s.role === "doctor");
+  const activeWorkers = workers.filter((s) => s.active);
+  const doctors = activeWorkers.filter((s) => s.role === "doctor");
   const publishedAt = snapshot.data?.refreshedAt;
   const legacy = location.pathname === "/admin";
   const rawSection = "section" in params ? params.section : undefined;
@@ -75,45 +83,83 @@ export function AdminPage() {
       : "staff";
   const legacyTab =
     "tab" in search && search.tab === "analytics" ? "analytics" : "management";
+  const activeSection: AdminSection =
+    legacy && legacyTab === "analytics" ? "analytics" : section;
+  const sectionLabel =
+    ADMIN_SECTIONS.find((item) => item.id === activeSection)?.label ??
+    "Администрирование";
 
   return (
     <div className={styles.admin}>
-      <div className={styles.adminTop}>
-        <div>
-          <h1>Администрирование</h1>
-          <p>
-            Доступ, ответственность и публикация витрин. Технический аудит
-            показывает события, а не медицинский текст.
-          </p>
-        </div>
-        <Stat
-          cap="Сотрудники"
-          value={workers.length || "—"}
-          note={`${active.length} активных`}
-        />
-        <Stat cap="Врачи" value={doctors.length || "—"} note="с ролью «врач»" />
-        <Stat
-          cap="Снимок витрин"
-          value={publishedAt ? fmt(publishedAt).slice(11) : "—"}
-          note={
-            publishedAt
-              ? `последняя публикация ${fmt(publishedAt).slice(0, 10)}`
-              : "публикации ещё не было"
-          }
-        />
-      </div>
-      <AdminNav section={legacy && legacyTab === "analytics" ? "analytics" : section} />
-      <p className={styles.readingNote}>
-        Изменения доступны на десктопе; на телефоне раздел только для чтения.
-      </p>
+      <div className={styles.adminLayout}>
+        <aside className={styles.sidebar}>
+          <AdminMenuBar section={activeSection} />
+        </aside>
 
-      <AdminSectionView
-        section={legacy && legacyTab === "analytics" ? "analytics" : section}
-        revision={revision}
-        onSaved={touch}
-        selectedStaff={selectedStaff ?? undefined}
-        onSelectStaff={selectStaff}
-      />
+        <div className={styles.content}>
+          <header className={styles.pageHead}>
+            <Text variant="caption-2" color="secondary">
+              Администрирование · {sectionLabel}
+            </Text>
+            <Text as="h1" variant="header-2">
+              Администрирование
+            </Text>
+            <Text as="p" variant="body-2" color="secondary">
+              Доступ, ответственность и публикация витрин. Технический аудит
+              показывает события, а не медицинский текст.
+            </Text>
+          </header>
+
+          <div className={styles.summary}>
+            <SummaryCard
+              title="Сотрудники"
+              value={workers.length || "—"}
+              note={`${activeWorkers.length} активных`}
+            />
+            <SummaryCard
+              title="Врачи"
+              value={doctors.length || "—"}
+              note="с ролью «врач»"
+            />
+            <SummaryCard
+              title="Снимок витрин"
+              value={publishedAt ? fmt(publishedAt).slice(11) : "—"}
+              note={
+                publishedAt
+                  ? `последняя публикация ${fmt(publishedAt).slice(0, 10)}`
+                  : "публикации ещё не было"
+              }
+            />
+          </div>
+
+          <Text as="p" variant="body-1" color="secondary" className={styles.readingNote}>
+            Изменения доступны на десктопе; на телефоне раздел только для чтения.
+          </Text>
+
+          <div className={styles.stack}>
+            {legacy ? (
+              legacyTab === "analytics" ? (
+                <AnalyticsTab revision={revision} />
+              ) : (
+                <ManagementTab
+                  revision={revision}
+                  onSaved={touch}
+                  selectedStaff={selectedStaff ?? undefined}
+                  onSelectStaff={selectStaff}
+                />
+              )
+            ) : (
+              <AdminSectionView
+                section={section}
+                revision={revision}
+                onSaved={touch}
+                selectedStaff={selectedStaff ?? undefined}
+                onSelectStaff={selectStaff}
+              />
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

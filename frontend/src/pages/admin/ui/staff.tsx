@@ -1,21 +1,27 @@
 import { useState } from "react";
-import type { Staff } from "../../../entities/staff";
-import { api } from "../../../shared/api";
-import { staffCommands, useLiveList } from "../../../features";
-import { useAction, useDraft } from "../../../shared/lib";
+
 import {
-  Btn,
-  Confirm,
-  Drawer,
-  Field,
-  Form,
-  Notice,
-  Pages,
-  Panel,
+  Alert,
+  Button,
+  Dialog,
+  Label,
   Select,
-  Table,
-} from "../../../shared/ui";
+  Text,
+  TextInput,
+} from "@gravity-ui/uikit";
+
+import type { Staff } from "../../../entities/staff";
+import { staffCommands, useLiveList } from "../../../features";
+import { api } from "../../../shared/api";
+import { useAction, useDraft } from "../../../shared/lib";
 import styles from "../admin.module.css";
+import {
+  AdminCard,
+  AdminConfirm,
+  AdminNotice,
+  AdminPagination,
+  AdminTable,
+} from "./admin-kit";
 
 const ROLES = [
   { value: "registrar", label: "Регистратор" },
@@ -83,152 +89,187 @@ export function Staff({
   };
 
   return (
-    <Panel kicker="Учётные записи" title="Сотрудники">
+    <AdminCard kicker="Учётные записи" title="Сотрудники">
       <div className={styles.toolbar}>
-        <Btn onClick={() => openStaff()}>Новый сотрудник</Btn>
-        <Btn onClick={handleReload}>Перечитать сотрудников</Btn>
+        <Button view="action" onClick={() => openStaff()}>
+          Новый сотрудник
+        </Button>
+        <Button view="outlined" onClick={handleReload}>
+          Перечитать сотрудников
+        </Button>
       </div>
 
-      <Notice
-        error={staff.error}
-        loading={staff.loading && staff.items.length > 0}
-      />
-
-      <Table
-        cols={[
-          "Сотрудник",
-          "Логин",
-          "Роль",
-          "Специальность",
-          "Доступ",
-          "Действие",
+      <AdminTable
+        data={staff.items}
+        columns={[
+          {
+            id: "fullName",
+            name: "Сотрудник",
+            template: (s) => s.fullName ?? "Без имени",
+          },
+          { id: "login", name: "Логин", template: (s) => s.login ?? "—" },
+          {
+            id: "role",
+            name: "Роль",
+            template: (s) =>
+              ROLES.find((r) => r.value === s.role)?.label ?? "Роль не указана",
+          },
+          {
+            id: "specialty",
+            name: "Специальность",
+            template: (s) => s.specialty || "—",
+          },
+          {
+            id: "active",
+            name: "Доступ",
+            template: (s) => (
+              <Label theme={s.active ? "success" : "danger"}>
+                {s.active ? "Действует" : "Отключён"}
+              </Label>
+            ),
+          },
+          {
+            id: "actions",
+            name: "Действие",
+            template: (s) => (
+              <Button
+                view="outlined"
+                size="s"
+                aria-label={`Выбрать сотрудника: ${s.fullName ?? ""}`}
+                onClick={() => openStaff(s)}
+              >
+                Открыть
+              </Button>
+            ),
+          },
         ]}
-        rows={staff.items.map((s) => [
-          s.fullName,
-          s.login,
-          ROLES.find((r) => r.value === s.role)?.label,
-          s.specialty || "—",
-          s.active ? "Действует" : "Отключён",
-          <Btn
-            ariaLabel={`Выбрать сотрудника: ${s.fullName}`}
-            onClick={() => openStaff(s)}
-          >
-            Открыть
-          </Btn>,
-        ])}
-        rowKey={(cells) => String(cells[0] ?? "")}
+        getRowId={(s) => s.name ?? s.login ?? ""}
         loading={staff.loading}
         error={staff.error}
-        empty="Сотрудников пока нет"
+        emptyMessage="Сотрудников пока нет"
         emptyAction={{
           label: "Перечитать сотрудников",
           onClick: handleReload,
         }}
       />
-      <Pages p={staff} />
-      <Drawer
+      <AdminPagination p={staff} />
+
+      <Dialog
         open={drawerOpen}
         onClose={closeStaff}
-        title={row ? "Изменение сотрудника" : "Новый сотрудник"}
-        footer={<Btn onClick={closeStaff}>Закрыть</Btn>}
+        maxWidth="m"
+        aria-label={row ? "Изменение сотрудника" : "Новый сотрудник"}
       >
-        <Form
-          onSubmit={() =>
-            a.run(async () => {
-              const resource = {
-                fullName: d.fullName,
-                login: d.login,
-                role: d.role,
-                specialty: d.role === "doctor" ? d.specialty : "",
-                active: row ? row.active : true,
-              };
-              const rowName = row?.name;
-              if (row && !rowName) return;
-              const r =
-                row && rowName
-                  ? await api.updateStaff(rowName, {
-                      resource: { ...resource, etag: row.etag },
-                    })
-                  : await staffCommands.create({
-                      resource,
-                      password: d.password,
-                    });
+        <Dialog.Header
+          as="h2"
+          caption={row ? "Изменение сотрудника" : "Новый сотрудник"}
+        />
+        <Dialog.Body>
+          <form
+            className={styles.form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              a.run(async () => {
+                const resource = {
+                  fullName: d.fullName,
+                  login: d.login,
+                  role: d.role,
+                  specialty: d.role === "doctor" ? d.specialty : "",
+                  active: row ? row.active : true,
+                };
+                const rowName = row?.name;
+                if (row && !rowName) return;
+                const r =
+                  row && rowName
+                    ? await api.updateStaff(rowName, {
+                        resource: { ...resource, etag: row.etag },
+                      })
+                    : await staffCommands.create({
+                        resource,
+                        password: d.password,
+                      });
 
-              fillDraft(r);
-              handleReload();
-              a.setNote("Сотрудник сохранён.");
-            })
-          }
-        >
-          <div className="grid">
-            <Field
+                fillDraft(r);
+                handleReload();
+                a.setNote("Сотрудник сохранён.");
+              });
+            }}
+          >
+            <TextInput
               label="ФИО сотрудника"
-              required
               value={d.fullName}
-              onChange={(fullName) => patch({ fullName })}
+              controlProps={{ required: true }}
+              onUpdate={(fullName) => patch({ fullName })}
             />
-            <Field
+            <TextInput
               label="Логин сотрудника"
-              required
               value={d.login}
-              onChange={(login) => patch({ login })}
+              controlProps={{ required: true }}
+              onUpdate={(login) => patch({ login })}
             />
             {!row && (
-              <Field
+              <TextInput
                 type="password"
                 autoComplete="new-password"
                 label="Начальный пароль"
-                required
                 value={d.password}
-                onChange={(password) => patch({ password })}
+                controlProps={{ required: true }}
+                onUpdate={(password) => patch({ password })}
               />
             )}
             <Select
               label="Роль"
-              required
-              value={d.role}
-              onChange={(role) => patch({ role })}
-              options={ROLES}
+              aria-label="Роль"
+              value={[d.role]}
+              options={ROLES.map((r) => ({ value: r.value, content: r.label }))}
+              onUpdate={(value) => patch({ role: value[0] ?? "doctor" })}
             />
             {d.role === "doctor" && (
-              <Field
+              <TextInput
                 label="Специальность"
-                required
                 value={d.specialty}
-                onChange={(specialty) => patch({ specialty })}
+                controlProps={{ required: true }}
+                onUpdate={(specialty) => patch({ specialty })}
               />
             )}
-          </div>
-          <div className="actions">
-            <Btn primary submit disabled={a.busy}>
-              {row ? "Сохранить сотрудника" : "Создать сотрудника"}
-            </Btn>
-            {row && (
-              <Btn onClick={() => openStaff()}>Новая учётная запись</Btn>
-            )}
-          </div>
-        </Form>
-        {row?.active && (
-          <div className={styles.dangerZone} role="group" aria-label="Опасная зона">
-            <h3>Опасная зона</h3>
-            <p>
-              Отключение действует со следующего запроса сотрудника. Включение
-              возможно только через администратора БД — в интерфейсе обратного
-              действия нет.
-            </p>
-            <Btn
-              disabled={a.busy}
-              ariaLabel={`Отключить сотрудника: ${row.fullName}`}
-              onClick={() => setConfirmDisable(true)}
-            >
-              Отключить сотрудника
-            </Btn>
-          </div>
-        )}
-        <Notice {...a} />
-      </Drawer>
+            <div className={styles.actions}>
+              <Button type="submit" view="action" loading={a.busy}>
+                {row ? "Сохранить сотрудника" : "Создать сотрудника"}
+              </Button>
+              {row && (
+                <Button view="outlined" onClick={() => openStaff()}>
+                  Новая учётная запись
+                </Button>
+              )}
+            </div>
+          </form>
 
-      <Confirm
+          {row?.active && (
+            <div className={styles.dangerZone} role="group" aria-label="Опасная зона">
+              <Text as="h3" variant="subheader-3">
+                Опасная зона
+              </Text>
+              <Text as="p" variant="body-1" color="secondary">
+                Отключение действует со следующего запроса сотрудника. Включение
+                возможно только через администратора БД — в интерфейсе обратного
+                действия нет.
+              </Text>
+              <Button
+                view="outlined-danger"
+                disabled={a.busy}
+                aria-label={`Отключить сотрудника: ${row.fullName ?? ""}`}
+                onClick={() => setConfirmDisable(true)}
+              >
+                Отключить сотрудника
+              </Button>
+            </div>
+          )}
+
+          <AdminNotice error={a.error} note={a.note} loading={a.busy} />
+        </Dialog.Body>
+      </Dialog>
+
+      <AdminConfirm
         open={confirmDisable}
         title="Отключить доступ сотруднику?"
         confirmLabel="Отключить сотрудника"
@@ -257,8 +298,8 @@ export function Staff({
           Авторство и возможность передачи незавершённой работы сохранятся.
           Включение возможно только через администратора БД.
         </p>
-        {a.error && <p role="alert">{a.error}</p>}
-      </Confirm>
-    </Panel>
+        {a.error && <Alert theme="danger" view="outlined" message={a.error} />}
+      </AdminConfirm>
+    </AdminCard>
   );
 }
