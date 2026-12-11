@@ -38,7 +38,8 @@ SPECS = [
                 "События записи за 30 дней",
                 "SELECT to_char(day, 'DD.MM.YYYY') AS \"День\", current_specialty AS \"Специальность\", "
                 "event AS \"Событие\", event_count AS \"Количество\" FROM analytics.booking_daily "
-                "WHERE day >= current_date - 30 ORDER BY day DESC, event",
+                "WHERE day BETWEEN (now() AT TIME ZONE 'Europe/Moscow')::date - 29 "
+                "AND (now() AT TIME ZONE 'Europe/Moscow')::date ORDER BY day DESC, event",
                 12,
                 7,
             )

@@ -39,8 +39,20 @@ for db in mis metabase_app postgres; do deny real bi_reader "$BI_READER_PASSWORD
 for db in mis clinic_bi; do deny real metabase_app "$BI_APP_PASSWORD" "$db" 'select 1'; done
 for q in 'select * from public.patient' 'select public.refresh_monthly_workload(true)' 'delete from bi_publish.snapshot_run' 'select public.lock_result_version(null::uuid)'; do deny real bi_bridge "$BI_BRIDGE_PASSWORD" mis "$q"; done
 for q in 'insert into analytics.snapshot(snapshot_id) values (1)' 'create temp table forbidden(x int)' 'create schema forbidden'; do deny reader "$q"; done
-[[ $(reader "select string_agg(table_name,',' order by table_name) from information_schema.tables where table_schema='analytics'") == 'clinic_monthly,snapshot' ]]
-[[ $(reader "select string_agg(table_name||':'||column_name,',' order by table_name,column_name) from information_schema.columns where table_schema='analytics'") == 'clinic_monthly:booked,clinic_monthly:bookings,clinic_monthly:cancelled,clinic_monthly:completed,clinic_monthly:completed_count,clinic_monthly:completed_minutes,clinic_monthly:current_specialty,clinic_monthly:in_progress,clinic_monthly:is_complete,clinic_monthly:month_start,clinic_monthly:refreshed_at,clinic_monthly:specialty,clinic_monthly:working_minutes,snapshot:age,snapshot:booking_rows,snapshot:capacity_rows,snapshot:clinic_rows,snapshot:current_status,snapshot:refreshed_at,snapshot:schema_version,snapshot:snapshot_id,snapshot:stale,snapshot:status' ]]
+PYTHONPATH=scripts python3 -B - >"$work/expected" <<'PY'
+import runpy
+
+for table, columns in sorted(runpy.run_path('scripts/bi-bootstrap.py')['ALLOWED'].items()):
+    print(table)
+    for column in sorted(columns):
+        print(f'{table}:{column}')
+PY
+reader "select name from (
+ select table_name as name from information_schema.tables where table_schema='analytics'
+ union all
+ select table_name||':'||column_name from information_schema.columns where table_schema='analytics'
+) contract order by name collate \"C\"" >"$work/actual"
+diff -u "$work/expected" "$work/actual"
 login() { curl -fsS -H 'Content-Type: application/json' --data "$(jq -nc --arg l "$1" --arg p "$DEMO_PASSWORD" '{login:$l,password:$p}')" "$web/v1/sessions:login" | jq -er .token; }
 rpc() { local token=$1 path=$2; shift 2; curl -sS --max-time 10 -H "Authorization: Bearer $token" -H 'Content-Type: application/json' "$web/v1/$path" "$@"; }
 refresh() { rpc "$1" analytics:refresh --data '{}'; }

@@ -20,19 +20,12 @@ RESEARCH = 'Мои исследования'
 DASHBOARD = 'Мощность и спрос'
 CLINIC = 'clinic_monthly'
 SNAPSHOT = 'snapshot'
-# Raw marts are still published for the old checks; AN-10 revokes them. No card may read them.
-CAPACITY = 'capacity_monthly'
-BOOKING = 'booking_monthly'
 CLINIC_COLUMNS = ['month_start', 'current_specialty', 'working_minutes', 'completed_minutes', 'completed_count', 'bookings',
                   'booked', 'in_progress', 'completed', 'cancelled', 'is_complete', 'refreshed_at']
 SNAPSHOT_COLUMNS = ['snapshot_id', 'refreshed_at', 'age', 'stale', 'current_status', 'status', 'schema_version', 'clinic_rows']
-# The curated contract is required; the raw marts are optional because AN-10 removes them later.
-REQUIRED = {CLINIC: CLINIC_COLUMNS, SNAPSHOT: SNAPSHOT_COLUMNS}
 ALLOWED = {
     CLINIC: CLINIC_COLUMNS + ['specialty'],
     SNAPSHOT: SNAPSHOT_COLUMNS + ['capacity_rows', 'booking_rows'],
-    CAPACITY: ['month_start', 'current_specialty', 'working_minutes', 'completed_minutes', 'completed_count', 'refreshed_at'],
-    BOOKING: ['month_start', 'current_specialty', 'status', 'booking_count', 'refreshed_at'],
     'doctor_monthly': ['doctor_id', 'doctor_name', 'current_specialty', 'month_start', 'working_minutes', 'completed_minutes',
                        'completed_count', 'bookings', 'booked', 'in_progress', 'completed', 'cancelled', 'utilization',
                        'delta', 'is_complete', 'refreshed_at'],
@@ -45,7 +38,7 @@ ALLOWED = {
                                    'median_minutes', 'p90_minutes', 'within_sla_count', 'sla_hours'],
 }
 FILTERS = [
-    {'id': 'period', 'slug': 'period', 'name': 'Период (МСК)', 'type': 'date/all-options', 'default': 'previous1month'},
+    {'id': 'period', 'slug': 'period', 'name': 'Период (МСК)', 'type': 'date/all-options', 'default': 'past1months'},
     {'id': 'specialty', 'slug': 'specialty', 'name': 'Текущая специальность', 'type': 'string/=', 'sectionId': 'string'},
 ]
 FILTER_FIELDS = {'period': 'month_start', 'specialty': 'current_specialty'}
@@ -100,6 +93,7 @@ def source(api, password):
     db = named(databases, SOURCE)
     if len(databases) != int(db is not None):
         raise RuntimeError('Обнаружен посторонний источник. Нужна отдельная установка без Sample Database.')
+    sync_on_drift = db is not None
     if db:
         stored = api('GET', f"/database/{db['id']}")
         config = {k: v for k, v in stored['details'].items() if k != 'password'}
@@ -119,10 +113,13 @@ def source(api, password):
         fields = {t['name']: {f['name']: f['id'] for f in t['fields']} for t in tables}
         if any(fields[t].keys() - set(ALLOWED[t]) for t in fields):
             raise RuntimeError('Источник содержит непредусмотренные столбцы.')
-        missing = {t: sorted(set(cols) - fields.get(t, {}).keys()) for t, cols in REQUIRED.items()
+        missing = {t: sorted(set(cols) - fields.get(t, {}).keys()) for t, cols in ALLOWED.items()
                    if set(cols) - fields.get(t, {}).keys()}
         if not missing:
             break
+        if sync_on_drift:
+            api('POST', f"/database/{db['id']}/sync_schema")
+            sync_on_drift = False
         if time.monotonic() >= deadline:
             raise RuntimeError(f'Metabase не синхронизировал курируемые витрины: {missing}')
         time.sleep(1)
