@@ -9,6 +9,8 @@ from contextlib import contextmanager
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from bi_dashboards import provision_extra
+
 ADMIN = 'admin@clinic.example'
 ANALYST = 'analyst@clinic.example'
 GROUP = 'Аналитики клиники'
@@ -31,6 +33,16 @@ ALLOWED = {
     SNAPSHOT: SNAPSHOT_COLUMNS + ['capacity_rows', 'booking_rows'],
     CAPACITY: ['month_start', 'current_specialty', 'working_minutes', 'completed_minutes', 'completed_count', 'refreshed_at'],
     BOOKING: ['month_start', 'current_specialty', 'status', 'booking_count', 'refreshed_at'],
+    'doctor_monthly': ['doctor_id', 'doctor_name', 'current_specialty', 'month_start', 'working_minutes', 'completed_minutes',
+                       'completed_count', 'bookings', 'booked', 'in_progress', 'completed', 'cancelled', 'utilization',
+                       'delta', 'is_complete', 'refreshed_at'],
+    'booking_daily': ['snapshot_id', 'day', 'current_specialty', 'event', 'event_count'],
+    'patient_flow_monthly': ['snapshot_id', 'month_start', 'specialty', 'is_complete', 'visits', 'patients',
+                             'first_visits', 'repeat_visits', 'median_gap_days'],
+    'result_queue_daily': ['snapshot_id', 'day', 'current_specialty', 'study', 'pending_count', 'median_age_hours',
+                           'p90_age_hours', 'oldest_age_hours', 'overdue_count', 'without_result_count', 'sla_hours'],
+    'result_turnaround_monthly': ['snapshot_id', 'month_start', 'current_specialty', 'study', 'reviewed_count',
+                                   'median_minutes', 'p90_minutes', 'within_sla_count', 'sla_hours'],
 }
 FILTERS = [
     {'id': 'period', 'slug': 'period', 'name': 'Период (МСК)', 'type': 'date/all-options', 'default': 'previous1month'},
@@ -289,10 +301,13 @@ def provision():
             group = admin('POST', '/permissions/group', {'name': GROUP})
         grant_access(admin, db, group['id'], everyone, published['id'], research['id'])
         dashboard_id = dashboard(admin, db, fields, published['id'])
+        extra_ids = provision_extra(admin, db, published['id'])
         if not analyst:
             admin('POST', '/user', {'email': ANALYST, 'password': analyst_password, 'first_name': 'Аналитик', 'last_name': 'Клиники',
                                     'user_group_memberships': [{'id': everyone}, {'id': group['id']}]})
         print(f'{DASHBOARD}: {api.base}/dashboard/{dashboard_id}')
+        for name, dashboard_id in zip(('Загрузка врачей', 'Запись и отмены', 'Поток пациентов', 'Очередь результатов и SLA'), extra_ids):
+            print(f'{name}: {api.base}/dashboard/{dashboard_id}')
 
 
 if __name__ == '__main__':
