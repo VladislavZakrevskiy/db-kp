@@ -12,7 +12,8 @@
     "format:check": "prettier --check \"src/test/**/*.{ts,tsx}\" eslint.config.js vite.config.ts vitest.config.ts tsconfig.json package.json .prettierrc.json",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "check:bundle": "bash ../scripts/check-bundle.sh"
+    "check:bundle": "bash ../scripts/check-bundle.sh",
+    "prebuild": "node scripts/prepare-swagger.mjs"
   },
   "dependencies": {
     "@gravity-ui/icons": "2.24.1",
@@ -22,7 +23,8 @@
     "effector-react": "23.3.0",
     "patronum": "2.3.0",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "swagger-ui-dist": "^5.32.1"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
