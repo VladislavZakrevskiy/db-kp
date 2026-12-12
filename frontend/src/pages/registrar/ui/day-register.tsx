@@ -34,7 +34,7 @@ export function DayRegister({
       <h2 id="reg-title">Дневной реестр</h2>
       {!patient && <p>Для переноса или отмены выберите пациента в поиске.</p>}
       {appts.loading ? (
-        <TableSkeleton cols={5} />
+        <TableSkeleton rows={6} cols={5} />
       ) : items.length ? (
         <div className="reg-scroll">
           <Table

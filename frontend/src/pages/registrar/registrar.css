@@ -23,6 +23,7 @@
   grid-area: editor;
 }
 .reg-register {
+  --skeleton-row-gap: 28px;
   grid-area: register;
 }
 .registrar .intervals {
@@ -30,6 +31,7 @@
 }
 .registrar .day-board {
   grid-area: day;
+  container: board / inline-size;
 }
 .registrar .panel {
   background: none;
@@ -112,6 +114,12 @@
   justify-content: space-between;
   margin: 10px 0;
 }
+.reg-summary {
+  min-height: 36px;
+}
+.registrar .board-day {
+  margin: 4px 0;
+}
 .reg-tools {
   margin-bottom: 0;
 }
@@ -120,8 +128,11 @@
 .registrar .slot-grid {
   overflow: auto;
 }
-.reg-matches {
-  max-height: 120px;
+.reg-results {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 120px;
+  --skeleton-row-gap: 18px;
   margin-top: 8px;
 }
 .reg-matches table,
@@ -158,6 +169,12 @@
   max-height: clamp(280px, 48dvh, 640px);
   scroll-padding: 80px 0 0 66px;
   border-block: 1px solid var(--line);
+}
+.registrar .slot-grid[role="status"] {
+  overflow: clip;
+}
+.registrar .slot-grid .g-skeleton {
+  display: block;
 }
 .registrar .slot-grid th {
   position: sticky;
@@ -290,7 +307,7 @@
   .registrar .board-filters {
     grid-template-columns: 174px minmax(0, 1fr);
   }
-  .registrar .board-filters > button {
+  .registrar .board-filters > :last-child {
     grid-column: 1 / -1;
     justify-self: start;
   }
@@ -316,7 +333,7 @@
     gap: 8px;
   }
   .reg-fields > :first-child,
-  .reg-fields > button {
+  .reg-fields > :last-child {
     grid-column: 1 / -1;
   }
   .registrar .board-filters > :is(label, div) {
@@ -333,8 +350,9 @@
   .reg-summary {
     margin: 4px 0;
   }
-  .reg-matches {
-    max-height: 84px;
+  .reg-results {
+    height: 100px;
+    --skeleton-row-gap: 6px;
   }
   .reg-matches tr {
     display: grid;
@@ -360,5 +378,18 @@
   }
   .registrar .board-day {
     font-size: 13px;
+  }
+}
+
+@container board (max-width: 640px) {
+  .reg-summary {
+    min-height: 72px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@container board (max-width: 380px) {
+  .reg-summary {
+    min-height: 98px;
   }
 }

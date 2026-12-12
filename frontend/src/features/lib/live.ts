@@ -58,7 +58,7 @@ export function useLiveList<Q extends PageQuery, T>({
         setState({ key, revision, tokens: tokens.slice(0, -1) });
       }
     },
-    reload: () => setState({ key, revision, tokens: [""] }),
+    reload: token ? () => setState({ key, revision, tokens: [""] }) : result.refresh,
   };
 }
 

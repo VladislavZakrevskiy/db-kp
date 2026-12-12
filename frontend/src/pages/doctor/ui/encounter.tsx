@@ -8,6 +8,7 @@ import type { MisApiTypes } from "../../../shared/api/mis";
 import { bounds, collect, fmt, local, useAction } from "../../../shared/lib";
 import { Confirm, History, Notice } from "../../../shared/ui";
 import { patientName } from "./day";
+import { VisitHeaderSkeleton, VisitSkeleton } from "./loading";
 import { Orders } from "./orders";
 import { Protocol, useVisitDraft, type VisitDraft } from "./protocol";
 
@@ -55,19 +56,24 @@ export function EncounterPanel(props: EncounterProps) {
 
   return (
     <section aria-label="Ведение приёма">
-      <div className="dr-header">
-        <div className="dr-row">
-          <h2>{appointment ? patientName(appointment) : "Приём"}</h2>
-          {patient && <Button onClick={() => onPatient(patient)}>Открыть полную карту</Button>}
+      {appointments.loading ? (
+        <VisitHeaderSkeleton />
+      ) : (
+        <div className="dr-header">
+          <div className="dr-row">
+            <h2>{appointment ? patientName(appointment) : "Приём"}</h2>
+            {patient && <Button onClick={() => onPatient(patient)}>Открыть полную карту</Button>}
+          </div>
+          <div className="dr-actions">
+            <span>{time} МСК</span>
+            <Label theme={encounter.closedAt ? "normal" : "success"}>
+              {encounter.closedAt ? "Приём закрыт" : "Приём открыт"}
+            </Label>
+          </div>
         </div>
-        <div className="dr-actions">
-          <span>{time} МСК</span>
-          <Label theme={encounter.closedAt ? "normal" : "success"}>
-            {encounter.closedAt ? "Приём закрыт" : "Приём открыт"}
-          </Label>
-        </div>
-      </div>
-      <Notice loading={records.loading} error={records.error || appointments.error} />
+      )}
+      <Notice error={records.error || appointments.error} />
+      {records.loading && <VisitSkeleton stage="protocol" />}
       {records.data && <Visit {...props} records={records.data} reload={records.reload} />}
     </section>
   );

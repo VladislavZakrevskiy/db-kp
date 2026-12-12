@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
-import { Btn, Drawer, Facts, History, Notice } from "../../../shared/ui";
+import { Btn, Drawer, Facts, History, Notice, TableSkeleton } from "../../../shared/ui";
 // eslint-disable-next-line boundaries/dependencies -- helper of the features layer
 import { useLiveList } from "../../lib/live";
 import { ReviewEditor } from "./review-editor";
@@ -31,7 +31,7 @@ export function Reviews({
   });
   const [known, setKnown] = useState<number>();
   const [editor, setEditor] = useState(false);
-  const v = history.items && latest(history.items);
+  const v = history.loading || history.error ? undefined : latest(history.items);
   if (v !== undefined && v !== known) setKnown(v);
 
   return (
@@ -41,10 +41,11 @@ export function Reviews({
       <Notice error={history.error} />
       {!history.error && (
         <>
-          <History
-            title="История заключений по этой версии"
-            items={history.items ?? []}
-          />
+          {history.loading ? (
+            <TableSkeleton rows={3} cols={2} />
+          ) : (
+            <History title="История заключений по этой версии" items={history.items} />
+          )}
           <div className="bar">
             {isAllowed && known !== undefined && (
               <Btn onClick={() => setEditor(true)}>

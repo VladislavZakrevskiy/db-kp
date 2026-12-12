@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { api } from "../../../shared/api";
 import { useLiveList } from "../../../features";
 import { useAction, useDraft, withRequestId } from "../../../shared/lib";
-import { Btn, Field, Form, Notice, Pages } from "../../../shared/ui";
+import { Btn, Field, Form, Notice, Pages, TableSkeleton } from "../../../shared/ui";
 import type { Patient } from "./types";
 
 const EMPTY_CARD = { fullName: "", birthDate: "", phone: "", identityRef: "" };
@@ -139,9 +139,10 @@ export function Patients({
         </Form>
         <Notice error={patients.error} />
         {showMatches && (
-          <>
-            <div className="reg-matches">
-              <table aria-label="Найденные пациенты">
+          <div className="reg-results">
+            <div className="reg-matches" aria-busy={patients.loading}>
+              {patients.loading && <TableSkeleton rows={3} cols={3} />}
+              <table hidden={patients.loading} aria-label="Найденные пациенты">
                 <tbody>
                   {patients.items.map((p) => (
                     <tr key={p.name}>
@@ -162,7 +163,6 @@ export function Patients({
                   ))}
                 </tbody>
               </table>
-              {patients.loading && <p role="status">Ищем пациентов…</p>}
               {!patients.loading && !patients.error && !patients.items.length && (
                 <p role="status">
                   Пациенты не найдены <Button onClick={handleResetSearch}>Сбросить поиск</Button>
@@ -170,7 +170,7 @@ export function Patients({
               )}
             </div>
             <Pages p={patients} />
-          </>
+          </div>
         )}
         <div className="reg-tools">
           {selected && (

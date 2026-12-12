@@ -5,6 +5,7 @@ import { type Appointment, isBooked, isInProgress } from "../../../entities/appo
 import { fmt, today } from "../../../shared/lib";
 import { Field, Notice, Pages } from "../../../shared/ui";
 import { StatusPill } from "../../../shared/ui/controls/StatusPill";
+import { ListSkeleton } from "./loading";
 
 export function patientName(appointment?: Appointment): string {
   return appointment?.patientFullName?.trim() || "Пациент не указан";
@@ -22,6 +23,7 @@ type DayProps = {
     prev: () => void;
   };
   selected?: string;
+  resuming?: string;
   onDate: (date: string) => void;
   onStart: (appointment: Appointment) => void;
   onResume: (appointment: Appointment) => void;
@@ -32,6 +34,7 @@ export function Day({
   date,
   appoint,
   selected,
+  resuming,
   onDate,
   onStart,
   onResume,
@@ -56,11 +59,12 @@ export function Day({
         </Button>
       </div>
       <Checkbox checked={openOnly} onUpdate={setOpenOnly} content="Только открытые" />
-      <Notice loading={appoint.loading} error={appoint.error} />
+      <Notice error={appoint.error} />
+      {appoint.loading && <ListSkeleton />}
       {!appoint.loading && !appoint.error && !items.length && (
         <p>{openOnly ? "Открытых приёмов нет" : "На этот день записей нет"}</p>
       )}
-      <ul className="dr-list">
+      <ul className="dr-list" hidden={appoint.loading}>
         {items.map((r) => (
           <li key={r.name} aria-current={selected && selected === r.name ? true : undefined}>
             <div className="dr-row">
@@ -79,7 +83,12 @@ export function Day({
                     Начать приём
                   </Button>
                 ) : (
-                  <Button view="outlined-action" onClick={() => onResume(r)}>
+                  <Button
+                    view="outlined-action"
+                    loading={Boolean(resuming && resuming === r.name)}
+                    disabled={Boolean(resuming)}
+                    onClick={() => onResume(r)}
+                  >
                     Продолжить приём
                   </Button>
                 )}

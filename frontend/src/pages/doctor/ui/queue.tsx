@@ -6,7 +6,8 @@ import { useLiveList, useLiveRead } from "../../../features";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { fmt } from "../../../shared/lib";
-import { Facts, History, Notice, Pages } from "../../../shared/ui";
+import { Facts, History, Notice, Pages, TableSkeleton } from "../../../shared/ui";
+import { ListSkeleton } from "./loading";
 import { patientName } from "./day";
 
 export function Chart({
@@ -33,7 +34,8 @@ export function Chart({
       <Button view="flat" onClick={r.reload}>
         Проверить доступ и перечитать карту
       </Button>
-      <Notice {...r} />
+      <Notice error={r.error} />
+      {r.loading && <TableSkeleton rows={8} cols={2} />}
       {r.data && (
         <>
           {r.data.patient && <Facts value={r.data.patient} />}
@@ -53,6 +55,7 @@ type QueueProps = {
   doctor: string;
   revision: number;
   appointments: Appointment[];
+  appointmentsLoading: boolean;
   encounters: {
     items: MisApiTypes.components["schemas"]["v1Encounter"][];
     total?: number;
@@ -78,6 +81,7 @@ export function Queue({
   doctor,
   revision,
   appointments,
+  appointmentsLoading,
   encounters,
   selected,
   onSaved,
@@ -100,6 +104,10 @@ export function Queue({
     { value: "history", content: "Прежние протоколы и заключения" },
   ];
   const list = view === "queue" ? queue : view === "work" ? encounters : referrals;
+  const loading =
+    list.loading ||
+    (view === "work" && appointmentsLoading) ||
+    (view === "queue" && referrals.loading);
   return (
     <>
       <div className="dr-row">
@@ -129,8 +137,9 @@ export function Queue({
                   : "Все мои направления"
             }
           >
-            <Notice error={list.error} loading={list.loading} />
-            {!list.error && !list.loading && !list.items.length && (
+            <Notice error={list.error} />
+            {loading && !list.error && <ListSkeleton />}
+            {!list.error && !loading && !list.items.length && (
               <p>
                 {view === "queue"
                   ? "Нет результатов, ожидающих рассмотрения"
@@ -139,7 +148,7 @@ export function Queue({
                     : "Направлений нет"}
               </p>
             )}
-            <ul className="dr-list">
+            <ul className="dr-list" hidden={loading}>
               {view === "work" &&
                 encounters.items.map((e) => {
                   const slot = appointments.find((a) => a.name === e.appointment);
@@ -214,11 +223,11 @@ function AuthorHistory({ revision }: { revision: number }) {
   const v = useLiveList({ load: api.reviews, query: {}, revision });
   return (
     <section aria-label="Доступные прежние протоколы и заключения">
-      <Notice {...r} />
-      <History title="Протоколы" items={r.items} />
+      <Notice error={r.error} />
+      {r.loading ? <TableSkeleton cols={2} /> : <History title="Протоколы" items={r.items} />}
       <Pages p={r} />
-      <Notice {...v} />
-      <History title="Заключения" items={v.items} />
+      <Notice error={v.error} />
+      {v.loading ? <TableSkeleton cols={2} /> : <History title="Заключения" items={v.items} />}
       <Pages p={v} />
     </section>
   );

@@ -6,6 +6,7 @@ import { api } from "../../../shared/api";
 import { fmt, useAction } from "../../../shared/lib";
 import { Confirm, Field, Form, Notice, Pages } from "../../../shared/ui";
 import type { VisitDraft } from "./protocol";
+import { ListSkeleton } from "./loading";
 
 type OrdersProps = {
   name: string;
@@ -87,11 +88,12 @@ export function Orders({
           </Button>
         </Form>
       )}
-      <Notice loading={list.loading} error={list.error || (!cancel ? action.error : undefined)} />
+      <Notice error={list.error || (!cancel ? action.error : undefined)} />
+      {list.loading && <ListSkeleton rows={2} />}
       {!list.loading && !list.error && !list.items.length && (
         <p>{rx ? "Назначений нет" : "Направлений нет"}</p>
       )}
-      <ul className="dr-list">
+      <ul className="dr-list" hidden={list.loading}>
         {list.items.map((item) => {
           const label = ("study" in item ? item.study : "text" in item ? item.text : "") ?? "";
           return (

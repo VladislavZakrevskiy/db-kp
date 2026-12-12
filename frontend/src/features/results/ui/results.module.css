@@ -1,0 +1,9 @@
+.editorLoading {
+  display: grid;
+  row-gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+
+.editorLoading :global(.grid) {
+  row-gap: inherit;
+}

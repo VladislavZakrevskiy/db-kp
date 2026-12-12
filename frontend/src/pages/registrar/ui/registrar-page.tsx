@@ -21,7 +21,6 @@ import { BookingInspector } from "./inspector";
 import { Patients } from "./patients";
 import type { SlotPick } from "./slot-grid";
 import type { Appointment } from "./types";
-import "../registrar.css";
 
 const REGISTRAR_DEPS: RegistrarPageDeps = {
   patients: patientApi,
@@ -45,6 +44,8 @@ export function Registrar() {
     model.$doctors,
     model.$schedules,
   ]);
+  const [doctorRequests, doctorErrors] = useUnit([model.doctors.$pendings, model.doctors.$errors]);
+  const doctorError = Object.values(doctorErrors)[0]?.message;
   const [schedulesPending, schedulesError, draft, patchDraft] = useUnit([
     model.schedule.$isPending,
     model.schedule.$error,
@@ -110,6 +111,7 @@ export function Registrar() {
 
   const handleReload = () => {
     touch();
+    if (doctorError) gateDoctors({ role: "doctor" });
     reloadSchedule();
   };
 
@@ -242,7 +244,9 @@ export function Registrar() {
     });
   };
 
-  const readError = appts.error || schedulesError?.message;
+  const scheduleLoading = schedulesPending || hasMore || Object.keys(doctorRequests).length > 0;
+  const scheduleError = schedulesError?.message || doctorError;
+  const readError = appts.error || scheduleError;
 
   return (
     <div className="registrar">
@@ -262,8 +266,8 @@ export function Registrar() {
           doctors={doctors}
           appts={appts}
           schedules={schedules}
-          schedulesLoading={schedulesPending || hasMore}
-          schedulesError={schedulesError?.message}
+          schedulesLoading={scheduleLoading}
+          schedulesError={scheduleError}
           pickedSchedule={draft.schedule}
           patient={patient?.name}
           locked={a.busy || isUncertain}
@@ -287,7 +291,7 @@ export function Registrar() {
             doctors={doctors}
             isUncertain={isUncertain}
             retryPatient={retry.current?.resource.patient}
-            isBusy={a.busy || Boolean(readError) || day.loading || schedulesPending || hasMore}
+            isBusy={a.busy || Boolean(readError) || day.loading || scheduleLoading}
             error={a.error}
             note={a.note}
             onReserve={handleReserve}
@@ -319,8 +323,8 @@ export function Registrar() {
           doctors={doctors}
           key={filter.doctor}
           doctor={filter.doctor}
-          schedules={schedules}
-          loading={schedulesPending}
+          schedules={scheduleLoading ? [] : schedules}
+          loading={scheduleLoading}
           error={schedulesError?.message}
           reload={handleReload}
         />

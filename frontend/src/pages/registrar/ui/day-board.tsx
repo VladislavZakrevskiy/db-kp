@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { Button, Select as GravitySelect } from "@gravity-ui/uikit";
+import { Button, Select as GravitySelect, Skeleton } from "@gravity-ui/uikit";
 
 import { Btn, Empty, Notice } from "../../../shared/ui";
 import { local } from "../../../shared/lib";
 import { SlotGrid, slotsFor, type SlotPick } from "./slot-grid";
+import { ScheduleSkeleton } from "./loading";
 import type { Appointment, Schedule, Staff } from "./types";
 
 type AppointmentsPage = {
@@ -64,9 +65,12 @@ export function DayBoard({
   onPick: (pick: SlotPick) => void;
   onReload: () => void;
 }) {
+  const error = appts.error || schedulesError;
+  const loading = appts.loading || schedulesLoading;
+  const reliable = !error && !loading;
   const slots = useMemo(
-    () => slotsFor(filter.date, schedules, appts.items),
-    [filter.date, schedules, appts.items],
+    () => reliable ? slotsFor(filter.date, schedules, appts.items) : [],
+    [reliable, filter.date, schedules, appts.items],
   );
   const [clock, setClock] = useState(() => local(new Date().toISOString()));
   useEffect(() => {
@@ -82,9 +86,6 @@ export function DayBoard({
   }, [slots, doctors]);
   const nearest = free.find((slot) => slot.start >= clock);
   const firstFree = nearest ?? free[0];
-  const error = appts.error || schedulesError;
-  const loading = appts.loading || schedulesLoading;
-  const reliable = !error && !loading;
   const summary = [
     dayTitle(filter.date),
     reliable ? records(appts.items.length) : "",
@@ -128,14 +129,16 @@ export function DayBoard({
       </div>
 
       <div className="reg-summary">
-        <p className="board-day" role="status" aria-live="polite">
+        <div className="board-day" role="status" aria-live="polite">
           {summary.map((part, index) => (
             <Fragment key={part}>
               {index > 0 && <span aria-hidden="true">·</span>}
               <span className={index === 0 ? undefined : "now"}>{part}</span>
             </Fragment>
           ))}
-        </p>
+          {loading && !error && <Skeleton variant="text" width={188} />}
+        </div>
+        {loading && !error && <Skeleton size="l" width={210} />}
         {reliable && firstFree && (
           <Button
             size="l"
@@ -159,11 +162,7 @@ export function DayBoard({
           <Btn onClick={onReload}>Повторить</Btn>
         </div>
       )}
-      {loading && !error && (
-        <p className="hint" role="status">
-          Загрузка дня…
-        </p>
-      )}
+      {loading && !error && <ScheduleSkeleton single={Boolean(filter.doctor)} />}
       {!loading && !error && slots.length === 0 && (
         <Empty
           title="На этот день нет слотов"

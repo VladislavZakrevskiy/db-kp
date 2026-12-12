@@ -20,7 +20,7 @@ import { useFactoryInstance } from "../../../shared/effector/factories";
 import { bounds, collect, today, useAction } from "../../../shared/lib";
 import { Confirm, Notice } from "../../../shared/ui";
 import { createDoctorPageModel, type DoctorPageDeps } from "../model";
-import "../doctor.css";
+import { VisitSkeleton } from "./loading";
 import { Day } from "./day";
 import { EncounterPanel } from "./encounter";
 // eslint-disable-next-line boundaries/dependencies -- pages-local helper, shared не расширяем (FE-14)
@@ -86,6 +86,7 @@ export function Doctor({ doctor }: DoctorProps) {
   const patient = fullResourceName("patients", search.patient);
   const [drafts] = useState(() => new Map<string, VisitDraft>());
   const resume = useAction();
+  const [resuming, setResuming] = useState<string>();
   const editor = useRef<HTMLElement>(null);
   const queue = useRef<HTMLElement>(null);
   const origin = useRef<HTMLElement | null>(null);
@@ -98,6 +99,10 @@ export function Doctor({ doctor }: DoctorProps) {
   const slot = day.items.find((a) => a.name === current.data?.appointment);
   const hasDetail = Boolean(encounterName || referralName || patient);
   const alongside = patient && !referralName && patient === current.data?.patient;
+  const opening =
+    resume.busy ||
+    (initial.current && (day.loading || encounters.loading)) ||
+    Boolean(search.encounter || search.referral);
 
   useEffect(() => {
     selectEncounter(fullResourceName("encounters", search.encounter) ?? null);
@@ -158,6 +163,7 @@ export function Doctor({ doctor }: DoctorProps) {
   function continueVisit(appointment: Appointment) {
     const match = encounters.items.find((e) => e.appointment === appointment.name && !e.closedAt);
     if (match?.name) return openEncounter(match.name);
+    setResuming(appointment.name);
     resume.run(async () => {
       const visits = await collect(
         (pageToken, s) =>
@@ -203,17 +209,19 @@ export function Doctor({ doctor }: DoctorProps) {
               doctor={doctor}
               revision={revision}
               appointments={day.items}
+              appointmentsLoading={day.loading}
               encounters={encounters}
               selected={encounterName ?? undefined}
               onSaved={touch}
               onOpenEncounter={openEncounter}
               onOpenReferral={openReferral}
             >
-              <Notice loading={resume.busy} error={resume.error} />
+              <Notice error={resume.error} />
               <Day
                 date={date}
                 appoint={day}
                 selected={current.data?.appointment}
+                resuming={resume.busy ? resuming : undefined}
                 onDate={(value) => {
                   initial.current = false;
                   void nav({ to: "/doctor", search: { ...search, date: value }, replace: true });
@@ -232,7 +240,8 @@ export function Doctor({ doctor }: DoctorProps) {
           tabIndex={-1}
           aria-label="Рабочая область врача"
         >
-          {!hasDetail && (
+          {!hasDetail && opening && <VisitSkeleton stage="opening" />}
+          {!hasDetail && !opening && (
             <p className="dr-empty">Выберите запись, приём или исследование в очереди.</p>
           )}
           {patient && !alongside && chart}
@@ -261,7 +270,8 @@ export function Doctor({ doctor }: DoctorProps) {
                   Перечитать приём
                 </Button>
               </div>
-              <Notice loading={current.loading} error={current.error} />
+              <Notice error={current.error} />
+              {current.loading && <VisitSkeleton />}
               {current.data && (
                 <EncounterPanel
                   key={encounterName}

@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { Skeleton } from "@gravity-ui/uikit";
+import styles from "./results.module.css";
 import { isNamed } from "../../../entities";
 import { api } from "../../../shared/api";
 import { fmt } from "../../../shared/lib";
-import { Btn, Facts, Notice, Panel, Table } from "../../../shared/ui";
+import { Btn, Facts, Notice, Panel, Table, TableSkeleton } from "../../../shared/ui";
 // eslint-disable-next-line boundaries/dependencies -- helper of the features layer
 import { useLiveList, useLiveRead } from "../../lib/live";
 import { latest, Reviews } from "./reviews";
@@ -15,6 +17,21 @@ export type ResultsProps = {
   revision: number;
   onSaved: () => void;
 };
+
+function EditorSkeleton() {
+  return (
+    <div className={styles.editorLoading} role="status" aria-label="Загружаем версию исследования">
+      <Skeleton width="48%" size="s" />
+      <div className="grid">
+        <Skeleton height={65} />
+        <Skeleton size="l" />
+      </div>
+      <Skeleton height={84} />
+      <Skeleton size="l" />
+      <Skeleton size="l" width="32%" />
+    </div>
+  );
+}
 
 export function Results({
   name,
@@ -31,9 +48,9 @@ export function Results({
   });
   const [picked, setPicked] = useState("");
   const [known, setKnown] = useState<number>();
-  const version = rows.items && latest(rows.items);
+  const version = rows.loading || rows.error ? undefined : latest(rows.items);
   if (version !== undefined && known !== version) setKnown(version);
-  const list = rows.items ?? [];
+  const list = rows.items;
   const selected =
     list.find((r) => r.name === (picked || preferred)) ??
     list.find((r) => r.version === known);
@@ -43,11 +60,13 @@ export function Results({
     <Panel kicker="Направление" title="Результаты исследования">
       <Notice error={ref.error || rows.error} />
       <div aria-busy={ref.loading || rows.loading}>
+      {ref.loading && <TableSkeleton rows={6} cols={2} />}
       {!ref.error && ref.data && (
         <>
           <Facts value={ref.data} />
           {!rows.error && (
             <>
+              {allow && known === undefined && <EditorSkeleton />}
               {allow && known !== undefined && (
                 <ResultEditor
                   referral={name}
@@ -59,13 +78,12 @@ export function Results({
                   }}
                 />
               )}
-              <h3>Версии результата</h3>
-              <Btn onClick={rows.reload}>Перечитать версии результата</Btn>
-              {rows.loading && list.length === 0 ? (
-                <div role="status" aria-live="polite" className="hint">
-                  Загрузка результатов…
-                </div>
-              ) : (
+              {known !== undefined && (
+                <>
+                  <h3>Версии результата</h3>
+                  <Btn disabled={rows.loading} onClick={rows.reload}>Перечитать версии результата</Btn>
+                </>
+              )}
               <Table
                 cols={[
                   "Версия",
@@ -95,7 +113,6 @@ export function Results({
                   onClick: rows.reload,
                 }}
               />
-              )}
               {selected && (
                 <Reviews
                   key={selected.name}

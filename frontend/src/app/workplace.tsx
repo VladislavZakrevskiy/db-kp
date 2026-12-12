@@ -5,6 +5,8 @@ import { $session, isRole } from "./auth";
 import { AppShell, Page } from "./ui";
 import { Registrar, Doctor, AdminPage } from "./lazy-pages";
 import { AdminPending } from "../pages/admin/ui/loading";
+import { DoctorPending } from "../pages/doctor/ui/loading";
+import { RegistrarPending } from "../pages/registrar/ui/loading";
 
 const ROLES = {
   registrar: "Регистратура",
@@ -13,6 +15,8 @@ const ROLES = {
 } as const;
 
 type Role = keyof typeof ROLES;
+
+const pending = { admin: AdminPending, doctor: DoctorPending, registrar: RegistrarPending };
 
 export function Workplace({ role }: { role?: Role }) {
   const session = useUnit($session);
@@ -33,6 +37,7 @@ export function Workplace({ role }: { role?: Role }) {
 
   const staff = session.staff;
   if (!staff) return null;
+  const Pending = pending[active];
 
   return (
     <AppShell>
@@ -40,7 +45,7 @@ export function Workplace({ role }: { role?: Role }) {
         {active !== "admin" && (
           <h1 className="workplace-title">{ROLES[active]}</h1>
         )}
-        <Page fallback={active === "admin" ? <AdminPending /> : undefined}>
+        <Page fallback={<Pending />}>
           {active === "registrar" ? (
             <Registrar />
           ) : active === "doctor" ? (
