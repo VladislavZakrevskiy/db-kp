@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Button, Select as GravitySelect, Skeleton } from "@gravity-ui/uikit";
 
-import { Btn, Empty, Notice } from "../../../shared/ui";
+import { Btn, Empty, Field, Notice } from "../../../shared/ui";
 import { local } from "../../../shared/lib";
 import { SlotGrid, slotsFor, type SlotPick, type Slot } from "./slot-grid";
 import { ScheduleSkeleton } from "./loading";
@@ -102,15 +102,12 @@ export function DayBoard({
   return (
     <section className="day-board" role="region" aria-label="Доска дня">
       <div className="board-filters">
-        <label>
-          День расписания (МСК)
-          <input
-            type="date"
-            aria-label="День расписания (МСК)"
-            value={filter.date}
-            onChange={(e) => onFilter({ date: e.target.value })}
-          />
-        </label>
+        <Field
+          type="date"
+          label="День расписания (МСК)"
+          value={filter.date}
+          onChange={(date) => onFilter({ date })}
+        />
         <div>
           Врач расписания
           <GravitySelect

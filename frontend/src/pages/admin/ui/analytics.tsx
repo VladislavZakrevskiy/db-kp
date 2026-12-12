@@ -6,6 +6,7 @@ import type { Staff } from "../../../entities/staff";
 import { useLiveList, useLiveRead } from "../../../features";
 import { api } from "../../../shared/api";
 import { fmt, useAction } from "../../../shared/lib";
+import { Field } from "../../../shared/ui";
 import styles from "../admin.module.css";
 import {
   Section,
@@ -101,12 +102,7 @@ export function Analytics({
           reload((n) => n + 1);
         }}
       >
-        <label className={styles.nativeField}>
-          <Text variant="body-1" color="secondary">
-            Месяц нагрузки
-          </Text>
-          <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
-        </label>
+        <Field type="month" label="Месяц нагрузки" value={month} onChange={setMonth} />
         <div>
           <Button size="l" type="submit" view="action">
             Перечитать сводку

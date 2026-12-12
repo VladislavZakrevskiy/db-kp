@@ -67,7 +67,7 @@ while IFS= read -r file; do
 done < <(find scripts db tests -name '*.sh' -type f)
 
 if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck scripts/*.sh db/*.sh tests/e2e/*.sh tests/perf/*.sh
+  shellcheck -P SCRIPTDIR scripts/*.sh db/*.sh tests/e2e/*.sh tests/perf/*.sh
 fi
 if command -v hadolint >/dev/null 2>&1; then
   hadolint backend/Dockerfile frontend/Dockerfile tests/e2e/Dockerfile

@@ -2,7 +2,6 @@
 .section,
 .form,
 .editor,
-.nativeField,
 .form label,
 .notice,
 .dangerZone {
@@ -98,7 +97,7 @@
 }
 .name,
 .entry b {
-  font-weight: 550;
+  font-weight: 600;
 }
 .name:hover {
   color: var(--brand);
@@ -125,8 +124,7 @@
 .editor > * {
   max-width: 510px;
 }
-.form label,
-.nativeField {
+.form label {
   gap: 6px;
 }
 .dangerZone {
@@ -168,13 +166,18 @@
 .filters {
   align-items: end;
 }
-.nativeField input {
+.filters > label {
+  margin: 0;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.filters input {
   min-height: 36px;
   padding: 0 12px;
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--g-color-line-generic-accent);
-  border-radius: var(--g-border-radius-m);
+  border-radius: var(--r-m);
   font: inherit;
 }
 .facts {

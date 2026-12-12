@@ -5,9 +5,10 @@ cd "$(dirname "$0")/../.."
 [[ "$COMPOSE_PROJECT_NAME" =~ ^mis-test-[0-9]+$ ]] || { echo 'Refusing a non-test Compose project' >&2; exit 2; }
 frontend=$(docker compose ps -q frontend)
 [[ -n "$frontend" && "$BASE_URL" == "http://$(docker compose port frontend 80)" ]] || { echo 'BASE_URL does not identify this test frontend' >&2; exit 2; }
-export REVISION=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
-export FRONTEND_IMAGE=$(docker inspect -f '{{.Image}}' "$frontend")
-export BACKEND_IMAGE=$(docker inspect -f '{{.Image}}' "$(docker compose ps -q backend)")
+REVISION=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
+FRONTEND_IMAGE=$(docker inspect -f '{{.Image}}' "$frontend")
+BACKEND_IMAGE=$(docker inspect -f '{{.Image}}' "$(docker compose ps -q backend)")
+export REVISION FRONTEND_IMAGE BACKEND_IMAGE
 out="tests/e2e/test-results/$COMPOSE_PROJECT_NAME"
 mkdir -p "$out"
 E2E_IMAGE=$(docker build -q tests/e2e)

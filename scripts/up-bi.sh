@@ -12,6 +12,7 @@ if [[ ! -e $secrets ]]; then
   ln "$tmp" "$secrets" || test -f "$secrets"
 fi
 set -a
+# shellcheck source=/dev/null
 source "$secrets"
 set +a
 compose=(docker compose -f compose.yaml -f compose.bi.yaml --profile bi)
@@ -19,7 +20,8 @@ compose=(docker compose -f compose.yaml -f compose.bi.yaml --profile bi)
 "${compose[@]}" exec -T -w /work db bash db/init.sh
 "${compose[@]}" exec -T -e BI_READER_PASSWORD -e BI_BRIDGE_PASSWORD -e BI_APP_PASSWORD -w /work db bash db/bi-init.sh
 "${compose[@]}" up -d --build frontend metabase
-export METABASE_URL="http://$("${compose[@]}" port metabase 3000)"
+METABASE_URL="http://$("${compose[@]}" port metabase 3000)"
+export METABASE_URL
 ready=0
 for ((i=0;i<180;i++)); do
   if curl -fsS --max-time 2 "$METABASE_URL/api/health" >/dev/null 2>&1; then ready=1; break; fi

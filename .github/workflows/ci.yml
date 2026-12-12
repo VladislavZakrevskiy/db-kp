@@ -34,16 +34,16 @@ jobs:
           --health-timeout 3s
           --health-retries 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: "22"
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -91,13 +91,15 @@ jobs:
         run: |
           test -n "$TEST_DATABASE_URL"
           test -n "$DATABASE_URL"
+          export IAM_TEST_DATABASE_URL="$TEST_DATABASE_URL"
           gotest=/tmp/gotest.json
           status=0
-          go test -json -count=1 ./... >"$gotest" || status=$?
+          # Some tests temporarily revoke shared database privileges. Keep packages isolated.
+          go test -p 1 -json -count=1 ./... >"$gotest" || status=$?
           mkdir -p ../artifacts
           cp "$gotest" ../artifacts/gotest.json
-          jq -r 'select(.Action=="fail" and .Test != null) | "FAIL \(.Package) \(.Test)"' "$gotest" >&2 || true
-          jq -r 'select(.Action=="pass" and .Test != null) | "PASS \(.Package) \(.Test)"' "$gotest" || true
+          jq -r 'select(.Test != null and (.Action=="fail" or .Action=="skip")) | "\(.Action | ascii_upcase) \(.Package) \(.Test)"' "$gotest" >&2
+          jq -sr '"\([.[] | select(.Action=="pass" and .Test != null)] | length) tests passed"' "$gotest"
           # Package-level skip events are emitted for directories without test files;
           # only a skipped *test* means the gate proved nothing.
           jq -s -e '[.[] | select(.Action=="skip" and .Test != null)] | length == 0' "$gotest" >/dev/null \
@@ -115,7 +117,7 @@ jobs:
 
       - name: Upload test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: test-evidence
           path: |
@@ -129,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Create throwaway env
         run: |
           umask 077

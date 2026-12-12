@@ -116,7 +116,7 @@
 }
 .dr-list strong {
   font-size: 15px;
-  font-weight: 550;
+  font-weight: 600;
   white-space: pre-wrap;
 }
 .dr-list li > span,
@@ -148,7 +148,7 @@
   gap: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-l);
   margin: 12px 0;
   color: var(--ink);
   overflow-wrap: anywhere;
@@ -184,7 +184,6 @@
 }
 .dr-fields label {
   margin: 0;
-  font-weight: 500;
 }
 .dr-fields [data-field="recommendations"],
 .dr-fields [data-field="correctionReason"] {

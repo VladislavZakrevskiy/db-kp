@@ -4,7 +4,10 @@ cd "$(dirname "$0")/.."
 mode=${1:?}
 nonce=$(openssl rand -hex 7)
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-mis-test-$((16#$nonce))}" WEB_PORT=0
-set -a; source .env; set +a
+set -a
+# shellcheck source=/dev/null
+source .env
+set +a
 compose=(docker compose)
 trap '"${compose[@]}" down -v --remove-orphans >&2' EXIT
 "${compose[@]}" up -d --wait db
@@ -41,7 +44,16 @@ verify_api() {
     "$(jq -s -r '[.[] | select(.Action=="skip" and .Test != null)] | length' "$out")" "$out"
   return "$status"
 }
-serve() { "${compose[@]}" up -d --build --wait backend frontend; export BASE_URL="http://$("${compose[@]}" port frontend 80)"; for _ in {1..60}; do if curl -fsS "$BASE_URL/" >/dev/null 2>&1; then return; fi; sleep 1; done; return 1; }
+serve() {
+  "${compose[@]}" up -d --build --wait backend frontend
+  BASE_URL="http://$("${compose[@]}" port frontend 80)"
+  export BASE_URL
+  for _ in {1..60}; do
+    if curl -fsS "$BASE_URL/v1/readyz"; then return; fi
+    sleep 1
+  done
+  return 1
+}
 restore() { "${compose[@]}" stop backend; db bash -s < scripts/restore.sh; }
 # Registration limits are scoped to a client network. Keep the two independent
 # clinics on fresh volumes instead of weakening throttling for acceptance.

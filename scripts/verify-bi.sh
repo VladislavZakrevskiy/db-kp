@@ -16,7 +16,12 @@ cleanup() { exec 3>&-; BI_APP_PASSWORD=unused "${c[@]}" down -v --remove-orphans
 make up
 umask 077
 for role in READER BRIDGE APP ADMIN ANALYST; do printf 'BI_%s_PASSWORD=A9a%s\n' "$role" "$(openssl rand -hex 32)"; done >"$BI_ENV_FILE"
-set -a; source .env; source "$BI_ENV_FILE"; set +a
+set -a
+# shellcheck source=/dev/null
+source .env
+# shellcheck source=/dev/null
+source "$BI_ENV_FILE"
+set +a
 "${c[@]}" exec -T -w /work -e BI_READER_PASSWORD -e BI_BRIDGE_PASSWORD -e BI_APP_PASSWORD db bash db/bi-init.sh
 web="http://$(docker compose port frontend 80)"
 owner() { "${c[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -Atq -U postgres -d mis "$@"; }
