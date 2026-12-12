@@ -123,6 +123,27 @@
   font: 550 21px/1.5 var(--display);
 }
 
+.landing-story h2 {
+  margin: 0 0 20px;
+  color: var(--landing-title);
+  font: 500 clamp(31px, 3.2vw, 46px)/1.16 var(--serif);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.landing-story p {
+  margin: 0;
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.6;
+}
+
+.landing-story a {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--brand);
+  font-weight: 600;
+}
+
 .landing summary {
   display: flex;
   align-items: center;
@@ -165,6 +186,7 @@
   font-weight: 600;
 }
 
+.landing-story,
 .landing-visit {
   border-top: 1px solid var(--landing-rule);
 }

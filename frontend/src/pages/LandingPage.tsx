@@ -22,6 +22,9 @@ export function LandingPage() {
         </a>
         <span className="landing-tagline">Амбулаторная клиника</span>
         <nav className="landing-actions" aria-label="Навигация">
+          <a className="landing-anchor" href="#clinic">
+            О клинике
+          </a>
           <a className="landing-anchor" href="#visit">
             Перед приёмом
           </a>
@@ -41,6 +44,26 @@ export function LandingPage() {
           <span>{clinic.entrance}</span>
           <a href={clinic.tel}>{clinic.phone}</a>
         </address>
+        <div className="landing-spread landing-story" id="clinic">
+          <section aria-labelledby="rhythm-title">
+            <h2 id="rhythm-title">К врачу в вашем ритме</h2>
+            <p>
+              До работы или после обеда? В «Ритме» вы заранее видите, у кого
+              есть свободное время. Сверьтесь со своим календарём и позвоните
+              нам. Мы на связи каждый день, даже в выходные.
+            </p>
+            <a href="#doctors">Посмотреть расписание</a>
+          </section>
+          <section aria-labelledby="history-title">
+            <h2 id="history-title">Помним вашу историю</h2>
+            <p>
+              На повторном приёме не придётся начинать с нуля. Врач видит
+              прошлые назначения и результаты исследований, которые вы прошли
+              в «Ритме». Вместе разберём, что изменилось, как подействовало
+              лечение и что делать дальше.
+            </p>
+          </section>
+        </div>
         <div className="landing-spread landing-visit" id="visit">
           <section aria-labelledby="visit-title">
             <h2 id="visit-title">Перед приёмом</h2>
