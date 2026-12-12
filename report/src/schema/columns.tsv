@@ -1,0 +1,276 @@
+table	column	type	nullable	key	reference
+appointment	id	uuid	NO	PK	
+appointment	patient_id	uuid	YES	FK	patient.id;patient_representative.patient_id
+appointment	doctor_id	uuid	NO	FK	schedule.doctor_id;staff.id
+appointment	schedule_id	uuid	NO	FK	schedule.id
+appointment	starts_at	timestamp with time zone	NO		
+appointment	ends_at	timestamp with time zone	NO		
+appointment	status	text	NO		
+appointment	version	integer	NO		
+appointment	created_by	uuid	YES	FK	staff.id
+appointment	request_id	uuid	NO	UQ	
+appointment	request_hash	text	NO		
+appointment	cancel_reason	text	YES		
+appointment	account_id	uuid	YES	FK	portal_account.id
+appointment	created_by_account_id	uuid	YES	FK	patient_representative.account_id;portal_account.id
+appointment	service_id	uuid	YES	FK	medical_service.id
+appointment	service_code	text	YES		
+appointment	service_version	text	YES		
+appointment	service_name	text	YES		
+appointment	price_kopecks	bigint	YES		
+appointment	currency	text	YES		
+appointment	duration_minutes	integer	YES		
+appointment	representation_id	uuid	YES	FK	patient_representative.id
+appointment	procedure_step_id	uuid	YES	FK	procedure_step.id
+appointment	step_reopened_by	uuid	YES	FK	staff.id
+appointment	step_reopened_at	timestamp with time zone	YES		
+appointment	step_reopen_reason	text	YES		
+appointment_command	request_id	uuid	NO	PK	
+appointment_command	action	text	NO		
+appointment_command	actor_id	uuid	YES	FK	staff.id
+appointment_command	appointment_id	uuid	YES	FK	appointment.id
+appointment_command	request_hash	text	NO		
+appointment_command	result	jsonb	NO		
+appointment_command	created_at	timestamp with time zone	NO		
+appointment_command	entity_kind	text	NO		
+appointment_command	entity_id	uuid	YES		
+appointment_command	actor_account_id	uuid	YES	FK	portal_account.id
+appointment_command	representation_id	uuid	YES		
+appointment_command	recipient_id	uuid	YES		
+appointment_command	representation_version	text	YES		
+appointment_event	id	bigint	NO	PK	
+appointment_event	appointment_id	uuid	NO		
+appointment_event	event	text	NO		
+appointment_event	at	timestamp with time zone	NO		
+appointment_event	actor_id	uuid	YES		
+appointment_event	old_starts_at	timestamp with time zone	YES		
+appointment_event	new_starts_at	timestamp with time zone	YES		
+appointment_event	old_status	text	YES		
+appointment_event	new_status	text	YES		
+appointment_event	reason	text	YES		
+appointment_event	old_ends_at	timestamp with time zone	YES		
+appointment_event	new_ends_at	timestamp with time zone	YES		
+appointment_event	old_doctor_id	uuid	YES		
+appointment_event	old_schedule_id	uuid	YES		
+appointment_event	version	integer	YES		
+appointment_event	actor_account_id	uuid	YES	FK	portal_account.id
+appointment_event	representation_id	uuid	YES		
+appointment_event	service_version	text	YES		
+appointment_event	service_code	text	YES		
+appointment_event	service_name	text	YES		
+appointment_event	price_kopecks	bigint	YES		
+appointment_event	currency	text	YES		
+appointment_event	duration_minutes	integer	YES		
+appointment_transition	from_status	text	NO	PK	
+appointment_transition	to_status	text	NO	PK	
+audit_entry	id	uuid	NO	PK	
+audit_entry	actor_id	uuid	YES	FK	staff.id
+audit_entry	event_at	timestamp with time zone	NO		
+audit_entry	action	text	NO		
+audit_entry	entity_type	text	NO		
+audit_entry	entity_id	uuid	YES		
+audit_entry	outcome	text	NO		
+audit_entry	old_doctor_id	uuid	YES	FK	staff.id
+audit_entry	new_doctor_id	uuid	YES	FK	staff.id
+audit_entry	reason	text	YES		
+audit_entry	actor_account_id	uuid	YES	FK	portal_account.id
+audit_entry	representation_id	uuid	YES		
+audit_entry	recipient_id	uuid	YES		
+doctor_service	id	uuid	NO	PK	
+doctor_service	doctor_id	uuid	NO	FK	staff.id
+doctor_service	service_id	uuid	NO	FK	medical_service.id
+doctor_service	valid_from	date	NO		
+doctor_service	valid_to	date	YES		
+doctor_service	revoked	boolean	NO		
+doctor_service	version	integer	NO		
+encounter	id	uuid	NO	PK	
+encounter	appointment_id	uuid	NO	FK/UQ	appointment.id
+encounter	responsible_doctor_id	uuid	NO	FK	staff.id
+encounter	opened_at	timestamp with time zone	NO		
+encounter	closed_at	timestamp with time zone	YES		
+encounter	version	integer	NO		
+login_attempt	id	bigint	NO	PK	
+login_attempt	login	text	NO		
+login_attempt	ip	inet	YES		
+login_attempt	at	timestamp with time zone	NO		
+medical_service	id	uuid	NO	PK	
+medical_service	code	text	NO	UQ	
+medical_service	display_name	text	NO		
+medical_service	kind	text	NO		
+medical_service	description	text	NO		
+medical_service	preparation	text	NO		
+medical_service	min_age	integer	NO		
+medical_service	max_age	integer	NO		
+medical_service	requires_referral	boolean	NO		
+medical_service	active	boolean	NO		
+medical_service	version	integer	NO		
+patient	id	uuid	NO	PK	
+patient	full_name	text	NO		
+patient	birth_date	date	NO		
+patient	phone	text	YES		
+patient	identity_ref	text	YES		
+patient	version	integer	NO		
+patient	minor_verification_ref	text	YES		
+patient	minor_verified_by	uuid	YES	FK	staff.id
+patient_account_link	id	uuid	NO	PK	
+patient_account_link	account_id	uuid	NO	FK	portal_account.id
+patient_account_link	patient_id	uuid	NO	FK	patient.id
+patient_account_link	status	text	NO		
+patient_account_link	verified_by	uuid	NO	FK	staff.id
+patient_publication	id	uuid	NO	PK	
+patient_publication	patient_id	uuid	NO	FK	patient.id
+patient_publication	doctor_id	uuid	NO	FK	staff.id
+patient_publication	published_at	timestamp with time zone	NO		
+patient_publication	record_id	uuid	YES	FK/UQ	record_version.id
+patient_publication	prescription_id	uuid	YES	FK/UQ	prescription.id
+patient_publication	referral_id	uuid	YES	FK/UQ	referral.id
+patient_publication	order_version	integer	YES		
+patient_publication	result_id	uuid	YES	FK/UQ	result_review.result_id
+patient_publication	review_version	integer	YES	FK/UQ	result_review.version
+patient_publication	course_id	uuid	YES	FK/UQ	procedure_course.id
+patient_publication	course_version	integer	YES		
+patient_representative	id	uuid	NO	PK/UQ	
+patient_representative	account_id	uuid	NO	FK/UQ	portal_account.id
+patient_representative	patient_id	uuid	NO	FK/UQ	patient.id
+patient_representative	ticket_id	uuid	NO	FK/UQ	audit_entry.id
+patient_representative	basis_ref	text	NO		
+patient_representative	verified_by	uuid	NO	FK	staff.id
+patient_representative	valid_from	timestamp with time zone	NO		
+patient_representative	valid_until	timestamp with time zone	NO		
+patient_representative	status	text	NO		
+patient_representative	version	integer	NO		
+patient_representative	changed_by	uuid	YES	FK	staff.id
+patient_representative	changed_at	timestamp with time zone	YES		
+patient_representative	reason	text	YES		
+portal_account	id	uuid	NO	PK	
+portal_account	login	text	NO	UQ	
+portal_account	password_hash	text	NO		
+portal_account	full_name	text	NO		
+portal_account	phone	text	NO		
+portal_account	birth_date	date	YES		
+portal_account	active	boolean	NO		
+portal_account	version	integer	NO		
+portal_challenge	id	uuid	NO	PK	
+portal_challenge	account_id	uuid	NO	FK	portal_account.id
+portal_challenge	kind	text	NO		
+portal_challenge	code_hash	text	NO		
+portal_challenge	patient_id	uuid	YES	FK	patient.id
+portal_challenge	expires_at	timestamp with time zone	YES		
+portal_challenge	used_at	timestamp with time zone	YES		
+portal_session	id	uuid	NO	PK	
+portal_session	account_id	uuid	NO	FK	portal_account.id
+portal_session	token_hash	text	NO	UQ	
+portal_session	expires_at	timestamp with time zone	NO		
+portal_session	revoked_at	timestamp with time zone	YES		
+prescription	id	uuid	NO	PK	
+prescription	encounter_id	uuid	NO	FK	encounter.id
+prescription	author_id	uuid	NO	FK	staff.id
+prescription	created_at	timestamp with time zone	NO		
+prescription	text	text	NO		
+prescription	cancelled_at	timestamp with time zone	YES		
+prescription	cancel_reason	text	YES		
+prescription	version	integer	NO		
+procedure_course	id	uuid	NO	PK	
+procedure_course	encounter_id	uuid	NO	FK	encounter.id
+procedure_course	patient_id	uuid	NO	FK	patient.id
+procedure_course	service_id	uuid	NO	FK	medical_service.id
+procedure_course	author_id	uuid	NO	FK	staff.id
+procedure_course	created_at	timestamp with time zone	NO		
+procedure_course	preparation	text	NO		
+procedure_course	min_interval_minutes	integer	NO		
+procedure_course	max_interval_minutes	integer	NO		
+procedure_course	status	text	NO		
+procedure_course	version	integer	NO		
+procedure_course	stopped_by	uuid	YES	FK	staff.id
+procedure_course	stopped_at	timestamp with time zone	YES		
+procedure_course	stop_reason	text	YES		
+procedure_step	id	uuid	NO	PK	
+procedure_step	course_id	uuid	NO	FK/UQ	procedure_course.id
+procedure_step	ordinal	integer	NO	UQ	
+procedure_step	starts_at	timestamp with time zone	NO		
+procedure_step	ends_at	timestamp with time zone	NO		
+procedure_step	status	text	NO		
+procedure_step	version	integer	NO		
+record_version	id	uuid	NO	PK	
+record_version	encounter_id	uuid	NO	FK/UQ	encounter.id
+record_version	version	integer	NO	UQ	
+record_version	author_id	uuid	NO	FK	staff.id
+record_version	created_at	timestamp with time zone	NO		
+record_version	complaints	text	YES		
+record_version	history	text	YES		
+record_version	examination	text	YES		
+record_version	diagnosis	text	YES		
+record_version	recommendations	text	YES		
+record_version	correction_reason	text	YES		
+referral	id	uuid	NO	PK	
+referral	responsible_doctor_id	uuid	NO	FK	staff.id
+referral	encounter_id	uuid	NO	FK	encounter.id
+referral	author_id	uuid	NO	FK	staff.id
+referral	created_at	timestamp with time zone	NO		
+referral	study	text	NO		
+referral	cancelled_at	timestamp with time zone	YES		
+referral	cancel_reason	text	YES		
+referral	version	integer	NO		
+representation_permission	representation_id	uuid	NO	PK/FK	patient_representative.id
+representation_permission	permission	text	NO	PK	
+result_review	result_id	uuid	NO	PK/FK	result_version.id
+result_review	version	integer	NO	PK	
+result_review	doctor_id	uuid	NO	FK	staff.id
+result_review	reviewed_at	timestamp with time zone	NO		
+result_review	conclusion	text	NO		
+result_review	correction_reason	text	YES		
+result_version	id	uuid	NO	PK	
+result_version	referral_id	uuid	NO	FK/UQ	referral.id
+result_version	version	integer	NO	UQ	
+result_version	author_id	uuid	NO	FK	staff.id
+result_version	entered_at	timestamp with time zone	NO		
+result_version	performed_at	timestamp with time zone	NO		
+result_version	source	text	NO		
+result_version	result_text	text	NO		
+result_version	correction_reason	text	YES		
+schedule	id	uuid	NO	PK/UQ	
+schedule	doctor_id	uuid	NO	FK/UQ	staff.id
+schedule	starts_at	timestamp with time zone	NO		
+schedule	ends_at	timestamp with time zone	NO		
+schedule	version	integer	NO		
+schedule_version	schedule_id	uuid	NO	PK	
+schedule_version	version	integer	NO	PK	
+schedule_version	doctor_id	uuid	NO		
+schedule_version	starts_at	timestamp with time zone	NO		
+schedule_version	ends_at	timestamp with time zone	NO		
+schedule_version	recorded_at	timestamp with time zone	NO		
+schedule_version	operation	text	NO		
+schedule_version	specialty	text	YES		
+schedule_version	valid_from	timestamp with time zone	YES		
+schedule_version	valid_to	timestamp with time zone	YES		
+service_performance	id	uuid	NO	PK	
+service_performance	version	integer	NO	PK/UQ	
+service_performance	appointment_id	uuid	NO	FK/UQ	appointment.id
+service_performance	encounter_id	uuid	NO	FK	encounter.id
+service_performance	procedure_step_id	uuid	YES	FK/UQ	procedure_step.id
+service_performance	service_id	uuid	NO	FK	medical_service.id
+service_performance	performer_id	uuid	NO	FK	staff.id
+service_performance	author_id	uuid	NO	FK	staff.id
+service_performance	performed_at	timestamp with time zone	NO		
+service_performance	recorded_at	timestamp with time zone	NO		
+service_performance	correction_reason	text	YES		
+service_price	id	uuid	NO	PK	
+service_price	service_id	uuid	NO	FK	medical_service.id
+service_price	price_kopecks	bigint	NO		
+service_price	currency	text	NO		
+service_price	duration_minutes	integer	NO		
+service_price	valid_from	date	NO		
+service_price	valid_to	date	YES		
+service_price	superseded	boolean	NO		
+staff	id	uuid	NO	PK	
+staff	full_name	text	NO		
+staff	specialty	text	YES		
+staff	login	text	NO	UQ	
+staff	password_hash	text	NO		
+staff	role	text	NO		
+staff	active	boolean	NO		
+staff	version	integer	NO		
+staff	public_key	uuid	NO	UQ	
+staff	catalog_manage	boolean	NO		
+workload_refresh	singleton	boolean	NO	PK	
+workload_refresh	refreshed_at	timestamp with time zone	NO		

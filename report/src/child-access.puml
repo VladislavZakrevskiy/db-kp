@@ -1,0 +1,37 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam defaultFontColor #182F3A
+skinparam ArrowColor #215865
+skinparam ArrowFontSize 15
+skinparam activity {
+  BackgroundColor #E8F3F4
+  BorderColor #215865
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #215865
+  StartColor #215865
+  EndColor #215865
+}
+start
+:Определить аккаунт по сеансу\nи карту по выбранному профилю;
+if (Есть действующее основание для пары\nи ребёнку нет 18 лет?) then (да)
+  :Проверить полномочия;
+else (нет)
+  :Отклонить запрос;
+  stop
+endif
+if (Есть право MEDICAL?) then (да)
+  :Найти последнюю версию\nрезультата и её выдачу;
+else (нет)
+  :Скрыть и название,\nи содержание;
+  stop
+endif
+if (Актуальная версия выдана?) then (да)
+  :Показать выданное\nзаключение;
+else (нет)
+  :Показать статус\nбез текста заключения;
+endif
+stop
+@enduml

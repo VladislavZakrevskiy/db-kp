@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1060" viewBox="0 0 900 1060">
+<defs><marker id="arr" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="7" refY="4"><path d="M0 0L8 4L0 8Z" fill="#344e65"/></marker></defs>
+<rect width="900" height="100%" fill="white"/>
+<ellipse cx="130" cy="33" rx="115" ry="29" fill="white" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="40.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">id учётки</text>
+<path d="M85 44h90" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M130 62V82" fill="none" stroke="#344e65" stroke-width="2"/>
+<ellipse cx="770" cy="33" rx="115" ry="29" fill="white" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="40.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">id карты</text>
+<path d="M728 44h84" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M770 62V82" fill="none" stroke="#344e65" stroke-width="2"/>
+<rect x="8.0" y="82.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="118.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Аккаунт</text>
+<rect x="648.0" y="82.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="118.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Карта</text>
+<path d="M252 111H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 111l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="117.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">подключён</text>
+<text x="285" y="102.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">0..1</text>
+<text x="615" y="102.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">0..1</text>
+<rect x="8.0" y="163.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="199.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Аккаунт</text>
+<rect x="648.0" y="163.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="199.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Запись</text>
+<path d="M252 192H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 192l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="198.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">владеет</text>
+<text x="285" y="183.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">0..1</text>
+<text x="615" y="183.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="244.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="280.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Карта</text>
+<rect x="648.0" y="244.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="280.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Запись</text>
+<path d="M252 273H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 273l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="279.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">назначена</text>
+<text x="285" y="264.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">0..1</text>
+<text x="615" y="264.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="325.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="361.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Смена врача</text>
+<rect x="648.0" y="325.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="361.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Запись</text>
+<path d="M252 354H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 354l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="360.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">содержит</text>
+<text x="285" y="345.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="345.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="406.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="442.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Запись</text>
+<rect x="648.0" y="406.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="442.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Приём</text>
+<path d="M252 435H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 435l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="441.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">открывает</text>
+<text x="285" y="426.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="426.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">0..1</text>
+<rect x="8.0" y="487.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="523.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Приём</text>
+<rect x="648.0" y="487.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="523.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Версия протокола</text>
+<path d="M252 516H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 516l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="522.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">порождает</text>
+<text x="285" y="507.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="507.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="568.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="604.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Приём</text>
+<rect x="648.0" y="568.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="592.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Назначение или</text>
+<text x="770" y="616.3" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">направление</text>
+<path d="M252 597H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 597l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="603.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">включает</text>
+<text x="285" y="588.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="588.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="649.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="685.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Направление</text>
+<rect x="648.0" y="649.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="685.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Версия результата</text>
+<path d="M252 678H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 678l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="684.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">даёт</text>
+<text x="285" y="669.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="669.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="730.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="766.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Версия результата</text>
+<rect x="648.0" y="730.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="766.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Версия заключения</text>
+<path d="M252 759H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 759l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="765.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">получает</text>
+<text x="285" y="750.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="750.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="811.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="847.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Врач</text>
+<rect x="648.0" y="811.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="847.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Выдача</text>
+<path d="M252 840H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 840l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="846.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">подтверждает</text>
+<text x="285" y="831.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="831.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="892.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="928.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Карта</text>
+<rect x="648.0" y="892.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="928.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Выдача</text>
+<path d="M252 921H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 921l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="927.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">получает</text>
+<text x="285" y="912.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+<text x="615" y="912.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">N</text>
+<rect x="8.0" y="973.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="130" y="1009.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Выдача</text>
+<rect x="648.0" y="973.0" width="244" height="58" rx="0" fill="#edf5f9" stroke="#344e65" stroke-width="2"/>
+<text x="770" y="1009.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#102f46">Версия материала</text>
+<path d="M252 1002H648" fill="none" stroke="#344e65" stroke-width="2"/>
+<path d="M320 1002l130 -37 130 37 -130 37Z" fill="#e2f5ee" stroke="#344e65" stroke-width="2"/>
+<text x="450" y="1008.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#102f46">указывает на</text>
+<text x="285" y="993.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">0..1</text>
+<text x="615" y="993.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#102f46">1</text>
+</svg>

@@ -1,0 +1,41 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 17
+skinparam defaultFontColor #162C40
+skinparam ArrowColor #395A73
+skinparam ArrowFontColor #162C40
+skinparam ArrowFontSize 16
+skinparam defaultTextAlignment center
+skinparam roundCorner 0
+skinparam ranksep 34
+skinparam activityDiamondFontColor #162C40
+skinparam activityDiamondBackgroundColor #DFEAF4
+skinparam activityDiamondBorderColor #395A73
+skinparam ActivityBackgroundColor #E6EFF7
+skinparam ActivityBorderColor #496A85
+skinparam titleFontSize 21
+skinparam titleFontColor #162C40
+skinparam activityDiamondFontSize 16
+skinparam activityFontSize 17
+
+title От клинических данных к отчётам
+skinparam activityStartColor #395A73
+skinparam activityEndColor #395A73
+start
+:Запуск по расписанию или из МИС\nbi-publisher либо RefreshAnalytics;
+:mis · bi_publish.publish_snapshot\nБлокировка публикации и номер снимка;
+:Источники в mis.public\nВизиты, смены, результаты, услуги и шаги;
+if (Состояние запуска?) then (PARTIAL)
+  :Оставить прежний указатель\nНовый снимок не виден;
+else (OK или EMPTY)
+  :OK — рассчитать агрегаты\nEMPTY — снимок без данных;
+  :Переключить snapshot_status\nв транзакции публикации;
+endif
+:После COMMIT · представления bi_publish\nДоступны данные выбранного снимка;
+:postgres_fdw · чтение от имени bi_bridge\nБез копирования клинических таблиц;
+:clinic_bi.analytics · внешние таблицы\nНапример, service_performance_monthly;
+:Metabase · подключение bi_reader\nНа панели — агрегаты без медкарт;
+stop
+@enduml

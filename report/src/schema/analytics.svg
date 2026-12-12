@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1116" viewBox="0 0 800 1116" font-family="Arial, sans-serif">
+<title>Публикация аналитики</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="26" y="34" font-size="28" fill="#152f42" font-weight="700" text-anchor="start">Публикация аналитики</text>
+<text x="26" y="62" font-size="17" fill="#00665e" font-weight="400" text-anchor="start">public   →   bi_publish   /   Основные источники, таблицы снимка и представления</text>
+<rect x="25" y="88" width="750" height="118" fill="#eef5f5" stroke="#335568"/>
+<text x="40" y="116" font-size="21" fill="#152f42" font-weight="700" text-anchor="start">publish_snapshot   /   публикация одной транзакцией</text>
+<text x="40" y="142" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">snapshot_run   ·   PK id, refreshed_at, status, schema_version</text>
+<text x="40" y="167" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">snapshot_status   ·   FK snapshot_id → snapshot_run.id</text>
+<text x="40" y="192" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">snapshot   ·   состояние активного снимка и последнего запуска</text>
+<text x="25" y="243" font-size="20" fill="#00665e" font-weight="700" text-anchor="start">Источники public</text>
+<text x="300" y="243" font-size="20" fill="#00665e" font-weight="700" text-anchor="start">Таблица снимка → представление</text>
+<rect x="25" y="257" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="297" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">mv_monthly_workload</text>
+<text x="34" y="321" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">appointment</text>
+<path d="M237 302 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="257" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="282" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">mart_monthly</text>
+<text x="311" y="308" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, month_start, staff_id</text>
+<text x="311" y="334" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   clinic_monthly,  workload_monthly</text>
+<rect x="25" y="362" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="414" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">appointment_event</text>
+<path d="M237 407 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="362" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="387" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">booking_daily_snapshot</text>
+<text x="311" y="413" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, day, current_specialty, event</text>
+<text x="311" y="439" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   booking_daily</text>
+<rect x="25" y="467" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="519" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">v_completed_slots</text>
+<path d="M237 512 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="467" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="492" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">patient_flow_monthly_snapshot</text>
+<text x="311" y="518" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, month_start, specialty</text>
+<text x="311" y="544" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   patient_flow_monthly</text>
+<rect x="25" y="572" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="600" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">referral</text>
+<text x="34" y="624" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">result_version</text>
+<text x="34" y="648" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">result_review</text>
+<path d="M237 617 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="572" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="597" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">result_queue_daily_snapshot</text>
+<text x="311" y="623" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, day, current_specialty, study</text>
+<text x="311" y="649" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   result_queue_daily</text>
+<rect x="25" y="677" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="717" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">result_version</text>
+<text x="34" y="741" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">result_review</text>
+<path d="M237 722 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="677" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="702" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">result_turnaround_monthly_snapshot</text>
+<text x="311" y="728" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, month_start, current_specialty, study</text>
+<text x="311" y="754" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   result_turnaround_monthly</text>
+<rect x="25" y="782" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="822" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">service_performance</text>
+<text x="34" y="846" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">appointment</text>
+<path d="M237 827 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="782" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="807" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">service_performance_monthly_snapshot</text>
+<text x="311" y="833" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, month_start</text>
+<text x="311" y="859" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   service_performance_monthly</text>
+<rect x="25" y="887" width="212" height="90" fill="#f3f6f8" stroke="#335568"/>
+<text x="34" y="915" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">procedure_course</text>
+<text x="34" y="939" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">procedure_step</text>
+<text x="34" y="963" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">service_performance</text>
+<path d="M237 932 h61 m-10 -6 l10 6 -10 6" stroke="#335568" stroke-width="1.7" fill="none"/>
+<rect x="300" y="887" width="475" height="90" fill="white" stroke="#335568"/>
+<text x="311" y="912" font-size="19" fill="#152f42" font-weight="700" text-anchor="start">course_progress_monthly_snapshot</text>
+<text x="311" y="938" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">PK   snapshot_id, month_start, performed, cancelled</text>
+<text x="311" y="964" font-size="19" fill="#00665e" font-weight="400" text-anchor="start">→   course_progress_monthly</text>
+<text x="25" y="1010" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">Во всех семи таблицах snapshot_id — также FK на snapshot_run.id.</text>
+<text x="25" y="1038" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">Представления выбирают активный снимок через snapshot_status.</text>
+<text x="25" y="1066" font-size="18" fill="#152f42" font-weight="400" text-anchor="start">workload_monthly → doctor_monthly   ·   детализация по врачам</text>
+<text x="25" y="1094" font-size="17" fill="#152f42" font-weight="400" text-anchor="start">workload_refresh   ·   PK singleton, refreshed_at — обновление нагрузки в public</text>
+</svg>

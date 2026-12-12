@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1130" viewBox="0 0 800 1130" font-family="Arial, sans-serif">
+<title>Регистратура и история</title>
+<rect width="100%" height="100%" fill="white"/>
+<text x="26" y="34" font-size="28" fill="#152f42" font-weight="700" text-anchor="start">Регистратура и история</text>
+<text x="26" y="62" font-size="17" fill="#00665e" font-weight="400" text-anchor="start">public   /   Выбранные поля и связи. Кратность указана у конца связи.</text>
+<rect x="42" y="84" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="42" y="84" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="53" y="108" font-size="20" fill="white" font-weight="700" text-anchor="start">schedule_version</text>
+<text x="53" y="142" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="121" y="142" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">schedule_id</text>
+<text x="53" y="166" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="121" y="166" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">version</text>
+<text x="53" y="190" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="121" y="190" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">operation</text>
+<text x="53" y="214" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="121" y="214" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">recorded_at</text>
+<rect x="442" y="84" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="442" y="84" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="453" y="108" font-size="20" fill="white" font-weight="700" text-anchor="start">schedule</text>
+<text x="453" y="142" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK/UQ</text>
+<text x="521" y="142" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="453" y="166" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK/UQ</text>
+<text x="521" y="166" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">doctor_id</text>
+<text x="453" y="190" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="521" y="190" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">starts_at</text>
+<text x="453" y="214" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="521" y="214" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">ends_at</text>
+<rect x="42" y="280" width="316" height="190" fill="white" stroke="#335568"/>
+<rect x="42" y="280" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="53" y="304" font-size="20" fill="white" font-weight="700" text-anchor="start">staff</text>
+<text x="53" y="338" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="121" y="338" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="53" y="362" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">UQ</text>
+<text x="121" y="362" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">login</text>
+<text x="53" y="386" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="121" y="386" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">role</text>
+<text x="53" y="410" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">UQ</text>
+<text x="121" y="410" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">public_key</text>
+<rect x="442" y="280" width="316" height="190" fill="white" stroke="#335568"/>
+<rect x="442" y="280" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="453" y="304" font-size="20" fill="white" font-weight="700" text-anchor="start">appointment</text>
+<text x="453" y="338" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="521" y="338" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="453" y="362" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="521" y="362" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">schedule_id</text>
+<text x="453" y="386" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="521" y="386" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">doctor_id</text>
+<text x="453" y="410" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="521" y="410" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">patient_id</text>
+<text x="453" y="434" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="521" y="434" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">account_id</text>
+<text x="453" y="458" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">UQ</text>
+<text x="521" y="458" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">request_id</text>
+<rect x="42" y="524" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="42" y="524" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="53" y="548" font-size="20" fill="white" font-weight="700" text-anchor="start">appointment_command</text>
+<text x="53" y="582" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="121" y="582" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">request_id</text>
+<text x="53" y="606" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="121" y="606" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_id</text>
+<text x="53" y="630" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="121" y="630" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">appointment_id</text>
+<text x="53" y="654" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="121" y="654" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_account_id</text>
+<rect x="442" y="524" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="442" y="524" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="453" y="548" font-size="20" fill="white" font-weight="700" text-anchor="start">patient</text>
+<text x="453" y="582" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="521" y="582" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="453" y="606" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="521" y="606" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">full_name</text>
+<text x="453" y="630" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="521" y="630" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">birth_date</text>
+<text x="453" y="654" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="521" y="654" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">minor_verified_by</text>
+<rect x="42" y="720" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="42" y="720" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="53" y="744" font-size="20" fill="white" font-weight="700" text-anchor="start">portal_account</text>
+<text x="53" y="778" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="121" y="778" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="53" y="802" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">UQ</text>
+<text x="121" y="802" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">login</text>
+<text x="53" y="826" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="121" y="826" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">active</text>
+<rect x="442" y="720" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="442" y="720" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="453" y="744" font-size="20" fill="white" font-weight="700" text-anchor="start">appointment_event</text>
+<text x="453" y="778" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="521" y="778" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="453" y="802" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="521" y="802" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">appointment_id</text>
+<text x="453" y="826" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="521" y="826" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_account_id</text>
+<text x="453" y="850" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="521" y="850" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">event</text>
+<rect x="42" y="916" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="42" y="916" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="53" y="940" font-size="20" fill="white" font-weight="700" text-anchor="start">audit_entry</text>
+<text x="53" y="974" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="121" y="974" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
+<text x="53" y="998" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="121" y="998" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_id</text>
+<text x="53" y="1022" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
+<text x="121" y="1022" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_account_id</text>
+<text x="53" y="1046" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="121" y="1046" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">outcome</text>
+<rect x="442" y="916" width="316" height="142" fill="white" stroke="#335568"/>
+<rect x="442" y="916" width="316" height="34" fill="#152f42" stroke="#152f42"/>
+<text x="453" y="940" font-size="20" fill="white" font-weight="700" text-anchor="start">appointment_transition</text>
+<text x="453" y="974" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="521" y="974" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">from_status</text>
+<text x="453" y="998" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
+<text x="521" y="998" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">to_status</text>
+<path d="M442 155 H358" stroke="#335568" stroke-width="1.7" fill="none" stroke-dasharray="6 4"/>
+<text x="422" y="149" font-size="16" fill="#152f42" font-weight="400" text-anchor="middle">0..1</text>
+<text x="378" y="149" font-size="16" fill="#152f42" font-weight="400" text-anchor="middle">0..*</text>
+<path d="M310 280 V253 H490 V226" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="316" y="271" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">1</text>
+<text x="496" y="245" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<path d="M600 226 V253 H600 V280" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="606" y="245" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">1</text>
+<text x="606" y="271" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<path d="M358 375 H442" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="378" y="369" font-size="16" fill="#152f42" font-weight="400" text-anchor="middle">1</text>
+<text x="422" y="369" font-size="16" fill="#152f42" font-weight="400" text-anchor="middle">0..*</text>
+<path d="M600 524 V497 H600 V470" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="606" y="515" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..1</text>
+<text x="606" y="489" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<path d="M200 470 V497 H200 V524" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="206" y="489" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..1</text>
+<text x="206" y="515" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<path d="M490 470 V497 H310 V524" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="496" y="489" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..1</text>
+<text x="316" y="515" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<path d="M200 720 V693 H200 V666" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="206" y="711" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..1</text>
+<text x="206" y="685" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<path d="M358 791 H442" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="378" y="785" font-size="16" fill="#152f42" font-weight="400" text-anchor="middle">0..1</text>
+<text x="422" y="785" font-size="16" fill="#152f42" font-weight="400" text-anchor="middle">0..*</text>
+<path d="M758 375 h33 V791 H758" stroke="#335568" stroke-width="1.7" fill="none" stroke-dasharray="6 4"/>
+<text x="774" y="369" font-size="15" fill="#152f42" font-weight="400" text-anchor="middle">0..1</text>
+<text x="774" y="785" font-size="15" fill="#152f42" font-weight="400" text-anchor="middle">0..*</text>
+<path d="M200 862 V889 H200 V916" stroke="#335568" stroke-width="1.7" fill="none"/>
+<text x="206" y="881" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..1</text>
+<text x="206" y="907" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
+<text x="42" y="1088" font-size="17" fill="#152f42" font-weight="400" text-anchor="start">PK — первичный ключ   ·   FK — внешний ключ   ·   UQ — участие в UNIQUE</text>
+<text x="42" y="1112" font-size="17" fill="#152f42" font-weight="400" text-anchor="start">Пунктир — связь по идентификатору без ограничения FK.</text>
+</svg>

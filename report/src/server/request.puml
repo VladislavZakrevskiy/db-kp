@@ -1,0 +1,56 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 17
+skinparam defaultFontColor #162C40
+skinparam ArrowColor #395A73
+skinparam ArrowFontColor #162C40
+skinparam ArrowFontSize 16
+skinparam defaultTextAlignment center
+skinparam roundCorner 0
+skinparam ranksep 34
+skinparam sequenceMessageAlign center
+skinparam sequenceGroupBodyBackgroundColor #FFFFFF
+skinparam sequenceGroupHeaderFontColor #162C40
+skinparam sequenceGroupFontColor #162C40
+skinparam sequenceGroupBorderColor #395A73
+skinparam sequenceLifeLineBorderColor #58738B
+skinparam sequenceParticipantFontStyle bold
+skinparam ParticipantBackgroundColor #E6EFF7
+skinparam ParticipantBorderColor #496A85
+skinparam titleFontSize 21
+skinparam titleFontColor #162C40
+skinparam sequenceGroupFontSize 16
+skinparam sequenceGroupHeaderFontSize 16
+
+hide footbox
+title Бронь регистратора · grpc-gateway и сервер Go
+participant "Браузер" as UI
+participant "nginx" as Web
+participant "Шлюз HTTP" as GW
+participant "gRPC · Go" as S
+participant "PostgreSQL" as DB
+UI -> Web : HTTPS извне\nHTTP к nginx
+Web -> GW : POST\n/v1/appointments
+GW -> S : CreateAppointment
+S -> DB : BEGIN
+S -> DB : Роль из staff\nпо ID из JWT
+S -> DB : Новый requestId:\nзанять ключ
+S -> DB : Блокировка строк,\nпроверка смены
+S -> DB : INSERT записи
+alt Интервал свободен
+  DB --> S : BOOKED и событие
+  S -> DB : Аудит и квитанция
+  S -> DB : COMMIT
+  S --> GW : Запись и etag
+  GW --> Web : HTTP 200
+  Web --> UI : Запись готова
+else Пересечение интервалов
+  DB --> S : SQLSTATE 23P01
+  S -> DB : ROLLBACK
+  S --> GW : FailedPrecondition
+  GW --> Web : HTTP 400
+  Web --> UI : Время занято
+end
+@enduml

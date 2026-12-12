@@ -1,0 +1,63 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 17
+skinparam defaultFontColor #162C40
+skinparam ArrowColor #395A73
+skinparam ArrowFontColor #162C40
+skinparam ArrowFontSize 16
+skinparam defaultTextAlignment center
+skinparam roundCorner 0
+skinparam nodesep 25
+skinparam ranksep 34
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam ComponentBackgroundColor #E6EFF7
+skinparam ComponentBorderColor #496A85
+skinparam PackageBackgroundColor #F7FAFD
+skinparam PackageBorderColor #496A85
+skinparam NodeBackgroundColor #F6F9FC
+skinparam NodeBorderColor #496A85
+skinparam RectangleBackgroundColor #E6EFF7
+skinparam RectangleBorderColor #496A85
+skinparam titleFontSize 21
+skinparam titleFontColor #162C40
+skinparam legendFontSize 16
+skinparam legendFontColor #162C40
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #FFFFFF
+skinparam packageFontSize 17
+skinparam nodeFontSize 17
+
+title Сервисы Docker Compose
+skinparam ranksep 30
+node "Хост · вход через 127.0.0.1" as host {
+  rectangle "**WEB_PORT** · 8080" as web
+  rectangle "**BI_PORT** · 3000" as studio
+  package " " as network {
+    component "**frontend**\nnginx · статика и /v1/" as front
+    component "**backend** · HTTP :8080\ngRPC 127.0.0.1:9090" as api
+    component "**metabase** · bi\nПанели и отчёты" as mb
+    component "**db · PostgreSQL 17 · :5432**\nmis · МИС и витрины\nclinic_bi · отчёты\nmetabase_app · настройки" as pg
+    component "**migrate**\nОднократно: init.sh" as mig
+    component "**bi-publisher** · bi\nПубликация по таймеру" as cron
+  }
+}
+web --> front : HTTP :80
+studio --> mb : HTTP :3000
+web -[hidden]right- studio
+front --> api
+api --> pg
+mb --> pg
+pg <-- mig
+pg <-- cron
+legend bottom
+  Внутренняя рамка — сеть проекта default.
+  Порты хоста указаны по умолчанию.
+  **pgdata** — постоянный том сервиса db.
+  **bi** — сервисы дополнительного профиля.
+  Стрелки к db — SQL; backend работает как mis_app.
+  Порты backend и db не опубликованы на хосте.
+endlegend
+@enduml

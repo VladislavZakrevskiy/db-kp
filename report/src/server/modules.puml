@@ -1,0 +1,57 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 17
+skinparam defaultFontColor #162C40
+skinparam ArrowColor #395A73
+skinparam ArrowFontColor #162C40
+skinparam ArrowFontSize 16
+skinparam defaultTextAlignment center
+skinparam roundCorner 0
+skinparam ranksep 34
+skinparam componentStyle rectangle
+skinparam ComponentBackgroundColor #E6EFF7
+skinparam ComponentBorderColor #496A85
+skinparam titleFontSize 21
+skinparam titleFontColor #162C40
+skinparam legendFontSize 16
+skinparam legendFontColor #162C40
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #FFFFFF
+
+title Пакеты Go и их зависимости
+skinparam ranksep 46
+component "**main**\nHTTP и gRPC" as main
+component "**platform/config**\n**platform/health**" as ops
+component "**application**\nСборка сценариев" as app
+component "**audit**\nЖурнал" as audit
+component "**iam**\nauthn" as iam
+component "**registry**\nregistry/sql" as reg
+component "**clinical**\nclinical/sql" as cl
+component "**analytics**" as bi
+main .right.> ops
+main ..> app
+app .right.> audit : адаптер
+app ..> iam
+app ..> reg
+app ..> cl
+app ..> bi
+component "**platform/idempotency**\nКлюч и отпечаток команды" as idem
+component "**platform/tx**" as trx
+component "**platform/faults**" as faults
+iam ..> idem
+reg ..> idem
+cl ..> idem
+bi ..> trx
+idem ..> faults
+trx ..> faults
+legend bottom
+  Стрелка указывает на импорт. Внутри блоков предметной области
+  указаны частные зависимости: authn входит в platform.
+  Общие зависимости:
+  application и четыре предметных пакета → tx и faults;
+  те же пакеты и main → сообщения gen/mis/v1.
+  Предметные пакеты не импортируют друг друга.
+endlegend
+@enduml

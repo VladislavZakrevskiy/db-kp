@@ -1,0 +1,89 @@
+@startuml
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 17
+skinparam defaultFontColor #162C40
+skinparam ArrowColor #395A73
+skinparam ArrowFontColor #162C40
+skinparam ArrowFontSize 16
+skinparam defaultTextAlignment center
+skinparam roundCorner 0
+skinparam ranksep 34
+skinparam classAttributeIconSize 0
+skinparam ClassBackgroundColor #F6F9FC
+skinparam ClassBorderColor #496A85
+skinparam titleFontSize 21
+skinparam titleFontColor #162C40
+skinparam legendFontSize 16
+skinparam legendFontColor #162C40
+skinparam legendBackgroundColor #FFFFFF
+skinparam legendBorderColor #FFFFFF
+
+title Ответственность за данные МИС
+hide circle
+hide methods
+skinparam classHeaderBackgroundColor #DFEAF4
+skinparam classAttributeFontSize 16
+skinparam classFontStyle bold
+class "iam · доступ" as IAM {
+  Сотрудники и сеансы
+  Связи с картами
+  Полномочия на ребёнка
+}
+class "Идентичность" as ID {
+  staff, portal_account, portal_session
+  patient_account_link
+  patient_representative
+}
+class "registry · регистратура" as REG {
+  Карты и расписание
+  Услуги и допуски
+  Брони и их условия
+}
+class "Ресурсы и время" as SLOT {
+  patient, schedule, appointment
+  medical_service, service_price
+  doctor_service
+}
+class "clinical · лечение" as CL {
+  Приёмы и протоколы
+  Выдача материалов
+  Курсы и исполнение
+}
+class "Клинические факты" as CARE {
+  encounter, record_version
+  patient_publication, procedure_course
+  procedure_step, service_performance
+}
+class "audit · журнал" as AUD {
+  Действие, объект, исход
+  Время и автор
+}
+class "Аудит действий" as LOG {
+  audit_entry
+  Автор, если установлен
+}
+class "analytics · аналитика" as BI {
+  Нагрузка врачей
+  Состояние публикации
+}
+class "Проекции для чтения" as MART {
+  mv_monthly_workload
+  bi_publish.snapshot_status
+}
+IAM .right.> ID
+REG .right.> SLOT
+CL .right.> CARE
+AUD .right.> LOG
+BI .right.> MART
+IAM -[hidden]down- REG
+REG -[hidden]down- CL
+CL -[hidden]down- AUD
+AUD -[hidden]down- BI
+legend bottom
+  Слева — задачи пакета, справа — основные таблицы и витрины.
+  Стрелка означает доступ к данным, а не монопольное владение.
+  iam проверяет детскую карту, registry резервирует шаг.
+endlegend
+@enduml

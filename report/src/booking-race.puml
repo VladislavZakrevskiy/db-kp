@@ -1,0 +1,46 @@
+@startuml
+hide footbox
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 16
+skinparam defaultFontColor #182F3A
+skinparam sequence {
+  ParticipantBackgroundColor #E8F3F4
+  ParticipantBorderColor #215865
+  LifeLineBorderColor #6B8891
+  ArrowColor #215865
+  MessageAlign center
+  GroupBackgroundColor #FFFFFF
+  GroupHeaderFontSize 15
+  GroupHeaderFontColor #182F3A
+}
+participant "Пациент А" as A
+participant "Пациент Б" as B
+participant "Сервер МИС" as S
+participant "PostgreSQL" as DB
+
+S --> A : 10:30 свободно
+S --> B : 10:30 свободно
+||15||
+A -> S : Подтвердить 10:30 (К1)
+B -> S : Подтвердить 10:30 (К2)
+
+group Первая транзакция
+  S -> DB : Проверить время,\nсоздать запись и событие
+  S -> DB : Сохранить квитанцию К1\nи аудит
+  DB --> S : Фиксация
+end
+S --x A : Подтверждение потеряно
+
+group Конкурирующая команда
+  S -> DB : Проверить интервал
+  DB --> S : Время занято
+end
+S --> B : Выбрать другое время
+||15||
+A -> S : Повторить К1 без изменений
+S -> DB : Проверить доступ\nи квитанцию К1
+DB --> S : Существующая запись
+S --> A : Запись на 10:30 подтверждена
+@enduml
