@@ -1,24 +1,16 @@
 package registry
 
 import (
-	"context"
 	"slices"
 	"testing"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/audit"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/proto"
 )
-
-type catalogJournal struct{ Journal }
-
-func (catalogJournal) Success(ctx context.Context, db pgx.Tx, actor, action, kind, uid, old, next, reason string) error {
-	return audit.PG{}.Success(ctx, db, audit.Event{Actor: actor, Action: action, EntityType: kind, EntityID: uid})
-}
 
 func TestCatalogHorizon(t *testing.T) {
 	today, err := catalogDate("", true)
@@ -67,7 +59,7 @@ func TestCatalog(t *testing.T) {
 	must(err)
 	_, err = db.Exec(ctx, `SET LOCAL ROLE mis_app`)
 	must(err)
-	o := &op{db: db, role: "admin", actor: admin, method: "PublishService", journal: catalogJournal{}}
+	o := &op{db: db, role: "admin", actor: admin, method: "PublishService", journal: journal.Adapter{Denials: db}}
 	code := uuid.NewString()
 	r := &pb.PublishServiceRequest{RequestId: uuid.NewString(), Service: &pb.MedicalService{Code: code, DisplayName: "Test", Kind: "visit"},
 		Price: &pb.ServicePrice{PriceKopecks: 250000, DurationMinutes: 45, Currency: "RUB", ValidFrom: date}}

@@ -8,7 +8,7 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/audit"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/authn"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
@@ -28,15 +28,6 @@ func TestPortalLogin(t *testing.T) {
 	}
 }
 
-type portalJournal struct{ pool *pgxpool.Pool }
-
-func (j portalJournal) Success(c context.Context, db pgx.Tx, actor, action, kind, id, old, next, why string) error {
-	return audit.PG{}.Success(c, db, audit.Event{Actor: actor, Action: action, EntityType: kind, EntityID: id, Reason: why})
-}
-func (j portalJournal) Denied(c context.Context, actor, action string) error {
-	return audit.PG{}.Denied(c, j.pool, audit.Event{Actor: actor, Action: action})
-}
-
 // Run only against a disposable migrated database: these tests exercise real
 // commits, including audit entries and independent rate-limit transactions.
 func testPortal(t *testing.T) *Service {
@@ -50,7 +41,7 @@ func testPortal(t *testing.T) *Service {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	return New(pool, []byte(uuid.NewString()), portalJournal{pool}, nil)
+	return New(pool, []byte(uuid.NewString()), journal.Adapter{Denials: pool}, nil)
 }
 
 func wantFault(t *testing.T, err error, kind faults.Kind) {

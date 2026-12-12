@@ -1,13 +1,12 @@
 package clinical
 
 import (
-	"context"
 	"os"
 	"strings"
 	"testing"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	journal "github.com/VladislavZakrevskiy/db-kp/backend/internal/audit"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -21,12 +20,6 @@ func TestPublicationReceipt(t *testing.T) {
 			t.Fatalf("legacy replay with publish=%v", publish)
 		}
 	}
-}
-
-type publicationJournal struct{ Journal }
-
-func (publicationJournal) Success(ctx context.Context, db pgx.Tx, actor, action, kind, id, old, next, why string) error {
-	return journal.PG{}.Success(ctx, db, journal.Event{Actor: actor, Action: action, EntityType: kind, EntityID: id})
 }
 
 func TestVisitPublication(t *testing.T) {
@@ -67,7 +60,7 @@ func TestVisitPublication(t *testing.T) {
 	shift := insert(`INSERT INTO schedule(doctor_id,starts_at,ends_at) VALUES($1,now(),now()+interval '2 hours')`, doc)
 	unverified := insert(`INSERT INTO appointment(doctor_id,schedule_id,starts_at,ends_at,status,account_id,created_by_account_id,request_id,request_hash)
 		VALUES($1,$2,now(),now()+interval '30 minutes','BOOKED',$3,$3,gen_random_uuid(),'test')`, doc, shift, account)
-	u := operation{db: db, role: "doctor", actor: doc, method: "StartAppointment", journal: publicationJournal{}}
+	u := operation{db: db, role: "doctor", actor: doc, method: "StartAppointment", journal: journal.Adapter{Denials: db}}
 	start := &pb.StartAppointmentRequest{Name: "appointments/" + unverified, Etag: "1"}
 	if _, err := u.startAppointment(ctx, start); err == nil {
 		t.Fatal("started without chart")
