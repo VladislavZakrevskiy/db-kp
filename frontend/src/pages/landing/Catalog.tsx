@@ -9,7 +9,7 @@ import "./landing.css";
 export function Phone() {
   return (
     <div className="landing-phone">
-      Запись только по телефону
+      Запись по телефону
       <a className="landing-tel" href={clinic.tel}>{clinic.phone}</a>
     </div>
   );

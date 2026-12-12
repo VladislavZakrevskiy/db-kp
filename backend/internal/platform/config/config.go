@@ -26,6 +26,7 @@ type Config struct {
 	PoolMax          int32
 	StatementTimeout time.Duration
 	LockTimeout      time.Duration
+	BookingPaused    bool
 }
 
 func Load() (Config, error) {
@@ -52,6 +53,9 @@ func Load() (Config, error) {
 	}
 
 	var err error
+	if c.BookingPaused, err = strconv.ParseBool(envOr("PORTAL_BOOKING_PAUSED", "false")); err != nil {
+		return Config{}, errors.New("PORTAL_BOOKING_PAUSED must be a boolean")
+	}
 	if c.StatementTimeout, err = duration("DB_STATEMENT_TIMEOUT", defaultStatementTimeout); err != nil {
 		return Config{}, err
 	}

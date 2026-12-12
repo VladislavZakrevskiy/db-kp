@@ -9,7 +9,13 @@ stamp=$(date -u +%Y%m%dT%H%M%SZ)
 manifest="backups/mis-$stamp.json"
 globals="backups/globals-$stamp.sql"
 
-pg() { docker compose exec -T db "$@" </dev/null; }
+pg() {
+  if [[ ${BACKUP_LOCAL:-0} == 1 ]]; then
+    "$@"
+  else
+    docker compose exec -T db "$@"
+  fi
+}
 
 if ! pg pg_dumpall -U postgres --globals-only >"$globals"; then
   rm -f "$globals"
@@ -30,7 +36,13 @@ entries=()
 for name in mis clinic_bi metabase_app; do
   grep -qx "$name" <<<"$present" || continue
   file="backups/$name-$stamp.dump"
-  if ! pg pg_dump -Fc -U postgres -d "$name" >"$file"; then
+  options=()
+  # Tickets require a live session. Neither sessions nor one-time codes
+  # may survive even a direct pg_restore; their audit events stay intact.
+  if [[ $name == mis ]]; then
+    options+=(--exclude-table-data=public.portal_session --exclude-table-data=public.portal_challenge)
+  fi
+  if ! pg pg_dump -Fc -U postgres -d "$name" "${options[@]}" </dev/null >"$file"; then
     rm -f "$file"
     echo "backup: $name dump failed" >&2
     exit 1
@@ -44,10 +56,19 @@ for name in mis clinic_bi metabase_app; do
 done
 databases=$(IFS=,; printf '%s' "${entries[*]}")
 
-schema=$(pg psql -U postgres -d mis -Atqc 'SELECT applied FROM schema_version' 2>/dev/null || echo unknown)
+# Read the migration ledger from this archive, not a later live snapshot.
+schema=$(pg pg_restore -a -n public -t mis_schema_migration -f - <"backups/mis-$stamp.dump" |
+  awk '/^COPY public\.mis_schema_migration / {rows=1; next}
+       /^\\\.$/ {rows=0}
+       rows && /^[0-9][0-9][0-9]_.*\.sql\t/ {n++}
+       END {if (!n) exit 1; print n}')
 seed=$(pg printenv MIS_SEED 2>/dev/null | tr -d '\r\n' || true)
-revision=$(git rev-parse HEAD 2>/dev/null || echo unknown)
-short=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+revision=unknown
+short=unknown
+if [[ ${BACKUP_LOCAL:-0} != 1 ]]; then
+  revision=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+  short=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+fi
 
 cat >"$manifest" <<EOF
 {
@@ -55,6 +76,7 @@ cat >"$manifest" <<EOF
   "revision": "$revision",
   "revision_short": "$short",
   "schema_version": "$schema",
+  "schema_version_source": "numbered_migrations",
   "mis_seed": "${seed:-unknown}",
   "globals": {
     "dump": "$globals",

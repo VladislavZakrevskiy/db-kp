@@ -1,0 +1,72 @@
+.content,
+.course,
+.next,
+.info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+
+.content,
+.next {
+  margin-block-start: 24px;
+}
+
+.course + .course,
+.next {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+
+.next {
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--sans);
+  gap: 8px;
+}
+
+.next :is(h2, p) {
+  margin: 0;
+}
+
+.next h2 {
+  font: 600 1.4rem/1.25 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-block: 16px;
+}
+
+.info {
+  flex: 1 1 300px;
+  min-width: 0;
+  gap: 4px;
+}
+
+.info span {
+  color: var(--ink-2);
+}
+
+.progress {
+  border-inline-start: 3px solid var(--brand);
+  background: var(--brand-soft);
+  padding: 12px 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+  .line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .info {
+    flex: none;
+    width: 100%;
+  }
+}

@@ -1,4 +1,4 @@
-import { Button } from "@gravity-ui/uikit";
+import { Button, Checkbox } from "@gravity-ui/uikit";
 import { useState } from "react";
 
 import { encounterCommands } from "../../../features";
@@ -62,6 +62,16 @@ export function useVisitDraft(name: string, drafts: Map<string, VisitDraft>, rec
   return { draft, update, saved, version, dirty: changed(draft.protocol) };
 }
 
+export function ProtocolPreview({ protocol, version }: { protocol: Text; version: number }) {
+  return (
+    <div className="dr-preview">
+      <strong>Для пациента · протокол версии {version}</strong>
+      <p>Диагноз: {protocol.diagnosis}</p>
+      <p>Рекомендации: {protocol.recommendations || "Нет"}</p>
+    </div>
+  );
+}
+
 type ProtocolProps = {
   name: string;
   closed: boolean;
@@ -87,6 +97,8 @@ export function Protocol({
 }: ProtocolProps) {
   const action = useAction();
   const [invalid, setInvalid] = useState(false);
+  const [confirmed, setConfirmed] = useState<VisitDraft>();
+  const publish = closed && confirmed === draft;
   const { protocol, base } = draft;
   const conflict = version !== base;
   const missing = !protocol.diagnosis.trim()
@@ -113,6 +125,7 @@ export function Protocol({
           try {
             const record = await encounterCommands.saveRecord({
               etag: String(base),
+              ...(publish ? { publishToPatient: true } : {}),
               resource: { ...protocol, encounter: name },
             });
             update(
@@ -176,6 +189,17 @@ export function Protocol({
           ),
         )}
       </div>
+      {closed && !conflict && (
+        <>
+          <ProtocolPreview protocol={protocol} version={base + 1} />
+          <Checkbox
+            checked={publish}
+            disabled={action.busy || Boolean(missing)}
+            onUpdate={(checked) => setConfirmed(checked ? draft : undefined)}
+            content={`Выдать пациенту исправленный протокол версии ${base + 1}`}
+          />
+        </>
+      )}
       {version > 0 && (
         <details open={conflict || undefined}>
           <summary>История протокола · {records.length}</summary>

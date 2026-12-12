@@ -4,6 +4,8 @@ new_test_database core
 sql -q -f checks/migration.sql
 bash init.sh
 sql -q -f checks/integrity.sql -f checks/privileges.sql -f checks/idempotency.sql -f checks/workload.sql -f checks/indexes.sql \
+ -f checks/portal_iam.sql -f checks/portal_booking.sql -f checks/portal_analytics.sql \
+ -f checks/analytics_services.sql \
  -f lab/queries.sql -f checks/analytics.sql -f checks/metrics.sql -f checks/history.sql -f checks/publication.sql || exit 1
 bash checks/concurrency.sh || exit 1
 revision=${EVIDENCE_REVISION:-${GIT_SHA:-unknown}}

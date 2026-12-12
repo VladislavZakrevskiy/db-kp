@@ -32,7 +32,9 @@ export function DayRegister({
   return (
     <section className="reg-register panel" aria-labelledby="reg-title">
       <h2 id="reg-title">Дневной реестр</h2>
-      {!patient && <p>Для переноса или отмены выберите пациента в поиске.</p>}
+      {!patient && (
+        <p>Запись без карты можно выбрать сразу. Для остальных сначала найдите пациента.</p>
+      )}
       {appts.loading ? (
         <TableSkeleton rows={6} cols={5} />
       ) : items.length ? (
@@ -63,14 +65,24 @@ export function DayRegister({
                 id: "status",
                 name: "Статус",
                 template: (r) =>
-                  [statusLabel(r.status), r.cancelReason].filter(Boolean).join(" · "),
+                  [
+                    statusLabel(r.status),
+                    !r.patient && isBooked(r.status) && "Нужна сверка карты",
+                    r.cancelReason,
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
               },
               {
                 id: "action",
                 name: "Действие",
                 template: (r) => (
                   <Button
-                    disabled={!isBooked(r.status) || isUncertain || r.patient !== patient?.name}
+                    disabled={
+                      !isBooked(r.status) ||
+                      isUncertain ||
+                      (!!r.patient && r.patient !== patient?.name)
+                    }
                     aria-label={`Выбрать запись на ${fmt(r.startsAt)}`}
                     onClick={() => onSelect(r)}
                   >

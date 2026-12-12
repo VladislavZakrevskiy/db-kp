@@ -17,5 +17,5 @@ export E2E_IMAGE
 docker run --rm --init --shm-size=512m --network "container:$frontend" \
   -e BASE_URL=http://127.0.0.1 -e DEMO_PASSWORD -e OWNER_PASSWORD -e TOKEN_SECRET -e COMPOSE_PROJECT_NAME \
   -e REVISION -e FRONTEND_IMAGE -e BACKEND_IMAGE -e E2E_IMAGE \
-  -v "$PWD/$out:/evidence" "$E2E_IMAGE"
+  -v "$PWD/$out:/evidence" "$E2E_IMAGE" node "${1:-suite.mjs}"
 echo "Browser acceptance evidence: $out"

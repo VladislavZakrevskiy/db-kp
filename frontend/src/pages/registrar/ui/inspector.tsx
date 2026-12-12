@@ -3,8 +3,16 @@ import { Button, Dialog, Select as GravitySelect } from "@gravity-ui/uikit";
 
 import { isBooked, isCancelled } from "../../../entities/appointment";
 import { fmt, local } from "../../../shared/lib";
+import type { ServiceState } from "../model/use-service";
+import { ServiceSummary } from "./service-picker";
 import { Btn, Confirm, Field, InlineError, Inspector, Notice } from "../../../shared/ui";
-import type { Appointment, Patient, Schedule, Staff } from "./types";
+import {
+  appointmentPatientName,
+  type Appointment,
+  type Patient,
+  type Schedule,
+  type Staff,
+} from "./types";
 
 export type BookingDraft = {
   schedule: string;
@@ -16,6 +24,8 @@ export type BookingDraft = {
 const time = (value?: string) => (value ? value.slice(11, 16) : "");
 
 export function BookingInspector({
+  service,
+  validSlot,
   patient,
   target,
   appointments,
@@ -29,6 +39,7 @@ export function BookingInspector({
   isBusy,
   error,
   note,
+  onAssign,
   onReserve,
   onReschedule,
   onCancel,
@@ -36,6 +47,8 @@ export function BookingInspector({
   onChooseSlot,
   restoreSlotFocus,
 }: {
+  service: ServiceState;
+  validSlot: boolean;
   patient?: Patient;
   target?: Appointment;
   appointments: Appointment[];
@@ -49,6 +62,7 @@ export function BookingInspector({
   isBusy: boolean;
   error?: string;
   note?: string;
+  onAssign: () => void;
   onReserve: () => void;
   onReschedule: () => void;
   onCancel: () => void;
@@ -56,6 +70,7 @@ export function BookingInspector({
   onChooseSlot: () => void;
   restoreSlotFocus: () => void;
 }) {
+  const [assignOpen, setAssignOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   useEffect(() => {
@@ -78,6 +93,7 @@ export function BookingInspector({
   const cancelled = !!target && isCancelled(target.status);
   const invalidRange = !!draft.start && !!draft.end && draft.start >= draft.end;
   const ready =
+    validSlot &&
     !!schedule &&
     !!draft.start &&
     !!draft.end &&
@@ -90,12 +106,15 @@ export function BookingInspector({
   const canTransfer =
     ready &&
     booked &&
-    patient?.name === target.patient &&
+    (!target.patient || patient?.name === target.patient) &&
     (draft.schedule !== target.schedule ||
       draft.start !== local(target.startsAt) ||
       draft.end !== local(target.endsAt));
   const reasonReady = draft.reason.trim().length > 0;
-  const patientName = patient?.fullName ?? target?.patientName ?? "пациент не выбран";
+  const unverified = booked && !target.patient;
+  const patientName = unverified
+    ? appointmentPatientName(target) || "Онлайн-запись"
+    : patient?.fullName || appointmentPatientName(target) || "пациент не выбран";
   const slotTitle =
     draft.start && draft.end ? `Слот ${time(draft.start)} — ${time(draft.end)}` : "Слот не выбран";
 
@@ -134,14 +153,66 @@ export function BookingInspector({
         <p>
           <strong>{patientName}</strong>
         </p>
-        <p className="hint">
-          {patient
-            ? `${patient.birthDate} · ${patient.identityRef || "документ не указан"}`
-            : "Выберите пациента в поиске."}
-        </p>
+        {unverified ? (
+          <>
+            <strong>Нужна сверка карты</strong>
+            <p>
+              Со слов пациента: {target.contactBirthDate || "дата рождения не указана"} ·{" "}
+              {target.contactPhone || "нет телефона"}
+            </p>
+            <p>
+              Сверьте документ лично. Найдите существующую карту или создайте новую в разделе
+              пациента.
+            </p>
+            {patient?.name && (
+              <>
+                <p>
+                  Выбрана карта: {patient.fullName} · {patient.birthDate} ·{" "}
+                  {patient.identityRef || "без документа"}
+                </p>
+                <Button
+                  size="l"
+                  disabled={isBusy || !target.etag}
+                  onClick={() => setAssignOpen(true)}
+                >
+                  Назначить карту…
+                </Button>
+                <Confirm
+                  open={assignOpen}
+                  title="Назначить карту этой записи?"
+                  confirmLabel="Личность проверена, назначить"
+                  danger={false}
+                  busy={isBusy}
+                  onClose={() => setAssignOpen(false)}
+                  onConfirm={() => {
+                    setAssignOpen(false);
+                    onAssign();
+                  }}
+                >
+                  <p>
+                    Бронь {fmt(target.startsAt)} · {patientName} · {target.contactBirthDate} ·{" "}
+                    {target.contactPhone}
+                  </p>
+                  <p>
+                    Карта {patient.name} · {patient.fullName} · {patient.birthDate} ·{" "}
+                    {patient.identityRef || "без документа"}
+                  </p>
+                  <p>При сомнении отмените действие. Подключение кабинета оформляется отдельно.</p>
+                </Confirm>
+              </>
+            )}
+          </>
+        ) : (
+          <p className="hint">
+            {patient
+              ? `${patient.birthDate} · ${patient.identityRef || "документ не указан"}`
+              : "Выберите пациента в поиске."}
+          </p>
+        )}
       </div>
 
-      <div className="reg-interval">
+      {service.code && <ServiceSummary state={service} />}
+      {!service.code && <div className="reg-interval">
         Рабочий интервал для записи
         <GravitySelect
           size="l"
@@ -163,12 +234,14 @@ export function BookingInspector({
           })}
           onUpdate={(value) => patch({ schedule: value[0] ?? "" })}
         />
-      </div>
+      </div>}
       {inactive && (
         <InlineError>Врач отключён. Выберите активного врача, чтобы записать пациента.</InlineError>
       )}
 
-      <div className="reg-times">
+      {service.code ? (
+        !validSlot && <p role="status">Выберите доступное время на доске дня.</p>
+      ) : <div className="reg-times">
         <Field
           required
           type="datetime-local"
@@ -186,7 +259,7 @@ export function BookingInspector({
           value={draft.end}
           onChange={(end) => patch({ end })}
         />
-      </div>
+      </div>}
 
       {busy && <InlineError>Время занято. Выберите другой интервал.</InlineError>}
       <div className="inspector-actions">
@@ -247,7 +320,8 @@ export function BookingInspector({
         onConfirm={onCancel}
       >
         <p>
-          Время {fmt(target?.startsAt)} — {fmt(target?.endsAt)} освободится для других пациентов.
+          {patientName}. Время {fmt(target?.startsAt)} — {fmt(target?.endsAt)} освободится для
+          других пациентов.
         </p>
         <p>
           Отмена и причина останутся в истории записи и техническом аудите. Отменить отмену нельзя —
@@ -283,11 +357,12 @@ export function BookingInspector({
             {doctor ? ` · ${doctor.specialty}` : ""}
           </p>
           <p>
-            было {time(local(target?.startsAt))} → станет {time(draft.start)}
+            было {time(local(target?.startsAt))}–{time(local(target?.endsAt))} → станет {time(draft.start)}–{time(draft.end)}
           </p>
           <p className="hint">
             {fmt(target?.startsAt).slice(0, 10)} → {draft.start.slice(0, 10)} · МСК
           </p>
+          {service.snapshot && <ServiceSummary state={service} />}
         </Dialog.Body>
 
         <Dialog.Footer
@@ -299,7 +374,7 @@ export function BookingInspector({
             onReschedule();
           }}
           loading={isBusy}
-          propsButtonApply={{ disabled: isBusy }}
+          propsButtonApply={{ disabled: !canTransfer }}
         />
       </Dialog>
     </Inspector>

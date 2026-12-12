@@ -36,8 +36,10 @@ GRANT CONNECT ON DATABASE :"mis" TO bi_bridge;
 GRANT USAGE ON SCHEMA bi_publish TO bi_bridge;
 REVOKE ALL ON bi_publish.capacity_monthly, bi_publish.booking_monthly FROM bi_bridge;
 REVOKE ALL ON bi_publish.booking_daily_snapshot, bi_publish.patient_flow_monthly_snapshot,
+ bi_publish.service_performance_monthly_snapshot, bi_publish.course_progress_monthly_snapshot,
  bi_publish.result_queue_daily_snapshot, bi_publish.result_turnaround_monthly_snapshot FROM bi_bridge;
 GRANT SELECT ON bi_publish.clinic_monthly, bi_publish.snapshot, bi_publish.snapshot_run,
+ bi_publish.service_performance_monthly, bi_publish.course_progress_monthly,
  bi_publish.snapshot_status, bi_publish.doctor_monthly, bi_publish.booking_daily,
  bi_publish.patient_flow_monthly, bi_publish.result_queue_daily,
  bi_publish.result_turnaround_monthly TO bi_bridge;
@@ -70,6 +72,14 @@ DROP FOREIGN TABLE IF EXISTS analytics.booking_daily;
 DROP FOREIGN TABLE IF EXISTS analytics.patient_flow_monthly;
 DROP FOREIGN TABLE IF EXISTS analytics.result_queue_daily;
 DROP FOREIGN TABLE IF EXISTS analytics.result_turnaround_monthly;
+DROP FOREIGN TABLE IF EXISTS analytics.service_performance_monthly;
+DROP FOREIGN TABLE IF EXISTS analytics.course_progress_monthly;
+CREATE FOREIGN TABLE analytics.service_performance_monthly (
+ month_start date, patients bigint, performances bigint
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'service_performance_monthly');
+CREATE FOREIGN TABLE analytics.course_progress_monthly (
+ month_start date, performed boolean, cancelled boolean, patients bigint, courses bigint, steps bigint
+) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'course_progress_monthly');
 CREATE FOREIGN TABLE analytics.doctor_monthly (
  doctor_id uuid, doctor_name text, current_specialty text, month_start date,
  working_minutes numeric, completed_minutes numeric, completed_count bigint, bookings bigint,
@@ -94,6 +104,7 @@ CREATE FOREIGN TABLE analytics.result_turnaround_monthly (
 ) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'result_turnaround_monthly');
 GRANT USAGE ON SCHEMA analytics TO bi_reader;
 GRANT SELECT ON analytics.clinic_monthly, analytics.snapshot, analytics.doctor_monthly,
+ analytics.service_performance_monthly, analytics.course_progress_monthly,
  analytics.booking_daily, analytics.patient_flow_monthly, analytics.result_queue_daily,
  analytics.result_turnaround_monthly TO bi_reader;
 COMMIT;
@@ -119,9 +130,11 @@ DO $$ BEGIN
   (n.nspname=CASE current_user WHEN 'bi_reader' THEN 'analytics' ELSE 'bi_publish' END
    AND c.relname::text = ANY(CASE current_user
     WHEN 'bi_reader' THEN ARRAY['clinic_monthly','snapshot','doctor_monthly','booking_daily',
+     'service_performance_monthly','course_progress_monthly',
      'patient_flow_monthly','result_queue_daily','result_turnaround_monthly']
     ELSE ARRAY['clinic_monthly','snapshot','snapshot_run','snapshot_status','doctor_monthly',
      'booking_daily','patient_flow_monthly','result_queue_daily',
+     'service_performance_monthly','course_progress_monthly',
      'result_turnaround_monthly'] END)))))
  OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema')
   AND p.prosecdef AND has_function_privilege(p.oid,'EXECUTE'))
@@ -132,6 +145,7 @@ SQL
 check_login metabase_app "$BI_APP_PASSWORD" metabase_app
 check_login bi_bridge "$BI_BRIDGE_PASSWORD" "$mis"
 check_login bi_reader "$BI_READER_PASSWORD" clinic_bi
+login bi_reader "$BI_READER_PASSWORD" clinic_bi -qc 'SELECT * FROM analytics.service_performance_monthly LIMIT 1; SELECT * FROM analytics.course_progress_monthly LIMIT 1' >/dev/null
 login bi_bridge "$BI_BRIDGE_PASSWORD" "$mis" -qc 'SELECT 1 FROM bi_publish.clinic_monthly LIMIT 1; SELECT 1 FROM bi_publish.snapshot LIMIT 1; SELECT 1 FROM bi_publish.doctor_monthly LIMIT 1; SELECT 1 FROM bi_publish.booking_daily LIMIT 1; SELECT 1 FROM bi_publish.patient_flow_monthly LIMIT 1; SELECT 1 FROM bi_publish.result_queue_daily LIMIT 1; SELECT 1 FROM bi_publish.result_turnaround_monthly LIMIT 1' >/dev/null
 login bi_reader "$BI_READER_PASSWORD" clinic_bi -qc 'SELECT 1 FROM analytics.clinic_monthly LIMIT 1; SELECT 1 FROM analytics.snapshot LIMIT 1; SELECT 1 FROM analytics.doctor_monthly LIMIT 1; SELECT 1 FROM analytics.booking_daily LIMIT 1; SELECT 1 FROM analytics.patient_flow_monthly LIMIT 1; SELECT 1 FROM analytics.result_queue_daily LIMIT 1; SELECT 1 FROM analytics.result_turnaround_monthly LIMIT 1' >/dev/null
 sql -q -f - <<'SQL'

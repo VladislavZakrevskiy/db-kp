@@ -13,11 +13,26 @@ import (
 
 type spec struct{ table, kind, fields, order string }
 
+// The register snapshot predates procedure_step. Resolve only the step of
+// the selected appointment, never a later rebooking of the same procedure.
+const bookedServiceSQL = `x.service || coalesce((
+ SELECT jsonb_build_object('step','steps/'||s.id,'course','courses/'||s.course_id,'ordinal',s.ordinal)
+ FROM appointment visit JOIN procedure_step s ON s.id=visit.procedure_step_id WHERE visit.id=x.id
+), '{}'::jsonb)`
+
 var (
 	patientSpec     = spec{"patient", "patients", `'patients/'||x.id name,x.full_name,x.birth_date,x.phone,x.identity_ref,x.version::text etag`, "x.full_name,x.id"}
 	scheduleSpec    = spec{"schedule", "schedules", `'schedules/'||x.id name,'staff/'||x.doctor_id doctor,x.starts_at,x.ends_at,x.version::text etag`, "x.starts_at,x.id"}
-	appointmentSpec = spec{"v_appointment_register", "appointments", `'appointments/'||x.id name,'patients/'||x.patient_id patient,'staff/'||x.doctor_id doctor,'schedules/'||x.schedule_id schedule,x.starts_at,x.ends_at,x.status,x.version::text etag,x.cancel_reason,x.patient_name patient_full_name,x.doctor_name doctor_full_name`, "x.starts_at,x.id"}
+	appointmentSpec = spec{"v_appointment_register", "appointments", `'appointments/'||x.id name,'patients/'||x.patient_id patient,'staff/'||x.doctor_id doctor,'schedules/'||x.schedule_id schedule,x.starts_at,x.ends_at,x.status,x.version::text etag,x.cancel_reason,x.patient_name patient_full_name,x.doctor_name doctor_full_name,` + bookedServiceSQL + ` service`, "x.starts_at,x.id"}
 )
+
+func staffAppointment(o *op) spec {
+	sp := appointmentSpec
+	if o.role == "registrar" {
+		sp.fields += ",x.contact_phone,x.contact_birth_date"
+	}
+	return sp
+}
 
 type filter struct {
 	where []string

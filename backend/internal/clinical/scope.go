@@ -76,32 +76,39 @@ func scope(ctx context.Context, u *operation, sp spec, f *filter) error {
 	return nil
 }
 
-func get[M proto.Message](ctx context.Context, u *operation, sp spec, name string, m M) (M, error) {
+func resourceFilter(ctx context.Context, u *operation, sp spec, name string) (filter, error) {
 	f := filter{}
 	if e := scope(ctx, u, sp, &f); e != nil {
-		return m, e
+		return f, e
 	}
 
 	if sp.kind == "reviews" {
 		base, n, ok := strings.Cut(name, "~")
 		v, e := strconv.Atoi(n)
 		if !ok || e != nil || v < 1 {
-			return m, invalid("Некорректное имя заключения")
+			return f, invalid("Некорректное имя заключения")
 		}
 		uid, e := id(base, "reviews")
 		if e != nil {
-			return m, e
+			return f, e
 		}
 		f.add("x.result_id=" + f.arg(uid))
 		f.add("x.version=" + f.arg(v))
 	} else {
 		uid, e := id(name, sp.kind)
 		if e != nil {
-			return m, e
+			return f, e
 		}
 		f.add("x.id=" + f.arg(uid))
 	}
+	return f, nil
+}
 
+func get[M proto.Message](ctx context.Context, u *operation, sp spec, name string, m M) (M, error) {
+	f, e := resourceFilter(ctx, u, sp, name)
+	if e != nil {
+		return m, e
+	}
 	out, e := decodeOne(ctx, u, selection(sp, f), f.args, m)
 	if errors.Is(e, pgx.ErrNoRows) && u.role == "doctor" {
 		return m, denied()

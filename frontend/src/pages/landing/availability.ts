@@ -35,26 +35,26 @@ export function appointmentDates(first: string) {
 async function loadDay({ params: date, signal }: { params: string; signal: AbortSignal }) {
   const { items } = await api.publicAvailability(date, signal);
   const doctors: Doctor[] = [];
-  const occurrences = new Map<string, number>();
-  for (const { fullName, specialty, startsAt, shifts } of items ?? []) {
-    if (!fullName || !specialty) continue;
+  const names = new Map<string, number>();
+  for (const { publicKey, fullName, specialty, startsAt, shifts } of items ?? []) {
+    if (!publicKey || !fullName || !specialty) continue;
     const intervals: Doctor["shifts"] = [];
     for (const shift of shifts ?? []) {
       if (shift.startsAt && shift.endsAt)
         intervals.push({ start: shift.startsAt, end: shift.endsAt });
     }
     if (!intervals.length) continue;
-    // В публичном ответе нет ID. Различаем тёзок в порядке ответа.
-    const identity = `${specialty}:${fullName}`;
-    const index = occurrences.get(identity) ?? 0;
-    occurrences.set(identity, index + 1);
+    names.set(fullName, (names.get(fullName) ?? 0) + 1);
     doctors.push({
-      key: `${identity}:${index}`,
+      key: publicKey,
       fullName,
       specialty,
       shifts: intervals,
       times: startsAt ?? [],
     });
+  }
+  for (const doctor of doctors) {
+    if (names.get(doctor.fullName) !== 1) doctor.fullName += ` · код ${doctor.key}`;
   }
   return { date, doctors };
 }

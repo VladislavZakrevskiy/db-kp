@@ -16,15 +16,23 @@ func (u *operation) startAppointment(ctx context.Context, r *pb.StartAppointment
 		return nil, e
 	}
 
+	if e = u.lockVisitStep(ctx, uid); e != nil {
+		return nil, e
+	}
 	var doc, st string
 	var v int
-	var current bool
-	e = u.db.QueryRow(ctx, `SELECT doctor_id,status,version,(starts_at AT TIME ZONE 'Europe/Moscow')::date=(now() AT TIME ZONE 'Europe/Moscow')::date FROM appointment WHERE id=$1 FOR UPDATE`, uid).Scan(&doc, &st, &v, &current)
+	var current, hasChart bool
+	e = u.db.QueryRow(ctx, `SELECT doctor_id,status,version,
+		(starts_at AT TIME ZONE 'Europe/Moscow')::date=(now() AT TIME ZONE 'Europe/Moscow')::date,
+		patient_id IS NOT NULL FROM appointment WHERE id=$1 FOR UPDATE`, uid).Scan(&doc, &st, &v, &current, &hasChart)
 	if e != nil {
 		return nil, e
 	}
 	if e = startAllowed(u.actor, doc, r.Etag, v, st, current); e != nil {
 		return nil, e
+	}
+	if !hasChart {
+		return nil, state("До начала приёма назначьте медкарту в регистратуре")
 	}
 
 	var enc string
@@ -96,6 +104,9 @@ func (u *operation) completeEncounter(ctx context.Context, r *pb.CompleteEncount
 		return nil, e
 	}
 
+	if e = u.lockVisitStep(ctx, appointment); e != nil {
+		return nil, e
+	}
 	if e = u.db.QueryRow(ctx, `SELECT id FROM appointment WHERE id=$1 FOR UPDATE`, appointment).Scan(&appointment); e != nil {
 		return nil, e
 	}
@@ -110,17 +121,44 @@ func (u *operation) completeEncounter(ctx context.Context, r *pb.CompleteEncount
 
 	db := u.db
 	var diagnosis string
-	e = db.QueryRow(ctx, `SELECT coalesce((SELECT diagnosis FROM record_version WHERE encounter_id=$1 ORDER BY version DESC LIMIT 1),'')`, x.id).Scan(&diagnosis)
+	var version int
+	e = db.QueryRow(ctx, `SELECT coalesce(r.diagnosis,''),coalesce(r.version,0)
+		FROM encounter e LEFT JOIN LATERAL (
+			SELECT diagnosis,version FROM record_version WHERE encounter_id=e.id ORDER BY version DESC LIMIT 1
+		) r ON true WHERE e.id=$1`, x.id).Scan(&diagnosis, &version)
 	if e != nil {
 		return nil, e
 	}
 	if !present(diagnosis) {
 		return nil, state("Сначала сохраните протокол с диагнозом")
 	}
+	if len(r.PublishCourses) != 0 && r.PublishRecordEtag == "" {
+		return nil, invalid("Курс выдаётся вместе с итогом приёма")
+	}
+	if r.PublishRecordEtag != "" {
+		if e = checkTag(r.PublishRecordEtag, version); e != nil {
+			return nil, e
+		}
+		if e = u.checkOrderPreview(ctx, x.id, r.PublishOrders); e != nil {
+			return nil, e
+		}
+		if e = u.publishCourses(ctx, x.id, r.PublishCourses); e != nil {
+			return nil, e
+		}
+		if e = u.publishRecord(ctx, x.id, version, true); e != nil {
+			return nil, e
+		}
+	}
 	if _, e = db.Exec(ctx, `UPDATE encounter SET closed_at=clock_timestamp(),version=version+1 WHERE id=$1`, x.id); e != nil {
 		return nil, e
 	}
 	if _, e = db.Exec(ctx, `UPDATE appointment SET status='COMPLETED',version=version+1 WHERE id=$1`, x.appointment); e != nil {
+		return nil, e
+	}
+
+	if _, e = db.Exec(ctx, `UPDATE procedure_step s SET status='NEEDS_REVIEW',version=s.version+1
+		FROM appointment a WHERE a.id=$1 AND a.procedure_step_id=s.id AND s.status='AVAILABLE'
+		AND NOT EXISTS (SELECT FROM service_performance WHERE appointment_id=a.id)`, x.appointment); e != nil {
 		return nil, e
 	}
 

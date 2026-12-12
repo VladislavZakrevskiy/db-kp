@@ -49,15 +49,50 @@ export async function registrar(reg, admin, doctor, base, shifts) {
     });
   await button(p, "Новый пациент").click();
   const fullName = "Пациент Приёмочный",
-    birth = "1988-01-19";
-  await field(p, "ФИО пациента").fill(fullName);
-  await field(p, "Дата рождения").fill(local(Date.now()).slice(0, 10));
-  await field(p, "Реквизиты документа").fill("E2E-A");
-  await submit(p, "Создать пациента", "patients", 3);
-  await expect(p.getByRole("alert")).toContainText("совершеннолет");
-  await expect(field(p, "ФИО пациента")).toHaveValue(fullName);
+    birth = "1988-01-19",
+    today = local(Date.now()).slice(0, 10);
+  const cardPosts = [];
+  const trackCreation = (req) => {
+    const path = new URL(req.url()).pathname;
+    if (req.method() === "POST" && ["/v1/patients", "/v1/minors"].includes(path)) {
+      cardPosts.push(path);
+    }
+  };
+  p.on("request", trackCreation);
+  try {
+    await field(p, "ФИО пациента").fill(fullName);
+    await field(p, "Дата рождения").fill(today);
+    await field(p, "Реквизиты документа").fill("E2E-A");
+    await expect(button(p, "Создать пациента")).toHaveCount(0);
+    await button(p, "Сверить детскую карту…").click();
+    const verification = p.getByRole("dialog", { name: "Создать детскую карту?" });
+    await expect(verification).toContainText(fullName);
+    await expect(verification).toContainText(today);
+    await expect(verification).toContainText("E2E-A");
+    await expect(field(verification, "Основание очной проверки карты")).toHaveValue("");
+    await expect(button(verification, "Документы сверены, сохранить")).toBeDisabled();
+    await button(verification, "Отмена").click();
+    await expect(verification).toBeHidden();
+    await expect(field(p, "ФИО пациента")).toHaveValue(fullName);
+    await expect(field(p, "Дата рождения")).toHaveValue(today);
+    await expect(field(p, "Реквизиты документа")).toHaveValue("E2E-A");
+    assert.deepEqual(cardPosts, []);
+  } finally {
+    p.off("request", trackCreation);
+  }
+
+  // The adult endpoint must still reject a direct request bypassing verification.
+  const rejected = await api(reg, "patients", {
+    resource: { fullName, birthDate: today, identityRef: "E2E-A" },
+    requestId: crypto.randomUUID(),
+  }, 3);
+  assert.match(rejected.message, /совершеннолет/);
   assert.deepEqual(
-    await rows("SELECT id FROM patient WHERE identity_ref='E2E-A'"),
+    await rows(
+      "SELECT id FROM patient WHERE identity_ref='E2E-A' OR (full_name=$1 AND birth_date=$2)",
+      fullName,
+      today,
+    ),
     [],
   );
   await field(p, "Дата рождения").fill(birth);
@@ -98,7 +133,7 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   await expect(inspector).toContainText(fullName);
   await expect(inspector).toContainText("E2E-A");
   proof(
-    "ФТ-1: отказ несовершеннолетнему, предупреждение без слияния, поиск с клавиатуры",
+    "ФТ-1: детская карта требует сверки, CreatePatient отклоняет несовершеннолетнего, предупреждение без слияния, поиск с клавиатуры",
     { patient: patient.name, distinct: otherPatient.name },
   );
   await choose(
@@ -248,8 +283,10 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   await start.fill(local(base + 40 * min));
   await end.fill(local(base + 70 * min));
   const move = first.name + ":reschedule";
-  await submit(p, "Перенести запись", move, 9);
-  await expect(inspector.getByRole("alert")).toContainText("занят");
+  const conflict = await submit(p, "Перенести запись", move, 9);
+  assert.match(conflict.message, /занят/);
+  // Reload can also show the local occupied-slot alert alongside the server error.
+  await expect(inspector.getByRole("alert").filter({ hasText: conflict.message })).toBeVisible();
   await button(p, "Перечитать расписание").click();
   await expect(entry(first)).toBeVisible();
   await expect(start).toHaveValue(local(base + 40 * min));
@@ -308,17 +345,17 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   // The UI must supply request_id, otherwise a lost response cannot be replayed.
   assert.deepEqual(
     await rows(
-      "SELECT action FROM appointment_command WHERE appointment_id=$1",
+      "SELECT action FROM appointment_command WHERE appointment_id=$1 ORDER BY action",
       id(first.name),
     ),
-    [{ action: "RescheduleAppointment" }],
+    [{ action: "CreateAppointment" }, { action: "RescheduleAppointment" }],
   );
   assert.deepEqual(
     await rows(
-      "SELECT action FROM appointment_command WHERE appointment_id=$1",
+      "SELECT action FROM appointment_command WHERE appointment_id=$1 ORDER BY action",
       id(occupied.name),
     ),
-    [{ action: "CancelAppointment" }],
+    [{ action: "CancelAppointment" }, { action: "CreateAppointment" }],
   );
   await api(
     reg,

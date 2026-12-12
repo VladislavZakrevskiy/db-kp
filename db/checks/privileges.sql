@@ -42,7 +42,11 @@ SELECT pg_temp.check_that(
 
 SELECT pg_temp.check_that(
  has_table_privilege('mis_app','public.staff','SELECT')
- AND has_table_privilege('mis_app','public.staff','INSERT')
+ AND NOT has_table_privilege('mis_app','public.staff','INSERT')
+ AND (SELECT bool_and(has_column_privilege('mis_app','public.staff',col,'INSERT'))
+      FROM unnest(ARRAY['full_name','specialty','login','password_hash','role','active']) AS c(col))
+ AND NOT has_column_privilege('mis_app','public.staff','catalog_manage','INSERT')
+ AND NOT has_column_privilege('mis_app','public.staff','catalog_manage','UPDATE')
  AND NOT has_table_privilege('mis_app','public.staff','UPDATE')
  AND has_any_column_privilege('mis_app','public.staff','UPDATE')
  AND has_column_privilege('mis_app','public.staff','full_name','UPDATE')
@@ -67,6 +71,9 @@ SELECT pg_temp.reject($q$INSERT INTO schedule_version(schedule_id,version,doctor
 SELECT pg_temp.reject($q$UPDATE staff SET role='admin' WHERE id=(SELECT id FROM staff ORDER BY id LIMIT 1)$q$,'42501');
 
 SELECT pg_temp.reject($q$UPDATE staff SET active=false WHERE id=(SELECT id FROM staff ORDER BY id LIMIT 1)$q$,'42501');
+SELECT pg_temp.reject($q$INSERT INTO staff(full_name,login,password_hash,role,catalog_manage)
+ VALUES('Forbidden',gen_random_uuid()::text,'hash','admin',true)$q$,'42501');
+SELECT pg_temp.reject($q$UPDATE staff SET catalog_manage=true WHERE role='admin'$q$,'42501');
 
 SELECT pg_temp.reject($q$UPDATE audit_entry SET outcome='DENIED' WHERE id=(SELECT id FROM audit_entry ORDER BY id LIMIT 1)$q$,'42501');
 

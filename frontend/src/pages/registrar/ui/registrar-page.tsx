@@ -1,3 +1,4 @@
+import { Button } from "@gravity-ui/uikit";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { Domain } from "effector";
 import { useUnit } from "effector-react";
@@ -10,8 +11,13 @@ import { staffApi } from "../../../entities/staff";
 import { bookingCommands } from "../../../features";
 import { api, ApiError } from "../../../shared/api";
 import { useFactoryInstance } from "../../../shared/effector/factories";
-import { bounds, collect, fmt, local, stamp, today, useAction, useRead } from "../../../shared/lib";
+import { bounds, fmt, local, stamp, today, useAction } from "../../../shared/lib";
+import { useDayVisits } from "../model/use-day-visits";
 import { createRegistrarPageModel, type RegistrarPageDeps } from "../model";
+import { portalApi } from "../portal-api";
+import type { ApiBody } from "../../../shared/api/mis";
+import { useService } from "../model/use-service";
+import { ServicePicker } from "./service-picker";
 import { DayBoard } from "./day-board";
 import { DayRegister } from "./day-register";
 // eslint-disable-next-line boundaries/dependencies -- pages-local helper, shared не расширяем (FE-14)
@@ -69,26 +75,12 @@ export function Registrar() {
     if (hasMore && !schedulesPending && !schedulesError) nextSchedule();
   }, [hasMore, schedulesPending, schedulesError, nextSchedule]);
 
-  // Занятость не должна зависеть от открытой страницы реестра.
-  const day = useRead(JSON.stringify([filter, revision]), (signal) =>
-    collect<Appointment>(
-      (pageToken, s) =>
-        api.appointments(
-          {
-            doctor: filter.doctor,
-            ...bounds(filter.date),
-            pageToken,
-            pageSize: 100,
-          },
-          s,
-        ),
-      signal,
-    ),
-  );
-  const appts = { items: day.data ?? [], loading: day.loading, error: day.error };
+  const appts = useDayVisits(filter, revision);
   const inspector = useRef<HTMLDivElement>(null);
   const a = useAction();
-  const retry = useRef<{ requestId: string; resource: Appointment }>();
+  const retry = useRef<ApiBody<"MIS_CreateAppointment">>();
+  const service = useService({ date: filter.date, revision, patient: patient ?? undefined,
+    target: target ?? undefined, doctors, schedules, visits: appts.items });
   const slotFocus = useRef<HTMLElement | null>(null);
   const [manual, setManual] = useState(false);
   const [isUncertain, setIsUncertain] = useState(false);
@@ -131,6 +123,7 @@ export function Registrar() {
 
   const handleSelectRow = (r?: Appointment) => {
     selectAppointment(r ?? null);
+    service.select({ code: "" });
     setManual(false);
     patchDraft({
       schedule: r?.schedule ?? "",
@@ -159,8 +152,10 @@ export function Registrar() {
       if (!retry.current) {
         if (!doctor) throw new Error("Выберите рабочий интервал.");
         if (!patient?.name) throw new Error("Сначала выберите пациента.");
+        if (!service.valid(draft)) throw new Error("Выберите доступное время услуги.");
         retry.current = {
           requestId: crypto.randomUUID(),
+          ...(service.option && { option: service.option }),
           resource: {
             patient: patient.name,
             doctor,
@@ -181,6 +176,10 @@ export function Registrar() {
         if (e instanceof ApiError && e.code < 13) {
           retry.current = undefined;
           setIsUncertain(false);
+          if (service.code && (e.code === 9 || e.code === 10)) {
+            service.select({ ...service.selection, accepted: service.terms });
+            handleReload();
+          }
         } else setIsUncertain(true);
 
         throw e;
@@ -190,12 +189,35 @@ export function Registrar() {
     });
   }
 
+  function handleAssign() {
+    if (!target?.name || target.patient || !patient?.name) return;
+    const name = target.name;
+    const card = patient.name;
+    void a.run(async () => {
+      try {
+        const updated = await portalApi.assign(name, { patient: card, etag: target.etag });
+        handleSelectRow(updated);
+        a.setNote("Карта назначена этой записи. Доступ к кабинету не изменён.");
+      } catch (error) {
+        if (error instanceof ApiError && error.code === 9) {
+          throw new Error(
+            `${error.message} Бронь сохранена. При пересечении согласуйте перенос или отмену с пациентом.`,
+          );
+        }
+        throw error;
+      } finally {
+        handleReload();
+      }
+    });
+  }
+
   function handleReschedule() {
     void a.run(async () => {
       if (!target?.name) return;
       const slot = schedules.find((s) => s.name === draft.schedule);
       const doctor = slot?.doctor ?? target.doctor;
       if (!doctor) throw new Error("Выберите рабочий интервал.");
+      if (!service.valid(draft)) throw new Error("Выберите доступное время услуги.");
       const r = await api.reschedule(target.name, {
         doctor,
         schedule: draft.schedule,
@@ -213,6 +235,9 @@ export function Registrar() {
             stamp(draft.end),
           ].join("|"),
         ),
+      }).catch((error: unknown) => {
+        if (error instanceof ApiError && (error.code === 9 || error.code === 10)) handleReload();
+        throw error;
       });
 
       handleSelectRow(r);
@@ -247,6 +272,8 @@ export function Registrar() {
   const scheduleLoading = schedulesPending || hasMore || Object.keys(doctorRequests).length > 0;
   const scheduleError = schedulesError?.message || doctorError;
   const readError = appts.error || scheduleError;
+  const current = target && appts.items.find((row) => row.name === target.name);
+  const stale = current && current.etag !== target?.etag;
 
   return (
     <div className="registrar">
@@ -254,13 +281,19 @@ export function Registrar() {
         <Patients
           selected={patient ?? undefined}
           onPick={(p) => {
-            if (target && target.patient !== p?.name) handleSelectRow();
+            if (target?.patient && target.patient !== p?.name) handleSelectRow();
+            if (service.stepName && !service.snapshot && p?.name !== patient?.name) {
+              service.select({ code: "" });
+              patchDraft({ schedule: "", start: "", end: "" });
+            }
             selectPatient(p ?? null);
           }}
           revision={revision}
           isLocked={isUncertain || a.busy}
         />
         <DayBoard
+          serviceSlots={service.slots}
+          serviceLoading={service.loading}
           filter={filter}
           onFilter={handleFilter}
           doctors={doctors}
@@ -271,41 +304,59 @@ export function Registrar() {
           pickedSchedule={draft.schedule}
           patient={patient?.name}
           locked={a.busy || isUncertain}
-          onSelect={handleSelectRow}
+          onSelect={(row) => {
+            handleSelectRow(row);
+            inspector.current?.focus();
+          }}
           pickedStart={draft.start}
           onPick={handlePickSlot}
           onReload={handleReload}
-        />
+        >
+          {(!target || service.snapshot || target.status !== "BOOKED") && (
+            <ServicePicker state={service} locked={a.busy || isUncertain} reload={handleReload}
+              resetTime={() => patchDraft({ schedule: "", start: "", end: "" })} />
+          )}
+        </DayBoard>
         <div className="reg-inspector" ref={inspector} tabIndex={-1}>
-          <BookingInspector
-            patient={patient ?? undefined}
-            target={target ?? undefined}
-            appointments={appts.items}
-            draft={draft}
-            manual={manual}
-            patch={(change) => {
-              if (change.reason === undefined) setManual(true);
-              patchDraft(change);
-            }}
-            schedules={schedules}
-            doctors={doctors}
-            isUncertain={isUncertain}
-            retryPatient={retry.current?.resource.patient}
-            isBusy={a.busy || Boolean(readError) || day.loading || scheduleLoading}
-            error={a.error}
-            note={a.note}
-            onReserve={handleReserve}
-            onReschedule={handleReschedule}
-            onCancel={handleCancel}
-            onCancelRetry={() => {
-              retry.current = undefined;
-              setIsUncertain(false);
-              handleReload();
-              a.setNote("Повтор отменён. Можно выбрать другого пациента.");
-            }}
-            onChooseSlot={handleChooseSlot}
-            restoreSlotFocus={() => slotFocus.current?.focus()}
-          />
+          {stale ? (
+            <div role="alert">
+              <p>Запись изменилась. Выберите её заново в реестре.</p>
+              <Button onClick={handleChooseSlot}>Снять выбор записи</Button>
+            </div>
+          ) : (
+            <BookingInspector
+              service={service}
+              validSlot={service.valid(draft)}
+              patient={patient ?? undefined}
+              target={target ?? undefined}
+              appointments={appts.items}
+              draft={draft}
+              manual={manual}
+              patch={(change) => {
+                if (change.reason === undefined) setManual(true);
+                patchDraft(change);
+              }}
+              schedules={schedules}
+              doctors={doctors}
+              isUncertain={isUncertain}
+              retryPatient={retry.current?.resource?.patient}
+              isBusy={a.busy || Boolean(readError) || appts.loading || scheduleLoading}
+              error={a.error}
+              note={a.note}
+              onAssign={handleAssign}
+              onReserve={handleReserve}
+              onReschedule={handleReschedule}
+              onCancel={handleCancel}
+              onCancelRetry={() => {
+                retry.current = undefined;
+                setIsUncertain(false);
+                handleReload();
+                a.setNote("Повтор отменён. Можно выбрать другого пациента.");
+              }}
+              onChooseSlot={handleChooseSlot}
+              restoreSlotFocus={() => slotFocus.current?.focus()}
+            />
+          )}
         </div>
         <DayRegister
           key={`${filter.date}:${filter.doctor}`}

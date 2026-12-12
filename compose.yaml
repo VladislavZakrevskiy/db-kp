@@ -66,6 +66,7 @@ services:
       DATABASE_URL: postgresql://mis_app:${MIS_DB_PASSWORD:?}@db/mis
       TOKEN_SECRET: ${TOKEN_SECRET:?}
       LOG_LEVEL: ${LOG_LEVEL:-0}
+      PORTAL_BOOKING_PAUSED: ${PORTAL_BOOKING_PAUSED:-false}
       TZ: Europe/Moscow
     depends_on:
       db:

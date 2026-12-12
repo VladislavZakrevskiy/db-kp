@@ -55,7 +55,7 @@ func Lookup(ctx context.Context, db DB, c Command) ([]byte, bool, error) {
 	}
 
 	var action, kind, actor, hash, result, target string
-	e := db.QueryRow(ctx, `SELECT action,entity_kind,actor_id::text,request_hash,result::text,coalesce(entity_id,appointment_id)::text FROM appointment_command WHERE request_id=$1`, c.RequestID).
+	e := db.QueryRow(ctx, `SELECT action,entity_kind,coalesce(actor_id::text,''),request_hash,result::text,coalesce(entity_id,appointment_id)::text FROM appointment_command WHERE request_id=$1`, c.RequestID).
 		Scan(&action, &kind, &actor, &hash, &result, &target)
 
 	if errors.Is(e, pgx.ErrNoRows) {
@@ -64,7 +64,7 @@ func Lookup(ctx context.Context, db DB, c Command) ([]byte, bool, error) {
 	if e != nil {
 		return nil, false, e
 	}
-	if action != c.Action || kind != c.EntityKind || actor != c.Actor || hash != c.Digest || (c.EntityID != "" && target != c.EntityID) {
+	if actor == "" || action != c.Action || kind != c.EntityKind || actor != c.Actor || hash != c.Digest || (c.EntityID != "" && target != c.EntityID) {
 		return nil, false, faults.Invalid(foreignKey)
 	}
 	return []byte(result), true, nil

@@ -1,0 +1,149 @@
+.shell {
+  --gutter: clamp(16px, 4vw, 48px);
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+}
+
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar,
+.content {
+  width: min(1120px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  min-height: 76px;
+}
+
+.nav,
+.account,
+.section {
+  display: flex;
+  align-items: center;
+}
+
+.nav {
+  align-self: stretch;
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.section {
+  position: relative;
+  align-self: stretch;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  background: none;
+  font: 600 0.9375rem/1.35 var(--sans);
+  color: var(--ink-2);
+}
+
+.section:hover,
+.section[aria-current] {
+  color: var(--brand);
+}
+
+.section[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 3px solid currentColor;
+}
+
+.section:focus-visible,
+.content:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.account {
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name {
+  margin-inline-end: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.content {
+  padding-block: clamp(24px, 4vw, 52px) max(40px, env(safe-area-inset-bottom));
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 76rem) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 12px;
+    padding-top: 8px;
+  }
+
+  .account {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .nav {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .section {
+    min-height: 52px;
+  }
+}
+
+@media (max-width: 40rem) {
+  .nav {
+    margin-inline: calc(8px - var(--gutter));
+  }
+
+  .section {
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 10px;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .account {
+    gap: 0;
+  }
+}
+
+@media (max-width: 31rem) {
+  .nav {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 23rem) {
+  .section {
+    font-size: 0.75rem;
+  }
+
+  .name {
+    margin-inline-end: 0;
+  }
+}

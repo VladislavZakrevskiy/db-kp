@@ -39,7 +39,9 @@ func (s *Service) CreateStaff(ctx context.Context, token string, r *pb.CreateSta
 }
 
 func (s *Service) UpdateStaff(ctx context.Context, token string, r *pb.UpdateStaffRequest) (*pb.Staff, error) {
-	return s.iam().UpdateStaff(ctx, token, r)
+	out, err := s.iam().UpdateStaff(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) ListSchedules(ctx context.Context, token string, r *pb.ListSchedulesRequest) (*pb.ListSchedulesResponse, error) {
@@ -51,15 +53,21 @@ func (s *Service) GetSchedule(ctx context.Context, token string, r *pb.GetSchedu
 }
 
 func (s *Service) CreateSchedule(ctx context.Context, token string, r *pb.CreateScheduleRequest) (*pb.Schedule, error) {
-	return s.registry().CreateSchedule(ctx, token, r)
+	out, err := s.registry().CreateSchedule(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) UpdateSchedule(ctx context.Context, token string, r *pb.UpdateScheduleRequest) (*pb.Schedule, error) {
-	return s.registry().UpdateSchedule(ctx, token, r)
+	out, err := s.registry().UpdateSchedule(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) DeleteSchedule(ctx context.Context, token string, r *pb.DeleteScheduleRequest) (*emptypb.Empty, error) {
-	return s.registry().DeleteSchedule(ctx, token, r)
+	out, err := s.registry().DeleteSchedule(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) ListAppointments(ctx context.Context, token string, r *pb.ListAppointmentsRequest) (*pb.ListAppointmentsResponse, error) {
@@ -71,7 +79,9 @@ func (s *Service) GetAppointment(ctx context.Context, token string, r *pb.GetApp
 }
 
 func (s *Service) CreateAppointment(ctx context.Context, token string, r *pb.CreateAppointmentRequest) (*pb.Appointment, error) {
-	return s.registry().CreateAppointment(ctx, token, r)
+	out, err := s.registry().CreateAppointment(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) ListEncounters(ctx context.Context, token string, r *pb.ListEncountersRequest) (*pb.ListEncountersResponse, error) {
@@ -155,11 +165,15 @@ func (s *Service) ListTransferItems(ctx context.Context, token string, r *pb.Lis
 }
 
 func (s *Service) RescheduleAppointment(ctx context.Context, token string, r *pb.RescheduleAppointmentRequest) (*pb.Appointment, error) {
-	return s.registry().RescheduleAppointment(ctx, token, r)
+	out, err := s.registry().RescheduleAppointment(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) CancelAppointment(ctx context.Context, token string, r *pb.CancelAppointmentRequest) (*pb.Appointment, error) {
-	return s.registry().CancelAppointment(ctx, token, r)
+	out, err := s.registry().CancelAppointment(ctx, token, r)
+	s.calendarChanged(err)
+	return out, err
 }
 
 func (s *Service) StartAppointment(ctx context.Context, token string, r *pb.StartAppointmentRequest) (*pb.Encounter, error) {

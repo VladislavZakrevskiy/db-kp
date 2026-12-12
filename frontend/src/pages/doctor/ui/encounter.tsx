@@ -1,16 +1,19 @@
-import { Button, Label, Tab, TabList, TabProvider } from "@gravity-ui/uikit";
+import { Button, Checkbox, Label, Tab, TabList, TabProvider } from "@gravity-ui/uikit";
 import { useState } from "react";
 
 import type { Appointment } from "../../../entities/appointment";
 import { encounterCommands, useLiveRead } from "../../../features";
-import { api } from "../../../shared/api";
+import { api, ApiError } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { bounds, collect, fmt, local, useAction } from "../../../shared/lib";
 import { Confirm, History, Notice } from "../../../shared/ui";
+import { courseApi } from "../course-api";
+import { CourseCard } from "./course-card";
+import { Courses } from "./courses";
 import { patientName } from "./day";
 import { VisitHeaderSkeleton, VisitSkeleton } from "./loading";
 import { Orders } from "./orders";
-import { Protocol, useVisitDraft, type VisitDraft } from "./protocol";
+import { Protocol, ProtocolPreview, useVisitDraft, type VisitDraft } from "./protocol";
 
 type EncounterProps = {
   doctor: string;
@@ -26,8 +29,17 @@ type EncounterProps = {
   onPatient: (patient: string) => void;
 };
 
+type Preview = { publishRecordEtag: string; publishOrders: string[]; publishCourses: string[] };
+
 export function EncounterPanel(props: EncounterProps) {
-  const { doctor, encounter, slot, revision, name, onPatient } = props;
+  const { doctor, slot, revision, name, onPatient } = props;
+  const [conflict, setConflict] = useState<Preview>();
+  const refreshed = useLiveRead(
+    conflict ? name : null,
+    (signal) => api.encounter(name, signal),
+    revision,
+  );
+  const encounter = refreshed.data ?? props.encounter;
   const date = local(encounter.openedAt).slice(0, 10);
   const appointments = useLiveRead(
     !slot && date && encounter.appointment ? encounter.appointment : null,
@@ -66,15 +78,43 @@ export function EncounterPanel(props: EncounterProps) {
           </div>
           <div className="dr-actions">
             <span>{time} МСК</span>
+            {appointment?.service && (
+              <span>
+                {appointment.service.displayName || appointment.service.code}
+                {appointment.service.durationMinutes
+                  ? ` · ${appointment.service.durationMinutes} мин`
+                  : ""}
+                {appointment.service.ordinal ? ` · шаг ${appointment.service.ordinal}` : ""}
+                {appointment.service.needsAttention && " · нужна сверка"}
+              </span>
+            )}
             <Label theme={encounter.closedAt ? "normal" : "success"}>
               {encounter.closedAt ? "Приём закрыт" : "Приём открыт"}
             </Label>
           </div>
         </div>
       )}
-      <Notice error={records.error || appointments.error} />
-      {records.loading && <VisitSkeleton stage="protocol" />}
-      {records.data && <Visit {...props} records={records.data} reload={records.reload} />}
+      <Notice error={refreshed.error || records.error || appointments.error} />
+      {(records.loading || refreshed.loading) && <VisitSkeleton stage="protocol" />}
+      {records.data && !refreshed.loading && !refreshed.error && (
+        <Visit
+          {...props}
+          encounter={encounter}
+          slot={appointment}
+          records={records.data}
+          reload={records.reload}
+          previous={conflict}
+          onConflict={(preview) => {
+            setConflict(preview);
+            records.reload();
+            refreshed.reload();
+          }}
+          onSaved={() => {
+            setConflict(undefined);
+            props.onSaved();
+          }}
+        />
+      )}
     </section>
   );
 }
@@ -84,26 +124,31 @@ const tabs = [
   ["rx", "Назначения"],
   ["refs", "Направления"],
   ["results", "Результаты"],
+  ["courses", "Услуга и курсы"],
 ] as const;
 
 function Visit({
   doctor,
+  slot,
   encounter,
   drafts,
   name,
   revision,
   onSaved,
   onReferral,
+  previous,
+  onConflict,
   records,
   reload,
   tab,
   onTab,
 }: EncounterProps & {
   records: MisApiTypes.components["schemas"]["v1Record"][];
+  previous?: Preview;
+  onConflict: (preview: Preview) => void;
   reload: () => void;
 }) {
-  const [confirm, setConfirm] = useState(false);
-  const action = useAction();
+  const [confirm, setConfirm] = useState(Boolean(previous));
   const form = useVisitDraft(name, drafts, records);
   const owner = doctor === encounter.responsibleDoctor;
   const closed = Boolean(encounter.closedAt);
@@ -121,11 +166,13 @@ function Visit({
       <div className="dr-tabs">
         <TabProvider value={tab} onUpdate={onTab}>
           <TabList size="l" contentOverflow="wrap" aria-label="Разделы приёма">
-            {tabs.map(([value, label]) => (
-              <Tab key={value} value={value}>
-                {label}
-              </Tab>
-            ))}
+            {tabs.map(([value, label]) =>
+              value === "courses" && !owner ? null : (
+                <Tab key={value} value={value}>
+                  {label}
+                </Tab>
+              ),
+            )}
           </TabList>
         </TabProvider>
       </div>
@@ -136,6 +183,9 @@ function Visit({
           <History title="История протокола" items={records} />
         )}
       </div>
+      {tab === "courses" && owner && (
+        <Courses encounter={name} appointment={slot} closed={closed} />
+      )}
       <Orders
         name={name}
         tab={tab}
@@ -159,26 +209,175 @@ function Visit({
           </Button>
         </div>
       )}
-      <Confirm
-        open={confirm}
-        title="Завершить приём?"
-        confirmLabel="Завершить приём"
-        busy={action.busy}
-        onClose={() => setConfirm(false)}
-        onConfirm={() =>
-          action.run(async () => {
-            await encounterCommands.complete(name, { etag: encounter.etag });
+      {confirm && owner && !closed && !reason && (
+        <FinishVisit
+          key={form.version}
+          name={name}
+          etag={encounter.etag}
+          version={form.version}
+          saved={form.saved}
+          previous={previous}
+          onConflict={onConflict}
+          onClose={(refresh) => {
             setConfirm(false);
-            onSaved();
-          })
-        }
-      >
-        <p>
-          Приём будет закрыт. Дальнейшие исправления возможны только как новая версия с причиной.
-          Открыть запись повторно нельзя.
-        </p>
-        <Notice error={action.error} />
-      </Confirm>
+            if (refresh || previous) onSaved();
+          }}
+        />
+      )}
     </>
+  );
+}
+
+function FinishVisit({
+  name,
+  etag,
+  version,
+  saved,
+  previous,
+  onConflict,
+  onClose,
+}: {
+  name: string;
+  etag?: string;
+  version: number;
+  saved: VisitDraft["protocol"];
+  previous?: Preview;
+  onConflict: (preview: Preview) => void;
+  onClose: (refresh: boolean) => void;
+}) {
+  const action = useAction();
+  const [publish, setPublish] = useState(false);
+  const orders = useLiveRead(
+    name,
+    async (signal) => {
+      const [prescriptions, referrals, courses] = await Promise.all([
+        collect(
+          (pageToken, s) => api.prescriptions({ encounter: name, pageToken, pageSize: 100 }, s),
+          signal,
+        ),
+        collect(
+          (pageToken, s) => api.referrals({ encounter: name, pageToken, pageSize: 100 }, s),
+          signal,
+        ),
+        courseApi.list(name, signal),
+      ]);
+      const drafts = courses.filter((course) => course.status === "DRAFT");
+      const publishCourses = drafts.map((course) => {
+        if (!course.name || !course.etag) throw new Error("Не удалось проверить версию курса.");
+        return `${course.name}@${course.etag}`;
+      });
+      const publishOrders = new Set<string>();
+      const oldKeys = previous && new Set(previous.publishOrders);
+      function order(item: { name?: string; etag?: string; cancelledAt?: string }, label?: string) {
+        if (!item.name || !item.etag) {
+          throw new Error("Не удалось проверить версию назначения или направления.");
+        }
+        const key = `${item.name}@${item.etag}`;
+        publishOrders.add(key);
+        return {
+          name: item.name,
+          label,
+          cancelledAt: item.cancelledAt,
+          changed: oldKeys && !oldKeys.has(key),
+        };
+      }
+      return {
+        prescriptions: prescriptions.map((item) => order(item, item.text)),
+        referrals: referrals.map((item) => order(item, item.study)),
+        courses: drafts,
+        preview: {
+          publishRecordEtag: String(version),
+          publishOrders: Array.from(publishOrders),
+          publishCourses,
+        },
+      };
+    },
+    version,
+  );
+
+  return (
+    <Confirm
+      open
+      title="Завершить приём?"
+      confirmLabel="Завершить приём"
+      busy={action.busy}
+      disabled={Boolean(previous && !publish)}
+      onClose={() => onClose(false)}
+      onConfirm={() =>
+        action.run(async () => {
+          const preview = publish ? orders.data?.preview : undefined;
+          if (previous && !preview) return;
+          try {
+            await encounterCommands.complete(name, { etag, ...preview });
+          } catch (error) {
+            if (!(error instanceof ApiError && error.code === 10)) throw error;
+            if (preview) onConflict(preview);
+            else onClose(true);
+            return;
+          }
+          onClose(true);
+        })
+      }
+    >
+      <p>
+        Приём будет закрыт. Дальнейшие исправления возможны только как новая версия с причиной.
+        Открыть запись повторно нельзя.
+      </p>
+      {previous && (
+        <p role="alert">
+          Данные изменились. Проверьте обновлённую сводку и подтвердите выдачу заново.
+          {previous.publishRecordEtag !== String(version) &&
+            ` Версия протокола: ${previous.publishRecordEtag} → ${version}.`}
+        </p>
+      )}
+      <ProtocolPreview protocol={saved} version={version} />
+      {orders.loading && <p role="status">Загружаем назначения, направления и курсы…</p>}
+      {orders.error && (
+        <>
+          <Notice error={orders.error} />
+          <Button onClick={orders.reload}>Повторить загрузку для выдачи</Button>
+        </>
+      )}
+      {orders.data && (
+        <>
+          <div className="dr-preview">
+            <strong>Назначения</strong>
+            {!orders.data.prescriptions.length && <p>Нет назначений</p>}
+            {orders.data.prescriptions.map((item) => (
+              <p key={item.name}>
+                {item.label}
+                {item.cancelledAt && " · Отменено"}
+                {item.changed && " · Новое или изменено"}
+              </p>
+            ))}
+            <strong>Направления</strong>
+            {!orders.data.referrals.length && <p>Нет направлений</p>}
+            {orders.data.referrals.map((item) => (
+              <p key={item.name}>
+                {item.label}
+                {item.cancelledAt && " · Отменено"}
+                {item.changed && " · Новое или изменено"}
+              </p>
+            ))}
+          </div>
+          {orders.data.courses.map((course) => (
+            <div key={course.name}>
+              {previous && !previous.publishCourses.includes(`${course.name}@${course.etag}`) && (
+                <p>Новый или изменённый курс</p>
+              )}
+              <CourseCard course={course} preview />
+            </div>
+          ))}
+          <Checkbox
+            checked={publish}
+            disabled={action.busy}
+            onUpdate={setPublish}
+            content={`Выдать пациенту сводку по протоколу версии ${version}${orders.data.courses.length ? " и указанные курсы" : ""}`}
+          />
+        </>
+      )}
+      {!publish && !previous && <p>Без подтверждения приём закроется без выдачи сводки.</p>}
+      <Notice error={action.error} />
+    </Confirm>
   );
 }

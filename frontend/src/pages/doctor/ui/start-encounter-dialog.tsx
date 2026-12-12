@@ -19,16 +19,16 @@ export function StartEncounterDialog({
 
   return (
     <Confirm
-      open={appointment !== null}
+      open={Boolean(appointment?.patient)}
       title="Начать приём?"
       confirmLabel="Начать приём"
       danger={false}
       busy={a.busy}
-      disabled={!appointment?.name}
+      disabled={!appointment?.name || !appointment.patient}
       onClose={onClose}
       onConfirm={() =>
         a.run(async () => {
-          if (!appointment?.name) return;
+          if (!appointment?.name || !appointment.patient) return;
           const encounter = await api.start(appointment.name, {
             etag: appointment.etag,
           });

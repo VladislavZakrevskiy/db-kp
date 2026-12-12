@@ -63,6 +63,20 @@
 
 .landing-actions {
   margin-left: auto;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.landing .landing-patient {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 1220px) {
+  .landing-tagline {
+    display: none;
+  }
 }
 
 .landing .ritm-brand {
@@ -251,18 +265,15 @@
     font-size: 14px;
   }
 
-  .landing-tagline {
-    display: none;
-  }
-
   .landing-head {
     min-height: 68px;
-    gap: 8px;
+    gap: 0 8px;
     flex-wrap: wrap;
   }
 
   .landing-actions {
-    gap: 8px;
+    gap: 0 8px;
+    justify-content: space-between;
   }
 
   .landing-spread {

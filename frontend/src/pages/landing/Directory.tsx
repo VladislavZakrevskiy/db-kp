@@ -7,6 +7,7 @@ import { useFactoryInstance } from "../../shared/effector/factories";
 import { local, today } from "../../shared/lib";
 import { createAvailabilityModel, type Doctor } from "./availability";
 import { Catalog, Phone } from "./Catalog";
+import { cabinetOrigin } from "./content";
 
 function Schedule({ doctor, date }: { doctor: Doctor; date: string }) {
   return (
@@ -23,13 +24,21 @@ function Schedule({ doctor, date }: { doctor: Doctor; date: string }) {
       </div>
       <h4 className="landing-times-title">Свободное время</h4>
       {doctor.times.length ? (
-        <div className="landing-times">
-          {doctor.times.map((iso) => (
-            <time key={iso} dateTime={iso}>
-              {local(iso).slice(11)}
-            </time>
-          ))}
-        </div>
+        <>
+          <p>Выберите время и подтвердите запись в кабинете. До подтверждения время не бронируется.</p>
+          <div className="landing-times">
+            {doctor.times.map((iso) => {
+              const time = local(iso).slice(11);
+              const search = new URLSearchParams({ doctor: doctor.key, start: iso });
+              return (
+                <a key={iso} href={`${cabinetOrigin}/patient/book?${search}`}
+                  aria-label={`${time} МСК, ${date} — записаться к врачу: ${doctor.fullName}`}>
+                  <time dateTime={iso}>{time}</time>
+                </a>
+              );
+            })}
+          </div>
+        </>
       ) : (
         <p>На этот день свободного времени нет.</p>
       )}
@@ -68,7 +77,11 @@ export function Directory() {
   const specialties = new Set(doctors.map((doctor) => doctor.specialty));
   const filter = specialties.has(specialty) ? specialty : "";
   const visible = filter ? doctors.filter((doctor) => doctor.specialty === filter) : doctors;
-  const current = visible.find((doctor) => doctor.key === selected) ?? visible[0];
+  const current = selected ? visible.find((doctor) => doctor.key === selected) : visible[0];
+
+  useEffect(() => {
+    if (!selected && current) setSelected(current.key);
+  }, [selected, current]);
 
   return (
     <Catalog
@@ -86,7 +99,7 @@ export function Directory() {
             aria-label="Специальность"
             size="xl"
             width="max"
-            disabled={!current}
+            disabled={!doctors.length}
             value={[filter]}
             options={[
               { value: "", content: "Все специальности" },
@@ -100,7 +113,7 @@ export function Directory() {
         </>
       }
     >
-      {state.status === "loading" ? null : current ? (
+      {state.status === "loading" ? null : visible.length ? (
         <div className="landing-directory">
           <div className="landing-doctors" role="group" aria-label="Выбор врача" key={filter}>
             {visible.map((doctor) => (
@@ -122,11 +135,14 @@ export function Directory() {
           </div>
           <section className="landing-profile" id="doctor-profile" aria-labelledby="doctor-name">
             <div aria-live="polite" aria-atomic="true">
-              {current.specialty}
-              <h2 className="landing-name" id="doctor-name">{current.fullName}</h2>
+              {current?.specialty}
+              <h2 className="landing-name" id="doctor-name">
+                {current?.fullName ?? "У выбранного врача нет смены"}
+              </h2>
             </div>
+            {!current && <p>Выберите другую дату или другого врача.</p>}
             <Phone />
-            <Schedule doctor={current} date={dateLabel} />
+            {current && <Schedule doctor={current} date={dateLabel} />}
           </section>
         </div>
       ) : (

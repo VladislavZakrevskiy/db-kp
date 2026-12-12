@@ -38,6 +38,10 @@ SQL
 SELECT (NOT EXISTS(SELECT FROM mis_schema_migration WHERE name LIKE 'seed:%'))::text AS seed_pending \gset
 \if :seed_pending
 \i seeds/$seed.sql
+SELECT '$seed'='demo' AS demo_catalog \gset
+\if :demo_catalog
+\i seeds/catalog.sql
+\endif
 SELECT refresh_monthly_workload(true);
 INSERT INTO mis_schema_migration(name) VALUES('seed:$seed');
 \endif

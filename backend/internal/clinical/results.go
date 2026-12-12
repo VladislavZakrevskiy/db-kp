@@ -30,8 +30,7 @@ func (u *operation) createResult(ctx context.Context, r *pb.CreateResultRequest)
 		return nil, e
 	}
 	if replayed {
-		out := new(pb.Result)
-		return out, replayResponse(raw, out)
+		return replayResponse(ctx, u, resultSpec, raw, new(pb.Result))
 	}
 
 	if e = lockClinicalReferral(ctx, u, ref); e != nil {
@@ -58,7 +57,8 @@ func (u *operation) createResult(ctx context.Context, r *pb.CreateResultRequest)
 	}
 
 	var uid string
-	e = u.db.QueryRow(ctx, `INSERT INTO result_version(referral_id,version,author_id,performed_at,source,result_text,correction_reason) VALUES($1,$2,$3,$4,$5,$6,NULLIF($7,'')) RETURNING id`, ref, n, u.actor, t, p.Source, p.ResultText, p.CorrectionReason).Scan(&uid)
+	e = u.db.QueryRow(ctx, `INSERT INTO result_version(referral_id,version,author_id,performed_at,source,result_text,correction_reason,entered_at)
+		VALUES($1,$2,$3,$4,$5,$6,NULLIF($7,''),clock_timestamp()) RETURNING id`, ref, n, u.actor, t, p.Source, p.ResultText, p.CorrectionReason).Scan(&uid)
 	if e != nil {
 		return nil, e
 	}
@@ -85,14 +85,13 @@ func (u *operation) createReview(ctx context.Context, r *pb.CreateReviewRequest)
 		return nil, e
 	}
 
-	digest := commandDigest("CreateReview", p.GetResult(), r.Etag, p.Conclusion, p.CorrectionReason)
+	digest := publicationDigest(r.PublishToPatient, "CreateReview", p.GetResult(), r.Etag, p.Conclusion, p.CorrectionReason)
 	replayed, raw, e := u.begin(ctx, "CreateReview", r.RequestId, "result_review", digest)
 	if e != nil {
 		return nil, e
 	}
 	if replayed {
-		out := new(pb.Review)
-		return out, replayResponse(raw, out)
+		return replayResponse(ctx, u, reviewSpec, raw, new(pb.Review))
 	}
 
 	var ref string
@@ -120,7 +119,7 @@ func (u *operation) createReview(ctx context.Context, r *pb.CreateReviewRequest)
 	if e = checkTag(r.Etag, n-1); e != nil {
 		return nil, e
 	}
-	if n == 1 {
+	if n == 1 || r.PublishToPatient {
 		var latest string
 		if e = u.db.QueryRow(ctx, "SELECT id FROM result_version WHERE referral_id=$1 ORDER BY version DESC LIMIT 1", ref).Scan(&latest); e != nil {
 			return nil, e
@@ -129,9 +128,19 @@ func (u *operation) createReview(ctx context.Context, r *pb.CreateReviewRequest)
 			return nil, state("Поступила новая версия результата")
 		}
 	}
-	_, e = u.db.Exec(ctx, `INSERT INTO result_review(result_id,version,doctor_id,conclusion,correction_reason) VALUES($1,$2,$3,$4,NULLIF($5,''))`, uid, n, u.actor, p.Conclusion, p.CorrectionReason)
+	_, e = u.db.Exec(ctx, `INSERT INTO result_review(result_id,version,doctor_id,conclusion,correction_reason,reviewed_at)
+		VALUES($1,$2,$3,$4,NULLIF($5,''),clock_timestamp())`, uid, n, u.actor, p.Conclusion, p.CorrectionReason)
 	if e != nil {
 		return nil, e
+	}
+	if r.PublishToPatient {
+		_, e = u.db.Exec(ctx, `INSERT INTO patient_publication(patient_id,doctor_id,result_id,review_version)
+			SELECT a.patient_id,$1,$2,$3 FROM referral r
+			JOIN encounter e ON e.id=r.encounter_id JOIN appointment a ON a.id=e.appointment_id
+			WHERE r.id=$4`, u.actor, uid, n, ref)
+		if e != nil {
+			return nil, e
+		}
 	}
 	if e = audit(ctx, u, "result_review", uid, "", "", ""); e != nil {
 		return nil, e

@@ -68,6 +68,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListCourses"];
+        put?: never;
+        post: operations["MIS_PrescribeCourse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/doctorServices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListDoctorServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/doctorServices:set": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_SetDoctorService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/encounters": {
         parameters: {
             query?: never;
@@ -82,6 +130,374 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetMyProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MIS_UpdateMyProfile"];
+        trace?: never;
+    };
+    "/v1/me/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListMyAppointments"];
+        put?: never;
+        post: operations["MIS_BookMyAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListMyCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListMyProfiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{name_1}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetMyCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetMyAppointment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{name}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetMyMoveAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{name}:cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_CancelMyAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{name}:reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_RescheduleMyAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile_1}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetProfileCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListProfileAppointments"];
+        put?: never;
+        post: operations["MIS_BookProfileAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile}/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListProfileCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetProfileAppointment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile}/{name}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetProfileMoveAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile}/{name}:cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_CancelProfileAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/{profile}/{name}:reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_RescheduleProfileAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me:beginLink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_BeginChartLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me:beginRepresentation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_BeginRepresentation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me:changePassword": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_ChangeAccountPassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me:confirmLink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_ConfirmChartLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me:logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_LogoutAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/minors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_CreateMinorPatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/minors/{resource.name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MIS_UpdateMinorPatient"];
         trace?: never;
     };
     "/v1/monthlyWorkloads": {
@@ -110,6 +526,70 @@ export interface paths {
         get: operations["MIS_ListPatients"];
         put?: never;
         post: operations["MIS_CreatePatient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/performances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_RecordPerformance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portal:login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_LoginAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portal:recover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_RecoverAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portal:register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_RegisterAccount"];
         delete?: never;
         options?: never;
         head?: never;
@@ -181,6 +661,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/representations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListRepresentations"];
+        put?: never;
+        post: operations["MIS_GrantRepresentation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/resultQueue": {
         parameters: {
             query?: never;
@@ -245,6 +741,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/services": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_ListServices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/services/{code}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetServiceAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/services:disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_DisableService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/services:publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_PublishService"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/sessions:login": {
         parameters: {
             query?: never;
@@ -285,6 +845,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["MIS_ListTransferItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/{encounter}/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetPerformance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -501,6 +1077,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/{name}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetMoveAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/{name}/chart": {
         parameters: {
             query?: never;
@@ -511,6 +1103,38 @@ export interface paths {
         get: operations["MIS_GetChart"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/{name}/portalLink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MIS_GetChartLink"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/{name}:assignPatient": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_AssignAppointmentPatient"];
         delete?: never;
         options?: never;
         head?: never;
@@ -533,6 +1157,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/{name}:change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_ChangeRepresentation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/{name}:complete": {
         parameters: {
             query?: never;
@@ -543,6 +1183,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["MIS_CompleteEncounter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/{name}:correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_CorrectPerformance"];
         delete?: never;
         options?: never;
         head?: never;
@@ -565,6 +1221,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/{name}:issuePortalCode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_IssuePortalCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/{name}:reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_ReopenStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/{name}:reschedule": {
         parameters: {
             query?: never;
@@ -581,6 +1269,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/{name}:revokeLink": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_RevokeChartLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/{name}:start": {
         parameters: {
             query?: never;
@@ -591,6 +1295,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["MIS_StartAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/{name}:stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MIS_StopCourse"];
         delete?: never;
         options?: never;
         head?: never;
@@ -665,7 +1385,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        MISAssignAppointmentPatientBody: {
+            patient?: string;
+            etag?: string;
+        };
         MISCancelAppointmentBody: {
+            etag?: string;
+            reason?: string;
+            requestId?: string;
+        };
+        MISCancelMyAppointmentBody: {
             etag?: string;
             reason?: string;
             requestId?: string;
@@ -674,15 +1403,47 @@ export interface components {
             etag?: string;
             reason?: string;
         };
+        MISCancelProfileAppointmentBody: {
+            etag?: string;
+            reason?: string;
+            requestId?: string;
+        };
         MISCancelReferralBody: {
             etag?: string;
             reason?: string;
         };
+        MISChangeRepresentationBody: {
+            etag?: string;
+            status?: string;
+            reason?: string;
+            requestId?: string;
+        };
         MISCompleteEncounterBody: {
             etag?: string;
+            /** @description Omitted by staff clients that do not confirm publication. */
+            publishRecordEtag?: string;
+            /** @description Exact set previewed by the doctor: resource name + "@" + etag. */
+            publishOrders?: string[];
+            /** courses/UUID@etag */
+            publishCourses?: string[];
+        };
+        MISCorrectPerformanceBody: {
+            etag?: string;
+            performedAt?: string;
+            correctionReason?: string;
+            requestId?: string;
         };
         MISDisableStaffBody: {
             etag?: string;
+        };
+        MISIssuePortalCodeBody: {
+            ticket?: string;
+            recovery?: boolean;
+        };
+        MISReopenStepBody: {
+            etag?: string;
+            reason?: string;
+            requestId?: string;
         };
         MISRescheduleAppointmentBody: {
             etag?: string;
@@ -692,8 +1453,28 @@ export interface components {
             endsAt?: string;
             requestId?: string;
         };
+        MISRescheduleMyAppointmentBody: {
+            etag?: string;
+            startsAt?: string;
+            requestId?: string;
+        };
+        MISRescheduleProfileAppointmentBody: {
+            etag?: string;
+            startsAt?: string;
+            requestId?: string;
+        };
+        MISRevokeChartLinkBody: {
+            etag?: string;
+            reason?: string;
+            suspend?: boolean;
+        };
         MISStartAppointmentBody: {
             etag?: string;
+        };
+        MISStopCourseBody: {
+            etag?: string;
+            reason?: string;
+            requestId?: string;
         };
         MISTransferEncounterBody: {
             etag?: string;
@@ -706,6 +1487,17 @@ export interface components {
             oldDoctor?: string;
             newDoctor?: string;
             reason?: string;
+        };
+        MISUpdateMinorPatientBody: {
+            resource?: {
+                fullName?: string;
+                birthDate?: string;
+                phone?: string;
+                identityRef?: string;
+                etag?: string;
+            };
+            verificationRef?: string;
+            requestId?: string;
         };
         MISUpdatePatientBody: {
             resource?: {
@@ -763,6 +1555,10 @@ export interface components {
             readonly patientFullName?: string;
             /** @description Output only. ФИО из справочника на момент чтения; не участвует в etag. */
             readonly doctorFullName?: string;
+            /** @description Only for the registrar while the online booking awaits identity verification. */
+            contactPhone?: string;
+            contactBirthDate?: string;
+            service?: components["schemas"]["v1BookedService"];
         };
         v1Audit: {
             name?: string;
@@ -776,6 +1572,37 @@ export interface components {
             newDoctor?: string;
             reason?: string;
         };
+        v1BookMyAppointmentRequest: {
+            publicKey?: string;
+            startsAt?: string;
+            requestId?: string;
+            option?: components["schemas"]["v1BookingOption"];
+        };
+        v1BookedService: {
+            code?: string;
+            version?: string;
+            displayName?: string;
+            /** Format: int64 */
+            priceKopecks?: string;
+            currency?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            step?: string;
+            /** Format: int32 */
+            ordinal?: number;
+            course?: string;
+            needsAttention?: boolean;
+        };
+        v1BookingOption: {
+            code?: string;
+            version?: string;
+            step?: string;
+            stepEtag?: string;
+        };
+        v1ChangeAccountPasswordRequest: {
+            currentPassword?: string;
+            newPassword?: string;
+        };
         v1Chart: {
             patient?: components["schemas"]["v1Patient"];
             encounters?: components["schemas"]["v1Encounter"][];
@@ -785,9 +1612,48 @@ export interface components {
             results?: components["schemas"]["v1Result"][];
             reviews?: components["schemas"]["v1Review"][];
         };
+        v1ChartLink: {
+            login?: string;
+            status?: string;
+            etag?: string;
+        };
+        v1ConfirmChartLinkRequest: {
+            code?: string;
+        };
+        v1Course: {
+            name?: string;
+            appointment?: string;
+            code?: string;
+            displayName?: string;
+            preparation?: string;
+            /** Format: int32 */
+            minIntervalMinutes?: number;
+            /** Format: int32 */
+            maxIntervalMinutes?: number;
+            status?: string;
+            etag?: string;
+            steps?: components["schemas"]["v1CourseStep"][];
+            publishedAt?: string;
+        };
+        v1CourseStep: {
+            name?: string;
+            /** Format: int32 */
+            ordinal?: number;
+            window?: components["schemas"]["v1CourseWindow"];
+            status?: string;
+            appointment?: string;
+            startsAt?: string;
+            performedAt?: string;
+            etag?: string;
+        };
+        v1CourseWindow: {
+            startsAt?: string;
+            endsAt?: string;
+        };
         v1CreateAppointmentRequest: {
             resource?: components["schemas"]["v1Appointment"];
             requestId?: string;
+            option?: components["schemas"]["v1BookingOption"];
         };
         v1CreatePatientRequest: {
             resource?: components["schemas"]["v1Patient"];
@@ -805,6 +1671,7 @@ export interface components {
             etag?: string;
             /** @description Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс. */
             requestId?: string;
+            publishToPatient?: boolean;
         };
         v1CreateReferralRequest: {
             resource?: components["schemas"]["v1Referral"];
@@ -822,6 +1689,7 @@ export interface components {
             etag?: string;
             /** @description Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс. */
             requestId?: string;
+            publishToPatient?: boolean;
         };
         v1CreateScheduleRequest: {
             resource?: components["schemas"]["v1Schedule"];
@@ -834,6 +1702,22 @@ export interface components {
             /** @description Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс. */
             requestId?: string;
         };
+        v1DisableServiceRequest: {
+            code?: string;
+            etag?: string;
+            requestId?: string;
+        };
+        v1DoctorService: {
+            name?: string;
+            doctor?: string;
+            code?: string;
+            validFrom?: string;
+            validTo?: string;
+            revoked?: boolean;
+            etag?: string;
+            /** Format: int32 */
+            affectedBookings?: number;
+        };
         v1Encounter: {
             name?: string;
             appointment?: string;
@@ -843,6 +1727,28 @@ export interface components {
             etag?: string;
             /** @description Output only. Derived from the appointment; not part of TransferItem. */
             readonly patient?: string;
+        };
+        v1FamilyProfile: {
+            name?: string;
+            displayName?: string;
+            kind?: string;
+            permissions?: string[];
+            validUntil?: string;
+            etag?: string;
+            basisRef?: string;
+        };
+        v1GrantRepresentationRequest: {
+            patient?: string;
+            ticket?: string;
+            basisRef?: string;
+            validFrom?: string;
+            validUntil?: string;
+            permissions?: string[];
+            requestId?: string;
+        };
+        v1LinkTicket: {
+            ticket?: string;
+            expiresAt?: string;
         };
         v1ListAppointmentsResponse: {
             items?: components["schemas"]["v1Appointment"][];
@@ -862,6 +1768,12 @@ export interface components {
              */
             totalCount?: number;
         };
+        v1ListCoursesResponse: {
+            items?: components["schemas"]["v1Course"][];
+        };
+        v1ListDoctorServicesResponse: {
+            items?: components["schemas"]["v1DoctorService"][];
+        };
         v1ListEncountersResponse: {
             items?: components["schemas"]["v1Encounter"][];
             nextPageToken?: string;
@@ -879,6 +1791,13 @@ export interface components {
              * @description Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
              */
             totalCount?: number;
+        };
+        v1ListMyAppointmentsResponse: {
+            items?: components["schemas"]["v1MyAppointment"][];
+            nextPageToken?: string;
+        };
+        v1ListMyProfilesResponse: {
+            items?: components["schemas"]["v1FamilyProfile"][];
         };
         v1ListPatientsResponse: {
             items?: components["schemas"]["v1Patient"][];
@@ -916,6 +1835,9 @@ export interface components {
              */
             totalCount?: number;
         };
+        v1ListRepresentationsResponse: {
+            items?: components["schemas"]["v1Representation"][];
+        };
         v1ListResultQueueResponse: {
             items?: components["schemas"]["v1Result"][];
             nextPageToken?: string;
@@ -952,6 +1874,10 @@ export interface components {
              */
             totalCount?: number;
         };
+        v1ListServicesResponse: {
+            items?: components["schemas"]["v1ServiceTerms"][];
+            canManage?: boolean;
+        };
         v1ListStaffResponse: {
             items?: components["schemas"]["v1Staff"][];
             nextPageToken?: string;
@@ -974,6 +1900,44 @@ export interface components {
             login?: string;
             password?: string;
         };
+        v1LogoutAccountRequest: {
+            allSessions?: boolean;
+        };
+        v1MedicalService: {
+            code?: string;
+            displayName?: string;
+            kind?: string;
+            description?: string;
+            preparation?: string;
+            /** Format: int32 */
+            minAge?: number;
+            /** Format: int32 */
+            maxAge?: number;
+            requiresReferral?: boolean;
+            active?: boolean;
+            etag?: string;
+        };
+        v1MinorPatientRequest: {
+            resource?: components["schemas"]["v1Patient"];
+            verificationRef?: string;
+            requestId?: string;
+        };
+        v1MyAppointment: {
+            name?: string;
+            publicKey?: string;
+            doctorFullName?: string;
+            specialty?: string;
+            startsAt?: string;
+            endsAt?: string;
+            status?: string;
+            etag?: string;
+            needsVerification?: boolean;
+            events?: components["schemas"]["v1VisitEvent"][];
+            summary?: components["schemas"]["v1VisitSummary"];
+            updatedAt?: string;
+            service?: components["schemas"]["v1BookedService"];
+            performedAt?: string;
+        };
         v1Patient: {
             name?: string;
             fullName?: string;
@@ -981,6 +1945,46 @@ export interface components {
             phone?: string;
             identityRef?: string;
             etag?: string;
+        };
+        v1Performance: {
+            name?: string;
+            encounter?: string;
+            code?: string;
+            step?: string;
+            performedAt?: string;
+            performer?: string;
+            etag?: string;
+        };
+        v1PortalCode: {
+            code?: string;
+            expiresAt?: string;
+            login?: string;
+        };
+        v1PortalProfile: {
+            login?: string;
+            fullName?: string;
+            phone?: string;
+            birthDate?: string;
+            etag?: string;
+            linked?: boolean;
+        };
+        v1PortalSession: {
+            token?: string;
+            profile?: components["schemas"]["v1PortalProfile"];
+            /** @description Once, on creation or rotation only. */
+            recoveryCode?: string;
+            expiresAt?: string;
+        };
+        v1PrescribeCourseRequest: {
+            encounter?: string;
+            code?: string;
+            windows?: components["schemas"]["v1CourseWindow"][];
+            /** Format: int32 */
+            minIntervalMinutes?: number;
+            /** Format: int32 */
+            maxIntervalMinutes?: number;
+            preparation?: string;
+            requestId?: string;
         };
         v1Prescription: {
             name?: string;
@@ -1004,10 +2008,17 @@ export interface components {
             /** @description Free slot starts in chronological order, RFC 3339 UTC. */
             startsAt?: string[];
             shifts?: components["schemas"]["v1PublicShift"][];
+            /** @description Random public identifier, never the staff resource name. */
+            publicKey?: string;
         };
         v1PublicShift: {
             startsAt?: string;
             endsAt?: string;
+        };
+        v1PublishServiceRequest: {
+            service?: components["schemas"]["v1MedicalService"];
+            price?: components["schemas"]["v1ServicePrice"];
+            requestId?: string;
         };
         v1Record: {
             name?: string;
@@ -1023,6 +2034,16 @@ export interface components {
             recommendations?: string;
             correctionReason?: string;
         };
+        v1RecordPerformanceRequest: {
+            encounter?: string;
+            performedAt?: string;
+            requestId?: string;
+        };
+        v1RecoverAccountRequest: {
+            login?: string;
+            code?: string;
+            newPassword?: string;
+        };
         v1Referral: {
             name?: string;
             encounter?: string;
@@ -1034,9 +2055,24 @@ export interface components {
             cancelReason?: string;
             etag?: string;
         };
+        v1RegisterAccountRequest: {
+            login?: string;
+            password?: string;
+        };
         v1Registration: {
             patient?: components["schemas"]["v1Patient"];
             duplicates?: components["schemas"]["v1Patient"][];
+        };
+        v1Representation: {
+            name?: string;
+            patient?: string;
+            displayName?: string;
+            basisRef?: string;
+            validFrom?: string;
+            validUntil?: string;
+            permissions?: string[];
+            status?: string;
+            etag?: string;
         };
         v1Result: {
             name?: string;
@@ -1067,9 +2103,32 @@ export interface components {
             endsAt?: string;
             etag?: string;
         };
+        v1ServiceAvailability: {
+            terms?: components["schemas"]["v1ServiceTerms"];
+            asOf?: string;
+            items?: components["schemas"]["v1PublicDoctor"][];
+        };
+        v1ServicePrice: {
+            /** Format: int64 */
+            priceKopecks?: string;
+            currency?: string;
+            /** Format: int32 */
+            durationMinutes?: number;
+            validFrom?: string;
+            validTo?: string;
+        };
+        v1ServiceTerms: {
+            service?: components["schemas"]["v1MedicalService"];
+            price?: components["schemas"]["v1ServicePrice"];
+            version?: string;
+        };
         v1Session: {
             token?: string;
             staff?: components["schemas"]["v1Staff"];
+        };
+        v1SetDoctorServiceRequest: {
+            resource?: components["schemas"]["v1DoctorService"];
+            requestId?: string;
         };
         v1Staff: {
             name?: string;
@@ -1085,6 +2144,44 @@ export interface components {
             responsibleDoctor?: string;
             specialty?: string;
             etag?: string;
+        };
+        v1UpdateMyProfileRequest: {
+            fullName?: string;
+            phone?: string;
+            birthDate?: string;
+            etag?: string;
+        };
+        v1VisitEvent: {
+            action?: string;
+            occurredAt?: string;
+            byMe?: boolean;
+            previousStartsAt?: string;
+            startsAt?: string;
+        };
+        v1VisitPrescription: {
+            text?: string;
+            cancelled?: boolean;
+        };
+        v1VisitStudy: {
+            study?: string;
+            /** @description WAITING, REVIEW, AVAILABLE, CORRECTION, CANCELLED. */
+            status?: string;
+            resultText?: string;
+            conclusion?: string;
+            publishedAt?: string;
+            /** Format: int32 */
+            version?: number;
+            /** @description Status change, not authorization to read the result. */
+            changedAt?: string;
+        };
+        v1VisitSummary: {
+            diagnosis?: string;
+            recommendations?: string;
+            /** Format: int32 */
+            version?: number;
+            publishedAt?: string;
+            prescriptions?: components["schemas"]["v1VisitPrescription"][];
+            studies?: components["schemas"]["v1VisitStudy"][];
         };
         v1Workload: {
             doctor?: string;
@@ -1104,7 +2201,23 @@ export interface components {
     };
     responses: never;
     parameters: never;
-    requestBodies: never;
+    requestBodies: {
+        MIS_RefreshAnalyticsBody: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        v1BookMyAppointmentRequest: {
+            content: {
+                "application/json": components["schemas"]["v1BookMyAppointmentRequest"];
+            };
+        };
+        v1LoginRequest: {
+            content: {
+                "application/json": components["schemas"]["v1LoginRequest"];
+            };
+        };
+    };
     headers: never;
     pathItems: never;
 }
@@ -1146,11 +2259,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": Record<string, never>;
-            };
-        };
+        requestBody: components["requestBodies"]["MIS_RefreshAnalyticsBody"];
         responses: {
             /** @description A successful response. */
             200: {
@@ -1275,6 +2384,137 @@ export interface operations {
             };
         };
     };
+    MIS_ListCourses: {
+        parameters: {
+            query?: {
+                encounter?: string;
+                patient?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListCoursesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_PrescribeCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1PrescribeCourseRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Course"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListDoctorServices: {
+        parameters: {
+            query?: {
+                doctor?: string;
+                code?: string;
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListDoctorServicesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_SetDoctorService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1SetDoctorServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1DoctorService"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
     MIS_ListEncounters: {
         parameters: {
             query?: {
@@ -1296,6 +2536,843 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1ListEncountersResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalProfile"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_UpdateMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1UpdateMyProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalProfile"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListMyAppointments: {
+        parameters: {
+            query?: {
+                pageSize?: number;
+                pageToken?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListMyAppointmentsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_BookMyAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["v1BookMyAppointmentRequest"];
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListMyCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListCoursesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListMyProfiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListMyProfilesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetMyCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name_1: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Course"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetMyAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetMyMoveAvailability: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ServiceAvailability"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_CancelMyAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISCancelMyAppointmentBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_RescheduleMyAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISRescheduleMyAppointmentBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetProfileCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile_1: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Course"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListProfileAppointments: {
+        parameters: {
+            query?: {
+                pageSize?: number;
+                pageToken?: string;
+            };
+            header?: never;
+            path: {
+                profile: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListMyAppointmentsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_BookProfileAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile: string;
+            };
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["v1BookMyAppointmentRequest"];
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListProfileCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListCoursesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetProfileAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetProfileMoveAvailability: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                profile: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ServiceAvailability"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_CancelProfileAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISCancelProfileAppointmentBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_RescheduleProfileAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profile: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISRescheduleProfileAppointmentBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MyAppointment"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_BeginChartLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["MIS_RefreshAnalyticsBody"];
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1LinkTicket"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_BeginRepresentation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["MIS_RefreshAnalyticsBody"];
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1LinkTicket"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ChangeAccountPassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1ChangeAccountPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalSession"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ConfirmChartLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1ConfirmChartLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalProfile"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_LogoutAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1LogoutAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_CreateMinorPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1MinorPatientRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Patient"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_UpdateMinorPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                "resource.name": string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISUpdateMinorPatientBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Patient"];
                 };
             };
             /** @description An unexpected error response. */
@@ -1397,6 +3474,134 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Registration"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_RecordPerformance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1RecordPerformanceRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Performance"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_LoginAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["v1LoginRequest"];
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalSession"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_RecoverAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1RecoverAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalSession"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_RegisterAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1RegisterAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalSession"];
                 };
             };
             /** @description An unexpected error response. */
@@ -1628,6 +3833,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Referral"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ListRepresentations: {
+        parameters: {
+            query?: {
+                patient?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListRepresentationsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GrantRepresentation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1GrantRepresentationRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Representation"];
                 };
             };
             /** @description An unexpected error response. */
@@ -1873,7 +4142,75 @@ export interface operations {
             };
         };
     };
-    MIS_Login: {
+    MIS_ListServices: {
+        parameters: {
+            query?: {
+                date?: string;
+                publicKey?: string;
+                code?: string;
+                includeInactive?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ListServicesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetServiceAvailability: {
+        parameters: {
+            query?: {
+                date?: string;
+                publicKey?: string;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ServiceAvailability"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_DisableService: {
         parameters: {
             query?: never;
             header?: never;
@@ -1882,9 +4219,71 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["v1LoginRequest"];
+                "application/json": components["schemas"]["v1DisableServiceRequest"];
             };
         };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1MedicalService"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_PublishService: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["v1PublishServiceRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ServiceTerms"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_Login: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: components["requestBodies"]["v1LoginRequest"];
         responses: {
             /** @description A successful response. */
             200: {
@@ -1995,6 +4394,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1ListTransferItemsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetPerformance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                encounter: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Performance"];
                 };
             };
             /** @description An unexpected error response. */
@@ -2456,6 +4886,39 @@ export interface operations {
             };
         };
     };
+    MIS_GetMoveAvailability: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ServiceAvailability"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
     MIS_GetChart: {
         parameters: {
             query?: never;
@@ -2474,6 +4937,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Chart"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_GetChartLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1ChartLink"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_AssignAppointmentPatient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISAssignAppointmentPatientBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Appointment"];
                 };
             };
             /** @description An unexpected error response. */
@@ -2522,6 +5051,41 @@ export interface operations {
             };
         };
     };
+    MIS_ChangeRepresentation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISChangeRepresentationBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Representation"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
     MIS_CompleteEncounter: {
         parameters: {
             query?: never;
@@ -2544,6 +5108,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Encounter"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_CorrectPerformance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISCorrectPerformanceBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Performance"];
                 };
             };
             /** @description An unexpected error response. */
@@ -2592,6 +5191,76 @@ export interface operations {
             };
         };
     };
+    MIS_IssuePortalCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISIssuePortalCodeBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1PortalCode"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_ReopenStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISReopenStepBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Course"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
     MIS_RescheduleAppointment: {
         parameters: {
             query?: never;
@@ -2627,6 +5296,41 @@ export interface operations {
             };
         };
     };
+    MIS_RevokeChartLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISRevokeChartLinkBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
     MIS_StartAppointment: {
         parameters: {
             query?: never;
@@ -2649,6 +5353,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Encounter"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["rpcStatus"];
+                };
+            };
+        };
+    };
+    MIS_StopCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MISStopCourseBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["v1Course"];
                 };
             };
             /** @description An unexpected error response. */

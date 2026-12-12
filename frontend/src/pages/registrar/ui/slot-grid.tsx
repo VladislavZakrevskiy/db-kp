@@ -111,12 +111,12 @@ export function slotsFor(day: string, schedules: Schedule[], appointments: Appoi
 }
 
 function slotLabel(slot: Slot): string {
-  const who = slot.patient ?? "занято";
+  const who = slot.patient || "занято";
   if (slot.status === "free") return `${slot.time} свободно`;
   if (slot.status === "cancelled") return `${slot.time} ${who} · отменена`;
   if (slot.status === "live") return `${slot.time} ${who} · идёт приём`;
   if (slot.status === "break") return `${slot.time} перерыв`;
-  return `${slot.time} ${who}`;
+  return `${slot.time} ${who}${slot.appointment?.patient ? "" : " · Нужна сверка карты"}`;
 }
 
 export function SlotGrid({
@@ -212,7 +212,7 @@ export function SlotGrid({
                   available && slot.start === pickedStart && slot.schedule === pickedSchedule;
                 const visit = slot.appointment;
                 const selectable =
-                  visit && isBooked(visit.status) && patient && visit.patient === patient;
+                  visit && isBooked(visit.status) && (!visit.patient || visit.patient === patient);
                 const label = slotLabel(slot);
                 return (
                   <td key={name}>
@@ -241,10 +241,13 @@ export function SlotGrid({
                           ? "Свободно"
                           : slot.status === "break"
                             ? "Перерыв"
-                            : (slot.patient ?? "Занято")}
+                            : slot.patient || "Занято"}
                         {slot.status === "live" && " · идёт приём"}
                         {slot.status === "cancelled" && " · отменена"}
                       </span>
+                      {visit && isBooked(visit.status) && !visit.patient && (
+                        <small>Нужна сверка карты</small>
+                      )}
                       {slot.status === "cancelled" && <small>Свободно</small>}
                     </button>
                   </td>

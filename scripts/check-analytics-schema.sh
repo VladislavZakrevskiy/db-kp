@@ -94,6 +94,9 @@ drift_check 'bi_publish.result_queue_daily vs analytics.result_queue_daily' \
 drift_check 'bi_publish.result_turnaround_monthly vs analytics.result_turnaround_monthly' \
  bi_publish.result_turnaround_monthly analytics.result_turnaround_monthly
 
+drift_check 'service_performance_monthly' bi_publish.service_performance_monthly analytics.service_performance_monthly
+drift_check 'course_progress_monthly' bi_publish.course_progress_monthly analytics.course_progress_monthly
+
 load_version mis bi_publish.snapshot
 mis_version=$version
 load_version bi analytics.snapshot

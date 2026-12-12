@@ -30,6 +30,8 @@ ALLOWED = {
                        'completed_count', 'bookings', 'booked', 'in_progress', 'completed', 'cancelled', 'utilization',
                        'delta', 'is_complete', 'refreshed_at'],
     'booking_daily': ['snapshot_id', 'day', 'current_specialty', 'event', 'event_count'],
+    'service_performance_monthly': ['month_start', 'patients', 'performances'],
+    'course_progress_monthly': ['month_start', 'performed', 'cancelled', 'patients', 'courses', 'steps'],
     'patient_flow_monthly': ['snapshot_id', 'month_start', 'specialty', 'is_complete', 'visits', 'patients',
                              'first_visits', 'repeat_visits', 'median_gap_days'],
     'result_queue_daily': ['snapshot_id', 'day', 'current_specialty', 'study', 'pending_count', 'median_age_hours',

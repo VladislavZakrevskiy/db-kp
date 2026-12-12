@@ -2,12 +2,10 @@ import { ArrowUpRight, Plus } from "@gravity-ui/icons";
 import { Icon } from "@gravity-ui/uikit";
 
 import { RitmBrand, ThemeSwitcher } from "../shared/ui";
-import { clinic, faq } from "./landing/content";
+import { cabinetOrigin, clinic, faq } from "./landing/content";
 import { Directory } from "./landing/Directory";
 
 export function LandingPage() {
-  const staffLogin =
-    window.location.hostname === "landing.db-kp.ru" ? "https://db-kp.ru/login" : "/login";
   return (
     <div className="landing">
       <a className="landing-skip" href="#main">
@@ -29,7 +27,8 @@ export function LandingPage() {
             Вопросы
           </a>
           <ThemeSwitcher />
-          <a href={staffLogin} target="_blank" rel="noreferrer">
+          <a className="landing-patient" href={`${cabinetOrigin}/patient`}>Кабинет пациента</a>
+          <a href={`${cabinetOrigin}/login`} target="_blank" rel="noreferrer">
             Сотрудникам <Icon data={ArrowUpRight} aria-hidden />
           </a>
         </nav>
@@ -46,8 +45,8 @@ export function LandingPage() {
             <h2 id="rhythm-title">К врачу в вашем ритме</h2>
             <p>
               До работы или после обеда? В «Ритме» вы заранее видите, у кого
-              есть свободное время. Сверьтесь со своим календарём и позвоните
-              нам. Мы на связи каждый день, даже в выходные.
+              есть свободное время. Сверьтесь со своим календарём и запишитесь
+              онлайн или по телефону. Мы на связи каждый день, даже в выходные.
             </p>
             <a href="#doctors">Посмотреть расписание</a>
           </section>
@@ -68,7 +67,7 @@ export function LandingPage() {
               Возьмите паспорт. Если у вас есть направление, выписки или результаты анализов,
               возьмите их с собой.
             </p>
-            <p>Для переноса или отмены записи позвоните в регистратуру.</p>
+            <p>Перенести или отменить запись можно в кабинете пациента или по телефону.</p>
             <a href={clinic.tel}>{clinic.phone}</a>
             <div>{clinic.hours}</div>
           </section>

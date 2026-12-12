@@ -47,7 +47,7 @@ export function Orders({
   const [reason, setReason] = useState("");
   const text = rx ? draft.prescription : draft.study;
   const cancelLabel = rx ? "Отменить назначение" : "Отменить направление";
-  if (tab === "protocol") return null;
+  if (tab === "protocol" || tab === "courses") return null;
 
   return (
     <div role="tabpanel" aria-label={rx ? "Назначения" : results ? "Результаты" : "Направления"}>

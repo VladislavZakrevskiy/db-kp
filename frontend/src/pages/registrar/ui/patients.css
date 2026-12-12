@@ -1,0 +1,83 @@
+.reg-search {
+  grid-area: search;
+}
+.reg-editor {
+  grid-area: editor;
+}
+.reg-fields > label {
+  margin: 0;
+  font-weight: 400;
+}
+.reg-fields input[type="date"] {
+  min-height: 36px;
+}
+.reg-results {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 120px;
+  --skeleton-row-gap: 18px;
+  margin-top: 8px;
+}
+.reg-matches :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 0 8px;
+  overflow-wrap: anywhere;
+}
+.reg-matches td:first-of-type {
+  white-space: nowrap;
+}
+.reg-matches tr:hover,
+.reg-matches tr:focus-within {
+  background: var(--brand-soft);
+}
+.reg-name {
+  font: 500 14px/20px var(--sans);
+  color: var(--g-color-text-link);
+  background: transparent;
+  border: none;
+  text-align: left;
+  width: 100%;
+  padding: 9px 0;
+  cursor: pointer;
+}
+.reg-portal {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.reg-portal,
+.reg-family-basis {
+  overflow-wrap: anywhere;
+}
+.reg-portal .reg-family-skeleton {
+  height: 96px;
+}
+.reg-portal .reg-link-skeleton {
+  height: 48px;
+}
+
+@container registrar (max-width: 450px) {
+  .reg-results {
+    height: 100px;
+    --skeleton-row-gap: 6px;
+  }
+  .reg-matches tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 6px;
+  }
+  .reg-matches th {
+    grid-column: 1 / -1;
+  }
+  .reg-matches :is(th, td) {
+    border: 0;
+    padding-left: 0;
+  }
+  .reg-matches td {
+    font-size: 12px;
+  }
+  .reg-name {
+    padding: 6px 0;
+  }
+}

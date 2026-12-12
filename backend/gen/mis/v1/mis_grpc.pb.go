@@ -20,57 +20,107 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MIS_Login_FullMethodName                 = "/mis.v1.MIS/Login"
-	MIS_ListPatients_FullMethodName          = "/mis.v1.MIS/ListPatients"
-	MIS_GetPatient_FullMethodName            = "/mis.v1.MIS/GetPatient"
-	MIS_CreatePatient_FullMethodName         = "/mis.v1.MIS/CreatePatient"
-	MIS_UpdatePatient_FullMethodName         = "/mis.v1.MIS/UpdatePatient"
-	MIS_ListStaff_FullMethodName             = "/mis.v1.MIS/ListStaff"
-	MIS_GetStaff_FullMethodName              = "/mis.v1.MIS/GetStaff"
-	MIS_CreateStaff_FullMethodName           = "/mis.v1.MIS/CreateStaff"
-	MIS_UpdateStaff_FullMethodName           = "/mis.v1.MIS/UpdateStaff"
-	MIS_ListSchedules_FullMethodName         = "/mis.v1.MIS/ListSchedules"
-	MIS_GetSchedule_FullMethodName           = "/mis.v1.MIS/GetSchedule"
-	MIS_CreateSchedule_FullMethodName        = "/mis.v1.MIS/CreateSchedule"
-	MIS_UpdateSchedule_FullMethodName        = "/mis.v1.MIS/UpdateSchedule"
-	MIS_DeleteSchedule_FullMethodName        = "/mis.v1.MIS/DeleteSchedule"
-	MIS_ListAppointments_FullMethodName      = "/mis.v1.MIS/ListAppointments"
-	MIS_GetAppointment_FullMethodName        = "/mis.v1.MIS/GetAppointment"
-	MIS_CreateAppointment_FullMethodName     = "/mis.v1.MIS/CreateAppointment"
-	MIS_ListEncounters_FullMethodName        = "/mis.v1.MIS/ListEncounters"
-	MIS_GetEncounter_FullMethodName          = "/mis.v1.MIS/GetEncounter"
-	MIS_ListRecords_FullMethodName           = "/mis.v1.MIS/ListRecords"
-	MIS_GetRecord_FullMethodName             = "/mis.v1.MIS/GetRecord"
-	MIS_CreateRecord_FullMethodName          = "/mis.v1.MIS/CreateRecord"
-	MIS_ListPrescriptions_FullMethodName     = "/mis.v1.MIS/ListPrescriptions"
-	MIS_GetPrescription_FullMethodName       = "/mis.v1.MIS/GetPrescription"
-	MIS_CreatePrescription_FullMethodName    = "/mis.v1.MIS/CreatePrescription"
-	MIS_ListReferrals_FullMethodName         = "/mis.v1.MIS/ListReferrals"
-	MIS_GetReferral_FullMethodName           = "/mis.v1.MIS/GetReferral"
-	MIS_CreateReferral_FullMethodName        = "/mis.v1.MIS/CreateReferral"
-	MIS_ListResults_FullMethodName           = "/mis.v1.MIS/ListResults"
-	MIS_GetResult_FullMethodName             = "/mis.v1.MIS/GetResult"
-	MIS_CreateResult_FullMethodName          = "/mis.v1.MIS/CreateResult"
-	MIS_ListReviews_FullMethodName           = "/mis.v1.MIS/ListReviews"
-	MIS_GetReview_FullMethodName             = "/mis.v1.MIS/GetReview"
-	MIS_CreateReview_FullMethodName          = "/mis.v1.MIS/CreateReview"
-	MIS_ListAuditEntries_FullMethodName      = "/mis.v1.MIS/ListAuditEntries"
-	MIS_ListMonthlyWorkloads_FullMethodName  = "/mis.v1.MIS/ListMonthlyWorkloads"
-	MIS_GetAnalyticsStatus_FullMethodName    = "/mis.v1.MIS/GetAnalyticsStatus"
-	MIS_RefreshAnalytics_FullMethodName      = "/mis.v1.MIS/RefreshAnalytics"
-	MIS_ListTransferItems_FullMethodName     = "/mis.v1.MIS/ListTransferItems"
-	MIS_RescheduleAppointment_FullMethodName = "/mis.v1.MIS/RescheduleAppointment"
-	MIS_CancelAppointment_FullMethodName     = "/mis.v1.MIS/CancelAppointment"
-	MIS_StartAppointment_FullMethodName      = "/mis.v1.MIS/StartAppointment"
-	MIS_CompleteEncounter_FullMethodName     = "/mis.v1.MIS/CompleteEncounter"
-	MIS_CancelReferral_FullMethodName        = "/mis.v1.MIS/CancelReferral"
-	MIS_CancelPrescription_FullMethodName    = "/mis.v1.MIS/CancelPrescription"
-	MIS_TransferEncounter_FullMethodName     = "/mis.v1.MIS/TransferEncounter"
-	MIS_TransferReferral_FullMethodName      = "/mis.v1.MIS/TransferReferral"
-	MIS_DisableStaff_FullMethodName          = "/mis.v1.MIS/DisableStaff"
-	MIS_GetChart_FullMethodName              = "/mis.v1.MIS/GetChart"
-	MIS_ListResultQueue_FullMethodName       = "/mis.v1.MIS/ListResultQueue"
-	MIS_GetPublicAvailability_FullMethodName = "/mis.v1.MIS/GetPublicAvailability"
+	MIS_Login_FullMethodName                        = "/mis.v1.MIS/Login"
+	MIS_ListPatients_FullMethodName                 = "/mis.v1.MIS/ListPatients"
+	MIS_GetPatient_FullMethodName                   = "/mis.v1.MIS/GetPatient"
+	MIS_CreatePatient_FullMethodName                = "/mis.v1.MIS/CreatePatient"
+	MIS_UpdatePatient_FullMethodName                = "/mis.v1.MIS/UpdatePatient"
+	MIS_ListStaff_FullMethodName                    = "/mis.v1.MIS/ListStaff"
+	MIS_GetStaff_FullMethodName                     = "/mis.v1.MIS/GetStaff"
+	MIS_CreateStaff_FullMethodName                  = "/mis.v1.MIS/CreateStaff"
+	MIS_UpdateStaff_FullMethodName                  = "/mis.v1.MIS/UpdateStaff"
+	MIS_ListSchedules_FullMethodName                = "/mis.v1.MIS/ListSchedules"
+	MIS_GetSchedule_FullMethodName                  = "/mis.v1.MIS/GetSchedule"
+	MIS_CreateSchedule_FullMethodName               = "/mis.v1.MIS/CreateSchedule"
+	MIS_UpdateSchedule_FullMethodName               = "/mis.v1.MIS/UpdateSchedule"
+	MIS_DeleteSchedule_FullMethodName               = "/mis.v1.MIS/DeleteSchedule"
+	MIS_ListAppointments_FullMethodName             = "/mis.v1.MIS/ListAppointments"
+	MIS_GetAppointment_FullMethodName               = "/mis.v1.MIS/GetAppointment"
+	MIS_CreateAppointment_FullMethodName            = "/mis.v1.MIS/CreateAppointment"
+	MIS_ListEncounters_FullMethodName               = "/mis.v1.MIS/ListEncounters"
+	MIS_GetEncounter_FullMethodName                 = "/mis.v1.MIS/GetEncounter"
+	MIS_ListRecords_FullMethodName                  = "/mis.v1.MIS/ListRecords"
+	MIS_GetRecord_FullMethodName                    = "/mis.v1.MIS/GetRecord"
+	MIS_CreateRecord_FullMethodName                 = "/mis.v1.MIS/CreateRecord"
+	MIS_ListPrescriptions_FullMethodName            = "/mis.v1.MIS/ListPrescriptions"
+	MIS_GetPrescription_FullMethodName              = "/mis.v1.MIS/GetPrescription"
+	MIS_CreatePrescription_FullMethodName           = "/mis.v1.MIS/CreatePrescription"
+	MIS_ListReferrals_FullMethodName                = "/mis.v1.MIS/ListReferrals"
+	MIS_GetReferral_FullMethodName                  = "/mis.v1.MIS/GetReferral"
+	MIS_CreateReferral_FullMethodName               = "/mis.v1.MIS/CreateReferral"
+	MIS_ListResults_FullMethodName                  = "/mis.v1.MIS/ListResults"
+	MIS_GetResult_FullMethodName                    = "/mis.v1.MIS/GetResult"
+	MIS_CreateResult_FullMethodName                 = "/mis.v1.MIS/CreateResult"
+	MIS_ListReviews_FullMethodName                  = "/mis.v1.MIS/ListReviews"
+	MIS_GetReview_FullMethodName                    = "/mis.v1.MIS/GetReview"
+	MIS_CreateReview_FullMethodName                 = "/mis.v1.MIS/CreateReview"
+	MIS_ListAuditEntries_FullMethodName             = "/mis.v1.MIS/ListAuditEntries"
+	MIS_ListMonthlyWorkloads_FullMethodName         = "/mis.v1.MIS/ListMonthlyWorkloads"
+	MIS_GetAnalyticsStatus_FullMethodName           = "/mis.v1.MIS/GetAnalyticsStatus"
+	MIS_RefreshAnalytics_FullMethodName             = "/mis.v1.MIS/RefreshAnalytics"
+	MIS_ListTransferItems_FullMethodName            = "/mis.v1.MIS/ListTransferItems"
+	MIS_RescheduleAppointment_FullMethodName        = "/mis.v1.MIS/RescheduleAppointment"
+	MIS_CancelAppointment_FullMethodName            = "/mis.v1.MIS/CancelAppointment"
+	MIS_StartAppointment_FullMethodName             = "/mis.v1.MIS/StartAppointment"
+	MIS_CompleteEncounter_FullMethodName            = "/mis.v1.MIS/CompleteEncounter"
+	MIS_CancelReferral_FullMethodName               = "/mis.v1.MIS/CancelReferral"
+	MIS_CancelPrescription_FullMethodName           = "/mis.v1.MIS/CancelPrescription"
+	MIS_TransferEncounter_FullMethodName            = "/mis.v1.MIS/TransferEncounter"
+	MIS_TransferReferral_FullMethodName             = "/mis.v1.MIS/TransferReferral"
+	MIS_DisableStaff_FullMethodName                 = "/mis.v1.MIS/DisableStaff"
+	MIS_GetChart_FullMethodName                     = "/mis.v1.MIS/GetChart"
+	MIS_ListResultQueue_FullMethodName              = "/mis.v1.MIS/ListResultQueue"
+	MIS_GetPublicAvailability_FullMethodName        = "/mis.v1.MIS/GetPublicAvailability"
+	MIS_RegisterAccount_FullMethodName              = "/mis.v1.MIS/RegisterAccount"
+	MIS_LoginAccount_FullMethodName                 = "/mis.v1.MIS/LoginAccount"
+	MIS_RecoverAccount_FullMethodName               = "/mis.v1.MIS/RecoverAccount"
+	MIS_LogoutAccount_FullMethodName                = "/mis.v1.MIS/LogoutAccount"
+	MIS_ChangeAccountPassword_FullMethodName        = "/mis.v1.MIS/ChangeAccountPassword"
+	MIS_GetMyProfile_FullMethodName                 = "/mis.v1.MIS/GetMyProfile"
+	MIS_UpdateMyProfile_FullMethodName              = "/mis.v1.MIS/UpdateMyProfile"
+	MIS_BeginChartLink_FullMethodName               = "/mis.v1.MIS/BeginChartLink"
+	MIS_ConfirmChartLink_FullMethodName             = "/mis.v1.MIS/ConfirmChartLink"
+	MIS_AssignAppointmentPatient_FullMethodName     = "/mis.v1.MIS/AssignAppointmentPatient"
+	MIS_GetChartLink_FullMethodName                 = "/mis.v1.MIS/GetChartLink"
+	MIS_IssuePortalCode_FullMethodName              = "/mis.v1.MIS/IssuePortalCode"
+	MIS_RevokeChartLink_FullMethodName              = "/mis.v1.MIS/RevokeChartLink"
+	MIS_BookMyAppointment_FullMethodName            = "/mis.v1.MIS/BookMyAppointment"
+	MIS_RescheduleMyAppointment_FullMethodName      = "/mis.v1.MIS/RescheduleMyAppointment"
+	MIS_CancelMyAppointment_FullMethodName          = "/mis.v1.MIS/CancelMyAppointment"
+	MIS_ListMyAppointments_FullMethodName           = "/mis.v1.MIS/ListMyAppointments"
+	MIS_GetMyAppointment_FullMethodName             = "/mis.v1.MIS/GetMyAppointment"
+	MIS_ListServices_FullMethodName                 = "/mis.v1.MIS/ListServices"
+	MIS_PublishService_FullMethodName               = "/mis.v1.MIS/PublishService"
+	MIS_DisableService_FullMethodName               = "/mis.v1.MIS/DisableService"
+	MIS_SetDoctorService_FullMethodName             = "/mis.v1.MIS/SetDoctorService"
+	MIS_ListDoctorServices_FullMethodName           = "/mis.v1.MIS/ListDoctorServices"
+	MIS_GetServiceAvailability_FullMethodName       = "/mis.v1.MIS/GetServiceAvailability"
+	MIS_GetMoveAvailability_FullMethodName          = "/mis.v1.MIS/GetMoveAvailability"
+	MIS_GetMyMoveAvailability_FullMethodName        = "/mis.v1.MIS/GetMyMoveAvailability"
+	MIS_GetProfileMoveAvailability_FullMethodName   = "/mis.v1.MIS/GetProfileMoveAvailability"
+	MIS_PrescribeCourse_FullMethodName              = "/mis.v1.MIS/PrescribeCourse"
+	MIS_ListCourses_FullMethodName                  = "/mis.v1.MIS/ListCourses"
+	MIS_StopCourse_FullMethodName                   = "/mis.v1.MIS/StopCourse"
+	MIS_ReopenStep_FullMethodName                   = "/mis.v1.MIS/ReopenStep"
+	MIS_RecordPerformance_FullMethodName            = "/mis.v1.MIS/RecordPerformance"
+	MIS_CorrectPerformance_FullMethodName           = "/mis.v1.MIS/CorrectPerformance"
+	MIS_GetPerformance_FullMethodName               = "/mis.v1.MIS/GetPerformance"
+	MIS_CreateMinorPatient_FullMethodName           = "/mis.v1.MIS/CreateMinorPatient"
+	MIS_UpdateMinorPatient_FullMethodName           = "/mis.v1.MIS/UpdateMinorPatient"
+	MIS_BeginRepresentation_FullMethodName          = "/mis.v1.MIS/BeginRepresentation"
+	MIS_GrantRepresentation_FullMethodName          = "/mis.v1.MIS/GrantRepresentation"
+	MIS_ChangeRepresentation_FullMethodName         = "/mis.v1.MIS/ChangeRepresentation"
+	MIS_ListRepresentations_FullMethodName          = "/mis.v1.MIS/ListRepresentations"
+	MIS_ListMyProfiles_FullMethodName               = "/mis.v1.MIS/ListMyProfiles"
+	MIS_ListProfileAppointments_FullMethodName      = "/mis.v1.MIS/ListProfileAppointments"
+	MIS_GetProfileAppointment_FullMethodName        = "/mis.v1.MIS/GetProfileAppointment"
+	MIS_BookProfileAppointment_FullMethodName       = "/mis.v1.MIS/BookProfileAppointment"
+	MIS_RescheduleProfileAppointment_FullMethodName = "/mis.v1.MIS/RescheduleProfileAppointment"
+	MIS_CancelProfileAppointment_FullMethodName     = "/mis.v1.MIS/CancelProfileAppointment"
+	MIS_ListMyCourses_FullMethodName                = "/mis.v1.MIS/ListMyCourses"
+	MIS_GetMyCourse_FullMethodName                  = "/mis.v1.MIS/GetMyCourse"
+	MIS_ListProfileCourses_FullMethodName           = "/mis.v1.MIS/ListProfileCourses"
+	MIS_GetProfileCourse_FullMethodName             = "/mis.v1.MIS/GetProfileCourse"
 )
 
 // MISClient is the client API for MIS service.
@@ -129,6 +179,56 @@ type MISClient interface {
 	ListResultQueue(ctx context.Context, in *ListResultQueueRequest, opts ...grpc.CallOption) (*ListResultQueueResponse, error)
 	// Public, read-only. Shifts and free 30-minute slots for one Moscow date.
 	GetPublicAvailability(ctx context.Context, in *GetPublicAvailabilityRequest, opts ...grpc.CallOption) (*PublicAvailability, error)
+	RegisterAccount(ctx context.Context, in *RegisterAccountRequest, opts ...grpc.CallOption) (*PortalSession, error)
+	LoginAccount(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*PortalSession, error)
+	RecoverAccount(ctx context.Context, in *RecoverAccountRequest, opts ...grpc.CallOption) (*PortalSession, error)
+	LogoutAccount(ctx context.Context, in *LogoutAccountRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ChangeAccountPassword(ctx context.Context, in *ChangeAccountPasswordRequest, opts ...grpc.CallOption) (*PortalSession, error)
+	GetMyProfile(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*PortalProfile, error)
+	UpdateMyProfile(ctx context.Context, in *UpdateMyProfileRequest, opts ...grpc.CallOption) (*PortalProfile, error)
+	BeginChartLink(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*LinkTicket, error)
+	ConfirmChartLink(ctx context.Context, in *ConfirmChartLinkRequest, opts ...grpc.CallOption) (*PortalProfile, error)
+	AssignAppointmentPatient(ctx context.Context, in *AssignAppointmentPatientRequest, opts ...grpc.CallOption) (*Appointment, error)
+	GetChartLink(ctx context.Context, in *GetChartLinkRequest, opts ...grpc.CallOption) (*ChartLink, error)
+	IssuePortalCode(ctx context.Context, in *IssuePortalCodeRequest, opts ...grpc.CallOption) (*PortalCode, error)
+	RevokeChartLink(ctx context.Context, in *RevokeChartLinkRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	BookMyAppointment(ctx context.Context, in *BookMyAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	RescheduleMyAppointment(ctx context.Context, in *RescheduleMyAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	CancelMyAppointment(ctx context.Context, in *CancelAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	ListMyAppointments(ctx context.Context, in *ListMyAppointmentsRequest, opts ...grpc.CallOption) (*ListMyAppointmentsResponse, error)
+	GetMyAppointment(ctx context.Context, in *GetAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	ListServices(ctx context.Context, in *ListServicesRequest, opts ...grpc.CallOption) (*ListServicesResponse, error)
+	PublishService(ctx context.Context, in *PublishServiceRequest, opts ...grpc.CallOption) (*ServiceTerms, error)
+	DisableService(ctx context.Context, in *DisableServiceRequest, opts ...grpc.CallOption) (*MedicalService, error)
+	SetDoctorService(ctx context.Context, in *SetDoctorServiceRequest, opts ...grpc.CallOption) (*DoctorService, error)
+	ListDoctorServices(ctx context.Context, in *ListDoctorServicesRequest, opts ...grpc.CallOption) (*ListDoctorServicesResponse, error)
+	GetServiceAvailability(ctx context.Context, in *GetServiceAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error)
+	GetMoveAvailability(ctx context.Context, in *GetMoveAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error)
+	GetMyMoveAvailability(ctx context.Context, in *GetMoveAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error)
+	GetProfileMoveAvailability(ctx context.Context, in *GetProfileMoveAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error)
+	PrescribeCourse(ctx context.Context, in *PrescribeCourseRequest, opts ...grpc.CallOption) (*Course, error)
+	ListCourses(ctx context.Context, in *ListCoursesRequest, opts ...grpc.CallOption) (*ListCoursesResponse, error)
+	StopCourse(ctx context.Context, in *StopCourseRequest, opts ...grpc.CallOption) (*Course, error)
+	ReopenStep(ctx context.Context, in *ReopenStepRequest, opts ...grpc.CallOption) (*Course, error)
+	RecordPerformance(ctx context.Context, in *RecordPerformanceRequest, opts ...grpc.CallOption) (*Performance, error)
+	CorrectPerformance(ctx context.Context, in *CorrectPerformanceRequest, opts ...grpc.CallOption) (*Performance, error)
+	GetPerformance(ctx context.Context, in *GetPerformanceRequest, opts ...grpc.CallOption) (*Performance, error)
+	CreateMinorPatient(ctx context.Context, in *MinorPatientRequest, opts ...grpc.CallOption) (*Patient, error)
+	UpdateMinorPatient(ctx context.Context, in *MinorPatientRequest, opts ...grpc.CallOption) (*Patient, error)
+	BeginRepresentation(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*LinkTicket, error)
+	GrantRepresentation(ctx context.Context, in *GrantRepresentationRequest, opts ...grpc.CallOption) (*Representation, error)
+	ChangeRepresentation(ctx context.Context, in *ChangeRepresentationRequest, opts ...grpc.CallOption) (*Representation, error)
+	ListRepresentations(ctx context.Context, in *ListRepresentationsRequest, opts ...grpc.CallOption) (*ListRepresentationsResponse, error)
+	ListMyProfiles(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListMyProfilesResponse, error)
+	ListProfileAppointments(ctx context.Context, in *ListProfileAppointmentsRequest, opts ...grpc.CallOption) (*ListMyAppointmentsResponse, error)
+	GetProfileAppointment(ctx context.Context, in *GetProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	BookProfileAppointment(ctx context.Context, in *BookProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	RescheduleProfileAppointment(ctx context.Context, in *RescheduleProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	CancelProfileAppointment(ctx context.Context, in *CancelProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error)
+	ListMyCourses(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListCoursesResponse, error)
+	GetMyCourse(ctx context.Context, in *GetCourseRequest, opts ...grpc.CallOption) (*Course, error)
+	ListProfileCourses(ctx context.Context, in *ListProfileCoursesRequest, opts ...grpc.CallOption) (*ListCoursesResponse, error)
+	GetProfileCourse(ctx context.Context, in *GetProfileCourseRequest, opts ...grpc.CallOption) (*Course, error)
 }
 
 type mISClient struct {
@@ -649,6 +749,506 @@ func (c *mISClient) GetPublicAvailability(ctx context.Context, in *GetPublicAvai
 	return out, nil
 }
 
+func (c *mISClient) RegisterAccount(ctx context.Context, in *RegisterAccountRequest, opts ...grpc.CallOption) (*PortalSession, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalSession)
+	err := c.cc.Invoke(ctx, MIS_RegisterAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) LoginAccount(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*PortalSession, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalSession)
+	err := c.cc.Invoke(ctx, MIS_LoginAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) RecoverAccount(ctx context.Context, in *RecoverAccountRequest, opts ...grpc.CallOption) (*PortalSession, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalSession)
+	err := c.cc.Invoke(ctx, MIS_RecoverAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) LogoutAccount(ctx context.Context, in *LogoutAccountRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, MIS_LogoutAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ChangeAccountPassword(ctx context.Context, in *ChangeAccountPasswordRequest, opts ...grpc.CallOption) (*PortalSession, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalSession)
+	err := c.cc.Invoke(ctx, MIS_ChangeAccountPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetMyProfile(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*PortalProfile, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalProfile)
+	err := c.cc.Invoke(ctx, MIS_GetMyProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) UpdateMyProfile(ctx context.Context, in *UpdateMyProfileRequest, opts ...grpc.CallOption) (*PortalProfile, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalProfile)
+	err := c.cc.Invoke(ctx, MIS_UpdateMyProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) BeginChartLink(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*LinkTicket, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LinkTicket)
+	err := c.cc.Invoke(ctx, MIS_BeginChartLink_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ConfirmChartLink(ctx context.Context, in *ConfirmChartLinkRequest, opts ...grpc.CallOption) (*PortalProfile, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalProfile)
+	err := c.cc.Invoke(ctx, MIS_ConfirmChartLink_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) AssignAppointmentPatient(ctx context.Context, in *AssignAppointmentPatientRequest, opts ...grpc.CallOption) (*Appointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Appointment)
+	err := c.cc.Invoke(ctx, MIS_AssignAppointmentPatient_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetChartLink(ctx context.Context, in *GetChartLinkRequest, opts ...grpc.CallOption) (*ChartLink, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ChartLink)
+	err := c.cc.Invoke(ctx, MIS_GetChartLink_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) IssuePortalCode(ctx context.Context, in *IssuePortalCodeRequest, opts ...grpc.CallOption) (*PortalCode, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PortalCode)
+	err := c.cc.Invoke(ctx, MIS_IssuePortalCode_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) RevokeChartLink(ctx context.Context, in *RevokeChartLinkRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, MIS_RevokeChartLink_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) BookMyAppointment(ctx context.Context, in *BookMyAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_BookMyAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) RescheduleMyAppointment(ctx context.Context, in *RescheduleMyAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_RescheduleMyAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) CancelMyAppointment(ctx context.Context, in *CancelAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_CancelMyAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListMyAppointments(ctx context.Context, in *ListMyAppointmentsRequest, opts ...grpc.CallOption) (*ListMyAppointmentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMyAppointmentsResponse)
+	err := c.cc.Invoke(ctx, MIS_ListMyAppointments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetMyAppointment(ctx context.Context, in *GetAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_GetMyAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListServices(ctx context.Context, in *ListServicesRequest, opts ...grpc.CallOption) (*ListServicesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListServicesResponse)
+	err := c.cc.Invoke(ctx, MIS_ListServices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) PublishService(ctx context.Context, in *PublishServiceRequest, opts ...grpc.CallOption) (*ServiceTerms, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceTerms)
+	err := c.cc.Invoke(ctx, MIS_PublishService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) DisableService(ctx context.Context, in *DisableServiceRequest, opts ...grpc.CallOption) (*MedicalService, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MedicalService)
+	err := c.cc.Invoke(ctx, MIS_DisableService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) SetDoctorService(ctx context.Context, in *SetDoctorServiceRequest, opts ...grpc.CallOption) (*DoctorService, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DoctorService)
+	err := c.cc.Invoke(ctx, MIS_SetDoctorService_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListDoctorServices(ctx context.Context, in *ListDoctorServicesRequest, opts ...grpc.CallOption) (*ListDoctorServicesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDoctorServicesResponse)
+	err := c.cc.Invoke(ctx, MIS_ListDoctorServices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetServiceAvailability(ctx context.Context, in *GetServiceAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceAvailability)
+	err := c.cc.Invoke(ctx, MIS_GetServiceAvailability_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetMoveAvailability(ctx context.Context, in *GetMoveAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceAvailability)
+	err := c.cc.Invoke(ctx, MIS_GetMoveAvailability_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetMyMoveAvailability(ctx context.Context, in *GetMoveAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceAvailability)
+	err := c.cc.Invoke(ctx, MIS_GetMyMoveAvailability_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetProfileMoveAvailability(ctx context.Context, in *GetProfileMoveAvailabilityRequest, opts ...grpc.CallOption) (*ServiceAvailability, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ServiceAvailability)
+	err := c.cc.Invoke(ctx, MIS_GetProfileMoveAvailability_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) PrescribeCourse(ctx context.Context, in *PrescribeCourseRequest, opts ...grpc.CallOption) (*Course, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Course)
+	err := c.cc.Invoke(ctx, MIS_PrescribeCourse_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListCourses(ctx context.Context, in *ListCoursesRequest, opts ...grpc.CallOption) (*ListCoursesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCoursesResponse)
+	err := c.cc.Invoke(ctx, MIS_ListCourses_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) StopCourse(ctx context.Context, in *StopCourseRequest, opts ...grpc.CallOption) (*Course, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Course)
+	err := c.cc.Invoke(ctx, MIS_StopCourse_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ReopenStep(ctx context.Context, in *ReopenStepRequest, opts ...grpc.CallOption) (*Course, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Course)
+	err := c.cc.Invoke(ctx, MIS_ReopenStep_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) RecordPerformance(ctx context.Context, in *RecordPerformanceRequest, opts ...grpc.CallOption) (*Performance, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Performance)
+	err := c.cc.Invoke(ctx, MIS_RecordPerformance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) CorrectPerformance(ctx context.Context, in *CorrectPerformanceRequest, opts ...grpc.CallOption) (*Performance, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Performance)
+	err := c.cc.Invoke(ctx, MIS_CorrectPerformance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetPerformance(ctx context.Context, in *GetPerformanceRequest, opts ...grpc.CallOption) (*Performance, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Performance)
+	err := c.cc.Invoke(ctx, MIS_GetPerformance_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) CreateMinorPatient(ctx context.Context, in *MinorPatientRequest, opts ...grpc.CallOption) (*Patient, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Patient)
+	err := c.cc.Invoke(ctx, MIS_CreateMinorPatient_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) UpdateMinorPatient(ctx context.Context, in *MinorPatientRequest, opts ...grpc.CallOption) (*Patient, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Patient)
+	err := c.cc.Invoke(ctx, MIS_UpdateMinorPatient_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) BeginRepresentation(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*LinkTicket, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(LinkTicket)
+	err := c.cc.Invoke(ctx, MIS_BeginRepresentation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GrantRepresentation(ctx context.Context, in *GrantRepresentationRequest, opts ...grpc.CallOption) (*Representation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Representation)
+	err := c.cc.Invoke(ctx, MIS_GrantRepresentation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ChangeRepresentation(ctx context.Context, in *ChangeRepresentationRequest, opts ...grpc.CallOption) (*Representation, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Representation)
+	err := c.cc.Invoke(ctx, MIS_ChangeRepresentation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListRepresentations(ctx context.Context, in *ListRepresentationsRequest, opts ...grpc.CallOption) (*ListRepresentationsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListRepresentationsResponse)
+	err := c.cc.Invoke(ctx, MIS_ListRepresentations_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListMyProfiles(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListMyProfilesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMyProfilesResponse)
+	err := c.cc.Invoke(ctx, MIS_ListMyProfiles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListProfileAppointments(ctx context.Context, in *ListProfileAppointmentsRequest, opts ...grpc.CallOption) (*ListMyAppointmentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMyAppointmentsResponse)
+	err := c.cc.Invoke(ctx, MIS_ListProfileAppointments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetProfileAppointment(ctx context.Context, in *GetProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_GetProfileAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) BookProfileAppointment(ctx context.Context, in *BookProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_BookProfileAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) RescheduleProfileAppointment(ctx context.Context, in *RescheduleProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_RescheduleProfileAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) CancelProfileAppointment(ctx context.Context, in *CancelProfileAppointmentRequest, opts ...grpc.CallOption) (*MyAppointment, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAppointment)
+	err := c.cc.Invoke(ctx, MIS_CancelProfileAppointment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListMyCourses(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*ListCoursesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCoursesResponse)
+	err := c.cc.Invoke(ctx, MIS_ListMyCourses_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetMyCourse(ctx context.Context, in *GetCourseRequest, opts ...grpc.CallOption) (*Course, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Course)
+	err := c.cc.Invoke(ctx, MIS_GetMyCourse_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) ListProfileCourses(ctx context.Context, in *ListProfileCoursesRequest, opts ...grpc.CallOption) (*ListCoursesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListCoursesResponse)
+	err := c.cc.Invoke(ctx, MIS_ListProfileCourses_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mISClient) GetProfileCourse(ctx context.Context, in *GetProfileCourseRequest, opts ...grpc.CallOption) (*Course, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Course)
+	err := c.cc.Invoke(ctx, MIS_GetProfileCourse_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MISServer is the server API for MIS service.
 // All implementations must embed UnimplementedMISServer
 // for forward compatibility.
@@ -705,6 +1305,56 @@ type MISServer interface {
 	ListResultQueue(context.Context, *ListResultQueueRequest) (*ListResultQueueResponse, error)
 	// Public, read-only. Shifts and free 30-minute slots for one Moscow date.
 	GetPublicAvailability(context.Context, *GetPublicAvailabilityRequest) (*PublicAvailability, error)
+	RegisterAccount(context.Context, *RegisterAccountRequest) (*PortalSession, error)
+	LoginAccount(context.Context, *LoginRequest) (*PortalSession, error)
+	RecoverAccount(context.Context, *RecoverAccountRequest) (*PortalSession, error)
+	LogoutAccount(context.Context, *LogoutAccountRequest) (*emptypb.Empty, error)
+	ChangeAccountPassword(context.Context, *ChangeAccountPasswordRequest) (*PortalSession, error)
+	GetMyProfile(context.Context, *emptypb.Empty) (*PortalProfile, error)
+	UpdateMyProfile(context.Context, *UpdateMyProfileRequest) (*PortalProfile, error)
+	BeginChartLink(context.Context, *emptypb.Empty) (*LinkTicket, error)
+	ConfirmChartLink(context.Context, *ConfirmChartLinkRequest) (*PortalProfile, error)
+	AssignAppointmentPatient(context.Context, *AssignAppointmentPatientRequest) (*Appointment, error)
+	GetChartLink(context.Context, *GetChartLinkRequest) (*ChartLink, error)
+	IssuePortalCode(context.Context, *IssuePortalCodeRequest) (*PortalCode, error)
+	RevokeChartLink(context.Context, *RevokeChartLinkRequest) (*emptypb.Empty, error)
+	BookMyAppointment(context.Context, *BookMyAppointmentRequest) (*MyAppointment, error)
+	RescheduleMyAppointment(context.Context, *RescheduleMyAppointmentRequest) (*MyAppointment, error)
+	CancelMyAppointment(context.Context, *CancelAppointmentRequest) (*MyAppointment, error)
+	ListMyAppointments(context.Context, *ListMyAppointmentsRequest) (*ListMyAppointmentsResponse, error)
+	GetMyAppointment(context.Context, *GetAppointmentRequest) (*MyAppointment, error)
+	ListServices(context.Context, *ListServicesRequest) (*ListServicesResponse, error)
+	PublishService(context.Context, *PublishServiceRequest) (*ServiceTerms, error)
+	DisableService(context.Context, *DisableServiceRequest) (*MedicalService, error)
+	SetDoctorService(context.Context, *SetDoctorServiceRequest) (*DoctorService, error)
+	ListDoctorServices(context.Context, *ListDoctorServicesRequest) (*ListDoctorServicesResponse, error)
+	GetServiceAvailability(context.Context, *GetServiceAvailabilityRequest) (*ServiceAvailability, error)
+	GetMoveAvailability(context.Context, *GetMoveAvailabilityRequest) (*ServiceAvailability, error)
+	GetMyMoveAvailability(context.Context, *GetMoveAvailabilityRequest) (*ServiceAvailability, error)
+	GetProfileMoveAvailability(context.Context, *GetProfileMoveAvailabilityRequest) (*ServiceAvailability, error)
+	PrescribeCourse(context.Context, *PrescribeCourseRequest) (*Course, error)
+	ListCourses(context.Context, *ListCoursesRequest) (*ListCoursesResponse, error)
+	StopCourse(context.Context, *StopCourseRequest) (*Course, error)
+	ReopenStep(context.Context, *ReopenStepRequest) (*Course, error)
+	RecordPerformance(context.Context, *RecordPerformanceRequest) (*Performance, error)
+	CorrectPerformance(context.Context, *CorrectPerformanceRequest) (*Performance, error)
+	GetPerformance(context.Context, *GetPerformanceRequest) (*Performance, error)
+	CreateMinorPatient(context.Context, *MinorPatientRequest) (*Patient, error)
+	UpdateMinorPatient(context.Context, *MinorPatientRequest) (*Patient, error)
+	BeginRepresentation(context.Context, *emptypb.Empty) (*LinkTicket, error)
+	GrantRepresentation(context.Context, *GrantRepresentationRequest) (*Representation, error)
+	ChangeRepresentation(context.Context, *ChangeRepresentationRequest) (*Representation, error)
+	ListRepresentations(context.Context, *ListRepresentationsRequest) (*ListRepresentationsResponse, error)
+	ListMyProfiles(context.Context, *emptypb.Empty) (*ListMyProfilesResponse, error)
+	ListProfileAppointments(context.Context, *ListProfileAppointmentsRequest) (*ListMyAppointmentsResponse, error)
+	GetProfileAppointment(context.Context, *GetProfileAppointmentRequest) (*MyAppointment, error)
+	BookProfileAppointment(context.Context, *BookProfileAppointmentRequest) (*MyAppointment, error)
+	RescheduleProfileAppointment(context.Context, *RescheduleProfileAppointmentRequest) (*MyAppointment, error)
+	CancelProfileAppointment(context.Context, *CancelProfileAppointmentRequest) (*MyAppointment, error)
+	ListMyCourses(context.Context, *emptypb.Empty) (*ListCoursesResponse, error)
+	GetMyCourse(context.Context, *GetCourseRequest) (*Course, error)
+	ListProfileCourses(context.Context, *ListProfileCoursesRequest) (*ListCoursesResponse, error)
+	GetProfileCourse(context.Context, *GetProfileCourseRequest) (*Course, error)
 	mustEmbedUnimplementedMISServer()
 }
 
@@ -867,6 +1517,156 @@ func (UnimplementedMISServer) ListResultQueue(context.Context, *ListResultQueueR
 }
 func (UnimplementedMISServer) GetPublicAvailability(context.Context, *GetPublicAvailabilityRequest) (*PublicAvailability, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetPublicAvailability not implemented")
+}
+func (UnimplementedMISServer) RegisterAccount(context.Context, *RegisterAccountRequest) (*PortalSession, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RegisterAccount not implemented")
+}
+func (UnimplementedMISServer) LoginAccount(context.Context, *LoginRequest) (*PortalSession, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LoginAccount not implemented")
+}
+func (UnimplementedMISServer) RecoverAccount(context.Context, *RecoverAccountRequest) (*PortalSession, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RecoverAccount not implemented")
+}
+func (UnimplementedMISServer) LogoutAccount(context.Context, *LogoutAccountRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method LogoutAccount not implemented")
+}
+func (UnimplementedMISServer) ChangeAccountPassword(context.Context, *ChangeAccountPasswordRequest) (*PortalSession, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ChangeAccountPassword not implemented")
+}
+func (UnimplementedMISServer) GetMyProfile(context.Context, *emptypb.Empty) (*PortalProfile, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMyProfile not implemented")
+}
+func (UnimplementedMISServer) UpdateMyProfile(context.Context, *UpdateMyProfileRequest) (*PortalProfile, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateMyProfile not implemented")
+}
+func (UnimplementedMISServer) BeginChartLink(context.Context, *emptypb.Empty) (*LinkTicket, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BeginChartLink not implemented")
+}
+func (UnimplementedMISServer) ConfirmChartLink(context.Context, *ConfirmChartLinkRequest) (*PortalProfile, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ConfirmChartLink not implemented")
+}
+func (UnimplementedMISServer) AssignAppointmentPatient(context.Context, *AssignAppointmentPatientRequest) (*Appointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AssignAppointmentPatient not implemented")
+}
+func (UnimplementedMISServer) GetChartLink(context.Context, *GetChartLinkRequest) (*ChartLink, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetChartLink not implemented")
+}
+func (UnimplementedMISServer) IssuePortalCode(context.Context, *IssuePortalCodeRequest) (*PortalCode, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method IssuePortalCode not implemented")
+}
+func (UnimplementedMISServer) RevokeChartLink(context.Context, *RevokeChartLinkRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RevokeChartLink not implemented")
+}
+func (UnimplementedMISServer) BookMyAppointment(context.Context, *BookMyAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BookMyAppointment not implemented")
+}
+func (UnimplementedMISServer) RescheduleMyAppointment(context.Context, *RescheduleMyAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RescheduleMyAppointment not implemented")
+}
+func (UnimplementedMISServer) CancelMyAppointment(context.Context, *CancelAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CancelMyAppointment not implemented")
+}
+func (UnimplementedMISServer) ListMyAppointments(context.Context, *ListMyAppointmentsRequest) (*ListMyAppointmentsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMyAppointments not implemented")
+}
+func (UnimplementedMISServer) GetMyAppointment(context.Context, *GetAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMyAppointment not implemented")
+}
+func (UnimplementedMISServer) ListServices(context.Context, *ListServicesRequest) (*ListServicesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListServices not implemented")
+}
+func (UnimplementedMISServer) PublishService(context.Context, *PublishServiceRequest) (*ServiceTerms, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PublishService not implemented")
+}
+func (UnimplementedMISServer) DisableService(context.Context, *DisableServiceRequest) (*MedicalService, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DisableService not implemented")
+}
+func (UnimplementedMISServer) SetDoctorService(context.Context, *SetDoctorServiceRequest) (*DoctorService, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method SetDoctorService not implemented")
+}
+func (UnimplementedMISServer) ListDoctorServices(context.Context, *ListDoctorServicesRequest) (*ListDoctorServicesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListDoctorServices not implemented")
+}
+func (UnimplementedMISServer) GetServiceAvailability(context.Context, *GetServiceAvailabilityRequest) (*ServiceAvailability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetServiceAvailability not implemented")
+}
+func (UnimplementedMISServer) GetMoveAvailability(context.Context, *GetMoveAvailabilityRequest) (*ServiceAvailability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMoveAvailability not implemented")
+}
+func (UnimplementedMISServer) GetMyMoveAvailability(context.Context, *GetMoveAvailabilityRequest) (*ServiceAvailability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMyMoveAvailability not implemented")
+}
+func (UnimplementedMISServer) GetProfileMoveAvailability(context.Context, *GetProfileMoveAvailabilityRequest) (*ServiceAvailability, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetProfileMoveAvailability not implemented")
+}
+func (UnimplementedMISServer) PrescribeCourse(context.Context, *PrescribeCourseRequest) (*Course, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PrescribeCourse not implemented")
+}
+func (UnimplementedMISServer) ListCourses(context.Context, *ListCoursesRequest) (*ListCoursesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListCourses not implemented")
+}
+func (UnimplementedMISServer) StopCourse(context.Context, *StopCourseRequest) (*Course, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method StopCourse not implemented")
+}
+func (UnimplementedMISServer) ReopenStep(context.Context, *ReopenStepRequest) (*Course, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReopenStep not implemented")
+}
+func (UnimplementedMISServer) RecordPerformance(context.Context, *RecordPerformanceRequest) (*Performance, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RecordPerformance not implemented")
+}
+func (UnimplementedMISServer) CorrectPerformance(context.Context, *CorrectPerformanceRequest) (*Performance, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CorrectPerformance not implemented")
+}
+func (UnimplementedMISServer) GetPerformance(context.Context, *GetPerformanceRequest) (*Performance, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPerformance not implemented")
+}
+func (UnimplementedMISServer) CreateMinorPatient(context.Context, *MinorPatientRequest) (*Patient, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateMinorPatient not implemented")
+}
+func (UnimplementedMISServer) UpdateMinorPatient(context.Context, *MinorPatientRequest) (*Patient, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateMinorPatient not implemented")
+}
+func (UnimplementedMISServer) BeginRepresentation(context.Context, *emptypb.Empty) (*LinkTicket, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BeginRepresentation not implemented")
+}
+func (UnimplementedMISServer) GrantRepresentation(context.Context, *GrantRepresentationRequest) (*Representation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GrantRepresentation not implemented")
+}
+func (UnimplementedMISServer) ChangeRepresentation(context.Context, *ChangeRepresentationRequest) (*Representation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ChangeRepresentation not implemented")
+}
+func (UnimplementedMISServer) ListRepresentations(context.Context, *ListRepresentationsRequest) (*ListRepresentationsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListRepresentations not implemented")
+}
+func (UnimplementedMISServer) ListMyProfiles(context.Context, *emptypb.Empty) (*ListMyProfilesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMyProfiles not implemented")
+}
+func (UnimplementedMISServer) ListProfileAppointments(context.Context, *ListProfileAppointmentsRequest) (*ListMyAppointmentsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListProfileAppointments not implemented")
+}
+func (UnimplementedMISServer) GetProfileAppointment(context.Context, *GetProfileAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetProfileAppointment not implemented")
+}
+func (UnimplementedMISServer) BookProfileAppointment(context.Context, *BookProfileAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BookProfileAppointment not implemented")
+}
+func (UnimplementedMISServer) RescheduleProfileAppointment(context.Context, *RescheduleProfileAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RescheduleProfileAppointment not implemented")
+}
+func (UnimplementedMISServer) CancelProfileAppointment(context.Context, *CancelProfileAppointmentRequest) (*MyAppointment, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CancelProfileAppointment not implemented")
+}
+func (UnimplementedMISServer) ListMyCourses(context.Context, *emptypb.Empty) (*ListCoursesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListMyCourses not implemented")
+}
+func (UnimplementedMISServer) GetMyCourse(context.Context, *GetCourseRequest) (*Course, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetMyCourse not implemented")
+}
+func (UnimplementedMISServer) ListProfileCourses(context.Context, *ListProfileCoursesRequest) (*ListCoursesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListProfileCourses not implemented")
+}
+func (UnimplementedMISServer) GetProfileCourse(context.Context, *GetProfileCourseRequest) (*Course, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetProfileCourse not implemented")
 }
 func (UnimplementedMISServer) mustEmbedUnimplementedMISServer() {}
 func (UnimplementedMISServer) testEmbeddedByValue()             {}
@@ -1807,6 +2607,906 @@ func _MIS_GetPublicAvailability_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MIS_RegisterAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegisterAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).RegisterAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_RegisterAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).RegisterAccount(ctx, req.(*RegisterAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_LoginAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).LoginAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_LoginAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).LoginAccount(ctx, req.(*LoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_RecoverAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecoverAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).RecoverAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_RecoverAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).RecoverAccount(ctx, req.(*RecoverAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_LogoutAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LogoutAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).LogoutAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_LogoutAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).LogoutAccount(ctx, req.(*LogoutAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ChangeAccountPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangeAccountPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ChangeAccountPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ChangeAccountPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ChangeAccountPassword(ctx, req.(*ChangeAccountPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetMyProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetMyProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetMyProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetMyProfile(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_UpdateMyProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMyProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).UpdateMyProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_UpdateMyProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).UpdateMyProfile(ctx, req.(*UpdateMyProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_BeginChartLink_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).BeginChartLink(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_BeginChartLink_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).BeginChartLink(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ConfirmChartLink_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmChartLinkRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ConfirmChartLink(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ConfirmChartLink_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ConfirmChartLink(ctx, req.(*ConfirmChartLinkRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_AssignAppointmentPatient_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AssignAppointmentPatientRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).AssignAppointmentPatient(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_AssignAppointmentPatient_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).AssignAppointmentPatient(ctx, req.(*AssignAppointmentPatientRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetChartLink_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetChartLinkRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetChartLink(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetChartLink_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetChartLink(ctx, req.(*GetChartLinkRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_IssuePortalCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssuePortalCodeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).IssuePortalCode(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_IssuePortalCode_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).IssuePortalCode(ctx, req.(*IssuePortalCodeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_RevokeChartLink_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeChartLinkRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).RevokeChartLink(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_RevokeChartLink_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).RevokeChartLink(ctx, req.(*RevokeChartLinkRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_BookMyAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BookMyAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).BookMyAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_BookMyAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).BookMyAppointment(ctx, req.(*BookMyAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_RescheduleMyAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RescheduleMyAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).RescheduleMyAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_RescheduleMyAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).RescheduleMyAppointment(ctx, req.(*RescheduleMyAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_CancelMyAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).CancelMyAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_CancelMyAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).CancelMyAppointment(ctx, req.(*CancelAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListMyAppointments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMyAppointmentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListMyAppointments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListMyAppointments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListMyAppointments(ctx, req.(*ListMyAppointmentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetMyAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetMyAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetMyAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetMyAppointment(ctx, req.(*GetAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListServices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListServicesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListServices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListServices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListServices(ctx, req.(*ListServicesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_PublishService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PublishServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).PublishService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_PublishService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).PublishService(ctx, req.(*PublishServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_DisableService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DisableServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).DisableService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_DisableService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).DisableService(ctx, req.(*DisableServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_SetDoctorService_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetDoctorServiceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).SetDoctorService(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_SetDoctorService_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).SetDoctorService(ctx, req.(*SetDoctorServiceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListDoctorServices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDoctorServicesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListDoctorServices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListDoctorServices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListDoctorServices(ctx, req.(*ListDoctorServicesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetServiceAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetServiceAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetServiceAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetServiceAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetServiceAvailability(ctx, req.(*GetServiceAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetMoveAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMoveAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetMoveAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetMoveAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetMoveAvailability(ctx, req.(*GetMoveAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetMyMoveAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMoveAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetMyMoveAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetMyMoveAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetMyMoveAvailability(ctx, req.(*GetMoveAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetProfileMoveAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetProfileMoveAvailabilityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetProfileMoveAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetProfileMoveAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetProfileMoveAvailability(ctx, req.(*GetProfileMoveAvailabilityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_PrescribeCourse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrescribeCourseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).PrescribeCourse(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_PrescribeCourse_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).PrescribeCourse(ctx, req.(*PrescribeCourseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListCourses_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListCoursesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListCourses(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListCourses_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListCourses(ctx, req.(*ListCoursesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_StopCourse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StopCourseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).StopCourse(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_StopCourse_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).StopCourse(ctx, req.(*StopCourseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ReopenStep_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReopenStepRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ReopenStep(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ReopenStep_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ReopenStep(ctx, req.(*ReopenStepRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_RecordPerformance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecordPerformanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).RecordPerformance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_RecordPerformance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).RecordPerformance(ctx, req.(*RecordPerformanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_CorrectPerformance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CorrectPerformanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).CorrectPerformance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_CorrectPerformance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).CorrectPerformance(ctx, req.(*CorrectPerformanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetPerformance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPerformanceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetPerformance(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetPerformance_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetPerformance(ctx, req.(*GetPerformanceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_CreateMinorPatient_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MinorPatientRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).CreateMinorPatient(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_CreateMinorPatient_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).CreateMinorPatient(ctx, req.(*MinorPatientRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_UpdateMinorPatient_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MinorPatientRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).UpdateMinorPatient(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_UpdateMinorPatient_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).UpdateMinorPatient(ctx, req.(*MinorPatientRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_BeginRepresentation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).BeginRepresentation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_BeginRepresentation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).BeginRepresentation(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GrantRepresentation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GrantRepresentationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GrantRepresentation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GrantRepresentation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GrantRepresentation(ctx, req.(*GrantRepresentationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ChangeRepresentation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangeRepresentationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ChangeRepresentation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ChangeRepresentation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ChangeRepresentation(ctx, req.(*ChangeRepresentationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListRepresentations_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListRepresentationsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListRepresentations(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListRepresentations_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListRepresentations(ctx, req.(*ListRepresentationsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListMyProfiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListMyProfiles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListMyProfiles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListMyProfiles(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListProfileAppointments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListProfileAppointmentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListProfileAppointments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListProfileAppointments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListProfileAppointments(ctx, req.(*ListProfileAppointmentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetProfileAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetProfileAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetProfileAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetProfileAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetProfileAppointment(ctx, req.(*GetProfileAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_BookProfileAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BookProfileAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).BookProfileAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_BookProfileAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).BookProfileAppointment(ctx, req.(*BookProfileAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_RescheduleProfileAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RescheduleProfileAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).RescheduleProfileAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_RescheduleProfileAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).RescheduleProfileAppointment(ctx, req.(*RescheduleProfileAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_CancelProfileAppointment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelProfileAppointmentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).CancelProfileAppointment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_CancelProfileAppointment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).CancelProfileAppointment(ctx, req.(*CancelProfileAppointmentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListMyCourses_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(emptypb.Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListMyCourses(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListMyCourses_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListMyCourses(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetMyCourse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCourseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetMyCourse(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetMyCourse_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetMyCourse(ctx, req.(*GetCourseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_ListProfileCourses_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListProfileCoursesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).ListProfileCourses(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_ListProfileCourses_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).ListProfileCourses(ctx, req.(*ListProfileCoursesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MIS_GetProfileCourse_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetProfileCourseRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MISServer).GetProfileCourse(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MIS_GetProfileCourse_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MISServer).GetProfileCourse(ctx, req.(*GetProfileCourseRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MIS_ServiceDesc is the grpc.ServiceDesc for MIS service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2017,6 +3717,206 @@ var MIS_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetPublicAvailability",
 			Handler:    _MIS_GetPublicAvailability_Handler,
+		},
+		{
+			MethodName: "RegisterAccount",
+			Handler:    _MIS_RegisterAccount_Handler,
+		},
+		{
+			MethodName: "LoginAccount",
+			Handler:    _MIS_LoginAccount_Handler,
+		},
+		{
+			MethodName: "RecoverAccount",
+			Handler:    _MIS_RecoverAccount_Handler,
+		},
+		{
+			MethodName: "LogoutAccount",
+			Handler:    _MIS_LogoutAccount_Handler,
+		},
+		{
+			MethodName: "ChangeAccountPassword",
+			Handler:    _MIS_ChangeAccountPassword_Handler,
+		},
+		{
+			MethodName: "GetMyProfile",
+			Handler:    _MIS_GetMyProfile_Handler,
+		},
+		{
+			MethodName: "UpdateMyProfile",
+			Handler:    _MIS_UpdateMyProfile_Handler,
+		},
+		{
+			MethodName: "BeginChartLink",
+			Handler:    _MIS_BeginChartLink_Handler,
+		},
+		{
+			MethodName: "ConfirmChartLink",
+			Handler:    _MIS_ConfirmChartLink_Handler,
+		},
+		{
+			MethodName: "AssignAppointmentPatient",
+			Handler:    _MIS_AssignAppointmentPatient_Handler,
+		},
+		{
+			MethodName: "GetChartLink",
+			Handler:    _MIS_GetChartLink_Handler,
+		},
+		{
+			MethodName: "IssuePortalCode",
+			Handler:    _MIS_IssuePortalCode_Handler,
+		},
+		{
+			MethodName: "RevokeChartLink",
+			Handler:    _MIS_RevokeChartLink_Handler,
+		},
+		{
+			MethodName: "BookMyAppointment",
+			Handler:    _MIS_BookMyAppointment_Handler,
+		},
+		{
+			MethodName: "RescheduleMyAppointment",
+			Handler:    _MIS_RescheduleMyAppointment_Handler,
+		},
+		{
+			MethodName: "CancelMyAppointment",
+			Handler:    _MIS_CancelMyAppointment_Handler,
+		},
+		{
+			MethodName: "ListMyAppointments",
+			Handler:    _MIS_ListMyAppointments_Handler,
+		},
+		{
+			MethodName: "GetMyAppointment",
+			Handler:    _MIS_GetMyAppointment_Handler,
+		},
+		{
+			MethodName: "ListServices",
+			Handler:    _MIS_ListServices_Handler,
+		},
+		{
+			MethodName: "PublishService",
+			Handler:    _MIS_PublishService_Handler,
+		},
+		{
+			MethodName: "DisableService",
+			Handler:    _MIS_DisableService_Handler,
+		},
+		{
+			MethodName: "SetDoctorService",
+			Handler:    _MIS_SetDoctorService_Handler,
+		},
+		{
+			MethodName: "ListDoctorServices",
+			Handler:    _MIS_ListDoctorServices_Handler,
+		},
+		{
+			MethodName: "GetServiceAvailability",
+			Handler:    _MIS_GetServiceAvailability_Handler,
+		},
+		{
+			MethodName: "GetMoveAvailability",
+			Handler:    _MIS_GetMoveAvailability_Handler,
+		},
+		{
+			MethodName: "GetMyMoveAvailability",
+			Handler:    _MIS_GetMyMoveAvailability_Handler,
+		},
+		{
+			MethodName: "GetProfileMoveAvailability",
+			Handler:    _MIS_GetProfileMoveAvailability_Handler,
+		},
+		{
+			MethodName: "PrescribeCourse",
+			Handler:    _MIS_PrescribeCourse_Handler,
+		},
+		{
+			MethodName: "ListCourses",
+			Handler:    _MIS_ListCourses_Handler,
+		},
+		{
+			MethodName: "StopCourse",
+			Handler:    _MIS_StopCourse_Handler,
+		},
+		{
+			MethodName: "ReopenStep",
+			Handler:    _MIS_ReopenStep_Handler,
+		},
+		{
+			MethodName: "RecordPerformance",
+			Handler:    _MIS_RecordPerformance_Handler,
+		},
+		{
+			MethodName: "CorrectPerformance",
+			Handler:    _MIS_CorrectPerformance_Handler,
+		},
+		{
+			MethodName: "GetPerformance",
+			Handler:    _MIS_GetPerformance_Handler,
+		},
+		{
+			MethodName: "CreateMinorPatient",
+			Handler:    _MIS_CreateMinorPatient_Handler,
+		},
+		{
+			MethodName: "UpdateMinorPatient",
+			Handler:    _MIS_UpdateMinorPatient_Handler,
+		},
+		{
+			MethodName: "BeginRepresentation",
+			Handler:    _MIS_BeginRepresentation_Handler,
+		},
+		{
+			MethodName: "GrantRepresentation",
+			Handler:    _MIS_GrantRepresentation_Handler,
+		},
+		{
+			MethodName: "ChangeRepresentation",
+			Handler:    _MIS_ChangeRepresentation_Handler,
+		},
+		{
+			MethodName: "ListRepresentations",
+			Handler:    _MIS_ListRepresentations_Handler,
+		},
+		{
+			MethodName: "ListMyProfiles",
+			Handler:    _MIS_ListMyProfiles_Handler,
+		},
+		{
+			MethodName: "ListProfileAppointments",
+			Handler:    _MIS_ListProfileAppointments_Handler,
+		},
+		{
+			MethodName: "GetProfileAppointment",
+			Handler:    _MIS_GetProfileAppointment_Handler,
+		},
+		{
+			MethodName: "BookProfileAppointment",
+			Handler:    _MIS_BookProfileAppointment_Handler,
+		},
+		{
+			MethodName: "RescheduleProfileAppointment",
+			Handler:    _MIS_RescheduleProfileAppointment_Handler,
+		},
+		{
+			MethodName: "CancelProfileAppointment",
+			Handler:    _MIS_CancelProfileAppointment_Handler,
+		},
+		{
+			MethodName: "ListMyCourses",
+			Handler:    _MIS_ListMyCourses_Handler,
+		},
+		{
+			MethodName: "GetMyCourse",
+			Handler:    _MIS_GetMyCourse_Handler,
+		},
+		{
+			MethodName: "ListProfileCourses",
+			Handler:    _MIS_ListProfileCourses_Handler,
+		},
+		{
+			MethodName: "GetProfileCourse",
+			Handler:    _MIS_GetProfileCourse_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

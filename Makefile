@@ -63,8 +63,14 @@ backup: .env
 
 verify-backup: .env
 	@test -n "$(FILE)" || { echo "usage: make verify-backup FILE=backups/mis-....dump" >&2; exit 2; }
-	docker compose cp "$(FILE)" db:/tmp/restore.dump
-	docker compose exec -T -e DUMP_FILE=/tmp/restore.dump -w /work db bash -s < scripts/restore.sh
+	@set -eu; \
+	work=$$(docker compose exec -T db mktemp -d); \
+	trap 'docker compose exec -T db rm -rf -- "$$work"' EXIT; \
+	docker compose cp "$(FILE)" "db:$$work/snapshot.dump"; \
+	if [ -f "$(basename $(FILE)).json" ]; then \
+		docker compose cp "$(basename $(FILE)).json" "db:$$work/snapshot.json"; \
+	fi; \
+	docker compose exec -T -e DUMP_FILE="$$work/snapshot.dump" -w /work db bash -s < scripts/restore.sh
 
 rotate-secrets: .env
 	bash scripts/rotate-secrets.sh

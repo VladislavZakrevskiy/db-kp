@@ -3,8 +3,11 @@ import { Magnifier } from "@gravity-ui/icons";
 import { useRef, useState } from "react";
 import { api } from "../../../shared/api";
 import { useLiveList } from "../../../features";
-import { useAction, useDraft, withRequestId } from "../../../shared/lib";
+import { today, useAction, useDraft, withRequestId } from "../../../shared/lib";
 import { Btn, Field, Form, Notice, Pages, TableSkeleton } from "../../../shared/ui";
+import { majorityDate, MinorVerification } from "./family-minor";
+import { FamilyRepresentatives } from "./family-representatives";
+import { PortalLink } from "./portal-link";
 import type { Patient } from "./types";
 
 const EMPTY_CARD = { fullName: "", birthDate: "", phone: "", identityRef: "" };
@@ -37,7 +40,26 @@ export function Patients({
   const [card, patch] = useDraft(EMPTY_CARD);
   const [dups, setDups] = useState<Patient[]>([]);
   const a = useAction();
+  const [verifying, setVerifying] = useState(false);
+  const clinicDate = today();
+  const minor = !!card.birthDate && majorityDate(card.birthDate) > clinicDate;
+  const childCard = selected
+    ? !!selected.birthDate && majorityDate(selected.birthDate) > clinicDate
+    : minor;
+  const birthError =
+    card.birthDate > clinicDate
+      ? "Дата рождения не может быть в будущем."
+      : card.birthDate && minor !== childCard
+        ? "Нельзя менять тип карты. Проверьте дату рождения и выбранного пациента."
+        : undefined;
+  const editing =
+    selected &&
+    (card.fullName !== selected.fullName ||
+      card.birthDate !== selected.birthDate ||
+      card.phone !== (selected.phone ?? "") ||
+      card.identityRef !== (selected.identityRef ?? ""));
   const handlePick = (p?: Patient) => {
+    setVerifying(false);
     onPick(p);
     setShowMatches(!p);
     if (p) requestAnimationFrame(() => picked.current?.focus());
@@ -60,6 +82,11 @@ export function Patients({
     patients.reload();
   };
   const handleSave = (confirmDistinct = false) => {
+    if (birthError || isLocked || a.busy) return;
+    if (childCard) {
+      setVerifying(true);
+      return;
+    }
     void a.run(async () => {
       if (selected?.name) {
         const updated = await api.updatePatient(selected.name, {
@@ -113,15 +140,12 @@ export function Patients({
                 onUpdate={(query) => patchSearch({ query })}
               />
             </label>
-            <label>
-              Дата рождения
-              <input
-                type="date"
-                aria-label="Дата рождения для поиска"
-                value={search.birthDate}
-                onChange={(e) => patchSearch({ birthDate: e.target.value })}
-              />
-            </label>
+            <Field
+              type="date"
+              label="Дата рождения для поиска"
+              value={search.birthDate}
+              onChange={(birthDate) => patchSearch({ birthDate })}
+            />
             <label>
               Документ
               <TextInput
@@ -196,6 +220,11 @@ export function Patients({
             <strong>{selected.fullName}</strong>
           </p>
         )}
+        <p className="hint">
+          {childCard
+            ? "Детская карта. Для сохранения нужна очная сверка. Права представителя оформляются отдельно."
+            : "Для детской карты укажите дату рождения ребёнка. Перед сохранением проверьте совпадения в поиске."}
+        </p>
         <Form onSubmit={() => handleSave()}>
           <div className="reg-card-fields">
             <Field
@@ -209,6 +238,7 @@ export function Patients({
               required
               type="date"
               value={card.birthDate}
+              error={birthError}
               onChange={(birthDate) => handleChange({ birthDate })}
             />
             <Field
@@ -225,8 +255,12 @@ export function Patients({
           </div>
 
           <div className="actions">
-            <Btn primary submit disabled={a.busy || isLocked}>
-              {selected ? "Сохранить карточку" : "Создать пациента"}
+            <Btn primary submit disabled={a.busy || isLocked || !!birthError}>
+              {childCard
+                ? "Сверить детскую карту…"
+                : selected
+                  ? "Сохранить карточку"
+                  : "Создать пациента"}
             </Btn>
             {selected && (
               <Btn disabled={isLocked} onClick={() => handlePick()}>
@@ -257,6 +291,37 @@ export function Patients({
           </fieldset>
         )}
         <Notice {...a} />
+        {verifying && (
+          <MinorVerification
+            card={card}
+            selected={selected}
+            onClose={() => setVerifying(false)}
+            onSave={(saved) => {
+              handlePick(saved);
+              patients.reload();
+              a.setNote("Детская карта сохранена после очной проверки.");
+              requestAnimationFrame(() => editor.current?.focus());
+            }}
+          />
+        )}
+        {selected?.name &&
+          (editing ? (
+            <p role="status">
+              Перед управлением доступом сохраните изменения карты или выберите её заново.
+            </p>
+          ) : childCard ? (
+            <FamilyRepresentatives
+              key={`${selected.name}:${selected.etag}`}
+              patient={selected}
+              name={selected.name}
+            />
+          ) : (
+            <PortalLink
+              key={`${selected.name}:${selected.etag}`}
+              patient={selected}
+              name={selected.name}
+            />
+          ))}
       </section>
     </>
   );

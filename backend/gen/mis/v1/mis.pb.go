@@ -343,8 +343,12 @@ type Appointment struct {
 	PatientFullName string `protobuf:"bytes,10,opt,name=patient_full_name,json=patientFullName,proto3" json:"patient_full_name,omitempty"`
 	// Output only. ФИО из справочника на момент чтения; не участвует в etag.
 	DoctorFullName string `protobuf:"bytes,11,opt,name=doctor_full_name,json=doctorFullName,proto3" json:"doctor_full_name,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Only for the registrar while the online booking awaits identity verification.
+	ContactPhone     string         `protobuf:"bytes,12,opt,name=contact_phone,json=contactPhone,proto3" json:"contact_phone,omitempty"`
+	ContactBirthDate string         `protobuf:"bytes,13,opt,name=contact_birth_date,json=contactBirthDate,proto3" json:"contact_birth_date,omitempty"`
+	Service          *BookedService `protobuf:"bytes,14,opt,name=service,proto3" json:"service,omitempty"` // Output only. Price and duration at booking.
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Appointment) Reset() {
@@ -452,6 +456,27 @@ func (x *Appointment) GetDoctorFullName() string {
 		return x.DoctorFullName
 	}
 	return ""
+}
+
+func (x *Appointment) GetContactPhone() string {
+	if x != nil {
+		return x.ContactPhone
+	}
+	return ""
+}
+
+func (x *Appointment) GetContactBirthDate() string {
+	if x != nil {
+		return x.ContactBirthDate
+	}
+	return ""
+}
+
+func (x *Appointment) GetService() *BookedService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
 }
 
 type Encounter struct {
@@ -2655,6 +2680,7 @@ type CreateAppointmentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Resource      *Appointment           `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
 	RequestId     string                 `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Option        *BookingOption         `protobuf:"bytes,3,opt,name=option,proto3" json:"option,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2701,6 +2727,13 @@ func (x *CreateAppointmentRequest) GetRequestId() string {
 		return x.RequestId
 	}
 	return ""
+}
+
+func (x *CreateAppointmentRequest) GetOption() *BookingOption {
+	if x != nil {
+		return x.Option
+	}
+	return nil
 }
 
 type ListEncountersResponse struct {
@@ -3046,9 +3079,10 @@ type CreateRecordRequest struct {
 	Resource *Record                `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
 	Etag     string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
 	// Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
-	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RequestId        string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	PublishToPatient bool   `protobuf:"varint,4,opt,name=publish_to_patient,json=publishToPatient,proto3" json:"publish_to_patient,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CreateRecordRequest) Reset() {
@@ -3100,6 +3134,13 @@ func (x *CreateRecordRequest) GetRequestId() string {
 		return x.RequestId
 	}
 	return ""
+}
+
+func (x *CreateRecordRequest) GetPublishToPatient() bool {
+	if x != nil {
+		return x.PublishToPatient
+	}
+	return false
 }
 
 type ListPrescriptionsResponse struct {
@@ -3942,9 +3983,10 @@ type CreateReviewRequest struct {
 	Resource *Review                `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
 	Etag     string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
 	// Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
-	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RequestId        string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	PublishToPatient bool   `protobuf:"varint,4,opt,name=publish_to_patient,json=publishToPatient,proto3" json:"publish_to_patient,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CreateReviewRequest) Reset() {
@@ -3996,6 +4038,13 @@ func (x *CreateReviewRequest) GetRequestId() string {
 		return x.RequestId
 	}
 	return ""
+}
+
+func (x *CreateReviewRequest) GetPublishToPatient() bool {
+	if x != nil {
+		return x.PublishToPatient
+	}
+	return false
 }
 
 type ListAuditEntriesResponse struct {
@@ -4583,11 +4632,16 @@ func (x *StartAppointmentRequest) GetEtag() string {
 }
 
 type CompleteEncounterRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag  string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Omitted by staff clients that do not confirm publication.
+	PublishRecordEtag string `protobuf:"bytes,3,opt,name=publish_record_etag,json=publishRecordEtag,proto3" json:"publish_record_etag,omitempty"`
+	// Exact set previewed by the doctor: resource name + "@" + etag.
+	PublishOrders  []string `protobuf:"bytes,4,rep,name=publish_orders,json=publishOrders,proto3" json:"publish_orders,omitempty"`
+	PublishCourses []string `protobuf:"bytes,6,rep,name=publish_courses,json=publishCourses,proto3" json:"publish_courses,omitempty"` // courses/UUID@etag
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CompleteEncounterRequest) Reset() {
@@ -4632,6 +4686,27 @@ func (x *CompleteEncounterRequest) GetEtag() string {
 		return x.Etag
 	}
 	return ""
+}
+
+func (x *CompleteEncounterRequest) GetPublishRecordEtag() string {
+	if x != nil {
+		return x.PublishRecordEtag
+	}
+	return ""
+}
+
+func (x *CompleteEncounterRequest) GetPublishOrders() []string {
+	if x != nil {
+		return x.PublishOrders
+	}
+	return nil
+}
+
+func (x *CompleteEncounterRequest) GetPublishCourses() []string {
+	if x != nil {
+		return x.PublishCourses
+	}
+	return nil
 }
 
 type CancelReferralRequest struct {
@@ -5261,6 +5336,7 @@ type PublicDoctor struct {
 	Specialty     string                 `protobuf:"bytes,2,opt,name=specialty,proto3" json:"specialty,omitempty"`
 	StartsAt      []string               `protobuf:"bytes,3,rep,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"` // Free slot starts in chronological order, RFC 3339 UTC.
 	Shifts        []*PublicShift         `protobuf:"bytes,4,rep,name=shifts,proto3" json:"shifts,omitempty"`
+	PublicKey     string                 `protobuf:"bytes,5,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"` // Random public identifier, never the staff resource name.
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5323,6 +5399,13 @@ func (x *PublicDoctor) GetShifts() []*PublicShift {
 	return nil
 }
 
+func (x *PublicDoctor) GetPublicKey() string {
+	if x != nil {
+		return x.PublicKey
+	}
+	return ""
+}
+
 type PublicShift struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	StartsAt      string                 `protobuf:"bytes,1,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
@@ -5375,6 +5458,4626 @@ func (x *PublicShift) GetEndsAt() string {
 	return ""
 }
 
+type RegisterAccountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterAccountRequest) Reset() {
+	*x = RegisterAccountRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[83]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterAccountRequest) ProtoMessage() {}
+
+func (x *RegisterAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[83]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterAccountRequest.ProtoReflect.Descriptor instead.
+func (*RegisterAccountRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{83}
+}
+
+func (x *RegisterAccountRequest) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *RegisterAccountRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type RecoverAccountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	NewPassword   string                 `protobuf:"bytes,3,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecoverAccountRequest) Reset() {
+	*x = RecoverAccountRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecoverAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecoverAccountRequest) ProtoMessage() {}
+
+func (x *RecoverAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecoverAccountRequest.ProtoReflect.Descriptor instead.
+func (*RecoverAccountRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *RecoverAccountRequest) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *RecoverAccountRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *RecoverAccountRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type LogoutAccountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AllSessions   bool                   `protobuf:"varint,1,opt,name=all_sessions,json=allSessions,proto3" json:"all_sessions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutAccountRequest) Reset() {
+	*x = LogoutAccountRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[85]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutAccountRequest) ProtoMessage() {}
+
+func (x *LogoutAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[85]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutAccountRequest.ProtoReflect.Descriptor instead.
+func (*LogoutAccountRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{85}
+}
+
+func (x *LogoutAccountRequest) GetAllSessions() bool {
+	if x != nil {
+		return x.AllSessions
+	}
+	return false
+}
+
+type ChangeAccountPasswordRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CurrentPassword string                 `protobuf:"bytes,1,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"`
+	NewPassword     string                 `protobuf:"bytes,2,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ChangeAccountPasswordRequest) Reset() {
+	*x = ChangeAccountPasswordRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeAccountPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeAccountPasswordRequest) ProtoMessage() {}
+
+func (x *ChangeAccountPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeAccountPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangeAccountPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{86}
+}
+
+func (x *ChangeAccountPasswordRequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
+	}
+	return ""
+}
+
+func (x *ChangeAccountPasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type PortalSession struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	Profile       *PortalProfile         `protobuf:"bytes,2,opt,name=profile,proto3" json:"profile,omitempty"`
+	RecoveryCode  string                 `protobuf:"bytes,3,opt,name=recovery_code,json=recoveryCode,proto3" json:"recovery_code,omitempty"` // Once, on creation or rotation only.
+	ExpiresAt     string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PortalSession) Reset() {
+	*x = PortalSession{}
+	mi := &file_mis_v1_mis_proto_msgTypes[87]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PortalSession) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PortalSession) ProtoMessage() {}
+
+func (x *PortalSession) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[87]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PortalSession.ProtoReflect.Descriptor instead.
+func (*PortalSession) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{87}
+}
+
+func (x *PortalSession) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *PortalSession) GetProfile() *PortalProfile {
+	if x != nil {
+		return x.Profile
+	}
+	return nil
+}
+
+func (x *PortalSession) GetRecoveryCode() string {
+	if x != nil {
+		return x.RecoveryCode
+	}
+	return ""
+}
+
+func (x *PortalSession) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+type PortalProfile struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	FullName      string                 `protobuf:"bytes,2,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	Phone         string                 `protobuf:"bytes,3,opt,name=phone,proto3" json:"phone,omitempty"`
+	BirthDate     string                 `protobuf:"bytes,4,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Etag          string                 `protobuf:"bytes,5,opt,name=etag,proto3" json:"etag,omitempty"`
+	Linked        bool                   `protobuf:"varint,6,opt,name=linked,proto3" json:"linked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PortalProfile) Reset() {
+	*x = PortalProfile{}
+	mi := &file_mis_v1_mis_proto_msgTypes[88]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PortalProfile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PortalProfile) ProtoMessage() {}
+
+func (x *PortalProfile) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[88]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PortalProfile.ProtoReflect.Descriptor instead.
+func (*PortalProfile) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{88}
+}
+
+func (x *PortalProfile) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *PortalProfile) GetFullName() string {
+	if x != nil {
+		return x.FullName
+	}
+	return ""
+}
+
+func (x *PortalProfile) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *PortalProfile) GetBirthDate() string {
+	if x != nil {
+		return x.BirthDate
+	}
+	return ""
+}
+
+func (x *PortalProfile) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *PortalProfile) GetLinked() bool {
+	if x != nil {
+		return x.Linked
+	}
+	return false
+}
+
+type UpdateMyProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FullName      string                 `protobuf:"bytes,1,opt,name=full_name,json=fullName,proto3" json:"full_name,omitempty"`
+	Phone         string                 `protobuf:"bytes,2,opt,name=phone,proto3" json:"phone,omitempty"`
+	BirthDate     string                 `protobuf:"bytes,3,opt,name=birth_date,json=birthDate,proto3" json:"birth_date,omitempty"`
+	Etag          string                 `protobuf:"bytes,4,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMyProfileRequest) Reset() {
+	*x = UpdateMyProfileRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[89]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMyProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMyProfileRequest) ProtoMessage() {}
+
+func (x *UpdateMyProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[89]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMyProfileRequest.ProtoReflect.Descriptor instead.
+func (*UpdateMyProfileRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{89}
+}
+
+func (x *UpdateMyProfileRequest) GetFullName() string {
+	if x != nil {
+		return x.FullName
+	}
+	return ""
+}
+
+func (x *UpdateMyProfileRequest) GetPhone() string {
+	if x != nil {
+		return x.Phone
+	}
+	return ""
+}
+
+func (x *UpdateMyProfileRequest) GetBirthDate() string {
+	if x != nil {
+		return x.BirthDate
+	}
+	return ""
+}
+
+func (x *UpdateMyProfileRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type LinkTicket struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ticket        string                 `protobuf:"bytes,1,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	ExpiresAt     string                 `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LinkTicket) Reset() {
+	*x = LinkTicket{}
+	mi := &file_mis_v1_mis_proto_msgTypes[90]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LinkTicket) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LinkTicket) ProtoMessage() {}
+
+func (x *LinkTicket) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[90]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LinkTicket.ProtoReflect.Descriptor instead.
+func (*LinkTicket) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{90}
+}
+
+func (x *LinkTicket) GetTicket() string {
+	if x != nil {
+		return x.Ticket
+	}
+	return ""
+}
+
+func (x *LinkTicket) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+type ConfirmChartLinkRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmChartLinkRequest) Reset() {
+	*x = ConfirmChartLinkRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[91]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmChartLinkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmChartLinkRequest) ProtoMessage() {}
+
+func (x *ConfirmChartLinkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[91]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmChartLinkRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmChartLinkRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{91}
+}
+
+func (x *ConfirmChartLinkRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type AssignAppointmentPatientRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Patient       string                 `protobuf:"bytes,2,opt,name=patient,proto3" json:"patient,omitempty"`
+	Etag          string                 `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AssignAppointmentPatientRequest) Reset() {
+	*x = AssignAppointmentPatientRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[92]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AssignAppointmentPatientRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AssignAppointmentPatientRequest) ProtoMessage() {}
+
+func (x *AssignAppointmentPatientRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[92]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AssignAppointmentPatientRequest.ProtoReflect.Descriptor instead.
+func (*AssignAppointmentPatientRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{92}
+}
+
+func (x *AssignAppointmentPatientRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AssignAppointmentPatientRequest) GetPatient() string {
+	if x != nil {
+		return x.Patient
+	}
+	return ""
+}
+
+func (x *AssignAppointmentPatientRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type GetChartLinkRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetChartLinkRequest) Reset() {
+	*x = GetChartLinkRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[93]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetChartLinkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetChartLinkRequest) ProtoMessage() {}
+
+func (x *GetChartLinkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[93]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetChartLinkRequest.ProtoReflect.Descriptor instead.
+func (*GetChartLinkRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{93}
+}
+
+func (x *GetChartLinkRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ChartLink struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Login         string                 `protobuf:"bytes,1,opt,name=login,proto3" json:"login,omitempty"`
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	Etag          string                 `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChartLink) Reset() {
+	*x = ChartLink{}
+	mi := &file_mis_v1_mis_proto_msgTypes[94]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChartLink) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChartLink) ProtoMessage() {}
+
+func (x *ChartLink) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[94]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChartLink.ProtoReflect.Descriptor instead.
+func (*ChartLink) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{94}
+}
+
+func (x *ChartLink) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+func (x *ChartLink) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ChartLink) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type IssuePortalCodeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Ticket        string                 `protobuf:"bytes,2,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	Recovery      bool                   `protobuf:"varint,3,opt,name=recovery,proto3" json:"recovery,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IssuePortalCodeRequest) Reset() {
+	*x = IssuePortalCodeRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[95]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssuePortalCodeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssuePortalCodeRequest) ProtoMessage() {}
+
+func (x *IssuePortalCodeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[95]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssuePortalCodeRequest.ProtoReflect.Descriptor instead.
+func (*IssuePortalCodeRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{95}
+}
+
+func (x *IssuePortalCodeRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *IssuePortalCodeRequest) GetTicket() string {
+	if x != nil {
+		return x.Ticket
+	}
+	return ""
+}
+
+func (x *IssuePortalCodeRequest) GetRecovery() bool {
+	if x != nil {
+		return x.Recovery
+	}
+	return false
+}
+
+type PortalCode struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	ExpiresAt     string                 `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	Login         string                 `protobuf:"bytes,3,opt,name=login,proto3" json:"login,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PortalCode) Reset() {
+	*x = PortalCode{}
+	mi := &file_mis_v1_mis_proto_msgTypes[96]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PortalCode) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PortalCode) ProtoMessage() {}
+
+func (x *PortalCode) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[96]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PortalCode.ProtoReflect.Descriptor instead.
+func (*PortalCode) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{96}
+}
+
+func (x *PortalCode) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *PortalCode) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *PortalCode) GetLogin() string {
+	if x != nil {
+		return x.Login
+	}
+	return ""
+}
+
+type RevokeChartLinkRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	Suspend       bool                   `protobuf:"varint,4,opt,name=suspend,proto3" json:"suspend,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeChartLinkRequest) Reset() {
+	*x = RevokeChartLinkRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[97]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeChartLinkRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeChartLinkRequest) ProtoMessage() {}
+
+func (x *RevokeChartLinkRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[97]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeChartLinkRequest.ProtoReflect.Descriptor instead.
+func (*RevokeChartLinkRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{97}
+}
+
+func (x *RevokeChartLinkRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RevokeChartLinkRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *RevokeChartLinkRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *RevokeChartLinkRequest) GetSuspend() bool {
+	if x != nil {
+		return x.Suspend
+	}
+	return false
+}
+
+type BookMyAppointmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PublicKey     string                 `protobuf:"bytes,1,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	StartsAt      string                 `protobuf:"bytes,2,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	RequestId     string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Option        *BookingOption         `protobuf:"bytes,4,opt,name=option,proto3" json:"option,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BookMyAppointmentRequest) Reset() {
+	*x = BookMyAppointmentRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[98]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BookMyAppointmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BookMyAppointmentRequest) ProtoMessage() {}
+
+func (x *BookMyAppointmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[98]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BookMyAppointmentRequest.ProtoReflect.Descriptor instead.
+func (*BookMyAppointmentRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{98}
+}
+
+func (x *BookMyAppointmentRequest) GetPublicKey() string {
+	if x != nil {
+		return x.PublicKey
+	}
+	return ""
+}
+
+func (x *BookMyAppointmentRequest) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *BookMyAppointmentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *BookMyAppointmentRequest) GetOption() *BookingOption {
+	if x != nil {
+		return x.Option
+	}
+	return nil
+}
+
+type RescheduleMyAppointmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	StartsAt      string                 `protobuf:"bytes,3,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	RequestId     string                 `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RescheduleMyAppointmentRequest) Reset() {
+	*x = RescheduleMyAppointmentRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[99]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RescheduleMyAppointmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RescheduleMyAppointmentRequest) ProtoMessage() {}
+
+func (x *RescheduleMyAppointmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[99]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RescheduleMyAppointmentRequest.ProtoReflect.Descriptor instead.
+func (*RescheduleMyAppointmentRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{99}
+}
+
+func (x *RescheduleMyAppointmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RescheduleMyAppointmentRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *RescheduleMyAppointmentRequest) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *RescheduleMyAppointmentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ListMyAppointmentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMyAppointmentsRequest) Reset() {
+	*x = ListMyAppointmentsRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[100]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMyAppointmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMyAppointmentsRequest) ProtoMessage() {}
+
+func (x *ListMyAppointmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[100]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMyAppointmentsRequest.ProtoReflect.Descriptor instead.
+func (*ListMyAppointmentsRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{100}
+}
+
+func (x *ListMyAppointmentsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListMyAppointmentsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListMyAppointmentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*MyAppointment       `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMyAppointmentsResponse) Reset() {
+	*x = ListMyAppointmentsResponse{}
+	mi := &file_mis_v1_mis_proto_msgTypes[101]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMyAppointmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMyAppointmentsResponse) ProtoMessage() {}
+
+func (x *ListMyAppointmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[101]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMyAppointmentsResponse.ProtoReflect.Descriptor instead.
+func (*ListMyAppointmentsResponse) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{101}
+}
+
+func (x *ListMyAppointmentsResponse) GetItems() []*MyAppointment {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListMyAppointmentsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type MyAppointment struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Name              string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	PublicKey         string                 `protobuf:"bytes,2,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	DoctorFullName    string                 `protobuf:"bytes,3,opt,name=doctor_full_name,json=doctorFullName,proto3" json:"doctor_full_name,omitempty"`
+	Specialty         string                 `protobuf:"bytes,4,opt,name=specialty,proto3" json:"specialty,omitempty"`
+	StartsAt          string                 `protobuf:"bytes,5,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	EndsAt            string                 `protobuf:"bytes,6,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	Status            string                 `protobuf:"bytes,7,opt,name=status,proto3" json:"status,omitempty"`
+	Etag              string                 `protobuf:"bytes,8,opt,name=etag,proto3" json:"etag,omitempty"`
+	NeedsVerification bool                   `protobuf:"varint,9,opt,name=needs_verification,json=needsVerification,proto3" json:"needs_verification,omitempty"`
+	Events            []*VisitEvent          `protobuf:"bytes,10,rep,name=events,proto3" json:"events,omitempty"`
+	Summary           *VisitSummary          `protobuf:"bytes,11,opt,name=summary,proto3" json:"summary,omitempty"`
+	UpdatedAt         string                 `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Service           *BookedService         `protobuf:"bytes,13,opt,name=service,proto3" json:"service,omitempty"`
+	PerformedAt       string                 `protobuf:"bytes,14,opt,name=performed_at,json=performedAt,proto3" json:"performed_at,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *MyAppointment) Reset() {
+	*x = MyAppointment{}
+	mi := &file_mis_v1_mis_proto_msgTypes[102]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MyAppointment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MyAppointment) ProtoMessage() {}
+
+func (x *MyAppointment) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[102]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MyAppointment.ProtoReflect.Descriptor instead.
+func (*MyAppointment) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{102}
+}
+
+func (x *MyAppointment) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetPublicKey() string {
+	if x != nil {
+		return x.PublicKey
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetDoctorFullName() string {
+	if x != nil {
+		return x.DoctorFullName
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetSpecialty() string {
+	if x != nil {
+		return x.Specialty
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetEndsAt() string {
+	if x != nil {
+		return x.EndsAt
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetNeedsVerification() bool {
+	if x != nil {
+		return x.NeedsVerification
+	}
+	return false
+}
+
+func (x *MyAppointment) GetEvents() []*VisitEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+func (x *MyAppointment) GetSummary() *VisitSummary {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
+func (x *MyAppointment) GetUpdatedAt() string {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *MyAppointment) GetService() *BookedService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+func (x *MyAppointment) GetPerformedAt() string {
+	if x != nil {
+		return x.PerformedAt
+	}
+	return ""
+}
+
+type VisitEvent struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Action           string                 `protobuf:"bytes,1,opt,name=action,proto3" json:"action,omitempty"`
+	OccurredAt       string                 `protobuf:"bytes,2,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	ByMe             bool                   `protobuf:"varint,3,opt,name=by_me,json=byMe,proto3" json:"by_me,omitempty"`
+	PreviousStartsAt string                 `protobuf:"bytes,4,opt,name=previous_starts_at,json=previousStartsAt,proto3" json:"previous_starts_at,omitempty"`
+	StartsAt         string                 `protobuf:"bytes,5,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *VisitEvent) Reset() {
+	*x = VisitEvent{}
+	mi := &file_mis_v1_mis_proto_msgTypes[103]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VisitEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VisitEvent) ProtoMessage() {}
+
+func (x *VisitEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[103]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VisitEvent.ProtoReflect.Descriptor instead.
+func (*VisitEvent) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{103}
+}
+
+func (x *VisitEvent) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *VisitEvent) GetOccurredAt() string {
+	if x != nil {
+		return x.OccurredAt
+	}
+	return ""
+}
+
+func (x *VisitEvent) GetByMe() bool {
+	if x != nil {
+		return x.ByMe
+	}
+	return false
+}
+
+func (x *VisitEvent) GetPreviousStartsAt() string {
+	if x != nil {
+		return x.PreviousStartsAt
+	}
+	return ""
+}
+
+func (x *VisitEvent) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+type VisitSummary struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Diagnosis       string                 `protobuf:"bytes,1,opt,name=diagnosis,proto3" json:"diagnosis,omitempty"`
+	Recommendations string                 `protobuf:"bytes,2,opt,name=recommendations,proto3" json:"recommendations,omitempty"`
+	Version         int32                  `protobuf:"varint,3,opt,name=version,proto3" json:"version,omitempty"`
+	PublishedAt     string                 `protobuf:"bytes,4,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
+	Prescriptions   []*VisitPrescription   `protobuf:"bytes,5,rep,name=prescriptions,proto3" json:"prescriptions,omitempty"`
+	Studies         []*VisitStudy          `protobuf:"bytes,6,rep,name=studies,proto3" json:"studies,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *VisitSummary) Reset() {
+	*x = VisitSummary{}
+	mi := &file_mis_v1_mis_proto_msgTypes[104]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VisitSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VisitSummary) ProtoMessage() {}
+
+func (x *VisitSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[104]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VisitSummary.ProtoReflect.Descriptor instead.
+func (*VisitSummary) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{104}
+}
+
+func (x *VisitSummary) GetDiagnosis() string {
+	if x != nil {
+		return x.Diagnosis
+	}
+	return ""
+}
+
+func (x *VisitSummary) GetRecommendations() string {
+	if x != nil {
+		return x.Recommendations
+	}
+	return ""
+}
+
+func (x *VisitSummary) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *VisitSummary) GetPublishedAt() string {
+	if x != nil {
+		return x.PublishedAt
+	}
+	return ""
+}
+
+func (x *VisitSummary) GetPrescriptions() []*VisitPrescription {
+	if x != nil {
+		return x.Prescriptions
+	}
+	return nil
+}
+
+func (x *VisitSummary) GetStudies() []*VisitStudy {
+	if x != nil {
+		return x.Studies
+	}
+	return nil
+}
+
+type VisitPrescription struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Cancelled     bool                   `protobuf:"varint,2,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VisitPrescription) Reset() {
+	*x = VisitPrescription{}
+	mi := &file_mis_v1_mis_proto_msgTypes[105]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VisitPrescription) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VisitPrescription) ProtoMessage() {}
+
+func (x *VisitPrescription) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[105]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VisitPrescription.ProtoReflect.Descriptor instead.
+func (*VisitPrescription) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{105}
+}
+
+func (x *VisitPrescription) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *VisitPrescription) GetCancelled() bool {
+	if x != nil {
+		return x.Cancelled
+	}
+	return false
+}
+
+type VisitStudy struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Study         string                 `protobuf:"bytes,1,opt,name=study,proto3" json:"study,omitempty"`
+	Status        string                 `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"` // WAITING, REVIEW, AVAILABLE, CORRECTION, CANCELLED.
+	ResultText    string                 `protobuf:"bytes,3,opt,name=result_text,json=resultText,proto3" json:"result_text,omitempty"`
+	Conclusion    string                 `protobuf:"bytes,4,opt,name=conclusion,proto3" json:"conclusion,omitempty"`
+	PublishedAt   string                 `protobuf:"bytes,5,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
+	Version       int32                  `protobuf:"varint,6,opt,name=version,proto3" json:"version,omitempty"`
+	ChangedAt     string                 `protobuf:"bytes,7,opt,name=changed_at,json=changedAt,proto3" json:"changed_at,omitempty"` // Status change, not authorization to read the result.
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VisitStudy) Reset() {
+	*x = VisitStudy{}
+	mi := &file_mis_v1_mis_proto_msgTypes[106]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VisitStudy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VisitStudy) ProtoMessage() {}
+
+func (x *VisitStudy) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[106]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VisitStudy.ProtoReflect.Descriptor instead.
+func (*VisitStudy) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{106}
+}
+
+func (x *VisitStudy) GetStudy() string {
+	if x != nil {
+		return x.Study
+	}
+	return ""
+}
+
+func (x *VisitStudy) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *VisitStudy) GetResultText() string {
+	if x != nil {
+		return x.ResultText
+	}
+	return ""
+}
+
+func (x *VisitStudy) GetConclusion() string {
+	if x != nil {
+		return x.Conclusion
+	}
+	return ""
+}
+
+func (x *VisitStudy) GetPublishedAt() string {
+	if x != nil {
+		return x.PublishedAt
+	}
+	return ""
+}
+
+func (x *VisitStudy) GetVersion() int32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *VisitStudy) GetChangedAt() string {
+	if x != nil {
+		return x.ChangedAt
+	}
+	return ""
+}
+
+type MedicalService struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Code             string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	DisplayName      string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Kind             string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
+	Description      string                 `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	Preparation      string                 `protobuf:"bytes,5,opt,name=preparation,proto3" json:"preparation,omitempty"`
+	MinAge           int32                  `protobuf:"varint,6,opt,name=min_age,json=minAge,proto3" json:"min_age,omitempty"`
+	MaxAge           int32                  `protobuf:"varint,7,opt,name=max_age,json=maxAge,proto3" json:"max_age,omitempty"`
+	RequiresReferral bool                   `protobuf:"varint,8,opt,name=requires_referral,json=requiresReferral,proto3" json:"requires_referral,omitempty"`
+	Active           bool                   `protobuf:"varint,9,opt,name=active,proto3" json:"active,omitempty"`
+	Etag             string                 `protobuf:"bytes,10,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MedicalService) Reset() {
+	*x = MedicalService{}
+	mi := &file_mis_v1_mis_proto_msgTypes[107]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MedicalService) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MedicalService) ProtoMessage() {}
+
+func (x *MedicalService) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[107]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MedicalService.ProtoReflect.Descriptor instead.
+func (*MedicalService) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{107}
+}
+
+func (x *MedicalService) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *MedicalService) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *MedicalService) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *MedicalService) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *MedicalService) GetPreparation() string {
+	if x != nil {
+		return x.Preparation
+	}
+	return ""
+}
+
+func (x *MedicalService) GetMinAge() int32 {
+	if x != nil {
+		return x.MinAge
+	}
+	return 0
+}
+
+func (x *MedicalService) GetMaxAge() int32 {
+	if x != nil {
+		return x.MaxAge
+	}
+	return 0
+}
+
+func (x *MedicalService) GetRequiresReferral() bool {
+	if x != nil {
+		return x.RequiresReferral
+	}
+	return false
+}
+
+func (x *MedicalService) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *MedicalService) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type ServicePrice struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PriceKopecks    int64                  `protobuf:"varint,1,opt,name=price_kopecks,json=priceKopecks,proto3" json:"price_kopecks,omitempty"`
+	Currency        string                 `protobuf:"bytes,2,opt,name=currency,proto3" json:"currency,omitempty"`
+	DurationMinutes int32                  `protobuf:"varint,3,opt,name=duration_minutes,json=durationMinutes,proto3" json:"duration_minutes,omitempty"`
+	ValidFrom       string                 `protobuf:"bytes,4,opt,name=valid_from,json=validFrom,proto3" json:"valid_from,omitempty"`
+	ValidTo         string                 `protobuf:"bytes,5,opt,name=valid_to,json=validTo,proto3" json:"valid_to,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ServicePrice) Reset() {
+	*x = ServicePrice{}
+	mi := &file_mis_v1_mis_proto_msgTypes[108]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServicePrice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServicePrice) ProtoMessage() {}
+
+func (x *ServicePrice) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[108]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServicePrice.ProtoReflect.Descriptor instead.
+func (*ServicePrice) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{108}
+}
+
+func (x *ServicePrice) GetPriceKopecks() int64 {
+	if x != nil {
+		return x.PriceKopecks
+	}
+	return 0
+}
+
+func (x *ServicePrice) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *ServicePrice) GetDurationMinutes() int32 {
+	if x != nil {
+		return x.DurationMinutes
+	}
+	return 0
+}
+
+func (x *ServicePrice) GetValidFrom() string {
+	if x != nil {
+		return x.ValidFrom
+	}
+	return ""
+}
+
+func (x *ServicePrice) GetValidTo() string {
+	if x != nil {
+		return x.ValidTo
+	}
+	return ""
+}
+
+type ServiceTerms struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *MedicalService        `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	Price         *ServicePrice          `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
+	Version       string                 `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServiceTerms) Reset() {
+	*x = ServiceTerms{}
+	mi := &file_mis_v1_mis_proto_msgTypes[109]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceTerms) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceTerms) ProtoMessage() {}
+
+func (x *ServiceTerms) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[109]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceTerms.ProtoReflect.Descriptor instead.
+func (*ServiceTerms) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{109}
+}
+
+func (x *ServiceTerms) GetService() *MedicalService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+func (x *ServiceTerms) GetPrice() *ServicePrice {
+	if x != nil {
+		return x.Price
+	}
+	return nil
+}
+
+func (x *ServiceTerms) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+type DoctorService struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Doctor           string                 `protobuf:"bytes,2,opt,name=doctor,proto3" json:"doctor,omitempty"`
+	Code             string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	ValidFrom        string                 `protobuf:"bytes,4,opt,name=valid_from,json=validFrom,proto3" json:"valid_from,omitempty"`
+	ValidTo          string                 `protobuf:"bytes,5,opt,name=valid_to,json=validTo,proto3" json:"valid_to,omitempty"`
+	Revoked          bool                   `protobuf:"varint,6,opt,name=revoked,proto3" json:"revoked,omitempty"`
+	Etag             string                 `protobuf:"bytes,7,opt,name=etag,proto3" json:"etag,omitempty"`
+	AffectedBookings int32                  `protobuf:"varint,8,opt,name=affected_bookings,json=affectedBookings,proto3" json:"affected_bookings,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *DoctorService) Reset() {
+	*x = DoctorService{}
+	mi := &file_mis_v1_mis_proto_msgTypes[110]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DoctorService) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DoctorService) ProtoMessage() {}
+
+func (x *DoctorService) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[110]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DoctorService.ProtoReflect.Descriptor instead.
+func (*DoctorService) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{110}
+}
+
+func (x *DoctorService) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DoctorService) GetDoctor() string {
+	if x != nil {
+		return x.Doctor
+	}
+	return ""
+}
+
+func (x *DoctorService) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *DoctorService) GetValidFrom() string {
+	if x != nil {
+		return x.ValidFrom
+	}
+	return ""
+}
+
+func (x *DoctorService) GetValidTo() string {
+	if x != nil {
+		return x.ValidTo
+	}
+	return ""
+}
+
+func (x *DoctorService) GetRevoked() bool {
+	if x != nil {
+		return x.Revoked
+	}
+	return false
+}
+
+func (x *DoctorService) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *DoctorService) GetAffectedBookings() int32 {
+	if x != nil {
+		return x.AffectedBookings
+	}
+	return 0
+}
+
+type PublishServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       *MedicalService        `protobuf:"bytes,1,opt,name=service,proto3" json:"service,omitempty"`
+	Price         *ServicePrice          `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
+	RequestId     string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublishServiceRequest) Reset() {
+	*x = PublishServiceRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[111]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublishServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublishServiceRequest) ProtoMessage() {}
+
+func (x *PublishServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[111]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublishServiceRequest.ProtoReflect.Descriptor instead.
+func (*PublishServiceRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{111}
+}
+
+func (x *PublishServiceRequest) GetService() *MedicalService {
+	if x != nil {
+		return x.Service
+	}
+	return nil
+}
+
+func (x *PublishServiceRequest) GetPrice() *ServicePrice {
+	if x != nil {
+		return x.Price
+	}
+	return nil
+}
+
+func (x *PublishServiceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type DisableServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	RequestId     string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisableServiceRequest) Reset() {
+	*x = DisableServiceRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[112]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisableServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisableServiceRequest) ProtoMessage() {}
+
+func (x *DisableServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[112]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisableServiceRequest.ProtoReflect.Descriptor instead.
+func (*DisableServiceRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{112}
+}
+
+func (x *DisableServiceRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *DisableServiceRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *DisableServiceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type SetDoctorServiceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Resource      *DoctorService         `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
+	RequestId     string                 `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDoctorServiceRequest) Reset() {
+	*x = SetDoctorServiceRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[113]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDoctorServiceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDoctorServiceRequest) ProtoMessage() {}
+
+func (x *SetDoctorServiceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[113]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDoctorServiceRequest.ProtoReflect.Descriptor instead.
+func (*SetDoctorServiceRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{113}
+}
+
+func (x *SetDoctorServiceRequest) GetResource() *DoctorService {
+	if x != nil {
+		return x.Resource
+	}
+	return nil
+}
+
+func (x *SetDoctorServiceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ListDoctorServicesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Doctor        string                 `protobuf:"bytes,1,opt,name=doctor,proto3" json:"doctor,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Date          string                 `protobuf:"bytes,3,opt,name=date,proto3" json:"date,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDoctorServicesRequest) Reset() {
+	*x = ListDoctorServicesRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[114]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDoctorServicesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDoctorServicesRequest) ProtoMessage() {}
+
+func (x *ListDoctorServicesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[114]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDoctorServicesRequest.ProtoReflect.Descriptor instead.
+func (*ListDoctorServicesRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{114}
+}
+
+func (x *ListDoctorServicesRequest) GetDoctor() string {
+	if x != nil {
+		return x.Doctor
+	}
+	return ""
+}
+
+func (x *ListDoctorServicesRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ListDoctorServicesRequest) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+type ListDoctorServicesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*DoctorService       `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDoctorServicesResponse) Reset() {
+	*x = ListDoctorServicesResponse{}
+	mi := &file_mis_v1_mis_proto_msgTypes[115]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDoctorServicesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDoctorServicesResponse) ProtoMessage() {}
+
+func (x *ListDoctorServicesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[115]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDoctorServicesResponse.ProtoReflect.Descriptor instead.
+func (*ListDoctorServicesResponse) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{115}
+}
+
+func (x *ListDoctorServicesResponse) GetItems() []*DoctorService {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type ListServicesRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Date            string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
+	PublicKey       string                 `protobuf:"bytes,2,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	Code            string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	IncludeInactive bool                   `protobuf:"varint,4,opt,name=include_inactive,json=includeInactive,proto3" json:"include_inactive,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ListServicesRequest) Reset() {
+	*x = ListServicesRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[116]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListServicesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListServicesRequest) ProtoMessage() {}
+
+func (x *ListServicesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[116]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListServicesRequest.ProtoReflect.Descriptor instead.
+func (*ListServicesRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{116}
+}
+
+func (x *ListServicesRequest) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *ListServicesRequest) GetPublicKey() string {
+	if x != nil {
+		return x.PublicKey
+	}
+	return ""
+}
+
+func (x *ListServicesRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ListServicesRequest) GetIncludeInactive() bool {
+	if x != nil {
+		return x.IncludeInactive
+	}
+	return false
+}
+
+type ListServicesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*ServiceTerms        `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	CanManage     bool                   `protobuf:"varint,2,opt,name=can_manage,json=canManage,proto3" json:"can_manage,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListServicesResponse) Reset() {
+	*x = ListServicesResponse{}
+	mi := &file_mis_v1_mis_proto_msgTypes[117]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListServicesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListServicesResponse) ProtoMessage() {}
+
+func (x *ListServicesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[117]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListServicesResponse.ProtoReflect.Descriptor instead.
+func (*ListServicesResponse) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{117}
+}
+
+func (x *ListServicesResponse) GetItems() []*ServiceTerms {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListServicesResponse) GetCanManage() bool {
+	if x != nil {
+		return x.CanManage
+	}
+	return false
+}
+
+type GetMoveAvailabilityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Date          string                 `protobuf:"bytes,2,opt,name=date,proto3" json:"date,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMoveAvailabilityRequest) Reset() {
+	*x = GetMoveAvailabilityRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[118]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMoveAvailabilityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMoveAvailabilityRequest) ProtoMessage() {}
+
+func (x *GetMoveAvailabilityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[118]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMoveAvailabilityRequest.ProtoReflect.Descriptor instead.
+func (*GetMoveAvailabilityRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{118}
+}
+
+func (x *GetMoveAvailabilityRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetMoveAvailabilityRequest) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+type GetProfileMoveAvailabilityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Date          string                 `protobuf:"bytes,3,opt,name=date,proto3" json:"date,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileMoveAvailabilityRequest) Reset() {
+	*x = GetProfileMoveAvailabilityRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[119]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetProfileMoveAvailabilityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetProfileMoveAvailabilityRequest) ProtoMessage() {}
+
+func (x *GetProfileMoveAvailabilityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[119]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetProfileMoveAvailabilityRequest.ProtoReflect.Descriptor instead.
+func (*GetProfileMoveAvailabilityRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{119}
+}
+
+func (x *GetProfileMoveAvailabilityRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *GetProfileMoveAvailabilityRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetProfileMoveAvailabilityRequest) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+type GetServiceAvailabilityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Date          string                 `protobuf:"bytes,2,opt,name=date,proto3" json:"date,omitempty"`
+	PublicKey     string                 `protobuf:"bytes,3,opt,name=public_key,json=publicKey,proto3" json:"public_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetServiceAvailabilityRequest) Reset() {
+	*x = GetServiceAvailabilityRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[120]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetServiceAvailabilityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetServiceAvailabilityRequest) ProtoMessage() {}
+
+func (x *GetServiceAvailabilityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[120]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetServiceAvailabilityRequest.ProtoReflect.Descriptor instead.
+func (*GetServiceAvailabilityRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{120}
+}
+
+func (x *GetServiceAvailabilityRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *GetServiceAvailabilityRequest) GetDate() string {
+	if x != nil {
+		return x.Date
+	}
+	return ""
+}
+
+func (x *GetServiceAvailabilityRequest) GetPublicKey() string {
+	if x != nil {
+		return x.PublicKey
+	}
+	return ""
+}
+
+type ServiceAvailability struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Terms         *ServiceTerms          `protobuf:"bytes,1,opt,name=terms,proto3" json:"terms,omitempty"`
+	AsOf          string                 `protobuf:"bytes,2,opt,name=as_of,json=asOf,proto3" json:"as_of,omitempty"`
+	Items         []*PublicDoctor        `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ServiceAvailability) Reset() {
+	*x = ServiceAvailability{}
+	mi := &file_mis_v1_mis_proto_msgTypes[121]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ServiceAvailability) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ServiceAvailability) ProtoMessage() {}
+
+func (x *ServiceAvailability) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[121]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ServiceAvailability.ProtoReflect.Descriptor instead.
+func (*ServiceAvailability) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{121}
+}
+
+func (x *ServiceAvailability) GetTerms() *ServiceTerms {
+	if x != nil {
+		return x.Terms
+	}
+	return nil
+}
+
+func (x *ServiceAvailability) GetAsOf() string {
+	if x != nil {
+		return x.AsOf
+	}
+	return ""
+}
+
+func (x *ServiceAvailability) GetItems() []*PublicDoctor {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type BookingOption struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Version       string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	Step          string                 `protobuf:"bytes,3,opt,name=step,proto3" json:"step,omitempty"`
+	StepEtag      string                 `protobuf:"bytes,4,opt,name=step_etag,json=stepEtag,proto3" json:"step_etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BookingOption) Reset() {
+	*x = BookingOption{}
+	mi := &file_mis_v1_mis_proto_msgTypes[122]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BookingOption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BookingOption) ProtoMessage() {}
+
+func (x *BookingOption) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[122]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BookingOption.ProtoReflect.Descriptor instead.
+func (*BookingOption) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{122}
+}
+
+func (x *BookingOption) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *BookingOption) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *BookingOption) GetStep() string {
+	if x != nil {
+		return x.Step
+	}
+	return ""
+}
+
+func (x *BookingOption) GetStepEtag() string {
+	if x != nil {
+		return x.StepEtag
+	}
+	return ""
+}
+
+type BookedService struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Code            string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	Version         string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"`
+	DisplayName     string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	PriceKopecks    int64                  `protobuf:"varint,4,opt,name=price_kopecks,json=priceKopecks,proto3" json:"price_kopecks,omitempty"`
+	Currency        string                 `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`
+	DurationMinutes int32                  `protobuf:"varint,6,opt,name=duration_minutes,json=durationMinutes,proto3" json:"duration_minutes,omitempty"`
+	Step            string                 `protobuf:"bytes,7,opt,name=step,proto3" json:"step,omitempty"`
+	Ordinal         int32                  `protobuf:"varint,8,opt,name=ordinal,proto3" json:"ordinal,omitempty"`
+	Course          string                 `protobuf:"bytes,9,opt,name=course,proto3" json:"course,omitempty"`
+	NeedsAttention  bool                   `protobuf:"varint,10,opt,name=needs_attention,json=needsAttention,proto3" json:"needs_attention,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *BookedService) Reset() {
+	*x = BookedService{}
+	mi := &file_mis_v1_mis_proto_msgTypes[123]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BookedService) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BookedService) ProtoMessage() {}
+
+func (x *BookedService) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[123]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BookedService.ProtoReflect.Descriptor instead.
+func (*BookedService) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{123}
+}
+
+func (x *BookedService) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *BookedService) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *BookedService) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *BookedService) GetPriceKopecks() int64 {
+	if x != nil {
+		return x.PriceKopecks
+	}
+	return 0
+}
+
+func (x *BookedService) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *BookedService) GetDurationMinutes() int32 {
+	if x != nil {
+		return x.DurationMinutes
+	}
+	return 0
+}
+
+func (x *BookedService) GetStep() string {
+	if x != nil {
+		return x.Step
+	}
+	return ""
+}
+
+func (x *BookedService) GetOrdinal() int32 {
+	if x != nil {
+		return x.Ordinal
+	}
+	return 0
+}
+
+func (x *BookedService) GetCourse() string {
+	if x != nil {
+		return x.Course
+	}
+	return ""
+}
+
+func (x *BookedService) GetNeedsAttention() bool {
+	if x != nil {
+		return x.NeedsAttention
+	}
+	return false
+}
+
+type CourseWindow struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	StartsAt      string                 `protobuf:"bytes,1,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	EndsAt        string                 `protobuf:"bytes,2,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CourseWindow) Reset() {
+	*x = CourseWindow{}
+	mi := &file_mis_v1_mis_proto_msgTypes[124]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CourseWindow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CourseWindow) ProtoMessage() {}
+
+func (x *CourseWindow) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[124]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CourseWindow.ProtoReflect.Descriptor instead.
+func (*CourseWindow) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{124}
+}
+
+func (x *CourseWindow) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *CourseWindow) GetEndsAt() string {
+	if x != nil {
+		return x.EndsAt
+	}
+	return ""
+}
+
+type PrescribeCourseRequest struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Encounter          string                 `protobuf:"bytes,1,opt,name=encounter,proto3" json:"encounter,omitempty"`
+	Code               string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Windows            []*CourseWindow        `protobuf:"bytes,3,rep,name=windows,proto3" json:"windows,omitempty"`
+	MinIntervalMinutes int32                  `protobuf:"varint,4,opt,name=min_interval_minutes,json=minIntervalMinutes,proto3" json:"min_interval_minutes,omitempty"`
+	MaxIntervalMinutes int32                  `protobuf:"varint,5,opt,name=max_interval_minutes,json=maxIntervalMinutes,proto3" json:"max_interval_minutes,omitempty"`
+	Preparation        string                 `protobuf:"bytes,6,opt,name=preparation,proto3" json:"preparation,omitempty"`
+	RequestId          string                 `protobuf:"bytes,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *PrescribeCourseRequest) Reset() {
+	*x = PrescribeCourseRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[125]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrescribeCourseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrescribeCourseRequest) ProtoMessage() {}
+
+func (x *PrescribeCourseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[125]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrescribeCourseRequest.ProtoReflect.Descriptor instead.
+func (*PrescribeCourseRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{125}
+}
+
+func (x *PrescribeCourseRequest) GetEncounter() string {
+	if x != nil {
+		return x.Encounter
+	}
+	return ""
+}
+
+func (x *PrescribeCourseRequest) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *PrescribeCourseRequest) GetWindows() []*CourseWindow {
+	if x != nil {
+		return x.Windows
+	}
+	return nil
+}
+
+func (x *PrescribeCourseRequest) GetMinIntervalMinutes() int32 {
+	if x != nil {
+		return x.MinIntervalMinutes
+	}
+	return 0
+}
+
+func (x *PrescribeCourseRequest) GetMaxIntervalMinutes() int32 {
+	if x != nil {
+		return x.MaxIntervalMinutes
+	}
+	return 0
+}
+
+func (x *PrescribeCourseRequest) GetPreparation() string {
+	if x != nil {
+		return x.Preparation
+	}
+	return ""
+}
+
+func (x *PrescribeCourseRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type Course struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Name               string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Appointment        string                 `protobuf:"bytes,2,opt,name=appointment,proto3" json:"appointment,omitempty"`
+	Code               string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	DisplayName        string                 `protobuf:"bytes,4,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Preparation        string                 `protobuf:"bytes,5,opt,name=preparation,proto3" json:"preparation,omitempty"`
+	MinIntervalMinutes int32                  `protobuf:"varint,6,opt,name=min_interval_minutes,json=minIntervalMinutes,proto3" json:"min_interval_minutes,omitempty"`
+	MaxIntervalMinutes int32                  `protobuf:"varint,7,opt,name=max_interval_minutes,json=maxIntervalMinutes,proto3" json:"max_interval_minutes,omitempty"`
+	Status             string                 `protobuf:"bytes,8,opt,name=status,proto3" json:"status,omitempty"`
+	Etag               string                 `protobuf:"bytes,9,opt,name=etag,proto3" json:"etag,omitempty"`
+	Steps              []*CourseStep          `protobuf:"bytes,10,rep,name=steps,proto3" json:"steps,omitempty"`
+	PublishedAt        string                 `protobuf:"bytes,11,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *Course) Reset() {
+	*x = Course{}
+	mi := &file_mis_v1_mis_proto_msgTypes[126]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Course) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Course) ProtoMessage() {}
+
+func (x *Course) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[126]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Course.ProtoReflect.Descriptor instead.
+func (*Course) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{126}
+}
+
+func (x *Course) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Course) GetAppointment() string {
+	if x != nil {
+		return x.Appointment
+	}
+	return ""
+}
+
+func (x *Course) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *Course) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *Course) GetPreparation() string {
+	if x != nil {
+		return x.Preparation
+	}
+	return ""
+}
+
+func (x *Course) GetMinIntervalMinutes() int32 {
+	if x != nil {
+		return x.MinIntervalMinutes
+	}
+	return 0
+}
+
+func (x *Course) GetMaxIntervalMinutes() int32 {
+	if x != nil {
+		return x.MaxIntervalMinutes
+	}
+	return 0
+}
+
+func (x *Course) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *Course) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *Course) GetSteps() []*CourseStep {
+	if x != nil {
+		return x.Steps
+	}
+	return nil
+}
+
+func (x *Course) GetPublishedAt() string {
+	if x != nil {
+		return x.PublishedAt
+	}
+	return ""
+}
+
+type CourseStep struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Ordinal       int32                  `protobuf:"varint,2,opt,name=ordinal,proto3" json:"ordinal,omitempty"`
+	Window        *CourseWindow          `protobuf:"bytes,3,opt,name=window,proto3" json:"window,omitempty"`
+	Status        string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	Appointment   string                 `protobuf:"bytes,5,opt,name=appointment,proto3" json:"appointment,omitempty"`
+	StartsAt      string                 `protobuf:"bytes,6,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	PerformedAt   string                 `protobuf:"bytes,7,opt,name=performed_at,json=performedAt,proto3" json:"performed_at,omitempty"`
+	Etag          string                 `protobuf:"bytes,8,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CourseStep) Reset() {
+	*x = CourseStep{}
+	mi := &file_mis_v1_mis_proto_msgTypes[127]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CourseStep) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CourseStep) ProtoMessage() {}
+
+func (x *CourseStep) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[127]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CourseStep.ProtoReflect.Descriptor instead.
+func (*CourseStep) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{127}
+}
+
+func (x *CourseStep) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CourseStep) GetOrdinal() int32 {
+	if x != nil {
+		return x.Ordinal
+	}
+	return 0
+}
+
+func (x *CourseStep) GetWindow() *CourseWindow {
+	if x != nil {
+		return x.Window
+	}
+	return nil
+}
+
+func (x *CourseStep) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CourseStep) GetAppointment() string {
+	if x != nil {
+		return x.Appointment
+	}
+	return ""
+}
+
+func (x *CourseStep) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *CourseStep) GetPerformedAt() string {
+	if x != nil {
+		return x.PerformedAt
+	}
+	return ""
+}
+
+func (x *CourseStep) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type StopCourseRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	RequestId     string                 `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopCourseRequest) Reset() {
+	*x = StopCourseRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[128]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopCourseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopCourseRequest) ProtoMessage() {}
+
+func (x *StopCourseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[128]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopCourseRequest.ProtoReflect.Descriptor instead.
+func (*StopCourseRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{128}
+}
+
+func (x *StopCourseRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *StopCourseRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *StopCourseRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *StopCourseRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ReopenStepRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	RequestId     string                 `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReopenStepRequest) Reset() {
+	*x = ReopenStepRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[129]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReopenStepRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReopenStepRequest) ProtoMessage() {}
+
+func (x *ReopenStepRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[129]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReopenStepRequest.ProtoReflect.Descriptor instead.
+func (*ReopenStepRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{129}
+}
+
+func (x *ReopenStepRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ReopenStepRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *ReopenStepRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *ReopenStepRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ListCoursesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Encounter     string                 `protobuf:"bytes,1,opt,name=encounter,proto3" json:"encounter,omitempty"`
+	Patient       string                 `protobuf:"bytes,2,opt,name=patient,proto3" json:"patient,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCoursesRequest) Reset() {
+	*x = ListCoursesRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[130]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCoursesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCoursesRequest) ProtoMessage() {}
+
+func (x *ListCoursesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[130]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCoursesRequest.ProtoReflect.Descriptor instead.
+func (*ListCoursesRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{130}
+}
+
+func (x *ListCoursesRequest) GetEncounter() string {
+	if x != nil {
+		return x.Encounter
+	}
+	return ""
+}
+
+func (x *ListCoursesRequest) GetPatient() string {
+	if x != nil {
+		return x.Patient
+	}
+	return ""
+}
+
+type ListCoursesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*Course              `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListCoursesResponse) Reset() {
+	*x = ListCoursesResponse{}
+	mi := &file_mis_v1_mis_proto_msgTypes[131]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListCoursesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListCoursesResponse) ProtoMessage() {}
+
+func (x *ListCoursesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[131]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListCoursesResponse.ProtoReflect.Descriptor instead.
+func (*ListCoursesResponse) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{131}
+}
+
+func (x *ListCoursesResponse) GetItems() []*Course {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type GetCourseRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCourseRequest) Reset() {
+	*x = GetCourseRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[132]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCourseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCourseRequest) ProtoMessage() {}
+
+func (x *GetCourseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[132]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCourseRequest.ProtoReflect.Descriptor instead.
+func (*GetCourseRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{132}
+}
+
+func (x *GetCourseRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type RecordPerformanceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Encounter     string                 `protobuf:"bytes,1,opt,name=encounter,proto3" json:"encounter,omitempty"`
+	PerformedAt   string                 `protobuf:"bytes,2,opt,name=performed_at,json=performedAt,proto3" json:"performed_at,omitempty"`
+	RequestId     string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecordPerformanceRequest) Reset() {
+	*x = RecordPerformanceRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[133]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordPerformanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordPerformanceRequest) ProtoMessage() {}
+
+func (x *RecordPerformanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[133]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordPerformanceRequest.ProtoReflect.Descriptor instead.
+func (*RecordPerformanceRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{133}
+}
+
+func (x *RecordPerformanceRequest) GetEncounter() string {
+	if x != nil {
+		return x.Encounter
+	}
+	return ""
+}
+
+func (x *RecordPerformanceRequest) GetPerformedAt() string {
+	if x != nil {
+		return x.PerformedAt
+	}
+	return ""
+}
+
+func (x *RecordPerformanceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type CorrectPerformanceRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag             string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	PerformedAt      string                 `protobuf:"bytes,3,opt,name=performed_at,json=performedAt,proto3" json:"performed_at,omitempty"`
+	CorrectionReason string                 `protobuf:"bytes,4,opt,name=correction_reason,json=correctionReason,proto3" json:"correction_reason,omitempty"`
+	RequestId        string                 `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CorrectPerformanceRequest) Reset() {
+	*x = CorrectPerformanceRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[134]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CorrectPerformanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CorrectPerformanceRequest) ProtoMessage() {}
+
+func (x *CorrectPerformanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[134]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CorrectPerformanceRequest.ProtoReflect.Descriptor instead.
+func (*CorrectPerformanceRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{134}
+}
+
+func (x *CorrectPerformanceRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CorrectPerformanceRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *CorrectPerformanceRequest) GetPerformedAt() string {
+	if x != nil {
+		return x.PerformedAt
+	}
+	return ""
+}
+
+func (x *CorrectPerformanceRequest) GetCorrectionReason() string {
+	if x != nil {
+		return x.CorrectionReason
+	}
+	return ""
+}
+
+func (x *CorrectPerformanceRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type GetPerformanceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Encounter     string                 `protobuf:"bytes,1,opt,name=encounter,proto3" json:"encounter,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPerformanceRequest) Reset() {
+	*x = GetPerformanceRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[135]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPerformanceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPerformanceRequest) ProtoMessage() {}
+
+func (x *GetPerformanceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[135]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPerformanceRequest.ProtoReflect.Descriptor instead.
+func (*GetPerformanceRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{135}
+}
+
+func (x *GetPerformanceRequest) GetEncounter() string {
+	if x != nil {
+		return x.Encounter
+	}
+	return ""
+}
+
+type Performance struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Encounter     string                 `protobuf:"bytes,2,opt,name=encounter,proto3" json:"encounter,omitempty"`
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	Step          string                 `protobuf:"bytes,4,opt,name=step,proto3" json:"step,omitempty"`
+	PerformedAt   string                 `protobuf:"bytes,5,opt,name=performed_at,json=performedAt,proto3" json:"performed_at,omitempty"`
+	Performer     string                 `protobuf:"bytes,6,opt,name=performer,proto3" json:"performer,omitempty"`
+	Etag          string                 `protobuf:"bytes,7,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Performance) Reset() {
+	*x = Performance{}
+	mi := &file_mis_v1_mis_proto_msgTypes[136]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Performance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Performance) ProtoMessage() {}
+
+func (x *Performance) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[136]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Performance.ProtoReflect.Descriptor instead.
+func (*Performance) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{136}
+}
+
+func (x *Performance) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Performance) GetEncounter() string {
+	if x != nil {
+		return x.Encounter
+	}
+	return ""
+}
+
+func (x *Performance) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *Performance) GetStep() string {
+	if x != nil {
+		return x.Step
+	}
+	return ""
+}
+
+func (x *Performance) GetPerformedAt() string {
+	if x != nil {
+		return x.PerformedAt
+	}
+	return ""
+}
+
+func (x *Performance) GetPerformer() string {
+	if x != nil {
+		return x.Performer
+	}
+	return ""
+}
+
+func (x *Performance) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type MinorPatientRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Resource        *Patient               `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
+	VerificationRef string                 `protobuf:"bytes,2,opt,name=verification_ref,json=verificationRef,proto3" json:"verification_ref,omitempty"`
+	RequestId       string                 `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *MinorPatientRequest) Reset() {
+	*x = MinorPatientRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[137]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MinorPatientRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MinorPatientRequest) ProtoMessage() {}
+
+func (x *MinorPatientRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[137]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MinorPatientRequest.ProtoReflect.Descriptor instead.
+func (*MinorPatientRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{137}
+}
+
+func (x *MinorPatientRequest) GetResource() *Patient {
+	if x != nil {
+		return x.Resource
+	}
+	return nil
+}
+
+func (x *MinorPatientRequest) GetVerificationRef() string {
+	if x != nil {
+		return x.VerificationRef
+	}
+	return ""
+}
+
+func (x *MinorPatientRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type Representation struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Patient       string                 `protobuf:"bytes,2,opt,name=patient,proto3" json:"patient,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	BasisRef      string                 `protobuf:"bytes,4,opt,name=basis_ref,json=basisRef,proto3" json:"basis_ref,omitempty"`
+	ValidFrom     string                 `protobuf:"bytes,5,opt,name=valid_from,json=validFrom,proto3" json:"valid_from,omitempty"`
+	ValidUntil    string                 `protobuf:"bytes,6,opt,name=valid_until,json=validUntil,proto3" json:"valid_until,omitempty"`
+	Permissions   []string               `protobuf:"bytes,7,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	Status        string                 `protobuf:"bytes,8,opt,name=status,proto3" json:"status,omitempty"`
+	Etag          string                 `protobuf:"bytes,9,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Representation) Reset() {
+	*x = Representation{}
+	mi := &file_mis_v1_mis_proto_msgTypes[138]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Representation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Representation) ProtoMessage() {}
+
+func (x *Representation) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[138]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Representation.ProtoReflect.Descriptor instead.
+func (*Representation) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{138}
+}
+
+func (x *Representation) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Representation) GetPatient() string {
+	if x != nil {
+		return x.Patient
+	}
+	return ""
+}
+
+func (x *Representation) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *Representation) GetBasisRef() string {
+	if x != nil {
+		return x.BasisRef
+	}
+	return ""
+}
+
+func (x *Representation) GetValidFrom() string {
+	if x != nil {
+		return x.ValidFrom
+	}
+	return ""
+}
+
+func (x *Representation) GetValidUntil() string {
+	if x != nil {
+		return x.ValidUntil
+	}
+	return ""
+}
+
+func (x *Representation) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+func (x *Representation) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *Representation) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+type GrantRepresentationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Patient       string                 `protobuf:"bytes,1,opt,name=patient,proto3" json:"patient,omitempty"`
+	Ticket        string                 `protobuf:"bytes,2,opt,name=ticket,proto3" json:"ticket,omitempty"`
+	BasisRef      string                 `protobuf:"bytes,3,opt,name=basis_ref,json=basisRef,proto3" json:"basis_ref,omitempty"`
+	ValidFrom     string                 `protobuf:"bytes,4,opt,name=valid_from,json=validFrom,proto3" json:"valid_from,omitempty"`
+	ValidUntil    string                 `protobuf:"bytes,5,opt,name=valid_until,json=validUntil,proto3" json:"valid_until,omitempty"`
+	Permissions   []string               `protobuf:"bytes,6,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	RequestId     string                 `protobuf:"bytes,7,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GrantRepresentationRequest) Reset() {
+	*x = GrantRepresentationRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[139]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GrantRepresentationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GrantRepresentationRequest) ProtoMessage() {}
+
+func (x *GrantRepresentationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[139]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GrantRepresentationRequest.ProtoReflect.Descriptor instead.
+func (*GrantRepresentationRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{139}
+}
+
+func (x *GrantRepresentationRequest) GetPatient() string {
+	if x != nil {
+		return x.Patient
+	}
+	return ""
+}
+
+func (x *GrantRepresentationRequest) GetTicket() string {
+	if x != nil {
+		return x.Ticket
+	}
+	return ""
+}
+
+func (x *GrantRepresentationRequest) GetBasisRef() string {
+	if x != nil {
+		return x.BasisRef
+	}
+	return ""
+}
+
+func (x *GrantRepresentationRequest) GetValidFrom() string {
+	if x != nil {
+		return x.ValidFrom
+	}
+	return ""
+}
+
+func (x *GrantRepresentationRequest) GetValidUntil() string {
+	if x != nil {
+		return x.ValidUntil
+	}
+	return ""
+}
+
+func (x *GrantRepresentationRequest) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+func (x *GrantRepresentationRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ChangeRepresentationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	RequestId     string                 `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangeRepresentationRequest) Reset() {
+	*x = ChangeRepresentationRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[140]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangeRepresentationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangeRepresentationRequest) ProtoMessage() {}
+
+func (x *ChangeRepresentationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[140]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangeRepresentationRequest.ProtoReflect.Descriptor instead.
+func (*ChangeRepresentationRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{140}
+}
+
+func (x *ChangeRepresentationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ChangeRepresentationRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *ChangeRepresentationRequest) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ChangeRepresentationRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *ChangeRepresentationRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ListRepresentationsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Patient       string                 `protobuf:"bytes,1,opt,name=patient,proto3" json:"patient,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRepresentationsRequest) Reset() {
+	*x = ListRepresentationsRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[141]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRepresentationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRepresentationsRequest) ProtoMessage() {}
+
+func (x *ListRepresentationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[141]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRepresentationsRequest.ProtoReflect.Descriptor instead.
+func (*ListRepresentationsRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{141}
+}
+
+func (x *ListRepresentationsRequest) GetPatient() string {
+	if x != nil {
+		return x.Patient
+	}
+	return ""
+}
+
+type ListRepresentationsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*Representation      `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRepresentationsResponse) Reset() {
+	*x = ListRepresentationsResponse{}
+	mi := &file_mis_v1_mis_proto_msgTypes[142]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRepresentationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRepresentationsResponse) ProtoMessage() {}
+
+func (x *ListRepresentationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[142]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRepresentationsResponse.ProtoReflect.Descriptor instead.
+func (*ListRepresentationsResponse) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{142}
+}
+
+func (x *ListRepresentationsResponse) GetItems() []*Representation {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type FamilyProfile struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Kind          string                 `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
+	Permissions   []string               `protobuf:"bytes,4,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	ValidUntil    string                 `protobuf:"bytes,5,opt,name=valid_until,json=validUntil,proto3" json:"valid_until,omitempty"`
+	Etag          string                 `protobuf:"bytes,6,opt,name=etag,proto3" json:"etag,omitempty"`
+	BasisRef      string                 `protobuf:"bytes,7,opt,name=basis_ref,json=basisRef,proto3" json:"basis_ref,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FamilyProfile) Reset() {
+	*x = FamilyProfile{}
+	mi := &file_mis_v1_mis_proto_msgTypes[143]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FamilyProfile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FamilyProfile) ProtoMessage() {}
+
+func (x *FamilyProfile) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[143]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FamilyProfile.ProtoReflect.Descriptor instead.
+func (*FamilyProfile) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{143}
+}
+
+func (x *FamilyProfile) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *FamilyProfile) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *FamilyProfile) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *FamilyProfile) GetPermissions() []string {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+func (x *FamilyProfile) GetValidUntil() string {
+	if x != nil {
+		return x.ValidUntil
+	}
+	return ""
+}
+
+func (x *FamilyProfile) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *FamilyProfile) GetBasisRef() string {
+	if x != nil {
+		return x.BasisRef
+	}
+	return ""
+}
+
+type ListMyProfilesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*FamilyProfile       `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMyProfilesResponse) Reset() {
+	*x = ListMyProfilesResponse{}
+	mi := &file_mis_v1_mis_proto_msgTypes[144]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMyProfilesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMyProfilesResponse) ProtoMessage() {}
+
+func (x *ListMyProfilesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[144]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMyProfilesResponse.ProtoReflect.Descriptor instead.
+func (*ListMyProfilesResponse) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{144}
+}
+
+func (x *ListMyProfilesResponse) GetItems() []*FamilyProfile {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type ListProfileAppointmentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListProfileAppointmentsRequest) Reset() {
+	*x = ListProfileAppointmentsRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[145]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListProfileAppointmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListProfileAppointmentsRequest) ProtoMessage() {}
+
+func (x *ListProfileAppointmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[145]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListProfileAppointmentsRequest.ProtoReflect.Descriptor instead.
+func (*ListProfileAppointmentsRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{145}
+}
+
+func (x *ListProfileAppointmentsRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *ListProfileAppointmentsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListProfileAppointmentsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type GetProfileAppointmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileAppointmentRequest) Reset() {
+	*x = GetProfileAppointmentRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[146]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetProfileAppointmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetProfileAppointmentRequest) ProtoMessage() {}
+
+func (x *GetProfileAppointmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[146]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetProfileAppointmentRequest.ProtoReflect.Descriptor instead.
+func (*GetProfileAppointmentRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{146}
+}
+
+func (x *GetProfileAppointmentRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *GetProfileAppointmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type BookProfileAppointmentRequest struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Profile       string                    `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Booking       *BookMyAppointmentRequest `protobuf:"bytes,2,opt,name=booking,proto3" json:"booking,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BookProfileAppointmentRequest) Reset() {
+	*x = BookProfileAppointmentRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[147]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BookProfileAppointmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BookProfileAppointmentRequest) ProtoMessage() {}
+
+func (x *BookProfileAppointmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[147]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BookProfileAppointmentRequest.ProtoReflect.Descriptor instead.
+func (*BookProfileAppointmentRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{147}
+}
+
+func (x *BookProfileAppointmentRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *BookProfileAppointmentRequest) GetBooking() *BookMyAppointmentRequest {
+	if x != nil {
+		return x.Booking
+	}
+	return nil
+}
+
+type RescheduleProfileAppointmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	StartsAt      string                 `protobuf:"bytes,4,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	RequestId     string                 `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RescheduleProfileAppointmentRequest) Reset() {
+	*x = RescheduleProfileAppointmentRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[148]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RescheduleProfileAppointmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RescheduleProfileAppointmentRequest) ProtoMessage() {}
+
+func (x *RescheduleProfileAppointmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[148]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RescheduleProfileAppointmentRequest.ProtoReflect.Descriptor instead.
+func (*RescheduleProfileAppointmentRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{148}
+}
+
+func (x *RescheduleProfileAppointmentRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *RescheduleProfileAppointmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *RescheduleProfileAppointmentRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *RescheduleProfileAppointmentRequest) GetStartsAt() string {
+	if x != nil {
+		return x.StartsAt
+	}
+	return ""
+}
+
+func (x *RescheduleProfileAppointmentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type CancelProfileAppointmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Etag          string                 `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
+	RequestId     string                 `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelProfileAppointmentRequest) Reset() {
+	*x = CancelProfileAppointmentRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[149]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelProfileAppointmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelProfileAppointmentRequest) ProtoMessage() {}
+
+func (x *CancelProfileAppointmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[149]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelProfileAppointmentRequest.ProtoReflect.Descriptor instead.
+func (*CancelProfileAppointmentRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{149}
+}
+
+func (x *CancelProfileAppointmentRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *CancelProfileAppointmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CancelProfileAppointmentRequest) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *CancelProfileAppointmentRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *CancelProfileAppointmentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+type ListProfileCoursesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListProfileCoursesRequest) Reset() {
+	*x = ListProfileCoursesRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[150]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListProfileCoursesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListProfileCoursesRequest) ProtoMessage() {}
+
+func (x *ListProfileCoursesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[150]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListProfileCoursesRequest.ProtoReflect.Descriptor instead.
+func (*ListProfileCoursesRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{150}
+}
+
+func (x *ListProfileCoursesRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+type GetProfileCourseRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Profile       string                 `protobuf:"bytes,1,opt,name=profile,proto3" json:"profile,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetProfileCourseRequest) Reset() {
+	*x = GetProfileCourseRequest{}
+	mi := &file_mis_v1_mis_proto_msgTypes[151]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetProfileCourseRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetProfileCourseRequest) ProtoMessage() {}
+
+func (x *GetProfileCourseRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mis_v1_mis_proto_msgTypes[151]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetProfileCourseRequest.ProtoReflect.Descriptor instead.
+func (*GetProfileCourseRequest) Descriptor() ([]byte, []int) {
+	return file_mis_v1_mis_proto_rawDescGZIP(), []int{151}
+}
+
+func (x *GetProfileCourseRequest) GetProfile() string {
+	if x != nil {
+		return x.Profile
+	}
+	return ""
+}
+
+func (x *GetProfileCourseRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 var File_mis_v1_mis_proto protoreflect.FileDescriptor
 
 const file_mis_v1_mis_proto_rawDesc = "" +
@@ -5404,7 +10107,7 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\x06doctor\x18\x02 \x01(\tR\x06doctor\x12\x1b\n" +
 	"\tstarts_at\x18\x03 \x01(\tR\bstartsAt\x12\x17\n" +
 	"\aends_at\x18\x04 \x01(\tR\x06endsAt\x12\x12\n" +
-	"\x04etag\x18\x05 \x01(\tR\x04etag\"\xcc\x02\n" +
+	"\x04etag\x18\x05 \x01(\tR\x04etag\"\xd0\x03\n" +
 	"\vAppointment\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\apatient\x18\x02 \x01(\tR\apatient\x12\x16\n" +
@@ -5417,7 +10120,10 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\rcancel_reason\x18\t \x01(\tR\fcancelReason\x12*\n" +
 	"\x11patient_full_name\x18\n" +
 	" \x01(\tR\x0fpatientFullName\x12(\n" +
-	"\x10doctor_full_name\x18\v \x01(\tR\x0edoctorFullName\"\xd8\x01\n" +
+	"\x10doctor_full_name\x18\v \x01(\tR\x0edoctorFullName\x12#\n" +
+	"\rcontact_phone\x18\f \x01(\tR\fcontactPhone\x12,\n" +
+	"\x12contact_birth_date\x18\r \x01(\tR\x10contactBirthDate\x12/\n" +
+	"\aservice\x18\x0e \x01(\v2\x15.mis.v1.BookedServiceR\aservice\"\xd8\x01\n" +
 	"\tEncounter\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vappointment\x18\x02 \x01(\tR\vappointment\x12-\n" +
@@ -5614,11 +10320,12 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\n" +
 	"page_token\x18\a \x01(\tR\tpageToken\"+\n" +
 	"\x15GetAppointmentRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"j\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\x99\x01\n" +
 	"\x18CreateAppointmentRequest\x12/\n" +
 	"\bresource\x18\x01 \x01(\v2\x13.mis.v1.AppointmentR\bresource\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tR\trequestId\"\x8a\x01\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\x12-\n" +
+	"\x06option\x18\x03 \x01(\v2\x15.mis.v1.BookingOptionR\x06option\"\x8a\x01\n" +
 	"\x16ListEncountersResponse\x12'\n" +
 	"\x05items\x18\x01 \x03(\v2\x11.mis.v1.EncounterR\x05items\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
@@ -5643,12 +10350,13 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"&\n" +
 	"\x10GetRecordRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"t\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\xa2\x01\n" +
 	"\x13CreateRecordRequest\x12*\n" +
 	"\bresource\x18\x01 \x01(\v2\x0e.mis.v1.RecordR\bresource\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tR\trequestId\"\x90\x01\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\x12,\n" +
+	"\x12publish_to_patient\x18\x04 \x01(\bR\x10publishToPatient\"\x90\x01\n" +
 	"\x19ListPrescriptionsResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.mis.v1.PrescriptionR\x05items\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
@@ -5710,12 +10418,13 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"&\n" +
 	"\x10GetReviewRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"t\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\xa2\x01\n" +
 	"\x13CreateReviewRequest\x12*\n" +
 	"\bresource\x18\x01 \x01(\v2\x0e.mis.v1.ReviewR\bresource\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tR\trequestId\"\x88\x01\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\x12,\n" +
+	"\x12publish_to_patient\x18\x04 \x01(\bR\x10publishToPatient\"\x88\x01\n" +
 	"\x18ListAuditEntriesResponse\x12#\n" +
 	"\x05items\x18\x01 \x03(\v2\r.mis.v1.AuditR\x05items\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
@@ -5764,10 +10473,13 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"request_id\x18\x04 \x01(\tR\trequestId\"A\n" +
 	"\x17StartAppointmentRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04etag\x18\x02 \x01(\tR\x04etag\"B\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"\xc2\x01\n" +
 	"\x18CompleteEncounterRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04etag\x18\x02 \x01(\tR\x04etag\"W\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12.\n" +
+	"\x13publish_record_etag\x18\x03 \x01(\tR\x11publishRecordEtag\x12%\n" +
+	"\x0epublish_orders\x18\x04 \x03(\tR\rpublishOrders\x12'\n" +
+	"\x0fpublish_courses\x18\x06 \x03(\tR\x0epublishCourses\"W\n" +
 	"\x15CancelReferralRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x16\n" +
@@ -5813,15 +10525,402 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\x04date\x18\x01 \x01(\tR\x04date\"U\n" +
 	"\x12PublicAvailability\x12\x13\n" +
 	"\x05as_of\x18\x01 \x01(\tR\x04asOf\x12*\n" +
-	"\x05items\x18\x02 \x03(\v2\x14.mis.v1.PublicDoctorR\x05items\"\x93\x01\n" +
+	"\x05items\x18\x02 \x03(\v2\x14.mis.v1.PublicDoctorR\x05items\"\xb2\x01\n" +
 	"\fPublicDoctor\x12\x1b\n" +
 	"\tfull_name\x18\x01 \x01(\tR\bfullName\x12\x1c\n" +
 	"\tspecialty\x18\x02 \x01(\tR\tspecialty\x12\x1b\n" +
 	"\tstarts_at\x18\x03 \x03(\tR\bstartsAt\x12+\n" +
-	"\x06shifts\x18\x04 \x03(\v2\x13.mis.v1.PublicShiftR\x06shifts\"C\n" +
+	"\x06shifts\x18\x04 \x03(\v2\x13.mis.v1.PublicShiftR\x06shifts\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x05 \x01(\tR\tpublicKey\"C\n" +
 	"\vPublicShift\x12\x1b\n" +
 	"\tstarts_at\x18\x01 \x01(\tR\bstartsAt\x12\x17\n" +
-	"\aends_at\x18\x02 \x01(\tR\x06endsAt2\xd2(\n" +
+	"\aends_at\x18\x02 \x01(\tR\x06endsAt\"J\n" +
+	"\x16RegisterAccountRequest\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"d\n" +
+	"\x15RecoverAccountRequest\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12!\n" +
+	"\fnew_password\x18\x03 \x01(\tR\vnewPassword\"9\n" +
+	"\x14LogoutAccountRequest\x12!\n" +
+	"\fall_sessions\x18\x01 \x01(\bR\vallSessions\"l\n" +
+	"\x1cChangeAccountPasswordRequest\x12)\n" +
+	"\x10current_password\x18\x01 \x01(\tR\x0fcurrentPassword\x12!\n" +
+	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"\x9a\x01\n" +
+	"\rPortalSession\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x12/\n" +
+	"\aprofile\x18\x02 \x01(\v2\x15.mis.v1.PortalProfileR\aprofile\x12#\n" +
+	"\rrecovery_code\x18\x03 \x01(\tR\frecoveryCode\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\"\xa3\x01\n" +
+	"\rPortalProfile\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\x12\x1b\n" +
+	"\tfull_name\x18\x02 \x01(\tR\bfullName\x12\x14\n" +
+	"\x05phone\x18\x03 \x01(\tR\x05phone\x12\x1d\n" +
+	"\n" +
+	"birth_date\x18\x04 \x01(\tR\tbirthDate\x12\x12\n" +
+	"\x04etag\x18\x05 \x01(\tR\x04etag\x12\x16\n" +
+	"\x06linked\x18\x06 \x01(\bR\x06linked\"~\n" +
+	"\x16UpdateMyProfileRequest\x12\x1b\n" +
+	"\tfull_name\x18\x01 \x01(\tR\bfullName\x12\x14\n" +
+	"\x05phone\x18\x02 \x01(\tR\x05phone\x12\x1d\n" +
+	"\n" +
+	"birth_date\x18\x03 \x01(\tR\tbirthDate\x12\x12\n" +
+	"\x04etag\x18\x04 \x01(\tR\x04etag\"C\n" +
+	"\n" +
+	"LinkTicket\x12\x16\n" +
+	"\x06ticket\x18\x01 \x01(\tR\x06ticket\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\"-\n" +
+	"\x17ConfirmChartLinkRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"c\n" +
+	"\x1fAssignAppointmentPatientRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\apatient\x18\x02 \x01(\tR\apatient\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\")\n" +
+	"\x13GetChartLinkRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"M\n" +
+	"\tChartLink\x12\x14\n" +
+	"\x05login\x18\x01 \x01(\tR\x05login\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"`\n" +
+	"\x16IssuePortalCodeRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
+	"\x06ticket\x18\x02 \x01(\tR\x06ticket\x12\x1a\n" +
+	"\brecovery\x18\x03 \x01(\bR\brecovery\"U\n" +
+	"\n" +
+	"PortalCode\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12\x14\n" +
+	"\x05login\x18\x03 \x01(\tR\x05login\"r\n" +
+	"\x16RevokeChartLinkRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x18\n" +
+	"\asuspend\x18\x04 \x01(\bR\asuspend\"\xa4\x01\n" +
+	"\x18BookMyAppointmentRequest\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x01 \x01(\tR\tpublicKey\x12\x1b\n" +
+	"\tstarts_at\x18\x02 \x01(\tR\bstartsAt\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\x12-\n" +
+	"\x06option\x18\x04 \x01(\v2\x15.mis.v1.BookingOptionR\x06option\"\x84\x01\n" +
+	"\x1eRescheduleMyAppointmentRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x1b\n" +
+	"\tstarts_at\x18\x03 \x01(\tR\bstartsAt\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tR\trequestId\"W\n" +
+	"\x19ListMyAppointmentsRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\"q\n" +
+	"\x1aListMyAppointmentsResponse\x12+\n" +
+	"\x05items\x18\x01 \x03(\v2\x15.mis.v1.MyAppointmentR\x05items\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xea\x03\n" +
+	"\rMyAppointment\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x02 \x01(\tR\tpublicKey\x12(\n" +
+	"\x10doctor_full_name\x18\x03 \x01(\tR\x0edoctorFullName\x12\x1c\n" +
+	"\tspecialty\x18\x04 \x01(\tR\tspecialty\x12\x1b\n" +
+	"\tstarts_at\x18\x05 \x01(\tR\bstartsAt\x12\x17\n" +
+	"\aends_at\x18\x06 \x01(\tR\x06endsAt\x12\x16\n" +
+	"\x06status\x18\a \x01(\tR\x06status\x12\x12\n" +
+	"\x04etag\x18\b \x01(\tR\x04etag\x12-\n" +
+	"\x12needs_verification\x18\t \x01(\bR\x11needsVerification\x12*\n" +
+	"\x06events\x18\n" +
+	" \x03(\v2\x12.mis.v1.VisitEventR\x06events\x12.\n" +
+	"\asummary\x18\v \x01(\v2\x14.mis.v1.VisitSummaryR\asummary\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\f \x01(\tR\tupdatedAt\x12/\n" +
+	"\aservice\x18\r \x01(\v2\x15.mis.v1.BookedServiceR\aservice\x12!\n" +
+	"\fperformed_at\x18\x0e \x01(\tR\vperformedAt\"\xa5\x01\n" +
+	"\n" +
+	"VisitEvent\x12\x16\n" +
+	"\x06action\x18\x01 \x01(\tR\x06action\x12\x1f\n" +
+	"\voccurred_at\x18\x02 \x01(\tR\n" +
+	"occurredAt\x12\x13\n" +
+	"\x05by_me\x18\x03 \x01(\bR\x04byMe\x12,\n" +
+	"\x12previous_starts_at\x18\x04 \x01(\tR\x10previousStartsAt\x12\x1b\n" +
+	"\tstarts_at\x18\x05 \x01(\tR\bstartsAt\"\x82\x02\n" +
+	"\fVisitSummary\x12\x1c\n" +
+	"\tdiagnosis\x18\x01 \x01(\tR\tdiagnosis\x12(\n" +
+	"\x0frecommendations\x18\x02 \x01(\tR\x0frecommendations\x12\x18\n" +
+	"\aversion\x18\x03 \x01(\x05R\aversion\x12!\n" +
+	"\fpublished_at\x18\x04 \x01(\tR\vpublishedAt\x12?\n" +
+	"\rprescriptions\x18\x05 \x03(\v2\x19.mis.v1.VisitPrescriptionR\rprescriptions\x12,\n" +
+	"\astudies\x18\x06 \x03(\v2\x12.mis.v1.VisitStudyR\astudies\"E\n" +
+	"\x11VisitPrescription\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1c\n" +
+	"\tcancelled\x18\x02 \x01(\bR\tcancelled\"\xd7\x01\n" +
+	"\n" +
+	"VisitStudy\x12\x14\n" +
+	"\x05study\x18\x01 \x01(\tR\x05study\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1f\n" +
+	"\vresult_text\x18\x03 \x01(\tR\n" +
+	"resultText\x12\x1e\n" +
+	"\n" +
+	"conclusion\x18\x04 \x01(\tR\n" +
+	"conclusion\x12!\n" +
+	"\fpublished_at\x18\x05 \x01(\tR\vpublishedAt\x12\x18\n" +
+	"\aversion\x18\x06 \x01(\x05R\aversion\x12\x1d\n" +
+	"\n" +
+	"changed_at\x18\a \x01(\tR\tchangedAt\"\xaa\x02\n" +
+	"\x0eMedicalService\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x12\n" +
+	"\x04kind\x18\x03 \x01(\tR\x04kind\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12 \n" +
+	"\vpreparation\x18\x05 \x01(\tR\vpreparation\x12\x17\n" +
+	"\amin_age\x18\x06 \x01(\x05R\x06minAge\x12\x17\n" +
+	"\amax_age\x18\a \x01(\x05R\x06maxAge\x12+\n" +
+	"\x11requires_referral\x18\b \x01(\bR\x10requiresReferral\x12\x16\n" +
+	"\x06active\x18\t \x01(\bR\x06active\x12\x12\n" +
+	"\x04etag\x18\n" +
+	" \x01(\tR\x04etag\"\xb4\x01\n" +
+	"\fServicePrice\x12#\n" +
+	"\rprice_kopecks\x18\x01 \x01(\x03R\fpriceKopecks\x12\x1a\n" +
+	"\bcurrency\x18\x02 \x01(\tR\bcurrency\x12)\n" +
+	"\x10duration_minutes\x18\x03 \x01(\x05R\x0fdurationMinutes\x12\x1d\n" +
+	"\n" +
+	"valid_from\x18\x04 \x01(\tR\tvalidFrom\x12\x19\n" +
+	"\bvalid_to\x18\x05 \x01(\tR\avalidTo\"\x86\x01\n" +
+	"\fServiceTerms\x120\n" +
+	"\aservice\x18\x01 \x01(\v2\x16.mis.v1.MedicalServiceR\aservice\x12*\n" +
+	"\x05price\x18\x02 \x01(\v2\x14.mis.v1.ServicePriceR\x05price\x12\x18\n" +
+	"\aversion\x18\x03 \x01(\tR\aversion\"\xe4\x01\n" +
+	"\rDoctorService\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
+	"\x06doctor\x18\x02 \x01(\tR\x06doctor\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12\x1d\n" +
+	"\n" +
+	"valid_from\x18\x04 \x01(\tR\tvalidFrom\x12\x19\n" +
+	"\bvalid_to\x18\x05 \x01(\tR\avalidTo\x12\x18\n" +
+	"\arevoked\x18\x06 \x01(\bR\arevoked\x12\x12\n" +
+	"\x04etag\x18\a \x01(\tR\x04etag\x12+\n" +
+	"\x11affected_bookings\x18\b \x01(\x05R\x10affectedBookings\"\x94\x01\n" +
+	"\x15PublishServiceRequest\x120\n" +
+	"\aservice\x18\x01 \x01(\v2\x16.mis.v1.MedicalServiceR\aservice\x12*\n" +
+	"\x05price\x18\x02 \x01(\v2\x14.mis.v1.ServicePriceR\x05price\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\"^\n" +
+	"\x15DisableServiceRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\"k\n" +
+	"\x17SetDoctorServiceRequest\x121\n" +
+	"\bresource\x18\x01 \x01(\v2\x15.mis.v1.DoctorServiceR\bresource\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\"[\n" +
+	"\x19ListDoctorServicesRequest\x12\x16\n" +
+	"\x06doctor\x18\x01 \x01(\tR\x06doctor\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12\x12\n" +
+	"\x04date\x18\x03 \x01(\tR\x04date\"I\n" +
+	"\x1aListDoctorServicesResponse\x12+\n" +
+	"\x05items\x18\x01 \x03(\v2\x15.mis.v1.DoctorServiceR\x05items\"\x87\x01\n" +
+	"\x13ListServicesRequest\x12\x12\n" +
+	"\x04date\x18\x01 \x01(\tR\x04date\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x02 \x01(\tR\tpublicKey\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12)\n" +
+	"\x10include_inactive\x18\x04 \x01(\bR\x0fincludeInactive\"a\n" +
+	"\x14ListServicesResponse\x12*\n" +
+	"\x05items\x18\x01 \x03(\v2\x14.mis.v1.ServiceTermsR\x05items\x12\x1d\n" +
+	"\n" +
+	"can_manage\x18\x02 \x01(\bR\tcanManage\"D\n" +
+	"\x1aGetMoveAvailabilityRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04date\x18\x02 \x01(\tR\x04date\"e\n" +
+	"!GetProfileMoveAvailabilityRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04date\x18\x03 \x01(\tR\x04date\"f\n" +
+	"\x1dGetServiceAvailabilityRequest\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x12\n" +
+	"\x04date\x18\x02 \x01(\tR\x04date\x12\x1d\n" +
+	"\n" +
+	"public_key\x18\x03 \x01(\tR\tpublicKey\"\x82\x01\n" +
+	"\x13ServiceAvailability\x12*\n" +
+	"\x05terms\x18\x01 \x01(\v2\x14.mis.v1.ServiceTermsR\x05terms\x12\x13\n" +
+	"\x05as_of\x18\x02 \x01(\tR\x04asOf\x12*\n" +
+	"\x05items\x18\x03 \x03(\v2\x14.mis.v1.PublicDoctorR\x05items\"n\n" +
+	"\rBookingOption\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\x12\x12\n" +
+	"\x04step\x18\x03 \x01(\tR\x04step\x12\x1b\n" +
+	"\tstep_etag\x18\x04 \x01(\tR\bstepEtag\"\xbb\x02\n" +
+	"\rBookedService\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12#\n" +
+	"\rprice_kopecks\x18\x04 \x01(\x03R\fpriceKopecks\x12\x1a\n" +
+	"\bcurrency\x18\x05 \x01(\tR\bcurrency\x12)\n" +
+	"\x10duration_minutes\x18\x06 \x01(\x05R\x0fdurationMinutes\x12\x12\n" +
+	"\x04step\x18\a \x01(\tR\x04step\x12\x18\n" +
+	"\aordinal\x18\b \x01(\x05R\aordinal\x12\x16\n" +
+	"\x06course\x18\t \x01(\tR\x06course\x12'\n" +
+	"\x0fneeds_attention\x18\n" +
+	" \x01(\bR\x0eneedsAttention\"D\n" +
+	"\fCourseWindow\x12\x1b\n" +
+	"\tstarts_at\x18\x01 \x01(\tR\bstartsAt\x12\x17\n" +
+	"\aends_at\x18\x02 \x01(\tR\x06endsAt\"\x9f\x02\n" +
+	"\x16PrescribeCourseRequest\x12\x1c\n" +
+	"\tencounter\x18\x01 \x01(\tR\tencounter\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12.\n" +
+	"\awindows\x18\x03 \x03(\v2\x14.mis.v1.CourseWindowR\awindows\x120\n" +
+	"\x14min_interval_minutes\x18\x04 \x01(\x05R\x12minIntervalMinutes\x120\n" +
+	"\x14max_interval_minutes\x18\x05 \x01(\x05R\x12maxIntervalMinutes\x12 \n" +
+	"\vpreparation\x18\x06 \x01(\tR\vpreparation\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\a \x01(\tR\trequestId\"\xf4\x02\n" +
+	"\x06Course\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
+	"\vappointment\x18\x02 \x01(\tR\vappointment\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12!\n" +
+	"\fdisplay_name\x18\x04 \x01(\tR\vdisplayName\x12 \n" +
+	"\vpreparation\x18\x05 \x01(\tR\vpreparation\x120\n" +
+	"\x14min_interval_minutes\x18\x06 \x01(\x05R\x12minIntervalMinutes\x120\n" +
+	"\x14max_interval_minutes\x18\a \x01(\x05R\x12maxIntervalMinutes\x12\x16\n" +
+	"\x06status\x18\b \x01(\tR\x06status\x12\x12\n" +
+	"\x04etag\x18\t \x01(\tR\x04etag\x12(\n" +
+	"\x05steps\x18\n" +
+	" \x03(\v2\x12.mis.v1.CourseStepR\x05steps\x12!\n" +
+	"\fpublished_at\x18\v \x01(\tR\vpublishedAt\"\xf6\x01\n" +
+	"\n" +
+	"CourseStep\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\aordinal\x18\x02 \x01(\x05R\aordinal\x12,\n" +
+	"\x06window\x18\x03 \x01(\v2\x14.mis.v1.CourseWindowR\x06window\x12\x16\n" +
+	"\x06status\x18\x04 \x01(\tR\x06status\x12 \n" +
+	"\vappointment\x18\x05 \x01(\tR\vappointment\x12\x1b\n" +
+	"\tstarts_at\x18\x06 \x01(\tR\bstartsAt\x12!\n" +
+	"\fperformed_at\x18\a \x01(\tR\vperformedAt\x12\x12\n" +
+	"\x04etag\x18\b \x01(\tR\x04etag\"r\n" +
+	"\x11StopCourseRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tR\trequestId\"r\n" +
+	"\x11ReopenStepRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tR\trequestId\"L\n" +
+	"\x12ListCoursesRequest\x12\x1c\n" +
+	"\tencounter\x18\x01 \x01(\tR\tencounter\x12\x18\n" +
+	"\apatient\x18\x02 \x01(\tR\apatient\";\n" +
+	"\x13ListCoursesResponse\x12$\n" +
+	"\x05items\x18\x01 \x03(\v2\x0e.mis.v1.CourseR\x05items\"&\n" +
+	"\x10GetCourseRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"z\n" +
+	"\x18RecordPerformanceRequest\x12\x1c\n" +
+	"\tencounter\x18\x01 \x01(\tR\tencounter\x12!\n" +
+	"\fperformed_at\x18\x02 \x01(\tR\vperformedAt\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\"\xb2\x01\n" +
+	"\x19CorrectPerformanceRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12!\n" +
+	"\fperformed_at\x18\x03 \x01(\tR\vperformedAt\x12+\n" +
+	"\x11correction_reason\x18\x04 \x01(\tR\x10correctionReason\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x05 \x01(\tR\trequestId\"5\n" +
+	"\x15GetPerformanceRequest\x12\x1c\n" +
+	"\tencounter\x18\x01 \x01(\tR\tencounter\"\xbc\x01\n" +
+	"\vPerformance\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
+	"\tencounter\x18\x02 \x01(\tR\tencounter\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\x12\x12\n" +
+	"\x04step\x18\x04 \x01(\tR\x04step\x12!\n" +
+	"\fperformed_at\x18\x05 \x01(\tR\vperformedAt\x12\x1c\n" +
+	"\tperformer\x18\x06 \x01(\tR\tperformer\x12\x12\n" +
+	"\x04etag\x18\a \x01(\tR\x04etag\"\x8c\x01\n" +
+	"\x13MinorPatientRequest\x12+\n" +
+	"\bresource\x18\x01 \x01(\v2\x0f.mis.v1.PatientR\bresource\x12)\n" +
+	"\x10verification_ref\x18\x02 \x01(\tR\x0fverificationRef\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tR\trequestId\"\x8c\x02\n" +
+	"\x0eRepresentation\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\apatient\x18\x02 \x01(\tR\apatient\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12\x1b\n" +
+	"\tbasis_ref\x18\x04 \x01(\tR\bbasisRef\x12\x1d\n" +
+	"\n" +
+	"valid_from\x18\x05 \x01(\tR\tvalidFrom\x12\x1f\n" +
+	"\vvalid_until\x18\x06 \x01(\tR\n" +
+	"validUntil\x12 \n" +
+	"\vpermissions\x18\a \x03(\tR\vpermissions\x12\x16\n" +
+	"\x06status\x18\b \x01(\tR\x06status\x12\x12\n" +
+	"\x04etag\x18\t \x01(\tR\x04etag\"\xec\x01\n" +
+	"\x1aGrantRepresentationRequest\x12\x18\n" +
+	"\apatient\x18\x01 \x01(\tR\apatient\x12\x16\n" +
+	"\x06ticket\x18\x02 \x01(\tR\x06ticket\x12\x1b\n" +
+	"\tbasis_ref\x18\x03 \x01(\tR\bbasisRef\x12\x1d\n" +
+	"\n" +
+	"valid_from\x18\x04 \x01(\tR\tvalidFrom\x12\x1f\n" +
+	"\vvalid_until\x18\x05 \x01(\tR\n" +
+	"validUntil\x12 \n" +
+	"\vpermissions\x18\x06 \x03(\tR\vpermissions\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\a \x01(\tR\trequestId\"\x94\x01\n" +
+	"\x1bChangeRepresentationRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06status\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x05 \x01(\tR\trequestId\"6\n" +
+	"\x1aListRepresentationsRequest\x12\x18\n" +
+	"\apatient\x18\x01 \x01(\tR\apatient\"K\n" +
+	"\x1bListRepresentationsResponse\x12,\n" +
+	"\x05items\x18\x01 \x03(\v2\x16.mis.v1.RepresentationR\x05items\"\xce\x01\n" +
+	"\rFamilyProfile\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x12\n" +
+	"\x04kind\x18\x03 \x01(\tR\x04kind\x12 \n" +
+	"\vpermissions\x18\x04 \x03(\tR\vpermissions\x12\x1f\n" +
+	"\vvalid_until\x18\x05 \x01(\tR\n" +
+	"validUntil\x12\x12\n" +
+	"\x04etag\x18\x06 \x01(\tR\x04etag\x12\x1b\n" +
+	"\tbasis_ref\x18\a \x01(\tR\bbasisRef\"E\n" +
+	"\x16ListMyProfilesResponse\x12+\n" +
+	"\x05items\x18\x01 \x03(\v2\x15.mis.v1.FamilyProfileR\x05items\"v\n" +
+	"\x1eListProfileAppointmentsRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"L\n" +
+	"\x1cGetProfileAppointmentRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"u\n" +
+	"\x1dBookProfileAppointmentRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12:\n" +
+	"\abooking\x18\x02 \x01(\v2 .mis.v1.BookMyAppointmentRequestR\abooking\"\xa3\x01\n" +
+	"#RescheduleProfileAppointmentRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\x12\x1b\n" +
+	"\tstarts_at\x18\x04 \x01(\tR\bstartsAt\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x05 \x01(\tR\trequestId\"\x9a\x01\n" +
+	"\x1fCancelProfileAppointmentRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x05 \x01(\tR\trequestId\"5\n" +
+	"\x19ListProfileCoursesRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\"G\n" +
+	"\x17GetProfileCourseRequest\x12\x18\n" +
+	"\aprofile\x18\x01 \x01(\tR\aprofile\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name2\xb1V\n" +
 	"\x03MIS\x12M\n" +
 	"\x05Login\x12\x14.mis.v1.LoginRequest\x1a\x0f.mis.v1.Session\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/sessions:login\x12_\n" +
 	"\fListPatients\x12\x1b.mis.v1.ListPatientsRequest\x1a\x1c.mis.v1.ListPatientsResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/patients\x12W\n" +
@@ -5874,7 +10973,60 @@ const file_mis_v1_mis_proto_rawDesc = "" +
 	"\fDisableStaff\x12\x1b.mis.v1.DisableStaffRequest\x1a\r.mis.v1.Staff\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/{name=staff/*}:disable\x12W\n" +
 	"\bGetChart\x12\x17.mis.v1.GetChartRequest\x1a\r.mis.v1.Chart\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/{name=patients/*}/chart\x12k\n" +
 	"\x0fListResultQueue\x12\x1e.mis.v1.ListResultQueueRequest\x1a\x1f.mis.v1.ListResultQueueResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/resultQueue\x12z\n" +
-	"\x15GetPublicAvailability\x12$.mis.v1.GetPublicAvailabilityRequest\x1a\x1a.mis.v1.PublicAvailability\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/public/availabilityB?Z=github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1;misv1b\x06proto3"
+	"\x15GetPublicAvailability\x12$.mis.v1.GetPublicAvailabilityRequest\x1a\x1a.mis.v1.PublicAvailability\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/public/availability\x12h\n" +
+	"\x0fRegisterAccount\x12\x1e.mis.v1.RegisterAccountRequest\x1a\x15.mis.v1.PortalSession\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/portal:register\x12X\n" +
+	"\fLoginAccount\x12\x14.mis.v1.LoginRequest\x1a\x15.mis.v1.PortalSession\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/portal:login\x12e\n" +
+	"\x0eRecoverAccount\x12\x1d.mis.v1.RecoverAccountRequest\x1a\x15.mis.v1.PortalSession\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/portal:recover\x12_\n" +
+	"\rLogoutAccount\x12\x1c.mis.v1.LogoutAccountRequest\x1a\x16.google.protobuf.Empty\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/v1/me:logout\x12v\n" +
+	"\x15ChangeAccountPassword\x12$.mis.v1.ChangeAccountPasswordRequest\x1a\x15.mis.v1.PortalSession\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/me:changePassword\x12M\n" +
+	"\fGetMyProfile\x12\x16.google.protobuf.Empty\x1a\x15.mis.v1.PortalProfile\"\x0e\x82\xd3\xe4\x93\x02\b\x12\x06/v1/me\x12[\n" +
+	"\x0fUpdateMyProfile\x12\x1e.mis.v1.UpdateMyProfileRequest\x1a\x15.mis.v1.PortalProfile\"\x11\x82\xd3\xe4\x93\x02\v:\x01*2\x06/v1/me\x12Y\n" +
+	"\x0eBeginChartLink\x12\x16.google.protobuf.Empty\x1a\x12.mis.v1.LinkTicket\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/me:beginLink\x12i\n" +
+	"\x10ConfirmChartLink\x12\x1f.mis.v1.ConfirmChartLinkRequest\x1a\x15.mis.v1.PortalProfile\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/me:confirmLink\x12\x8c\x01\n" +
+	"\x18AssignAppointmentPatient\x12'.mis.v1.AssignAppointmentPatientRequest\x1a\x13.mis.v1.Appointment\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/{name=appointments/*}:assignPatient\x12h\n" +
+	"\fGetChartLink\x12\x1b.mis.v1.GetChartLinkRequest\x1a\x11.mis.v1.ChartLink\"(\x82\xd3\xe4\x93\x02\"\x12 /v1/{name=patients/*}/portalLink\x12w\n" +
+	"\x0fIssuePortalCode\x12\x1e.mis.v1.IssuePortalCodeRequest\x1a\x12.mis.v1.PortalCode\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/v1/{name=patients/*}:issuePortalCode\x12v\n" +
+	"\x0fRevokeChartLink\x12\x1e.mis.v1.RevokeChartLinkRequest\x1a\x16.google.protobuf.Empty\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/{name=patients/*}:revokeLink\x12l\n" +
+	"\x11BookMyAppointment\x12 .mis.v1.BookMyAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/me/appointments\x12\x8c\x01\n" +
+	"\x17RescheduleMyAppointment\x12&.mis.v1.RescheduleMyAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/v1/me/{name=appointments/*}:reschedule\x12~\n" +
+	"\x13CancelMyAppointment\x12 .mis.v1.CancelAppointmentRequest\x1a\x15.mis.v1.MyAppointment\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/me/{name=appointments/*}:cancel\x12x\n" +
+	"\x12ListMyAppointments\x12!.mis.v1.ListMyAppointmentsRequest\x1a\".mis.v1.ListMyAppointmentsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/me/appointments\x12n\n" +
+	"\x10GetMyAppointment\x12\x1d.mis.v1.GetAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/me/{name=appointments/*}\x12_\n" +
+	"\fListServices\x12\x1b.mis.v1.ListServicesRequest\x1a\x1c.mis.v1.ListServicesResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/services\x12f\n" +
+	"\x0ePublishService\x12\x1d.mis.v1.PublishServiceRequest\x1a\x14.mis.v1.ServiceTerms\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/services:publish\x12h\n" +
+	"\x0eDisableService\x12\x1d.mis.v1.DisableServiceRequest\x1a\x16.mis.v1.MedicalService\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/services:disable\x12m\n" +
+	"\x10SetDoctorService\x12\x1f.mis.v1.SetDoctorServiceRequest\x1a\x15.mis.v1.DoctorService\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/v1/doctorServices:set\x12w\n" +
+	"\x12ListDoctorServices\x12!.mis.v1.ListDoctorServicesRequest\x1a\".mis.v1.ListDoctorServicesResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/doctorServices\x12\x86\x01\n" +
+	"\x16GetServiceAvailability\x12%.mis.v1.GetServiceAvailabilityRequest\x1a\x1b.mis.v1.ServiceAvailability\"(\x82\xd3\xe4\x93\x02\"\x12 /v1/services/{code}/availability\x12\x86\x01\n" +
+	"\x13GetMoveAvailability\x12\".mis.v1.GetMoveAvailabilityRequest\x1a\x1b.mis.v1.ServiceAvailability\".\x82\xd3\xe4\x93\x02(\x12&/v1/{name=appointments/*}/availability\x12\x8b\x01\n" +
+	"\x15GetMyMoveAvailability\x12\".mis.v1.GetMoveAvailabilityRequest\x1a\x1b.mis.v1.ServiceAvailability\"1\x82\xd3\xe4\x93\x02+\x12)/v1/me/{name=appointments/*}/availability\x12\xac\x01\n" +
+	"\x1aGetProfileMoveAvailability\x12).mis.v1.GetProfileMoveAvailabilityRequest\x1a\x1b.mis.v1.ServiceAvailability\"F\x82\xd3\xe4\x93\x02@\x12>/v1/me/{profile=profiles/*}/{name=appointments/*}/availability\x12Y\n" +
+	"\x0fPrescribeCourse\x12\x1e.mis.v1.PrescribeCourseRequest\x1a\x0e.mis.v1.Course\"\x16\x82\xd3\xe4\x93\x02\x10:\x01*\"\v/v1/courses\x12[\n" +
+	"\vListCourses\x12\x1a.mis.v1.ListCoursesRequest\x1a\x1b.mis.v1.ListCoursesResponse\"\x13\x82\xd3\xe4\x93\x02\r\x12\v/v1/courses\x12]\n" +
+	"\n" +
+	"StopCourse\x12\x19.mis.v1.StopCourseRequest\x1a\x0e.mis.v1.Course\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/{name=courses/*}:stop\x12]\n" +
+	"\n" +
+	"ReopenStep\x12\x19.mis.v1.ReopenStepRequest\x1a\x0e.mis.v1.Course\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/{name=steps/*}:reopen\x12g\n" +
+	"\x11RecordPerformance\x12 .mis.v1.RecordPerformanceRequest\x1a\x13.mis.v1.Performance\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/performances\x12z\n" +
+	"\x12CorrectPerformance\x12!.mis.v1.CorrectPerformanceRequest\x1a\x13.mis.v1.Performance\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/{name=performances/*}:correct\x12v\n" +
+	"\x0eGetPerformance\x12\x1d.mis.v1.GetPerformanceRequest\x1a\x13.mis.v1.Performance\"0\x82\xd3\xe4\x93\x02*\x12(/v1/{encounter=encounters/*}/performance\x12Y\n" +
+	"\x12CreateMinorPatient\x12\x1b.mis.v1.MinorPatientRequest\x1a\x0f.mis.v1.Patient\"\x15\x82\xd3\xe4\x93\x02\x0f:\x01*\"\n" +
+	"/v1/minors\x12t\n" +
+	"\x12UpdateMinorPatient\x12\x1b.mis.v1.MinorPatientRequest\x1a\x0f.mis.v1.Patient\"0\x82\xd3\xe4\x93\x02*:\x01*2%/v1/minors/{resource.name=patients/*}\x12h\n" +
+	"\x13BeginRepresentation\x12\x16.google.protobuf.Empty\x1a\x12.mis.v1.LinkTicket\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/me:beginRepresentation\x12q\n" +
+	"\x13GrantRepresentation\x12\".mis.v1.GrantRepresentationRequest\x1a\x16.mis.v1.Representation\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/representations\x12\x83\x01\n" +
+	"\x14ChangeRepresentation\x12#.mis.v1.ChangeRepresentationRequest\x1a\x16.mis.v1.Representation\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/{name=representations/*}:change\x12{\n" +
+	"\x13ListRepresentations\x12\".mis.v1.ListRepresentationsRequest\x1a#.mis.v1.ListRepresentationsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/representations\x12a\n" +
+	"\x0eListMyProfiles\x12\x16.google.protobuf.Empty\x1a\x1e.mis.v1.ListMyProfilesResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/me/profiles\x12\x97\x01\n" +
+	"\x17ListProfileAppointments\x12&.mis.v1.ListProfileAppointmentsRequest\x1a\".mis.v1.ListMyAppointmentsResponse\"0\x82\xd3\xe4\x93\x02*\x12(/v1/me/{profile=profiles/*}/appointments\x12\x8f\x01\n" +
+	"\x15GetProfileAppointment\x12$.mis.v1.GetProfileAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"9\x82\xd3\xe4\x93\x023\x121/v1/me/{profile=profiles/*}/{name=appointments/*}\x12\x91\x01\n" +
+	"\x16BookProfileAppointment\x12%.mis.v1.BookProfileAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"9\x82\xd3\xe4\x93\x023:\abooking\"(/v1/me/{profile=profiles/*}/appointments\x12\xab\x01\n" +
+	"\x1cRescheduleProfileAppointment\x12+.mis.v1.RescheduleProfileAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"G\x82\xd3\xe4\x93\x02A:\x01*\"</v1/me/{profile=profiles/*}/{name=appointments/*}:reschedule\x12\x9f\x01\n" +
+	"\x18CancelProfileAppointment\x12'.mis.v1.CancelProfileAppointmentRequest\x1a\x15.mis.v1.MyAppointment\"C\x82\xd3\xe4\x93\x02=:\x01*\"8/v1/me/{profile=profiles/*}/{name=appointments/*}:cancel\x12\\\n" +
+	"\rListMyCourses\x12\x16.google.protobuf.Empty\x1a\x1b.mis.v1.ListCoursesResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/me/courses\x12X\n" +
+	"\vGetMyCourse\x12\x18.mis.v1.GetCourseRequest\x1a\x0e.mis.v1.Course\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/me/{name=courses/*}\x12\x81\x01\n" +
+	"\x12ListProfileCourses\x12!.mis.v1.ListProfileCoursesRequest\x1a\x1b.mis.v1.ListCoursesResponse\"+\x82\xd3\xe4\x93\x02%\x12#/v1/me/{profile=profiles/*}/courses\x12y\n" +
+	"\x10GetProfileCourse\x12\x1f.mis.v1.GetProfileCourseRequest\x1a\x0e.mis.v1.Course\"4\x82\xd3\xe4\x93\x02.\x12,/v1/me/{profile=profiles/*}/{name=courses/*}B?Z=github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1;misv1b\x06proto3"
 
 var (
 	file_mis_v1_mis_proto_rawDescOnce sync.Once
@@ -5888,242 +11040,438 @@ func file_mis_v1_mis_proto_rawDescGZIP() []byte {
 	return file_mis_v1_mis_proto_rawDescData
 }
 
-var file_mis_v1_mis_proto_msgTypes = make([]protoimpl.MessageInfo, 83)
+var file_mis_v1_mis_proto_msgTypes = make([]protoimpl.MessageInfo, 152)
 var file_mis_v1_mis_proto_goTypes = []any{
-	(*Session)(nil),                      // 0: mis.v1.Session
-	(*Patient)(nil),                      // 1: mis.v1.Patient
-	(*Staff)(nil),                        // 2: mis.v1.Staff
-	(*Schedule)(nil),                     // 3: mis.v1.Schedule
-	(*Appointment)(nil),                  // 4: mis.v1.Appointment
-	(*Encounter)(nil),                    // 5: mis.v1.Encounter
-	(*Record)(nil),                       // 6: mis.v1.Record
-	(*Prescription)(nil),                 // 7: mis.v1.Prescription
-	(*Referral)(nil),                     // 8: mis.v1.Referral
-	(*Result)(nil),                       // 9: mis.v1.Result
-	(*Review)(nil),                       // 10: mis.v1.Review
-	(*Audit)(nil),                        // 11: mis.v1.Audit
-	(*Workload)(nil),                     // 12: mis.v1.Workload
-	(*TransferItem)(nil),                 // 13: mis.v1.TransferItem
-	(*Chart)(nil),                        // 14: mis.v1.Chart
-	(*Registration)(nil),                 // 15: mis.v1.Registration
-	(*LoginRequest)(nil),                 // 16: mis.v1.LoginRequest
-	(*ListPatientsResponse)(nil),         // 17: mis.v1.ListPatientsResponse
-	(*ListPatientsRequest)(nil),          // 18: mis.v1.ListPatientsRequest
-	(*GetPatientRequest)(nil),            // 19: mis.v1.GetPatientRequest
-	(*CreatePatientRequest)(nil),         // 20: mis.v1.CreatePatientRequest
-	(*UpdatePatientRequest)(nil),         // 21: mis.v1.UpdatePatientRequest
-	(*ListStaffResponse)(nil),            // 22: mis.v1.ListStaffResponse
-	(*ListStaffRequest)(nil),             // 23: mis.v1.ListStaffRequest
-	(*GetStaffRequest)(nil),              // 24: mis.v1.GetStaffRequest
-	(*CreateStaffRequest)(nil),           // 25: mis.v1.CreateStaffRequest
-	(*UpdateStaffRequest)(nil),           // 26: mis.v1.UpdateStaffRequest
-	(*ListSchedulesResponse)(nil),        // 27: mis.v1.ListSchedulesResponse
-	(*ListSchedulesRequest)(nil),         // 28: mis.v1.ListSchedulesRequest
-	(*GetScheduleRequest)(nil),           // 29: mis.v1.GetScheduleRequest
-	(*CreateScheduleRequest)(nil),        // 30: mis.v1.CreateScheduleRequest
-	(*UpdateScheduleRequest)(nil),        // 31: mis.v1.UpdateScheduleRequest
-	(*DeleteScheduleRequest)(nil),        // 32: mis.v1.DeleteScheduleRequest
-	(*ListAppointmentsResponse)(nil),     // 33: mis.v1.ListAppointmentsResponse
-	(*ListAppointmentsRequest)(nil),      // 34: mis.v1.ListAppointmentsRequest
-	(*GetAppointmentRequest)(nil),        // 35: mis.v1.GetAppointmentRequest
-	(*CreateAppointmentRequest)(nil),     // 36: mis.v1.CreateAppointmentRequest
-	(*ListEncountersResponse)(nil),       // 37: mis.v1.ListEncountersResponse
-	(*ListEncountersRequest)(nil),        // 38: mis.v1.ListEncountersRequest
-	(*GetEncounterRequest)(nil),          // 39: mis.v1.GetEncounterRequest
-	(*ListRecordsResponse)(nil),          // 40: mis.v1.ListRecordsResponse
-	(*ListRecordsRequest)(nil),           // 41: mis.v1.ListRecordsRequest
-	(*GetRecordRequest)(nil),             // 42: mis.v1.GetRecordRequest
-	(*CreateRecordRequest)(nil),          // 43: mis.v1.CreateRecordRequest
-	(*ListPrescriptionsResponse)(nil),    // 44: mis.v1.ListPrescriptionsResponse
-	(*ListPrescriptionsRequest)(nil),     // 45: mis.v1.ListPrescriptionsRequest
-	(*GetPrescriptionRequest)(nil),       // 46: mis.v1.GetPrescriptionRequest
-	(*CreatePrescriptionRequest)(nil),    // 47: mis.v1.CreatePrescriptionRequest
-	(*ListReferralsResponse)(nil),        // 48: mis.v1.ListReferralsResponse
-	(*ListReferralsRequest)(nil),         // 49: mis.v1.ListReferralsRequest
-	(*GetReferralRequest)(nil),           // 50: mis.v1.GetReferralRequest
-	(*CreateReferralRequest)(nil),        // 51: mis.v1.CreateReferralRequest
-	(*ListResultsResponse)(nil),          // 52: mis.v1.ListResultsResponse
-	(*ListResultsRequest)(nil),           // 53: mis.v1.ListResultsRequest
-	(*GetResultRequest)(nil),             // 54: mis.v1.GetResultRequest
-	(*CreateResultRequest)(nil),          // 55: mis.v1.CreateResultRequest
-	(*ListReviewsResponse)(nil),          // 56: mis.v1.ListReviewsResponse
-	(*ListReviewsRequest)(nil),           // 57: mis.v1.ListReviewsRequest
-	(*GetReviewRequest)(nil),             // 58: mis.v1.GetReviewRequest
-	(*CreateReviewRequest)(nil),          // 59: mis.v1.CreateReviewRequest
-	(*ListAuditEntriesResponse)(nil),     // 60: mis.v1.ListAuditEntriesResponse
-	(*ListAuditEntriesRequest)(nil),      // 61: mis.v1.ListAuditEntriesRequest
-	(*ListMonthlyWorkloadsResponse)(nil), // 62: mis.v1.ListMonthlyWorkloadsResponse
-	(*ListMonthlyWorkloadsRequest)(nil),  // 63: mis.v1.ListMonthlyWorkloadsRequest
-	(*ListTransferItemsResponse)(nil),    // 64: mis.v1.ListTransferItemsResponse
-	(*ListTransferItemsRequest)(nil),     // 65: mis.v1.ListTransferItemsRequest
-	(*RescheduleAppointmentRequest)(nil), // 66: mis.v1.RescheduleAppointmentRequest
-	(*CancelAppointmentRequest)(nil),     // 67: mis.v1.CancelAppointmentRequest
-	(*StartAppointmentRequest)(nil),      // 68: mis.v1.StartAppointmentRequest
-	(*CompleteEncounterRequest)(nil),     // 69: mis.v1.CompleteEncounterRequest
-	(*CancelReferralRequest)(nil),        // 70: mis.v1.CancelReferralRequest
-	(*CancelPrescriptionRequest)(nil),    // 71: mis.v1.CancelPrescriptionRequest
-	(*TransferEncounterRequest)(nil),     // 72: mis.v1.TransferEncounterRequest
-	(*TransferReferralRequest)(nil),      // 73: mis.v1.TransferReferralRequest
-	(*DisableStaffRequest)(nil),          // 74: mis.v1.DisableStaffRequest
-	(*GetChartRequest)(nil),              // 75: mis.v1.GetChartRequest
-	(*ListResultQueueResponse)(nil),      // 76: mis.v1.ListResultQueueResponse
-	(*ListResultQueueRequest)(nil),       // 77: mis.v1.ListResultQueueRequest
-	(*AnalyticsStatus)(nil),              // 78: mis.v1.AnalyticsStatus
-	(*GetPublicAvailabilityRequest)(nil), // 79: mis.v1.GetPublicAvailabilityRequest
-	(*PublicAvailability)(nil),           // 80: mis.v1.PublicAvailability
-	(*PublicDoctor)(nil),                 // 81: mis.v1.PublicDoctor
-	(*PublicShift)(nil),                  // 82: mis.v1.PublicShift
-	(*wrapperspb.DoubleValue)(nil),       // 83: google.protobuf.DoubleValue
-	(*emptypb.Empty)(nil),                // 84: google.protobuf.Empty
+	(*Session)(nil),                             // 0: mis.v1.Session
+	(*Patient)(nil),                             // 1: mis.v1.Patient
+	(*Staff)(nil),                               // 2: mis.v1.Staff
+	(*Schedule)(nil),                            // 3: mis.v1.Schedule
+	(*Appointment)(nil),                         // 4: mis.v1.Appointment
+	(*Encounter)(nil),                           // 5: mis.v1.Encounter
+	(*Record)(nil),                              // 6: mis.v1.Record
+	(*Prescription)(nil),                        // 7: mis.v1.Prescription
+	(*Referral)(nil),                            // 8: mis.v1.Referral
+	(*Result)(nil),                              // 9: mis.v1.Result
+	(*Review)(nil),                              // 10: mis.v1.Review
+	(*Audit)(nil),                               // 11: mis.v1.Audit
+	(*Workload)(nil),                            // 12: mis.v1.Workload
+	(*TransferItem)(nil),                        // 13: mis.v1.TransferItem
+	(*Chart)(nil),                               // 14: mis.v1.Chart
+	(*Registration)(nil),                        // 15: mis.v1.Registration
+	(*LoginRequest)(nil),                        // 16: mis.v1.LoginRequest
+	(*ListPatientsResponse)(nil),                // 17: mis.v1.ListPatientsResponse
+	(*ListPatientsRequest)(nil),                 // 18: mis.v1.ListPatientsRequest
+	(*GetPatientRequest)(nil),                   // 19: mis.v1.GetPatientRequest
+	(*CreatePatientRequest)(nil),                // 20: mis.v1.CreatePatientRequest
+	(*UpdatePatientRequest)(nil),                // 21: mis.v1.UpdatePatientRequest
+	(*ListStaffResponse)(nil),                   // 22: mis.v1.ListStaffResponse
+	(*ListStaffRequest)(nil),                    // 23: mis.v1.ListStaffRequest
+	(*GetStaffRequest)(nil),                     // 24: mis.v1.GetStaffRequest
+	(*CreateStaffRequest)(nil),                  // 25: mis.v1.CreateStaffRequest
+	(*UpdateStaffRequest)(nil),                  // 26: mis.v1.UpdateStaffRequest
+	(*ListSchedulesResponse)(nil),               // 27: mis.v1.ListSchedulesResponse
+	(*ListSchedulesRequest)(nil),                // 28: mis.v1.ListSchedulesRequest
+	(*GetScheduleRequest)(nil),                  // 29: mis.v1.GetScheduleRequest
+	(*CreateScheduleRequest)(nil),               // 30: mis.v1.CreateScheduleRequest
+	(*UpdateScheduleRequest)(nil),               // 31: mis.v1.UpdateScheduleRequest
+	(*DeleteScheduleRequest)(nil),               // 32: mis.v1.DeleteScheduleRequest
+	(*ListAppointmentsResponse)(nil),            // 33: mis.v1.ListAppointmentsResponse
+	(*ListAppointmentsRequest)(nil),             // 34: mis.v1.ListAppointmentsRequest
+	(*GetAppointmentRequest)(nil),               // 35: mis.v1.GetAppointmentRequest
+	(*CreateAppointmentRequest)(nil),            // 36: mis.v1.CreateAppointmentRequest
+	(*ListEncountersResponse)(nil),              // 37: mis.v1.ListEncountersResponse
+	(*ListEncountersRequest)(nil),               // 38: mis.v1.ListEncountersRequest
+	(*GetEncounterRequest)(nil),                 // 39: mis.v1.GetEncounterRequest
+	(*ListRecordsResponse)(nil),                 // 40: mis.v1.ListRecordsResponse
+	(*ListRecordsRequest)(nil),                  // 41: mis.v1.ListRecordsRequest
+	(*GetRecordRequest)(nil),                    // 42: mis.v1.GetRecordRequest
+	(*CreateRecordRequest)(nil),                 // 43: mis.v1.CreateRecordRequest
+	(*ListPrescriptionsResponse)(nil),           // 44: mis.v1.ListPrescriptionsResponse
+	(*ListPrescriptionsRequest)(nil),            // 45: mis.v1.ListPrescriptionsRequest
+	(*GetPrescriptionRequest)(nil),              // 46: mis.v1.GetPrescriptionRequest
+	(*CreatePrescriptionRequest)(nil),           // 47: mis.v1.CreatePrescriptionRequest
+	(*ListReferralsResponse)(nil),               // 48: mis.v1.ListReferralsResponse
+	(*ListReferralsRequest)(nil),                // 49: mis.v1.ListReferralsRequest
+	(*GetReferralRequest)(nil),                  // 50: mis.v1.GetReferralRequest
+	(*CreateReferralRequest)(nil),               // 51: mis.v1.CreateReferralRequest
+	(*ListResultsResponse)(nil),                 // 52: mis.v1.ListResultsResponse
+	(*ListResultsRequest)(nil),                  // 53: mis.v1.ListResultsRequest
+	(*GetResultRequest)(nil),                    // 54: mis.v1.GetResultRequest
+	(*CreateResultRequest)(nil),                 // 55: mis.v1.CreateResultRequest
+	(*ListReviewsResponse)(nil),                 // 56: mis.v1.ListReviewsResponse
+	(*ListReviewsRequest)(nil),                  // 57: mis.v1.ListReviewsRequest
+	(*GetReviewRequest)(nil),                    // 58: mis.v1.GetReviewRequest
+	(*CreateReviewRequest)(nil),                 // 59: mis.v1.CreateReviewRequest
+	(*ListAuditEntriesResponse)(nil),            // 60: mis.v1.ListAuditEntriesResponse
+	(*ListAuditEntriesRequest)(nil),             // 61: mis.v1.ListAuditEntriesRequest
+	(*ListMonthlyWorkloadsResponse)(nil),        // 62: mis.v1.ListMonthlyWorkloadsResponse
+	(*ListMonthlyWorkloadsRequest)(nil),         // 63: mis.v1.ListMonthlyWorkloadsRequest
+	(*ListTransferItemsResponse)(nil),           // 64: mis.v1.ListTransferItemsResponse
+	(*ListTransferItemsRequest)(nil),            // 65: mis.v1.ListTransferItemsRequest
+	(*RescheduleAppointmentRequest)(nil),        // 66: mis.v1.RescheduleAppointmentRequest
+	(*CancelAppointmentRequest)(nil),            // 67: mis.v1.CancelAppointmentRequest
+	(*StartAppointmentRequest)(nil),             // 68: mis.v1.StartAppointmentRequest
+	(*CompleteEncounterRequest)(nil),            // 69: mis.v1.CompleteEncounterRequest
+	(*CancelReferralRequest)(nil),               // 70: mis.v1.CancelReferralRequest
+	(*CancelPrescriptionRequest)(nil),           // 71: mis.v1.CancelPrescriptionRequest
+	(*TransferEncounterRequest)(nil),            // 72: mis.v1.TransferEncounterRequest
+	(*TransferReferralRequest)(nil),             // 73: mis.v1.TransferReferralRequest
+	(*DisableStaffRequest)(nil),                 // 74: mis.v1.DisableStaffRequest
+	(*GetChartRequest)(nil),                     // 75: mis.v1.GetChartRequest
+	(*ListResultQueueResponse)(nil),             // 76: mis.v1.ListResultQueueResponse
+	(*ListResultQueueRequest)(nil),              // 77: mis.v1.ListResultQueueRequest
+	(*AnalyticsStatus)(nil),                     // 78: mis.v1.AnalyticsStatus
+	(*GetPublicAvailabilityRequest)(nil),        // 79: mis.v1.GetPublicAvailabilityRequest
+	(*PublicAvailability)(nil),                  // 80: mis.v1.PublicAvailability
+	(*PublicDoctor)(nil),                        // 81: mis.v1.PublicDoctor
+	(*PublicShift)(nil),                         // 82: mis.v1.PublicShift
+	(*RegisterAccountRequest)(nil),              // 83: mis.v1.RegisterAccountRequest
+	(*RecoverAccountRequest)(nil),               // 84: mis.v1.RecoverAccountRequest
+	(*LogoutAccountRequest)(nil),                // 85: mis.v1.LogoutAccountRequest
+	(*ChangeAccountPasswordRequest)(nil),        // 86: mis.v1.ChangeAccountPasswordRequest
+	(*PortalSession)(nil),                       // 87: mis.v1.PortalSession
+	(*PortalProfile)(nil),                       // 88: mis.v1.PortalProfile
+	(*UpdateMyProfileRequest)(nil),              // 89: mis.v1.UpdateMyProfileRequest
+	(*LinkTicket)(nil),                          // 90: mis.v1.LinkTicket
+	(*ConfirmChartLinkRequest)(nil),             // 91: mis.v1.ConfirmChartLinkRequest
+	(*AssignAppointmentPatientRequest)(nil),     // 92: mis.v1.AssignAppointmentPatientRequest
+	(*GetChartLinkRequest)(nil),                 // 93: mis.v1.GetChartLinkRequest
+	(*ChartLink)(nil),                           // 94: mis.v1.ChartLink
+	(*IssuePortalCodeRequest)(nil),              // 95: mis.v1.IssuePortalCodeRequest
+	(*PortalCode)(nil),                          // 96: mis.v1.PortalCode
+	(*RevokeChartLinkRequest)(nil),              // 97: mis.v1.RevokeChartLinkRequest
+	(*BookMyAppointmentRequest)(nil),            // 98: mis.v1.BookMyAppointmentRequest
+	(*RescheduleMyAppointmentRequest)(nil),      // 99: mis.v1.RescheduleMyAppointmentRequest
+	(*ListMyAppointmentsRequest)(nil),           // 100: mis.v1.ListMyAppointmentsRequest
+	(*ListMyAppointmentsResponse)(nil),          // 101: mis.v1.ListMyAppointmentsResponse
+	(*MyAppointment)(nil),                       // 102: mis.v1.MyAppointment
+	(*VisitEvent)(nil),                          // 103: mis.v1.VisitEvent
+	(*VisitSummary)(nil),                        // 104: mis.v1.VisitSummary
+	(*VisitPrescription)(nil),                   // 105: mis.v1.VisitPrescription
+	(*VisitStudy)(nil),                          // 106: mis.v1.VisitStudy
+	(*MedicalService)(nil),                      // 107: mis.v1.MedicalService
+	(*ServicePrice)(nil),                        // 108: mis.v1.ServicePrice
+	(*ServiceTerms)(nil),                        // 109: mis.v1.ServiceTerms
+	(*DoctorService)(nil),                       // 110: mis.v1.DoctorService
+	(*PublishServiceRequest)(nil),               // 111: mis.v1.PublishServiceRequest
+	(*DisableServiceRequest)(nil),               // 112: mis.v1.DisableServiceRequest
+	(*SetDoctorServiceRequest)(nil),             // 113: mis.v1.SetDoctorServiceRequest
+	(*ListDoctorServicesRequest)(nil),           // 114: mis.v1.ListDoctorServicesRequest
+	(*ListDoctorServicesResponse)(nil),          // 115: mis.v1.ListDoctorServicesResponse
+	(*ListServicesRequest)(nil),                 // 116: mis.v1.ListServicesRequest
+	(*ListServicesResponse)(nil),                // 117: mis.v1.ListServicesResponse
+	(*GetMoveAvailabilityRequest)(nil),          // 118: mis.v1.GetMoveAvailabilityRequest
+	(*GetProfileMoveAvailabilityRequest)(nil),   // 119: mis.v1.GetProfileMoveAvailabilityRequest
+	(*GetServiceAvailabilityRequest)(nil),       // 120: mis.v1.GetServiceAvailabilityRequest
+	(*ServiceAvailability)(nil),                 // 121: mis.v1.ServiceAvailability
+	(*BookingOption)(nil),                       // 122: mis.v1.BookingOption
+	(*BookedService)(nil),                       // 123: mis.v1.BookedService
+	(*CourseWindow)(nil),                        // 124: mis.v1.CourseWindow
+	(*PrescribeCourseRequest)(nil),              // 125: mis.v1.PrescribeCourseRequest
+	(*Course)(nil),                              // 126: mis.v1.Course
+	(*CourseStep)(nil),                          // 127: mis.v1.CourseStep
+	(*StopCourseRequest)(nil),                   // 128: mis.v1.StopCourseRequest
+	(*ReopenStepRequest)(nil),                   // 129: mis.v1.ReopenStepRequest
+	(*ListCoursesRequest)(nil),                  // 130: mis.v1.ListCoursesRequest
+	(*ListCoursesResponse)(nil),                 // 131: mis.v1.ListCoursesResponse
+	(*GetCourseRequest)(nil),                    // 132: mis.v1.GetCourseRequest
+	(*RecordPerformanceRequest)(nil),            // 133: mis.v1.RecordPerformanceRequest
+	(*CorrectPerformanceRequest)(nil),           // 134: mis.v1.CorrectPerformanceRequest
+	(*GetPerformanceRequest)(nil),               // 135: mis.v1.GetPerformanceRequest
+	(*Performance)(nil),                         // 136: mis.v1.Performance
+	(*MinorPatientRequest)(nil),                 // 137: mis.v1.MinorPatientRequest
+	(*Representation)(nil),                      // 138: mis.v1.Representation
+	(*GrantRepresentationRequest)(nil),          // 139: mis.v1.GrantRepresentationRequest
+	(*ChangeRepresentationRequest)(nil),         // 140: mis.v1.ChangeRepresentationRequest
+	(*ListRepresentationsRequest)(nil),          // 141: mis.v1.ListRepresentationsRequest
+	(*ListRepresentationsResponse)(nil),         // 142: mis.v1.ListRepresentationsResponse
+	(*FamilyProfile)(nil),                       // 143: mis.v1.FamilyProfile
+	(*ListMyProfilesResponse)(nil),              // 144: mis.v1.ListMyProfilesResponse
+	(*ListProfileAppointmentsRequest)(nil),      // 145: mis.v1.ListProfileAppointmentsRequest
+	(*GetProfileAppointmentRequest)(nil),        // 146: mis.v1.GetProfileAppointmentRequest
+	(*BookProfileAppointmentRequest)(nil),       // 147: mis.v1.BookProfileAppointmentRequest
+	(*RescheduleProfileAppointmentRequest)(nil), // 148: mis.v1.RescheduleProfileAppointmentRequest
+	(*CancelProfileAppointmentRequest)(nil),     // 149: mis.v1.CancelProfileAppointmentRequest
+	(*ListProfileCoursesRequest)(nil),           // 150: mis.v1.ListProfileCoursesRequest
+	(*GetProfileCourseRequest)(nil),             // 151: mis.v1.GetProfileCourseRequest
+	(*wrapperspb.DoubleValue)(nil),              // 152: google.protobuf.DoubleValue
+	(*emptypb.Empty)(nil),                       // 153: google.protobuf.Empty
 }
 var file_mis_v1_mis_proto_depIdxs = []int32{
-	2,  // 0: mis.v1.Session.staff:type_name -> mis.v1.Staff
-	83, // 1: mis.v1.Workload.utilization:type_name -> google.protobuf.DoubleValue
-	83, // 2: mis.v1.Workload.delta:type_name -> google.protobuf.DoubleValue
-	1,  // 3: mis.v1.Chart.patient:type_name -> mis.v1.Patient
-	5,  // 4: mis.v1.Chart.encounters:type_name -> mis.v1.Encounter
-	6,  // 5: mis.v1.Chart.records:type_name -> mis.v1.Record
-	7,  // 6: mis.v1.Chart.prescriptions:type_name -> mis.v1.Prescription
-	8,  // 7: mis.v1.Chart.referrals:type_name -> mis.v1.Referral
-	9,  // 8: mis.v1.Chart.results:type_name -> mis.v1.Result
-	10, // 9: mis.v1.Chart.reviews:type_name -> mis.v1.Review
-	1,  // 10: mis.v1.Registration.patient:type_name -> mis.v1.Patient
-	1,  // 11: mis.v1.Registration.duplicates:type_name -> mis.v1.Patient
-	1,  // 12: mis.v1.ListPatientsResponse.items:type_name -> mis.v1.Patient
-	1,  // 13: mis.v1.CreatePatientRequest.resource:type_name -> mis.v1.Patient
-	1,  // 14: mis.v1.UpdatePatientRequest.resource:type_name -> mis.v1.Patient
-	2,  // 15: mis.v1.ListStaffResponse.items:type_name -> mis.v1.Staff
-	2,  // 16: mis.v1.CreateStaffRequest.resource:type_name -> mis.v1.Staff
-	2,  // 17: mis.v1.UpdateStaffRequest.resource:type_name -> mis.v1.Staff
-	3,  // 18: mis.v1.ListSchedulesResponse.items:type_name -> mis.v1.Schedule
-	3,  // 19: mis.v1.CreateScheduleRequest.resource:type_name -> mis.v1.Schedule
-	3,  // 20: mis.v1.UpdateScheduleRequest.resource:type_name -> mis.v1.Schedule
-	4,  // 21: mis.v1.ListAppointmentsResponse.items:type_name -> mis.v1.Appointment
-	4,  // 22: mis.v1.CreateAppointmentRequest.resource:type_name -> mis.v1.Appointment
-	5,  // 23: mis.v1.ListEncountersResponse.items:type_name -> mis.v1.Encounter
-	6,  // 24: mis.v1.ListRecordsResponse.items:type_name -> mis.v1.Record
-	6,  // 25: mis.v1.CreateRecordRequest.resource:type_name -> mis.v1.Record
-	7,  // 26: mis.v1.ListPrescriptionsResponse.items:type_name -> mis.v1.Prescription
-	7,  // 27: mis.v1.CreatePrescriptionRequest.resource:type_name -> mis.v1.Prescription
-	8,  // 28: mis.v1.ListReferralsResponse.items:type_name -> mis.v1.Referral
-	8,  // 29: mis.v1.CreateReferralRequest.resource:type_name -> mis.v1.Referral
-	9,  // 30: mis.v1.ListResultsResponse.items:type_name -> mis.v1.Result
-	9,  // 31: mis.v1.CreateResultRequest.resource:type_name -> mis.v1.Result
-	10, // 32: mis.v1.ListReviewsResponse.items:type_name -> mis.v1.Review
-	10, // 33: mis.v1.CreateReviewRequest.resource:type_name -> mis.v1.Review
-	11, // 34: mis.v1.ListAuditEntriesResponse.items:type_name -> mis.v1.Audit
-	12, // 35: mis.v1.ListMonthlyWorkloadsResponse.items:type_name -> mis.v1.Workload
-	13, // 36: mis.v1.ListTransferItemsResponse.items:type_name -> mis.v1.TransferItem
-	9,  // 37: mis.v1.ListResultQueueResponse.items:type_name -> mis.v1.Result
-	81, // 38: mis.v1.PublicAvailability.items:type_name -> mis.v1.PublicDoctor
-	82, // 39: mis.v1.PublicDoctor.shifts:type_name -> mis.v1.PublicShift
-	16, // 40: mis.v1.MIS.Login:input_type -> mis.v1.LoginRequest
-	18, // 41: mis.v1.MIS.ListPatients:input_type -> mis.v1.ListPatientsRequest
-	19, // 42: mis.v1.MIS.GetPatient:input_type -> mis.v1.GetPatientRequest
-	20, // 43: mis.v1.MIS.CreatePatient:input_type -> mis.v1.CreatePatientRequest
-	21, // 44: mis.v1.MIS.UpdatePatient:input_type -> mis.v1.UpdatePatientRequest
-	23, // 45: mis.v1.MIS.ListStaff:input_type -> mis.v1.ListStaffRequest
-	24, // 46: mis.v1.MIS.GetStaff:input_type -> mis.v1.GetStaffRequest
-	25, // 47: mis.v1.MIS.CreateStaff:input_type -> mis.v1.CreateStaffRequest
-	26, // 48: mis.v1.MIS.UpdateStaff:input_type -> mis.v1.UpdateStaffRequest
-	28, // 49: mis.v1.MIS.ListSchedules:input_type -> mis.v1.ListSchedulesRequest
-	29, // 50: mis.v1.MIS.GetSchedule:input_type -> mis.v1.GetScheduleRequest
-	30, // 51: mis.v1.MIS.CreateSchedule:input_type -> mis.v1.CreateScheduleRequest
-	31, // 52: mis.v1.MIS.UpdateSchedule:input_type -> mis.v1.UpdateScheduleRequest
-	32, // 53: mis.v1.MIS.DeleteSchedule:input_type -> mis.v1.DeleteScheduleRequest
-	34, // 54: mis.v1.MIS.ListAppointments:input_type -> mis.v1.ListAppointmentsRequest
-	35, // 55: mis.v1.MIS.GetAppointment:input_type -> mis.v1.GetAppointmentRequest
-	36, // 56: mis.v1.MIS.CreateAppointment:input_type -> mis.v1.CreateAppointmentRequest
-	38, // 57: mis.v1.MIS.ListEncounters:input_type -> mis.v1.ListEncountersRequest
-	39, // 58: mis.v1.MIS.GetEncounter:input_type -> mis.v1.GetEncounterRequest
-	41, // 59: mis.v1.MIS.ListRecords:input_type -> mis.v1.ListRecordsRequest
-	42, // 60: mis.v1.MIS.GetRecord:input_type -> mis.v1.GetRecordRequest
-	43, // 61: mis.v1.MIS.CreateRecord:input_type -> mis.v1.CreateRecordRequest
-	45, // 62: mis.v1.MIS.ListPrescriptions:input_type -> mis.v1.ListPrescriptionsRequest
-	46, // 63: mis.v1.MIS.GetPrescription:input_type -> mis.v1.GetPrescriptionRequest
-	47, // 64: mis.v1.MIS.CreatePrescription:input_type -> mis.v1.CreatePrescriptionRequest
-	49, // 65: mis.v1.MIS.ListReferrals:input_type -> mis.v1.ListReferralsRequest
-	50, // 66: mis.v1.MIS.GetReferral:input_type -> mis.v1.GetReferralRequest
-	51, // 67: mis.v1.MIS.CreateReferral:input_type -> mis.v1.CreateReferralRequest
-	53, // 68: mis.v1.MIS.ListResults:input_type -> mis.v1.ListResultsRequest
-	54, // 69: mis.v1.MIS.GetResult:input_type -> mis.v1.GetResultRequest
-	55, // 70: mis.v1.MIS.CreateResult:input_type -> mis.v1.CreateResultRequest
-	57, // 71: mis.v1.MIS.ListReviews:input_type -> mis.v1.ListReviewsRequest
-	58, // 72: mis.v1.MIS.GetReview:input_type -> mis.v1.GetReviewRequest
-	59, // 73: mis.v1.MIS.CreateReview:input_type -> mis.v1.CreateReviewRequest
-	61, // 74: mis.v1.MIS.ListAuditEntries:input_type -> mis.v1.ListAuditEntriesRequest
-	63, // 75: mis.v1.MIS.ListMonthlyWorkloads:input_type -> mis.v1.ListMonthlyWorkloadsRequest
-	84, // 76: mis.v1.MIS.GetAnalyticsStatus:input_type -> google.protobuf.Empty
-	84, // 77: mis.v1.MIS.RefreshAnalytics:input_type -> google.protobuf.Empty
-	65, // 78: mis.v1.MIS.ListTransferItems:input_type -> mis.v1.ListTransferItemsRequest
-	66, // 79: mis.v1.MIS.RescheduleAppointment:input_type -> mis.v1.RescheduleAppointmentRequest
-	67, // 80: mis.v1.MIS.CancelAppointment:input_type -> mis.v1.CancelAppointmentRequest
-	68, // 81: mis.v1.MIS.StartAppointment:input_type -> mis.v1.StartAppointmentRequest
-	69, // 82: mis.v1.MIS.CompleteEncounter:input_type -> mis.v1.CompleteEncounterRequest
-	70, // 83: mis.v1.MIS.CancelReferral:input_type -> mis.v1.CancelReferralRequest
-	71, // 84: mis.v1.MIS.CancelPrescription:input_type -> mis.v1.CancelPrescriptionRequest
-	72, // 85: mis.v1.MIS.TransferEncounter:input_type -> mis.v1.TransferEncounterRequest
-	73, // 86: mis.v1.MIS.TransferReferral:input_type -> mis.v1.TransferReferralRequest
-	74, // 87: mis.v1.MIS.DisableStaff:input_type -> mis.v1.DisableStaffRequest
-	75, // 88: mis.v1.MIS.GetChart:input_type -> mis.v1.GetChartRequest
-	77, // 89: mis.v1.MIS.ListResultQueue:input_type -> mis.v1.ListResultQueueRequest
-	79, // 90: mis.v1.MIS.GetPublicAvailability:input_type -> mis.v1.GetPublicAvailabilityRequest
-	0,  // 91: mis.v1.MIS.Login:output_type -> mis.v1.Session
-	17, // 92: mis.v1.MIS.ListPatients:output_type -> mis.v1.ListPatientsResponse
-	1,  // 93: mis.v1.MIS.GetPatient:output_type -> mis.v1.Patient
-	15, // 94: mis.v1.MIS.CreatePatient:output_type -> mis.v1.Registration
-	1,  // 95: mis.v1.MIS.UpdatePatient:output_type -> mis.v1.Patient
-	22, // 96: mis.v1.MIS.ListStaff:output_type -> mis.v1.ListStaffResponse
-	2,  // 97: mis.v1.MIS.GetStaff:output_type -> mis.v1.Staff
-	2,  // 98: mis.v1.MIS.CreateStaff:output_type -> mis.v1.Staff
-	2,  // 99: mis.v1.MIS.UpdateStaff:output_type -> mis.v1.Staff
-	27, // 100: mis.v1.MIS.ListSchedules:output_type -> mis.v1.ListSchedulesResponse
-	3,  // 101: mis.v1.MIS.GetSchedule:output_type -> mis.v1.Schedule
-	3,  // 102: mis.v1.MIS.CreateSchedule:output_type -> mis.v1.Schedule
-	3,  // 103: mis.v1.MIS.UpdateSchedule:output_type -> mis.v1.Schedule
-	84, // 104: mis.v1.MIS.DeleteSchedule:output_type -> google.protobuf.Empty
-	33, // 105: mis.v1.MIS.ListAppointments:output_type -> mis.v1.ListAppointmentsResponse
-	4,  // 106: mis.v1.MIS.GetAppointment:output_type -> mis.v1.Appointment
-	4,  // 107: mis.v1.MIS.CreateAppointment:output_type -> mis.v1.Appointment
-	37, // 108: mis.v1.MIS.ListEncounters:output_type -> mis.v1.ListEncountersResponse
-	5,  // 109: mis.v1.MIS.GetEncounter:output_type -> mis.v1.Encounter
-	40, // 110: mis.v1.MIS.ListRecords:output_type -> mis.v1.ListRecordsResponse
-	6,  // 111: mis.v1.MIS.GetRecord:output_type -> mis.v1.Record
-	6,  // 112: mis.v1.MIS.CreateRecord:output_type -> mis.v1.Record
-	44, // 113: mis.v1.MIS.ListPrescriptions:output_type -> mis.v1.ListPrescriptionsResponse
-	7,  // 114: mis.v1.MIS.GetPrescription:output_type -> mis.v1.Prescription
-	7,  // 115: mis.v1.MIS.CreatePrescription:output_type -> mis.v1.Prescription
-	48, // 116: mis.v1.MIS.ListReferrals:output_type -> mis.v1.ListReferralsResponse
-	8,  // 117: mis.v1.MIS.GetReferral:output_type -> mis.v1.Referral
-	8,  // 118: mis.v1.MIS.CreateReferral:output_type -> mis.v1.Referral
-	52, // 119: mis.v1.MIS.ListResults:output_type -> mis.v1.ListResultsResponse
-	9,  // 120: mis.v1.MIS.GetResult:output_type -> mis.v1.Result
-	9,  // 121: mis.v1.MIS.CreateResult:output_type -> mis.v1.Result
-	56, // 122: mis.v1.MIS.ListReviews:output_type -> mis.v1.ListReviewsResponse
-	10, // 123: mis.v1.MIS.GetReview:output_type -> mis.v1.Review
-	10, // 124: mis.v1.MIS.CreateReview:output_type -> mis.v1.Review
-	60, // 125: mis.v1.MIS.ListAuditEntries:output_type -> mis.v1.ListAuditEntriesResponse
-	62, // 126: mis.v1.MIS.ListMonthlyWorkloads:output_type -> mis.v1.ListMonthlyWorkloadsResponse
-	78, // 127: mis.v1.MIS.GetAnalyticsStatus:output_type -> mis.v1.AnalyticsStatus
-	78, // 128: mis.v1.MIS.RefreshAnalytics:output_type -> mis.v1.AnalyticsStatus
-	64, // 129: mis.v1.MIS.ListTransferItems:output_type -> mis.v1.ListTransferItemsResponse
-	4,  // 130: mis.v1.MIS.RescheduleAppointment:output_type -> mis.v1.Appointment
-	4,  // 131: mis.v1.MIS.CancelAppointment:output_type -> mis.v1.Appointment
-	5,  // 132: mis.v1.MIS.StartAppointment:output_type -> mis.v1.Encounter
-	5,  // 133: mis.v1.MIS.CompleteEncounter:output_type -> mis.v1.Encounter
-	8,  // 134: mis.v1.MIS.CancelReferral:output_type -> mis.v1.Referral
-	7,  // 135: mis.v1.MIS.CancelPrescription:output_type -> mis.v1.Prescription
-	13, // 136: mis.v1.MIS.TransferEncounter:output_type -> mis.v1.TransferItem
-	13, // 137: mis.v1.MIS.TransferReferral:output_type -> mis.v1.TransferItem
-	2,  // 138: mis.v1.MIS.DisableStaff:output_type -> mis.v1.Staff
-	14, // 139: mis.v1.MIS.GetChart:output_type -> mis.v1.Chart
-	76, // 140: mis.v1.MIS.ListResultQueue:output_type -> mis.v1.ListResultQueueResponse
-	80, // 141: mis.v1.MIS.GetPublicAvailability:output_type -> mis.v1.PublicAvailability
-	91, // [91:142] is the sub-list for method output_type
-	40, // [40:91] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	2,   // 0: mis.v1.Session.staff:type_name -> mis.v1.Staff
+	123, // 1: mis.v1.Appointment.service:type_name -> mis.v1.BookedService
+	152, // 2: mis.v1.Workload.utilization:type_name -> google.protobuf.DoubleValue
+	152, // 3: mis.v1.Workload.delta:type_name -> google.protobuf.DoubleValue
+	1,   // 4: mis.v1.Chart.patient:type_name -> mis.v1.Patient
+	5,   // 5: mis.v1.Chart.encounters:type_name -> mis.v1.Encounter
+	6,   // 6: mis.v1.Chart.records:type_name -> mis.v1.Record
+	7,   // 7: mis.v1.Chart.prescriptions:type_name -> mis.v1.Prescription
+	8,   // 8: mis.v1.Chart.referrals:type_name -> mis.v1.Referral
+	9,   // 9: mis.v1.Chart.results:type_name -> mis.v1.Result
+	10,  // 10: mis.v1.Chart.reviews:type_name -> mis.v1.Review
+	1,   // 11: mis.v1.Registration.patient:type_name -> mis.v1.Patient
+	1,   // 12: mis.v1.Registration.duplicates:type_name -> mis.v1.Patient
+	1,   // 13: mis.v1.ListPatientsResponse.items:type_name -> mis.v1.Patient
+	1,   // 14: mis.v1.CreatePatientRequest.resource:type_name -> mis.v1.Patient
+	1,   // 15: mis.v1.UpdatePatientRequest.resource:type_name -> mis.v1.Patient
+	2,   // 16: mis.v1.ListStaffResponse.items:type_name -> mis.v1.Staff
+	2,   // 17: mis.v1.CreateStaffRequest.resource:type_name -> mis.v1.Staff
+	2,   // 18: mis.v1.UpdateStaffRequest.resource:type_name -> mis.v1.Staff
+	3,   // 19: mis.v1.ListSchedulesResponse.items:type_name -> mis.v1.Schedule
+	3,   // 20: mis.v1.CreateScheduleRequest.resource:type_name -> mis.v1.Schedule
+	3,   // 21: mis.v1.UpdateScheduleRequest.resource:type_name -> mis.v1.Schedule
+	4,   // 22: mis.v1.ListAppointmentsResponse.items:type_name -> mis.v1.Appointment
+	4,   // 23: mis.v1.CreateAppointmentRequest.resource:type_name -> mis.v1.Appointment
+	122, // 24: mis.v1.CreateAppointmentRequest.option:type_name -> mis.v1.BookingOption
+	5,   // 25: mis.v1.ListEncountersResponse.items:type_name -> mis.v1.Encounter
+	6,   // 26: mis.v1.ListRecordsResponse.items:type_name -> mis.v1.Record
+	6,   // 27: mis.v1.CreateRecordRequest.resource:type_name -> mis.v1.Record
+	7,   // 28: mis.v1.ListPrescriptionsResponse.items:type_name -> mis.v1.Prescription
+	7,   // 29: mis.v1.CreatePrescriptionRequest.resource:type_name -> mis.v1.Prescription
+	8,   // 30: mis.v1.ListReferralsResponse.items:type_name -> mis.v1.Referral
+	8,   // 31: mis.v1.CreateReferralRequest.resource:type_name -> mis.v1.Referral
+	9,   // 32: mis.v1.ListResultsResponse.items:type_name -> mis.v1.Result
+	9,   // 33: mis.v1.CreateResultRequest.resource:type_name -> mis.v1.Result
+	10,  // 34: mis.v1.ListReviewsResponse.items:type_name -> mis.v1.Review
+	10,  // 35: mis.v1.CreateReviewRequest.resource:type_name -> mis.v1.Review
+	11,  // 36: mis.v1.ListAuditEntriesResponse.items:type_name -> mis.v1.Audit
+	12,  // 37: mis.v1.ListMonthlyWorkloadsResponse.items:type_name -> mis.v1.Workload
+	13,  // 38: mis.v1.ListTransferItemsResponse.items:type_name -> mis.v1.TransferItem
+	9,   // 39: mis.v1.ListResultQueueResponse.items:type_name -> mis.v1.Result
+	81,  // 40: mis.v1.PublicAvailability.items:type_name -> mis.v1.PublicDoctor
+	82,  // 41: mis.v1.PublicDoctor.shifts:type_name -> mis.v1.PublicShift
+	88,  // 42: mis.v1.PortalSession.profile:type_name -> mis.v1.PortalProfile
+	122, // 43: mis.v1.BookMyAppointmentRequest.option:type_name -> mis.v1.BookingOption
+	102, // 44: mis.v1.ListMyAppointmentsResponse.items:type_name -> mis.v1.MyAppointment
+	103, // 45: mis.v1.MyAppointment.events:type_name -> mis.v1.VisitEvent
+	104, // 46: mis.v1.MyAppointment.summary:type_name -> mis.v1.VisitSummary
+	123, // 47: mis.v1.MyAppointment.service:type_name -> mis.v1.BookedService
+	105, // 48: mis.v1.VisitSummary.prescriptions:type_name -> mis.v1.VisitPrescription
+	106, // 49: mis.v1.VisitSummary.studies:type_name -> mis.v1.VisitStudy
+	107, // 50: mis.v1.ServiceTerms.service:type_name -> mis.v1.MedicalService
+	108, // 51: mis.v1.ServiceTerms.price:type_name -> mis.v1.ServicePrice
+	107, // 52: mis.v1.PublishServiceRequest.service:type_name -> mis.v1.MedicalService
+	108, // 53: mis.v1.PublishServiceRequest.price:type_name -> mis.v1.ServicePrice
+	110, // 54: mis.v1.SetDoctorServiceRequest.resource:type_name -> mis.v1.DoctorService
+	110, // 55: mis.v1.ListDoctorServicesResponse.items:type_name -> mis.v1.DoctorService
+	109, // 56: mis.v1.ListServicesResponse.items:type_name -> mis.v1.ServiceTerms
+	109, // 57: mis.v1.ServiceAvailability.terms:type_name -> mis.v1.ServiceTerms
+	81,  // 58: mis.v1.ServiceAvailability.items:type_name -> mis.v1.PublicDoctor
+	124, // 59: mis.v1.PrescribeCourseRequest.windows:type_name -> mis.v1.CourseWindow
+	127, // 60: mis.v1.Course.steps:type_name -> mis.v1.CourseStep
+	124, // 61: mis.v1.CourseStep.window:type_name -> mis.v1.CourseWindow
+	126, // 62: mis.v1.ListCoursesResponse.items:type_name -> mis.v1.Course
+	1,   // 63: mis.v1.MinorPatientRequest.resource:type_name -> mis.v1.Patient
+	138, // 64: mis.v1.ListRepresentationsResponse.items:type_name -> mis.v1.Representation
+	143, // 65: mis.v1.ListMyProfilesResponse.items:type_name -> mis.v1.FamilyProfile
+	98,  // 66: mis.v1.BookProfileAppointmentRequest.booking:type_name -> mis.v1.BookMyAppointmentRequest
+	16,  // 67: mis.v1.MIS.Login:input_type -> mis.v1.LoginRequest
+	18,  // 68: mis.v1.MIS.ListPatients:input_type -> mis.v1.ListPatientsRequest
+	19,  // 69: mis.v1.MIS.GetPatient:input_type -> mis.v1.GetPatientRequest
+	20,  // 70: mis.v1.MIS.CreatePatient:input_type -> mis.v1.CreatePatientRequest
+	21,  // 71: mis.v1.MIS.UpdatePatient:input_type -> mis.v1.UpdatePatientRequest
+	23,  // 72: mis.v1.MIS.ListStaff:input_type -> mis.v1.ListStaffRequest
+	24,  // 73: mis.v1.MIS.GetStaff:input_type -> mis.v1.GetStaffRequest
+	25,  // 74: mis.v1.MIS.CreateStaff:input_type -> mis.v1.CreateStaffRequest
+	26,  // 75: mis.v1.MIS.UpdateStaff:input_type -> mis.v1.UpdateStaffRequest
+	28,  // 76: mis.v1.MIS.ListSchedules:input_type -> mis.v1.ListSchedulesRequest
+	29,  // 77: mis.v1.MIS.GetSchedule:input_type -> mis.v1.GetScheduleRequest
+	30,  // 78: mis.v1.MIS.CreateSchedule:input_type -> mis.v1.CreateScheduleRequest
+	31,  // 79: mis.v1.MIS.UpdateSchedule:input_type -> mis.v1.UpdateScheduleRequest
+	32,  // 80: mis.v1.MIS.DeleteSchedule:input_type -> mis.v1.DeleteScheduleRequest
+	34,  // 81: mis.v1.MIS.ListAppointments:input_type -> mis.v1.ListAppointmentsRequest
+	35,  // 82: mis.v1.MIS.GetAppointment:input_type -> mis.v1.GetAppointmentRequest
+	36,  // 83: mis.v1.MIS.CreateAppointment:input_type -> mis.v1.CreateAppointmentRequest
+	38,  // 84: mis.v1.MIS.ListEncounters:input_type -> mis.v1.ListEncountersRequest
+	39,  // 85: mis.v1.MIS.GetEncounter:input_type -> mis.v1.GetEncounterRequest
+	41,  // 86: mis.v1.MIS.ListRecords:input_type -> mis.v1.ListRecordsRequest
+	42,  // 87: mis.v1.MIS.GetRecord:input_type -> mis.v1.GetRecordRequest
+	43,  // 88: mis.v1.MIS.CreateRecord:input_type -> mis.v1.CreateRecordRequest
+	45,  // 89: mis.v1.MIS.ListPrescriptions:input_type -> mis.v1.ListPrescriptionsRequest
+	46,  // 90: mis.v1.MIS.GetPrescription:input_type -> mis.v1.GetPrescriptionRequest
+	47,  // 91: mis.v1.MIS.CreatePrescription:input_type -> mis.v1.CreatePrescriptionRequest
+	49,  // 92: mis.v1.MIS.ListReferrals:input_type -> mis.v1.ListReferralsRequest
+	50,  // 93: mis.v1.MIS.GetReferral:input_type -> mis.v1.GetReferralRequest
+	51,  // 94: mis.v1.MIS.CreateReferral:input_type -> mis.v1.CreateReferralRequest
+	53,  // 95: mis.v1.MIS.ListResults:input_type -> mis.v1.ListResultsRequest
+	54,  // 96: mis.v1.MIS.GetResult:input_type -> mis.v1.GetResultRequest
+	55,  // 97: mis.v1.MIS.CreateResult:input_type -> mis.v1.CreateResultRequest
+	57,  // 98: mis.v1.MIS.ListReviews:input_type -> mis.v1.ListReviewsRequest
+	58,  // 99: mis.v1.MIS.GetReview:input_type -> mis.v1.GetReviewRequest
+	59,  // 100: mis.v1.MIS.CreateReview:input_type -> mis.v1.CreateReviewRequest
+	61,  // 101: mis.v1.MIS.ListAuditEntries:input_type -> mis.v1.ListAuditEntriesRequest
+	63,  // 102: mis.v1.MIS.ListMonthlyWorkloads:input_type -> mis.v1.ListMonthlyWorkloadsRequest
+	153, // 103: mis.v1.MIS.GetAnalyticsStatus:input_type -> google.protobuf.Empty
+	153, // 104: mis.v1.MIS.RefreshAnalytics:input_type -> google.protobuf.Empty
+	65,  // 105: mis.v1.MIS.ListTransferItems:input_type -> mis.v1.ListTransferItemsRequest
+	66,  // 106: mis.v1.MIS.RescheduleAppointment:input_type -> mis.v1.RescheduleAppointmentRequest
+	67,  // 107: mis.v1.MIS.CancelAppointment:input_type -> mis.v1.CancelAppointmentRequest
+	68,  // 108: mis.v1.MIS.StartAppointment:input_type -> mis.v1.StartAppointmentRequest
+	69,  // 109: mis.v1.MIS.CompleteEncounter:input_type -> mis.v1.CompleteEncounterRequest
+	70,  // 110: mis.v1.MIS.CancelReferral:input_type -> mis.v1.CancelReferralRequest
+	71,  // 111: mis.v1.MIS.CancelPrescription:input_type -> mis.v1.CancelPrescriptionRequest
+	72,  // 112: mis.v1.MIS.TransferEncounter:input_type -> mis.v1.TransferEncounterRequest
+	73,  // 113: mis.v1.MIS.TransferReferral:input_type -> mis.v1.TransferReferralRequest
+	74,  // 114: mis.v1.MIS.DisableStaff:input_type -> mis.v1.DisableStaffRequest
+	75,  // 115: mis.v1.MIS.GetChart:input_type -> mis.v1.GetChartRequest
+	77,  // 116: mis.v1.MIS.ListResultQueue:input_type -> mis.v1.ListResultQueueRequest
+	79,  // 117: mis.v1.MIS.GetPublicAvailability:input_type -> mis.v1.GetPublicAvailabilityRequest
+	83,  // 118: mis.v1.MIS.RegisterAccount:input_type -> mis.v1.RegisterAccountRequest
+	16,  // 119: mis.v1.MIS.LoginAccount:input_type -> mis.v1.LoginRequest
+	84,  // 120: mis.v1.MIS.RecoverAccount:input_type -> mis.v1.RecoverAccountRequest
+	85,  // 121: mis.v1.MIS.LogoutAccount:input_type -> mis.v1.LogoutAccountRequest
+	86,  // 122: mis.v1.MIS.ChangeAccountPassword:input_type -> mis.v1.ChangeAccountPasswordRequest
+	153, // 123: mis.v1.MIS.GetMyProfile:input_type -> google.protobuf.Empty
+	89,  // 124: mis.v1.MIS.UpdateMyProfile:input_type -> mis.v1.UpdateMyProfileRequest
+	153, // 125: mis.v1.MIS.BeginChartLink:input_type -> google.protobuf.Empty
+	91,  // 126: mis.v1.MIS.ConfirmChartLink:input_type -> mis.v1.ConfirmChartLinkRequest
+	92,  // 127: mis.v1.MIS.AssignAppointmentPatient:input_type -> mis.v1.AssignAppointmentPatientRequest
+	93,  // 128: mis.v1.MIS.GetChartLink:input_type -> mis.v1.GetChartLinkRequest
+	95,  // 129: mis.v1.MIS.IssuePortalCode:input_type -> mis.v1.IssuePortalCodeRequest
+	97,  // 130: mis.v1.MIS.RevokeChartLink:input_type -> mis.v1.RevokeChartLinkRequest
+	98,  // 131: mis.v1.MIS.BookMyAppointment:input_type -> mis.v1.BookMyAppointmentRequest
+	99,  // 132: mis.v1.MIS.RescheduleMyAppointment:input_type -> mis.v1.RescheduleMyAppointmentRequest
+	67,  // 133: mis.v1.MIS.CancelMyAppointment:input_type -> mis.v1.CancelAppointmentRequest
+	100, // 134: mis.v1.MIS.ListMyAppointments:input_type -> mis.v1.ListMyAppointmentsRequest
+	35,  // 135: mis.v1.MIS.GetMyAppointment:input_type -> mis.v1.GetAppointmentRequest
+	116, // 136: mis.v1.MIS.ListServices:input_type -> mis.v1.ListServicesRequest
+	111, // 137: mis.v1.MIS.PublishService:input_type -> mis.v1.PublishServiceRequest
+	112, // 138: mis.v1.MIS.DisableService:input_type -> mis.v1.DisableServiceRequest
+	113, // 139: mis.v1.MIS.SetDoctorService:input_type -> mis.v1.SetDoctorServiceRequest
+	114, // 140: mis.v1.MIS.ListDoctorServices:input_type -> mis.v1.ListDoctorServicesRequest
+	120, // 141: mis.v1.MIS.GetServiceAvailability:input_type -> mis.v1.GetServiceAvailabilityRequest
+	118, // 142: mis.v1.MIS.GetMoveAvailability:input_type -> mis.v1.GetMoveAvailabilityRequest
+	118, // 143: mis.v1.MIS.GetMyMoveAvailability:input_type -> mis.v1.GetMoveAvailabilityRequest
+	119, // 144: mis.v1.MIS.GetProfileMoveAvailability:input_type -> mis.v1.GetProfileMoveAvailabilityRequest
+	125, // 145: mis.v1.MIS.PrescribeCourse:input_type -> mis.v1.PrescribeCourseRequest
+	130, // 146: mis.v1.MIS.ListCourses:input_type -> mis.v1.ListCoursesRequest
+	128, // 147: mis.v1.MIS.StopCourse:input_type -> mis.v1.StopCourseRequest
+	129, // 148: mis.v1.MIS.ReopenStep:input_type -> mis.v1.ReopenStepRequest
+	133, // 149: mis.v1.MIS.RecordPerformance:input_type -> mis.v1.RecordPerformanceRequest
+	134, // 150: mis.v1.MIS.CorrectPerformance:input_type -> mis.v1.CorrectPerformanceRequest
+	135, // 151: mis.v1.MIS.GetPerformance:input_type -> mis.v1.GetPerformanceRequest
+	137, // 152: mis.v1.MIS.CreateMinorPatient:input_type -> mis.v1.MinorPatientRequest
+	137, // 153: mis.v1.MIS.UpdateMinorPatient:input_type -> mis.v1.MinorPatientRequest
+	153, // 154: mis.v1.MIS.BeginRepresentation:input_type -> google.protobuf.Empty
+	139, // 155: mis.v1.MIS.GrantRepresentation:input_type -> mis.v1.GrantRepresentationRequest
+	140, // 156: mis.v1.MIS.ChangeRepresentation:input_type -> mis.v1.ChangeRepresentationRequest
+	141, // 157: mis.v1.MIS.ListRepresentations:input_type -> mis.v1.ListRepresentationsRequest
+	153, // 158: mis.v1.MIS.ListMyProfiles:input_type -> google.protobuf.Empty
+	145, // 159: mis.v1.MIS.ListProfileAppointments:input_type -> mis.v1.ListProfileAppointmentsRequest
+	146, // 160: mis.v1.MIS.GetProfileAppointment:input_type -> mis.v1.GetProfileAppointmentRequest
+	147, // 161: mis.v1.MIS.BookProfileAppointment:input_type -> mis.v1.BookProfileAppointmentRequest
+	148, // 162: mis.v1.MIS.RescheduleProfileAppointment:input_type -> mis.v1.RescheduleProfileAppointmentRequest
+	149, // 163: mis.v1.MIS.CancelProfileAppointment:input_type -> mis.v1.CancelProfileAppointmentRequest
+	153, // 164: mis.v1.MIS.ListMyCourses:input_type -> google.protobuf.Empty
+	132, // 165: mis.v1.MIS.GetMyCourse:input_type -> mis.v1.GetCourseRequest
+	150, // 166: mis.v1.MIS.ListProfileCourses:input_type -> mis.v1.ListProfileCoursesRequest
+	151, // 167: mis.v1.MIS.GetProfileCourse:input_type -> mis.v1.GetProfileCourseRequest
+	0,   // 168: mis.v1.MIS.Login:output_type -> mis.v1.Session
+	17,  // 169: mis.v1.MIS.ListPatients:output_type -> mis.v1.ListPatientsResponse
+	1,   // 170: mis.v1.MIS.GetPatient:output_type -> mis.v1.Patient
+	15,  // 171: mis.v1.MIS.CreatePatient:output_type -> mis.v1.Registration
+	1,   // 172: mis.v1.MIS.UpdatePatient:output_type -> mis.v1.Patient
+	22,  // 173: mis.v1.MIS.ListStaff:output_type -> mis.v1.ListStaffResponse
+	2,   // 174: mis.v1.MIS.GetStaff:output_type -> mis.v1.Staff
+	2,   // 175: mis.v1.MIS.CreateStaff:output_type -> mis.v1.Staff
+	2,   // 176: mis.v1.MIS.UpdateStaff:output_type -> mis.v1.Staff
+	27,  // 177: mis.v1.MIS.ListSchedules:output_type -> mis.v1.ListSchedulesResponse
+	3,   // 178: mis.v1.MIS.GetSchedule:output_type -> mis.v1.Schedule
+	3,   // 179: mis.v1.MIS.CreateSchedule:output_type -> mis.v1.Schedule
+	3,   // 180: mis.v1.MIS.UpdateSchedule:output_type -> mis.v1.Schedule
+	153, // 181: mis.v1.MIS.DeleteSchedule:output_type -> google.protobuf.Empty
+	33,  // 182: mis.v1.MIS.ListAppointments:output_type -> mis.v1.ListAppointmentsResponse
+	4,   // 183: mis.v1.MIS.GetAppointment:output_type -> mis.v1.Appointment
+	4,   // 184: mis.v1.MIS.CreateAppointment:output_type -> mis.v1.Appointment
+	37,  // 185: mis.v1.MIS.ListEncounters:output_type -> mis.v1.ListEncountersResponse
+	5,   // 186: mis.v1.MIS.GetEncounter:output_type -> mis.v1.Encounter
+	40,  // 187: mis.v1.MIS.ListRecords:output_type -> mis.v1.ListRecordsResponse
+	6,   // 188: mis.v1.MIS.GetRecord:output_type -> mis.v1.Record
+	6,   // 189: mis.v1.MIS.CreateRecord:output_type -> mis.v1.Record
+	44,  // 190: mis.v1.MIS.ListPrescriptions:output_type -> mis.v1.ListPrescriptionsResponse
+	7,   // 191: mis.v1.MIS.GetPrescription:output_type -> mis.v1.Prescription
+	7,   // 192: mis.v1.MIS.CreatePrescription:output_type -> mis.v1.Prescription
+	48,  // 193: mis.v1.MIS.ListReferrals:output_type -> mis.v1.ListReferralsResponse
+	8,   // 194: mis.v1.MIS.GetReferral:output_type -> mis.v1.Referral
+	8,   // 195: mis.v1.MIS.CreateReferral:output_type -> mis.v1.Referral
+	52,  // 196: mis.v1.MIS.ListResults:output_type -> mis.v1.ListResultsResponse
+	9,   // 197: mis.v1.MIS.GetResult:output_type -> mis.v1.Result
+	9,   // 198: mis.v1.MIS.CreateResult:output_type -> mis.v1.Result
+	56,  // 199: mis.v1.MIS.ListReviews:output_type -> mis.v1.ListReviewsResponse
+	10,  // 200: mis.v1.MIS.GetReview:output_type -> mis.v1.Review
+	10,  // 201: mis.v1.MIS.CreateReview:output_type -> mis.v1.Review
+	60,  // 202: mis.v1.MIS.ListAuditEntries:output_type -> mis.v1.ListAuditEntriesResponse
+	62,  // 203: mis.v1.MIS.ListMonthlyWorkloads:output_type -> mis.v1.ListMonthlyWorkloadsResponse
+	78,  // 204: mis.v1.MIS.GetAnalyticsStatus:output_type -> mis.v1.AnalyticsStatus
+	78,  // 205: mis.v1.MIS.RefreshAnalytics:output_type -> mis.v1.AnalyticsStatus
+	64,  // 206: mis.v1.MIS.ListTransferItems:output_type -> mis.v1.ListTransferItemsResponse
+	4,   // 207: mis.v1.MIS.RescheduleAppointment:output_type -> mis.v1.Appointment
+	4,   // 208: mis.v1.MIS.CancelAppointment:output_type -> mis.v1.Appointment
+	5,   // 209: mis.v1.MIS.StartAppointment:output_type -> mis.v1.Encounter
+	5,   // 210: mis.v1.MIS.CompleteEncounter:output_type -> mis.v1.Encounter
+	8,   // 211: mis.v1.MIS.CancelReferral:output_type -> mis.v1.Referral
+	7,   // 212: mis.v1.MIS.CancelPrescription:output_type -> mis.v1.Prescription
+	13,  // 213: mis.v1.MIS.TransferEncounter:output_type -> mis.v1.TransferItem
+	13,  // 214: mis.v1.MIS.TransferReferral:output_type -> mis.v1.TransferItem
+	2,   // 215: mis.v1.MIS.DisableStaff:output_type -> mis.v1.Staff
+	14,  // 216: mis.v1.MIS.GetChart:output_type -> mis.v1.Chart
+	76,  // 217: mis.v1.MIS.ListResultQueue:output_type -> mis.v1.ListResultQueueResponse
+	80,  // 218: mis.v1.MIS.GetPublicAvailability:output_type -> mis.v1.PublicAvailability
+	87,  // 219: mis.v1.MIS.RegisterAccount:output_type -> mis.v1.PortalSession
+	87,  // 220: mis.v1.MIS.LoginAccount:output_type -> mis.v1.PortalSession
+	87,  // 221: mis.v1.MIS.RecoverAccount:output_type -> mis.v1.PortalSession
+	153, // 222: mis.v1.MIS.LogoutAccount:output_type -> google.protobuf.Empty
+	87,  // 223: mis.v1.MIS.ChangeAccountPassword:output_type -> mis.v1.PortalSession
+	88,  // 224: mis.v1.MIS.GetMyProfile:output_type -> mis.v1.PortalProfile
+	88,  // 225: mis.v1.MIS.UpdateMyProfile:output_type -> mis.v1.PortalProfile
+	90,  // 226: mis.v1.MIS.BeginChartLink:output_type -> mis.v1.LinkTicket
+	88,  // 227: mis.v1.MIS.ConfirmChartLink:output_type -> mis.v1.PortalProfile
+	4,   // 228: mis.v1.MIS.AssignAppointmentPatient:output_type -> mis.v1.Appointment
+	94,  // 229: mis.v1.MIS.GetChartLink:output_type -> mis.v1.ChartLink
+	96,  // 230: mis.v1.MIS.IssuePortalCode:output_type -> mis.v1.PortalCode
+	153, // 231: mis.v1.MIS.RevokeChartLink:output_type -> google.protobuf.Empty
+	102, // 232: mis.v1.MIS.BookMyAppointment:output_type -> mis.v1.MyAppointment
+	102, // 233: mis.v1.MIS.RescheduleMyAppointment:output_type -> mis.v1.MyAppointment
+	102, // 234: mis.v1.MIS.CancelMyAppointment:output_type -> mis.v1.MyAppointment
+	101, // 235: mis.v1.MIS.ListMyAppointments:output_type -> mis.v1.ListMyAppointmentsResponse
+	102, // 236: mis.v1.MIS.GetMyAppointment:output_type -> mis.v1.MyAppointment
+	117, // 237: mis.v1.MIS.ListServices:output_type -> mis.v1.ListServicesResponse
+	109, // 238: mis.v1.MIS.PublishService:output_type -> mis.v1.ServiceTerms
+	107, // 239: mis.v1.MIS.DisableService:output_type -> mis.v1.MedicalService
+	110, // 240: mis.v1.MIS.SetDoctorService:output_type -> mis.v1.DoctorService
+	115, // 241: mis.v1.MIS.ListDoctorServices:output_type -> mis.v1.ListDoctorServicesResponse
+	121, // 242: mis.v1.MIS.GetServiceAvailability:output_type -> mis.v1.ServiceAvailability
+	121, // 243: mis.v1.MIS.GetMoveAvailability:output_type -> mis.v1.ServiceAvailability
+	121, // 244: mis.v1.MIS.GetMyMoveAvailability:output_type -> mis.v1.ServiceAvailability
+	121, // 245: mis.v1.MIS.GetProfileMoveAvailability:output_type -> mis.v1.ServiceAvailability
+	126, // 246: mis.v1.MIS.PrescribeCourse:output_type -> mis.v1.Course
+	131, // 247: mis.v1.MIS.ListCourses:output_type -> mis.v1.ListCoursesResponse
+	126, // 248: mis.v1.MIS.StopCourse:output_type -> mis.v1.Course
+	126, // 249: mis.v1.MIS.ReopenStep:output_type -> mis.v1.Course
+	136, // 250: mis.v1.MIS.RecordPerformance:output_type -> mis.v1.Performance
+	136, // 251: mis.v1.MIS.CorrectPerformance:output_type -> mis.v1.Performance
+	136, // 252: mis.v1.MIS.GetPerformance:output_type -> mis.v1.Performance
+	1,   // 253: mis.v1.MIS.CreateMinorPatient:output_type -> mis.v1.Patient
+	1,   // 254: mis.v1.MIS.UpdateMinorPatient:output_type -> mis.v1.Patient
+	90,  // 255: mis.v1.MIS.BeginRepresentation:output_type -> mis.v1.LinkTicket
+	138, // 256: mis.v1.MIS.GrantRepresentation:output_type -> mis.v1.Representation
+	138, // 257: mis.v1.MIS.ChangeRepresentation:output_type -> mis.v1.Representation
+	142, // 258: mis.v1.MIS.ListRepresentations:output_type -> mis.v1.ListRepresentationsResponse
+	144, // 259: mis.v1.MIS.ListMyProfiles:output_type -> mis.v1.ListMyProfilesResponse
+	101, // 260: mis.v1.MIS.ListProfileAppointments:output_type -> mis.v1.ListMyAppointmentsResponse
+	102, // 261: mis.v1.MIS.GetProfileAppointment:output_type -> mis.v1.MyAppointment
+	102, // 262: mis.v1.MIS.BookProfileAppointment:output_type -> mis.v1.MyAppointment
+	102, // 263: mis.v1.MIS.RescheduleProfileAppointment:output_type -> mis.v1.MyAppointment
+	102, // 264: mis.v1.MIS.CancelProfileAppointment:output_type -> mis.v1.MyAppointment
+	131, // 265: mis.v1.MIS.ListMyCourses:output_type -> mis.v1.ListCoursesResponse
+	126, // 266: mis.v1.MIS.GetMyCourse:output_type -> mis.v1.Course
+	131, // 267: mis.v1.MIS.ListProfileCourses:output_type -> mis.v1.ListCoursesResponse
+	126, // 268: mis.v1.MIS.GetProfileCourse:output_type -> mis.v1.Course
+	168, // [168:269] is the sub-list for method output_type
+	67,  // [67:168] is the sub-list for method input_type
+	67,  // [67:67] is the sub-list for extension type_name
+	67,  // [67:67] is the sub-list for extension extendee
+	0,   // [0:67] is the sub-list for field type_name
 }
 
 func init() { file_mis_v1_mis_proto_init() }
@@ -6138,7 +11486,7 @@ func file_mis_v1_mis_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mis_v1_mis_proto_rawDesc), len(file_mis_v1_mis_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   83,
+			NumMessages:   152,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

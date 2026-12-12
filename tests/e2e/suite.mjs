@@ -16,6 +16,8 @@ import {
 import { registrar } from "./registrar.mjs";
 import { clinical } from "./clinical.mjs";
 import { administer } from "./admin.mjs";
+import { portal } from "./portal.mjs";
+import { portalAcceptance } from "./portal-acceptance.mjs";
 
 let passed = false;
 try {
@@ -86,6 +88,8 @@ try {
   );
   assert.ok(denied.count >= 1);
   proof("ТК-1: независимый аудит запрета карты регистратору", denied);
+  await portal(admin);
+  await portalAcceptance(admin);
   passed = true;
 } finally {
   await finish(passed);

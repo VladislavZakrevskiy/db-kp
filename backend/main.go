@@ -106,12 +106,6 @@ func withRequestID(log *slog.Logger, next http.Handler) http.Handler {
 	})
 }
 
-const (
-	requestDeadline = 15 * time.Second
-	refreshDeadline = 120 * time.Second
-	maxRequestBody  = 1 << 20
-)
-
 type clientIPKey struct{}
 
 func ClientIP(ctx context.Context) string {
@@ -130,26 +124,6 @@ func withClientIP(next http.Handler) http.Handler {
 			}
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), clientIPKey{}, ip)))
-	})
-}
-
-func withLimits(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		timeout := requestDeadline
-		if strings.HasSuffix(r.URL.Path, ":refresh") {
-			timeout = refreshDeadline
-		}
-
-		if rc := http.NewResponseController(w); rc != nil {
-			_ = rc.SetWriteDeadline(time.Now().Add(timeout + 5*time.Second))
-		}
-		ctx, cancel := context.WithTimeout(r.Context(), timeout)
-		defer cancel()
-
-		if r.Body != nil {
-			r.Body = http.MaxBytesReader(w, r.Body, maxRequestBody)
-		}
-		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 
@@ -280,6 +254,7 @@ func run(ctx context.Context, log *slog.Logger) error {
 	defer p.Close()
 
 	s := &server{app: application.New(p, []byte(cfg.TokenSecret))}
+	s.app.BookingPaused = cfg.BookingPaused
 	lis, err := listen(cfg.GRPCAddr)
 	if err != nil {
 		return err

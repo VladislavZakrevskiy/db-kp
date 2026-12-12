@@ -30,19 +30,27 @@ func TestPublicAvailability(t *testing.T) {
 	at := func(minutes int) time.Time { return base.Add(time.Duration(minutes) * time.Minute) }
 	stamp := func(v time.Time) string { return v.UTC().Format(time.RFC3339Nano) }
 
+	keys := make(map[string]string)
 	staff := func(label, role string, active bool) string {
 		t.Helper()
-		var id string
+		var id, key string
 		err := owner.QueryRow(ctx, `INSERT INTO staff(full_name,login,password_hash,specialty,role,active)
-			VALUES($1,$2,'unused','Терапия',$3,$4) RETURNING id`, label+suffix, "login-"+label+suffix, role, active).Scan(&id)
+			VALUES($1,$2,'unused','Терапия',$3,$4) RETURNING id, public_key`, label+suffix, "login-"+label+suffix, role, active).Scan(&id, &key)
 		if err != nil {
 			t.Fatal(err)
 		}
+		if key == id || uuid.Validate(key) != nil {
+			t.Fatal("invalid public doctor key")
+		}
+		keys[id] = key
 		return id
 	}
 	reg := staff("Registrar", "registrar", true)
 	doc := staff("Z", "doctor", true)
 	late := staff("B", "doctor", true)
+	if _, err := owner.Exec(ctx, `UPDATE staff SET full_name=$1 WHERE id=$2`, "Z"+suffix, late); err != nil {
+		t.Fatal(err)
+	}
 	busy := staff("A", "doctor", true)
 	outside := staff("Outside", "doctor", true)
 	staff("NoShift", "doctor", true)
@@ -99,6 +107,7 @@ func TestPublicAvailability(t *testing.T) {
 		EndsAt   string `json:"endsAt"`
 	}
 	type doctor struct {
+		PublicKey string        `json:"publicKey"`
 		FullName  string        `json:"fullName"`
 		Specialty string        `json:"specialty"`
 		StartsAt  []string      `json:"startsAt"`
@@ -168,19 +177,19 @@ func TestPublicAvailability(t *testing.T) {
 	lastZ := end.Add(-45 * time.Minute)
 	lastB := end.Add(-30 * time.Minute)
 	want := []doctor{
-		{"Z" + suffix, "Терапия", []string{stamp(at(0)), stamp(at(120)), stamp(at(212)), stamp(lastZ)}, []publicShift{
+		{keys[doc], "Z" + suffix, "Терапия", []string{stamp(at(0)), stamp(at(120)), stamp(at(212)), stamp(lastZ)}, []publicShift{
 			{stamp(day), stamp(at(179))}, {stamp(at(212)), stamp(at(242))}, {stamp(lastZ), stamp(end)},
 		}},
-		{"B" + suffix, "Терапия", []string{stamp(lastB)}, []publicShift{{stamp(lastB), stamp(end)}}},
-		{"A" + suffix, "Терапия", nil, []publicShift{{stamp(at(300)), stamp(at(330))}}},
+		{keys[late], "Z" + suffix, "Терапия", []string{stamp(lastB)}, []publicShift{{stamp(lastB), stamp(end)}}},
+		{keys[busy], "A" + suffix, "Терапия", nil, []publicShift{{stamp(at(300)), stamp(at(330))}}},
 	}
 	if !slices.EqualFunc(fixtures, want, func(a, b doctor) bool {
-		return a.FullName == b.FullName && a.Specialty == b.Specialty &&
+		return a.PublicKey == b.PublicKey && a.FullName == b.FullName && a.Specialty == b.Specialty &&
 			slices.Equal(a.StartsAt, b.StartsAt) && slices.Equal(a.Shifts, b.Shifts)
 	}) {
 		t.Fatalf("public doctors: got %+v, want %+v", fixtures, want)
 	}
-	for _, invalidDate := range []string{"2026-04-31", day.AddDate(0, 0, -2).Format(time.DateOnly), day.AddDate(0, 0, 8).Format(time.DateOnly)} {
+	for _, invalidDate := range []string{"2026-04-31", day.AddDate(0, 0, -2).Format(time.DateOnly), day.AddDate(0, 0, 7).Format(time.DateOnly)} {
 		r := proofRequest(t, mux, ctx, http.MethodGet, "/v1/public/availability?date="+invalidDate, "")
 		if r.Code != http.StatusBadRequest {
 			t.Errorf("date %q: HTTP %d, want 400", invalidDate, r.Code)

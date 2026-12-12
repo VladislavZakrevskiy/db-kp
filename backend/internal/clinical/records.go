@@ -25,14 +25,13 @@ func (u *operation) createRecord(ctx context.Context, r *pb.CreateRecordRequest)
 		return nil, e
 	}
 
-	digest := commandDigest("CreateRecord", p.GetEncounter(), r.Etag, p.Complaints, p.History, p.Examination, p.Diagnosis, p.Recommendations, p.CorrectionReason)
+	digest := publicationDigest(r.PublishToPatient, "CreateRecord", p.GetEncounter(), r.Etag, p.Complaints, p.History, p.Examination, p.Diagnosis, p.Recommendations, p.CorrectionReason)
 	replayed, raw, e := u.begin(ctx, "CreateRecord", r.RequestId, "record_version", digest)
 	if e != nil {
 		return nil, e
 	}
 	if replayed {
-		out := new(pb.Record)
-		return out, replayResponse(raw, out)
+		return replayResponse(ctx, u, recordSpec, raw, new(pb.Record))
 	}
 
 	x, e := clinicalEncounter(ctx, u, p.GetEncounter(), false)
@@ -40,6 +39,9 @@ func (u *operation) createRecord(ctx context.Context, r *pb.CreateRecordRequest)
 		return nil, e
 	}
 
+	if r.PublishToPatient && (!x.closed || !present(p.Diagnosis)) {
+		return nil, state("Выдать можно только исправление закрытого протокола с диагнозом")
+	}
 	if x.closed && !present(p.CorrectionReason) {
 		return nil, invalid("Укажите причину исправления закрытого протокола")
 	}
@@ -55,6 +57,11 @@ func (u *operation) createRecord(ctx context.Context, r *pb.CreateRecordRequest)
 		return nil, e
 	}
 
+	if r.PublishToPatient {
+		if e = u.publishRecord(ctx, x.id, n, false); e != nil {
+			return nil, e
+		}
+	}
 	out, e := saved(ctx, u, recordSpec, uid, new(pb.Record))
 	if e != nil {
 		return nil, e
@@ -82,8 +89,7 @@ func (u *operation) createPrescription(ctx context.Context, r *pb.CreatePrescrip
 		return nil, e
 	}
 	if replayed {
-		out := new(pb.Prescription)
-		return out, replayResponse(raw, out)
+		return replayResponse(ctx, u, prescriptionSpec, raw, new(pb.Prescription))
 	}
 
 	x, e := clinicalEncounter(ctx, u, p.GetEncounter(), true)
@@ -128,8 +134,7 @@ func (u *operation) createReferral(ctx context.Context, r *pb.CreateReferralRequ
 		return nil, e
 	}
 	if replayed {
-		out := new(pb.Referral)
-		return out, replayResponse(raw, out)
+		return replayResponse(ctx, u, referralSpec, raw, new(pb.Referral))
 	}
 
 	x, e := clinicalEncounter(ctx, u, p.GetEncounter(), true)

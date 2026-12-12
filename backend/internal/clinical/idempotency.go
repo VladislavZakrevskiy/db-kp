@@ -59,6 +59,25 @@ func (u *operation) foreignRequestKey(ctx context.Context, requestID string) err
 	return e
 }
 
-func replayResponse(raw []byte, m proto.Message) error {
-	return (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, m)
+// Replay the original snapshot, but only if Get still permits this resource.
+func replayResponse[M interface {
+	proto.Message
+	GetName() string
+}](ctx context.Context, u *operation, sp spec, raw []byte, m M) (M, error) {
+	var zero M
+	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, m); err != nil {
+		return zero, err
+	}
+	f, err := resourceFilter(ctx, u, sp, m.GetName())
+	if err != nil {
+		return zero, err
+	}
+	var allowed bool
+	if err := u.db.QueryRow(ctx, "SELECT EXISTS(SELECT FROM "+sp.table+" x"+f.sql()+")", f.args...).Scan(&allowed); err != nil {
+		return zero, err
+	}
+	if !allowed {
+		return zero, denied()
+	}
+	return m, nil
 }

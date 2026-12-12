@@ -3,7 +3,7 @@ import { Button, Select as GravitySelect, Skeleton } from "@gravity-ui/uikit";
 
 import { Btn, Empty, Notice } from "../../../shared/ui";
 import { local } from "../../../shared/lib";
-import { SlotGrid, slotsFor, type SlotPick } from "./slot-grid";
+import { SlotGrid, slotsFor, type SlotPick, type Slot } from "./slot-grid";
 import { ScheduleSkeleton } from "./loading";
 import type { Appointment, Schedule, Staff } from "./types";
 
@@ -35,6 +35,9 @@ function records(value: number) {
 }
 
 export function DayBoard({
+  children,
+  serviceSlots,
+  serviceLoading,
   filter,
   onFilter,
   doctors,
@@ -50,6 +53,9 @@ export function DayBoard({
   onPick,
   onReload,
 }: {
+  children?: React.ReactNode;
+  serviceSlots?: Slot[];
+  serviceLoading?: boolean;
   filter: { doctor: string; date: string };
   onFilter: (patch: Partial<{ doctor: string; date: string }>) => void;
   doctors: Staff[];
@@ -66,11 +72,11 @@ export function DayBoard({
   onReload: () => void;
 }) {
   const error = appts.error || schedulesError;
-  const loading = appts.loading || schedulesLoading;
+  const loading = appts.loading || schedulesLoading || serviceLoading;
   const reliable = !error && !loading;
   const slots = useMemo(
-    () => reliable ? slotsFor(filter.date, schedules, appts.items) : [],
-    [reliable, filter.date, schedules, appts.items],
+    () => reliable ? serviceSlots ?? slotsFor(filter.date, schedules, appts.items) : [],
+    [reliable, filter.date, schedules, appts.items, serviceSlots],
   );
   const [clock, setClock] = useState(() => local(new Date().toISOString()));
   useEffect(() => {
@@ -128,6 +134,7 @@ export function DayBoard({
         </Button>
       </div>
 
+      {children}
       <div className="reg-summary">
         <div className="board-day" role="status" aria-live="polite">
           {summary.map((part, index) => (
@@ -166,7 +173,9 @@ export function DayBoard({
       {!loading && !error && slots.length === 0 && (
         <Empty
           title="На этот день нет слотов"
-          description="Проверьте рабочие интервалы врача и выбранный день."
+          description={serviceSlots
+            ? "Нет подходящего времени. Проверьте допуск врача, длительность и сроки курса или выберите другой день."
+            : "Проверьте рабочие интервалы врача и выбранный день."}
           action={{ label: "Перечитать", onClick: onReload }}
         />
       )}

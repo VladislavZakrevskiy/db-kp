@@ -17,13 +17,16 @@ verify_api() {
   mkdir -p "$(dirname "$out")"
   : >"$out"
   local status=0
+  # Fault injection revokes and restores mis_app privileges in the shared DB.
+  # Isolate test packages; concurrent transactions inside each test still race.
   docker run --rm --network "${COMPOSE_PROJECT_NAME}_default" \
     -v "$PWD/backend:/src:ro" -w /src \
     -e DATABASE_URL="postgresql://mis_app:$MIS_DB_PASSWORD@db/mis" \
     -e TEST_DATABASE_URL="postgresql://postgres:$OWNER_PASSWORD@db/mis" \
+    -e IAM_TEST_DATABASE_URL="postgresql://postgres:$OWNER_PASSWORD@db/mis" \
     -e DEMO_PASSWORD -e TOKEN_SECRET \
     "golang:$(awk '/^go /{print $2;exit}' backend/go.mod)" \
-    sh -c "go test -json -count=1 ./..." >"$out" 2>"$out.err" || status=$?
+    sh -c "go test -p 1 -json -count=1 ./..." >"$out" 2>"$out.err" || status=$?
   cat "$out.err" >&2 || true
   [[ -s $out ]] || { echo "verify-api: no test output at $out" >&2; return 1; }
   jq -r 'select(.Action=="fail" and .Test != null) | "FAIL \(.Package) \(.Test)"' "$out" >&2 || true
@@ -40,11 +43,19 @@ verify_api() {
 }
 serve() { "${compose[@]}" up -d --build --wait backend frontend; export BASE_URL="http://$("${compose[@]}" port frontend 80)"; for _ in {1..60}; do if curl -fsS "$BASE_URL/" >/dev/null 2>&1; then return; fi; sleep 1; done; return 1; }
 restore() { "${compose[@]}" stop backend; db bash -s < scripts/restore.sh; }
+# Registration limits are scoped to a client network. Keep the two independent
+# clinics on fresh volumes instead of weakening throttling for acceptance.
+ui() {
+  serve
+  bash tests/e2e/run.sh
+  env -u COMPOSE_PROJECT_NAME bash scripts/check.sh extension
+}
 case "$mode" in
  db) verify_db;; indexes) db bash db/verify-indexes.sh;;
- api) initialize; verify_api;; ui) initialize; serve; bash tests/e2e/run.sh;;
+ api) initialize; verify_api;; ui) initialize; ui;;
+ extension) initialize; serve; bash tests/e2e/run.sh extension-suite.mjs; restore;;
  restore) initialize; restore;;
- quality) verify_db; initialize; verify_api; serve; bash tests/e2e/run.sh; restore;;
+ quality) verify_db; initialize; verify_api; ui; restore;;
  perf) db bash db/seed-perf.sh; serve; bash tests/perf/run.sh;;
  *) exit 2;;
 esac

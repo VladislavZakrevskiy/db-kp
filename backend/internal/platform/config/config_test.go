@@ -9,7 +9,7 @@ import (
 const testSecret = "0123456789abcdef0123456789abcdef"
 
 func TestConfigLoad(t *testing.T) {
-	optional := []string{"HTTP_ADDR", "GRPC_ADDR", "DB_POOL_MAX", "DB_STATEMENT_TIMEOUT", "DB_LOCK_TIMEOUT"}
+	optional := []string{"HTTP_ADDR", "GRPC_ADDR", "DB_POOL_MAX", "DB_STATEMENT_TIMEOUT", "DB_LOCK_TIMEOUT", "PORTAL_BOOKING_PAUSED"}
 
 	tests := []struct {
 		name    string
@@ -55,6 +55,7 @@ func TestConfigLoad(t *testing.T) {
 				}
 			},
 		},
+		{name: "unknown booking policy", env: map[string]string{"PORTAL_BOOKING_PAUSED": "later"}, wantErr: "PORTAL_BOOKING_PAUSED"},
 		{name: "missing database url", env: map[string]string{"DATABASE_URL": ""}, wantErr: "DATABASE_URL"},
 		{name: "missing token secret", env: map[string]string{"TOKEN_SECRET": ""}, wantErr: "TOKEN_SECRET"},
 		{name: "short token secret", env: map[string]string{"TOKEN_SECRET": "short"}, wantErr: "TOKEN_SECRET"},

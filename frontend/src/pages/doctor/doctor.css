@@ -140,6 +140,42 @@
   overflow-x: auto;
   margin-bottom: 16px;
 }
+.dr-course,
+.dr-course-form {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 12px 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.dr-course :is(p, ol) {
+  margin: 0;
+}
+.dr-course > button {
+  justify-self: start;
+}
+.dr-course a {
+  color: var(--g-color-text-link);
+}
+.dr-window {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--space-2);
+}
+.dr-window :is(label, input) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+.dr-preview {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .dr-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

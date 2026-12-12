@@ -65,7 +65,7 @@ func (u *op) login(ctx context.Context, r *pb.LoginRequest) (*pb.Session, error)
 		return nil, unauth()
 	}
 	ip := loginIP(ctx)
-	if e := u.reserveLogin(ctx, key, ip); e != nil {
+	if e := u.reserveLogin(ctx, key, ip, false); e != nil {
 		return nil, e
 	}
 
@@ -148,7 +148,7 @@ func ipAddress(ip string) any {
 	return ip
 }
 
-func (u *op) reserveLogin(ctx context.Context, login, ip string) error {
+func (u *op) reserveLogin(ctx context.Context, login, ip string, sharedIP bool) error {
 	addr := ipAddress(ip)
 	t, e := u.pool.Begin(ctx)
 	if e != nil {
@@ -156,12 +156,20 @@ func (u *op) reserveLogin(ctx context.Context, login, ip string) error {
 	}
 	defer func() { _ = t.Rollback(ctx) }()
 
-	var locked bool
-	if e = t.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(hashtextextended($1,$2))`, login+"|"+ip, loginLockSalt).Scan(&locked); e != nil {
-		return e
-	}
-	if !locked {
-		return exhausted(time.Second)
+	if sharedIP {
+		// Different people behind one NAT share the registration quota. Serialize
+		// just the counter, never password hashing or account creation.
+		if _, e = t.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,$2))`, login+"|"+ip, loginLockSalt); e != nil {
+			return e
+		}
+	} else {
+		var locked bool
+		if e = t.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(hashtextextended($1,$2))`, login+"|"+ip, loginLockSalt).Scan(&locked); e != nil {
+			return e
+		}
+		if !locked {
+			return exhausted(time.Second)
+		}
 	}
 
 	if _, e = t.Exec(ctx, `DELETE FROM login_attempt WHERE at <= clock_timestamp()-make_interval(secs=>$1)`, loginRetention.Seconds()); e != nil {

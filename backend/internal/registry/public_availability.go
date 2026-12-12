@@ -18,9 +18,9 @@ func (s *Service) GetPublicAvailability(ctx context.Context, day time.Time) (*pb
 	out := new(pb.PublicAvailability)
 	var asOf time.Time
 	for rows.Next() {
-		var name, specialty *string
+		var key, name, specialty *string
 		var starts, shiftStarts, shiftEnds []time.Time
-		if err := rows.Scan(&asOf, &name, &specialty, &starts, &shiftStarts, &shiftEnds); err != nil {
+		if err := rows.Scan(&asOf, &key, &name, &specialty, &starts, &shiftStarts, &shiftEnds); err != nil {
 			return nil, s.classify(err)
 		}
 		// The bounds row still supplies as_of when there are no remaining shifts.
@@ -28,7 +28,7 @@ func (s *Service) GetPublicAvailability(ctx context.Context, day time.Time) (*pb
 			continue
 		}
 		doctor := &pb.PublicDoctor{
-			FullName: *name, Specialty: *specialty,
+			PublicKey: *key, FullName: *name, Specialty: *specialty,
 			StartsAt: make([]string, len(starts)),
 			Shifts:   make([]*pb.PublicShift, len(shiftStarts)),
 		}

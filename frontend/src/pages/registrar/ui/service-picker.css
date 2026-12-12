@@ -1,0 +1,23 @@
+.registrar .reg-service {
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+  color: var(--ink-2);
+}
+.reg-service strong,
+.reg-service [role="alert"] {
+  color: var(--ink);
+}
+.reg-service button {
+  max-width: 100%;
+  justify-self: start;
+}
+.reg-service [role="alert"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+@container board (max-width: 420px) {
+  .reg-service button {
+    justify-self: stretch;
+  }
+}

@@ -1,3 +1,5 @@
+@import "./ui/patients.css";
+
 .registrar {
   container: registrar / inline-size;
   color: var(--ink);
@@ -15,12 +17,6 @@
 
 .reg-layout > * {
   min-width: 0;
-}
-.reg-search {
-  grid-area: search;
-}
-.reg-editor {
-  grid-area: editor;
 }
 .reg-register {
   --skeleton-row-gap: 28px;
@@ -93,7 +89,7 @@
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--g-color-line-generic);
-  border-radius: var(--g-border-radius-l, 8px);
+  border-radius: var(--r-m);
 }
 .registrar :is(input, .slot, .reg-name, [tabindex="-1"]):focus-visible {
   outline: 2px solid var(--g-color-line-focus);
@@ -128,13 +124,6 @@
 .registrar .slot-grid {
   overflow: auto;
 }
-.reg-results {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  height: 120px;
-  --skeleton-row-gap: 18px;
-  margin-top: 8px;
-}
 .reg-matches table,
 .registrar .slot-grid table {
   width: 100%;
@@ -142,28 +131,6 @@
   border-spacing: 0;
   text-align: left;
   font-variant-numeric: tabular-nums;
-}
-.reg-matches :is(th, td) {
-  border-bottom: 1px solid var(--line);
-  padding: 0 8px;
-  overflow-wrap: anywhere;
-}
-.reg-matches td:first-of-type {
-  white-space: nowrap;
-}
-.reg-matches tr:hover,
-.reg-matches tr:focus-within {
-  background: var(--brand-soft);
-}
-.reg-name {
-  font: 500 14px/20px var(--sans);
-  color: var(--g-color-text-link);
-  background: transparent;
-  border: none;
-  text-align: left;
-  width: 100%;
-  padding: 9px 0;
-  cursor: pointer;
 }
 .registrar .slot-grid {
   max-height: clamp(280px, 48dvh, 640px);
@@ -211,7 +178,7 @@
   width: 100%;
   min-height: 44px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--r-s);
   padding: 6px 9px;
   text-align: left;
   font: 500 13px/18px var(--sans);
@@ -349,29 +316,6 @@
   .reg-tools,
   .reg-summary {
     margin: 4px 0;
-  }
-  .reg-results {
-    height: 100px;
-    --skeleton-row-gap: 6px;
-  }
-  .reg-matches tr {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 6px;
-  }
-  .reg-matches th {
-    grid-column: 1 / -1;
-  }
-  .reg-matches :is(th, td) {
-    border: 0;
-    padding-left: 0;
-  }
-  .reg-matches td {
-    font-size: 12px;
-  }
-  .reg-name {
-    padding: 6px 0;
   }
   .registrar .slot-grid thead th {
     min-width: 126px;

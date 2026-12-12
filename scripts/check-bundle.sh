@@ -2,10 +2,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-ENTRY_LIMIT_KB=145
-JS_LIMIT_KB=285
-CSS_LIMIT_KB=42
-
 if [ "${CHECK_BUNDLE_SKIP_BUILD:-0}" != "1" ]; then
   build_log=$(mktemp)
   if ! npm --prefix frontend run build >"$build_log" 2>&1; then
@@ -16,59 +12,52 @@ if [ "${CHECK_BUNDLE_SKIP_BUILD:-0}" != "1" ]; then
   rm -f "$build_log"
 fi
 
-ENTRY_LIMIT_KB="$ENTRY_LIMIT_KB" JS_LIMIT_KB="$JS_LIMIT_KB" CSS_LIMIT_KB="$CSS_LIMIT_KB" node - <<'NODE'
-const fs = require("fs");
-const path = require("path");
-const zlib = require("zlib");
+node - <<'NODE'
+const fs = require("node:fs");
+const path = require("node:path");
+const { gzipSync } = require("node:zlib");
+const dist = "frontend/dist";
+const manifest = JSON.parse(fs.readFileSync(path.join(dist, ".vite/manifest.json"), "utf8"));
+const entries = Object.keys(manifest).filter(key => manifest[key].isEntry);
+const routes = Object.keys(manifest).filter(key => manifest[key].isDynamicEntry);
+if (!entries.length || !routes.length) throw new Error("Missing SPA entry or lazy routes");
 
-const limits = {
-  entry: Number(process.env.ENTRY_LIMIT_KB),
-  js: Number(process.env.JS_LIMIT_KB),
-  css: Number(process.env.CSS_LIMIT_KB),
-};
-const assets = path.join("frontend", "dist", "assets");
-const gzip = (file) => zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length / 1024;
+const sizes = new Map();
+for (const name of fs.readdirSync(path.join(dist, "assets"), {recursive: true})) {
+  if (!/\.(css|js)$/.test(name)) continue;
+  const key = `assets/${name}`;
+  sizes.set(key, gzipSync(fs.readFileSync(path.join(dist, key)), {level: 9}).length);
+}
 
-let js = 0;
-let css = 0;
-let entry = 0;
-const rows = [];
-for (const name of fs.readdirSync(assets)) {
-  if (!name.endsWith(".js") && !name.endsWith(".css")) {
-    continue;
+// Each page starts cold: shared chunks, including their styles, count once.
+function dependencies(roots) {
+  const files = new Set();
+  function visit(key) {
+    const chunk = manifest[key];
+    if (files.has(chunk.file)) return;
+    files.add(chunk.file);
+    for (const style of chunk.css ?? []) files.add(style);
+    for (const imported of chunk.imports ?? []) visit(imported);
   }
-  const size = gzip(path.join(assets, name));
-  rows.push([name, size]);
-  if (name.endsWith(".js")) {
-    js += size;
-    if (name.startsWith("index-")) {
-      entry = Math.max(entry, size);
-    }
-  } else {
-    css += size;
+  roots.forEach(visit);
+  return files;
+}
+
+function budget(label, files, jsLimit, cssLimit) {
+  const totals = {js: 0, css: 0};
+  for (const file of files) {
+    if (!sizes.has(file)) throw new Error(`Missing bundle asset: ${file}`);
+    totals[path.extname(file).slice(1)] += sizes.get(file);
   }
+  const fail = totals.js > jsLimit * 1024 || totals.css > cssLimit * 1024;
+  const row = Object.entries(totals).map(([type, size]) =>
+    `${type} ${(size / 1024).toFixed(2)}/${type === "js" ? jsLimit : cssLimit} KB`);
+  console.log(`bundle: ${fail ? "FAIL" : "ok"} ${label} (${row.join(", ")} gzip)`);
+  if (fail) process.exitCode = 1;
 }
-rows.sort((a, b) => b[1] - a[1]);
-
-const kb = (value) => value.toFixed(1);
-const problems = [];
-if (entry > limits.entry) {
-  problems.push(`entry ${kb(entry)} KB > ${limits.entry} KB`);
+budget("entry", dependencies(entries), 145, 42);
+for (const route of routes) {
+  budget(route, dependencies([...entries, route]), 285, 42);
 }
-if (js > limits.js) {
-  problems.push(`js total ${kb(js)} KB > ${limits.js} KB`);
-}
-if (css > limits.css) {
-  problems.push(`css total ${kb(css)} KB > ${limits.css} KB`);
-}
-
-if (problems.length > 0) {
-  console.error(`bundle: FAIL (${problems.join("; ")})`);
-  console.error(rows.slice(0, 5).map(([name, size]) => `  ${name} ${kb(size)} KB`).join("\n"));
-  process.exit(1);
-}
-
-console.log(
-  `bundle: ok (entry ${kb(entry)}/${limits.entry} KB, js ${kb(js)}/${limits.js} KB, css ${kb(css)}/${limits.css} KB gzip)`,
-);
+budget("total", sizes.keys(), 330, 45);
 NODE

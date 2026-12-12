@@ -71,8 +71,15 @@ export function Day({
               <time dateTime={r.startsAt}>{fmt(r.startsAt).slice(11)}</time>
               <StatusPill entity="appointment" value={r.status ?? ""} />
             </div>
-            <strong>{patientName(r)}</strong>
-            {(isBooked(r.status) || isInProgress(r.status)) && (
+            <strong>{r.patient ? patientName(r) : "Запись без карты"}</strong>
+            {r.service && (
+              <span>
+                {r.service.displayName || r.service.code}
+                {r.service.ordinal ? ` · шаг ${r.service.ordinal}` : ""}
+              </span>
+            )}
+            {!r.patient && isBooked(r.status) && <span>Нужна сверка карты в регистратуре</span>}
+            {r.patient && (isBooked(r.status) || isInProgress(r.status)) && (
               <div className="dr-actions">
                 {isBooked(r.status) ? (
                   <Button
@@ -94,7 +101,6 @@ export function Day({
                 )}
                 <Button
                   view="flat"
-                  disabled={!r.patient}
                   aria-label={`Открыть карту по записи на ${fmt(r.startsAt)}`}
                   onClick={() => r.patient && onOpenPatient(r.patient)}
                 >

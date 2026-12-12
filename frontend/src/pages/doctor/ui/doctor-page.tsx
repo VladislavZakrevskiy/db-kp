@@ -114,7 +114,7 @@ export function Doctor({ doctor }: DoctorProps) {
     if (!initial.current || day.loading || encounters.loading) return;
     initial.current = false;
     if (hasDetail || !window.matchMedia("(min-width: 1050px)").matches) return;
-    const active = day.items.find((a) => isInProgress(a.status));
+    const active = day.items.find((a) => a.patient && isInProgress(a.status));
     const visit =
       active && encounters.items.find((e) => e.appointment === active.name && !e.closedAt);
     if (visit?.name) {
@@ -309,7 +309,7 @@ export function Doctor({ doctor }: DoctorProps) {
         </Confirm>
       )}
       <StartEncounterDialog
-        appointment={starting}
+        appointment={starting && day.items.includes(starting) ? starting : null}
         onClose={() => setStarting(null)}
         onStarted={(name) => {
           touch();

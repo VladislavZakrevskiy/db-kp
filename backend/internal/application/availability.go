@@ -23,6 +23,15 @@ type availabilityEntry struct {
 	day     time.Time
 	expires time.Time
 	result  *pb.PublicAvailability
+	version uint64
+}
+
+// Publish only committed calendar changes. Readers already in flight can
+// finish without blocking the writer, but cannot fill a newer generation.
+func (s *Service) calendarChanged(err error) {
+	if err == nil {
+		s.calendarVersion.Add(1)
+	}
 }
 
 func publicDate(date string, now time.Time) (time.Time, error) {
@@ -48,14 +57,15 @@ func (s *Service) GetPublicAvailability(ctx context.Context, date string) (*pb.P
 	entry.mu.Lock()
 	defer entry.mu.Unlock()
 	now := time.Now()
-	if entry.day.Equal(day) && now.Before(entry.expires) {
+	version := s.calendarVersion.Load()
+	if entry.version == version && entry.day.Equal(day) && now.Before(entry.expires) {
 		return entry.result, nil
 	}
 	result, err := s.registry().GetPublicAvailability(ctx, day)
 	if err != nil {
 		return nil, err
 	}
-	entry.day, entry.result = day, result
+	entry.day, entry.result, entry.version = day, result, version
 	entry.expires = now.Add(5 * time.Second)
 	return result, nil
 }

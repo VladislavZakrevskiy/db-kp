@@ -4,13 +4,14 @@ import { useUnit } from "effector-react";
 
 import { staffApi } from "../../../entities/staff";
 import { analyticsCommands, staffCommands, transferCommands, useLiveRead } from "../../../features";
-import { api } from "../../../shared/api";
+import { $session, api } from "../../../shared/api";
 import { useFactoryInstance } from "../../../shared/effector/factories";
 import { collect } from "../../../shared/lib";
 import styles from "../admin.module.css";
 import { createAdminPageModel } from "../model";
 import { Analytics, Snapshot } from "./analytics";
 import { Audit } from "./audit";
+import { Catalog } from "./catalog";
 import { Staff } from "./staff";
 import { Transfers } from "./transfers";
 
@@ -29,6 +30,7 @@ function loadDirectory(signal: AbortSignal) {
 
 export function AdminPage() {
   const model = useFactoryInstance(createAdminModel);
+  const session = useUnit($session);
   const [selectedStaff, selectStaff, revision, touch] = useUnit([
     model.$selectedStaff,
     model.selectStaff,
@@ -54,6 +56,9 @@ export function AdminPage() {
 
   return (
     <div className={styles.admin}>
+      {(management || section === "staff") && session?.staff?.role === "admin" && (
+        <Catalog key={session.staff.name} {...directoryProps} />
+      )}
       {(management || section === "staff") && (
         <Staff
           staff={staff}

@@ -32,9 +32,9 @@ WITH bounds AS (
     )
     GROUP BY s.doctor_id
 )
-SELECT b.as_of, d.full_name, d.specialty, free.starts_at, h.starts, h.ends
+SELECT b.as_of, d.public_key, d.full_name, d.specialty, free.starts_at, h.starts, h.ends
 FROM bounds b
 LEFT JOIN working_hours h ON true
 LEFT JOIN staff d ON d.id = h.doctor_id
 LEFT JOIN free ON free.doctor_id = h.doctor_id
-ORDER BY free.starts_at[1] NULLS LAST, d.full_name, d.specialty, d.id
+ORDER BY free.starts_at[1] NULLS LAST, d.full_name, d.specialty, d.public_key

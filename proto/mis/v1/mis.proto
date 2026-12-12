@@ -57,6 +57,61 @@ service MIS {
   rpc ListResultQueue(ListResultQueueRequest) returns (ListResultQueueResponse) { option (google.api.http) = { get: "/v1/resultQueue" }; }
   // Public, read-only. Shifts and free 30-minute slots for one Moscow date.
   rpc GetPublicAvailability(GetPublicAvailabilityRequest) returns (PublicAvailability) { option (google.api.http) = { get: "/v1/public/availability" }; }
+
+  rpc RegisterAccount(RegisterAccountRequest) returns (PortalSession) { option (google.api.http) = { post: "/v1/portal:register" body: "*" }; }
+  rpc LoginAccount(LoginRequest) returns (PortalSession) { option (google.api.http) = { post: "/v1/portal:login" body: "*" }; }
+  rpc RecoverAccount(RecoverAccountRequest) returns (PortalSession) { option (google.api.http) = { post: "/v1/portal:recover" body: "*" }; }
+  rpc LogoutAccount(LogoutAccountRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/v1/me:logout" body: "*" }; }
+  rpc ChangeAccountPassword(ChangeAccountPasswordRequest) returns (PortalSession) { option (google.api.http) = { post: "/v1/me:changePassword" body: "*" }; }
+  rpc GetMyProfile(google.protobuf.Empty) returns (PortalProfile) { option (google.api.http) = { get: "/v1/me" }; }
+  rpc UpdateMyProfile(UpdateMyProfileRequest) returns (PortalProfile) { option (google.api.http) = { patch: "/v1/me" body: "*" }; }
+  rpc BeginChartLink(google.protobuf.Empty) returns (LinkTicket) { option (google.api.http) = { post: "/v1/me:beginLink" body: "*" }; }
+  rpc ConfirmChartLink(ConfirmChartLinkRequest) returns (PortalProfile) { option (google.api.http) = { post: "/v1/me:confirmLink" body: "*" }; }
+  rpc AssignAppointmentPatient(AssignAppointmentPatientRequest) returns (Appointment) { option (google.api.http) = { post: "/v1/{name=appointments/*}:assignPatient" body: "*" }; }
+  rpc GetChartLink(GetChartLinkRequest) returns (ChartLink) { option (google.api.http) = { get: "/v1/{name=patients/*}/portalLink" }; }
+  rpc IssuePortalCode(IssuePortalCodeRequest) returns (PortalCode) { option (google.api.http) = { post: "/v1/{name=patients/*}:issuePortalCode" body: "*" }; }
+  rpc RevokeChartLink(RevokeChartLinkRequest) returns (google.protobuf.Empty) { option (google.api.http) = { post: "/v1/{name=patients/*}:revokeLink" body: "*" }; }
+  rpc BookMyAppointment(BookMyAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { post: "/v1/me/appointments" body: "*" }; }
+  rpc RescheduleMyAppointment(RescheduleMyAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { post: "/v1/me/{name=appointments/*}:reschedule" body: "*" }; }
+  rpc CancelMyAppointment(CancelAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { post: "/v1/me/{name=appointments/*}:cancel" body: "*" }; }
+  rpc ListMyAppointments(ListMyAppointmentsRequest) returns (ListMyAppointmentsResponse) { option (google.api.http) = { get: "/v1/me/appointments" }; }
+  rpc GetMyAppointment(GetAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { get: "/v1/me/{name=appointments/*}" }; }
+
+  rpc ListServices(ListServicesRequest) returns (ListServicesResponse) { option (google.api.http) = { get: "/v1/services" }; }
+  rpc PublishService(PublishServiceRequest) returns (ServiceTerms) { option (google.api.http) = { post: "/v1/services:publish" body: "*" }; }
+  rpc DisableService(DisableServiceRequest) returns (MedicalService) { option (google.api.http) = { post: "/v1/services:disable" body: "*" }; }
+  rpc SetDoctorService(SetDoctorServiceRequest) returns (DoctorService) { option (google.api.http) = { post: "/v1/doctorServices:set" body: "*" }; }
+  rpc ListDoctorServices(ListDoctorServicesRequest) returns (ListDoctorServicesResponse) { option (google.api.http) = { get: "/v1/doctorServices" }; }
+  rpc GetServiceAvailability(GetServiceAvailabilityRequest) returns (ServiceAvailability) { option (google.api.http) = { get: "/v1/services/{code}/availability" }; }
+  rpc GetMoveAvailability(GetMoveAvailabilityRequest) returns (ServiceAvailability) { option (google.api.http) = { get: "/v1/{name=appointments/*}/availability" }; }
+  rpc GetMyMoveAvailability(GetMoveAvailabilityRequest) returns (ServiceAvailability) { option (google.api.http) = { get: "/v1/me/{name=appointments/*}/availability" }; }
+  rpc GetProfileMoveAvailability(GetProfileMoveAvailabilityRequest) returns (ServiceAvailability) { option (google.api.http) = { get: "/v1/me/{profile=profiles/*}/{name=appointments/*}/availability" }; }
+
+  rpc PrescribeCourse(PrescribeCourseRequest) returns (Course) { option (google.api.http) = { post: "/v1/courses" body: "*" }; }
+  rpc ListCourses(ListCoursesRequest) returns (ListCoursesResponse) { option (google.api.http) = { get: "/v1/courses" }; }
+  rpc StopCourse(StopCourseRequest) returns (Course) { option (google.api.http) = { post: "/v1/{name=courses/*}:stop" body: "*" }; }
+  rpc ReopenStep(ReopenStepRequest) returns (Course) { option (google.api.http) = { post: "/v1/{name=steps/*}:reopen" body: "*" }; }
+  rpc RecordPerformance(RecordPerformanceRequest) returns (Performance) { option (google.api.http) = { post: "/v1/performances" body: "*" }; }
+  rpc CorrectPerformance(CorrectPerformanceRequest) returns (Performance) { option (google.api.http) = { post: "/v1/{name=performances/*}:correct" body: "*" }; }
+  rpc GetPerformance(GetPerformanceRequest) returns (Performance) { option (google.api.http) = { get: "/v1/{encounter=encounters/*}/performance" }; }
+
+  rpc CreateMinorPatient(MinorPatientRequest) returns (Patient) { option (google.api.http) = { post: "/v1/minors" body: "*" }; }
+  rpc UpdateMinorPatient(MinorPatientRequest) returns (Patient) { option (google.api.http) = { patch: "/v1/minors/{resource.name=patients/*}" body: "*" }; }
+  rpc BeginRepresentation(google.protobuf.Empty) returns (LinkTicket) { option (google.api.http) = { post: "/v1/me:beginRepresentation" body: "*" }; }
+  rpc GrantRepresentation(GrantRepresentationRequest) returns (Representation) { option (google.api.http) = { post: "/v1/representations" body: "*" }; }
+  rpc ChangeRepresentation(ChangeRepresentationRequest) returns (Representation) { option (google.api.http) = { post: "/v1/{name=representations/*}:change" body: "*" }; }
+  rpc ListRepresentations(ListRepresentationsRequest) returns (ListRepresentationsResponse) { option (google.api.http) = { get: "/v1/representations" }; }
+  rpc ListMyProfiles(google.protobuf.Empty) returns (ListMyProfilesResponse) { option (google.api.http) = { get: "/v1/me/profiles" }; }
+
+  rpc ListProfileAppointments(ListProfileAppointmentsRequest) returns (ListMyAppointmentsResponse) { option (google.api.http) = { get: "/v1/me/{profile=profiles/*}/appointments" }; }
+  rpc GetProfileAppointment(GetProfileAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { get: "/v1/me/{profile=profiles/*}/{name=appointments/*}" }; }
+  rpc BookProfileAppointment(BookProfileAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { post: "/v1/me/{profile=profiles/*}/appointments" body: "booking" }; }
+  rpc RescheduleProfileAppointment(RescheduleProfileAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { post: "/v1/me/{profile=profiles/*}/{name=appointments/*}:reschedule" body: "*" }; }
+  rpc CancelProfileAppointment(CancelProfileAppointmentRequest) returns (MyAppointment) { option (google.api.http) = { post: "/v1/me/{profile=profiles/*}/{name=appointments/*}:cancel" body: "*" }; }
+  rpc ListMyCourses(google.protobuf.Empty) returns (ListCoursesResponse) { option (google.api.http) = { get: "/v1/me/courses" }; }
+  rpc GetMyCourse(GetCourseRequest) returns (Course) { option (google.api.http) = { get: "/v1/me/{name=courses/*}" }; }
+  rpc ListProfileCourses(ListProfileCoursesRequest) returns (ListCoursesResponse) { option (google.api.http) = { get: "/v1/me/{profile=profiles/*}/courses" }; }
+  rpc GetProfileCourse(GetProfileCourseRequest) returns (Course) { option (google.api.http) = { get: "/v1/me/{profile=profiles/*}/{name=courses/*}" }; }
 }
 message Session {
   string token = 1;
@@ -100,6 +155,10 @@ message Appointment {
   string patient_full_name = 10;
   // Output only. ФИО из справочника на момент чтения; не участвует в etag.
   string doctor_full_name = 11;
+  // Only for the registrar while the online booking awaits identity verification.
+  string contact_phone = 12;
+  string contact_birth_date = 13;
+  BookedService service = 14; // Output only. Price and duration at booking.
 }
 message Encounter {
   string name = 1;
@@ -309,6 +368,7 @@ message GetAppointmentRequest {
 message CreateAppointmentRequest {
   Appointment resource = 1;
   string request_id = 2;
+  BookingOption option = 3;
 }
 message ListEncountersResponse {
   repeated Encounter items = 1;
@@ -344,6 +404,7 @@ message CreateRecordRequest {
   string etag = 2;
   // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
+  bool publish_to_patient = 4;
 }
 message ListPrescriptionsResponse {
   repeated Prescription items = 1;
@@ -423,6 +484,7 @@ message CreateReviewRequest {
   string etag = 2;
   // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
+  bool publish_to_patient = 4;
 }
 message ListAuditEntriesResponse {
   repeated Audit items = 1;
@@ -481,6 +543,11 @@ message StartAppointmentRequest {
 message CompleteEncounterRequest {
   string name = 1;
   string etag = 2;
+  // Omitted by staff clients that do not confirm publication.
+  string publish_record_etag = 3;
+  // Exact set previewed by the doctor: resource name + "@" + etag.
+  repeated string publish_orders = 4;
+  repeated string publish_courses = 6; // courses/UUID@etag
 }
 message CancelReferralRequest {
   string name = 1;
@@ -538,8 +605,416 @@ message PublicDoctor {
   string specialty = 2;
   repeated string starts_at = 3; // Free slot starts in chronological order, RFC 3339 UTC.
   repeated PublicShift shifts = 4;
+  string public_key = 5; // Random public identifier, never the staff resource name.
 }
 message PublicShift {
   string starts_at = 1;
   string ends_at = 2;
+}
+
+message RegisterAccountRequest {
+  string login = 1;
+  string password = 2;
+}
+message RecoverAccountRequest {
+  string login = 1;
+  string code = 2;
+  string new_password = 3;
+}
+message LogoutAccountRequest {
+  bool all_sessions = 1;
+}
+message ChangeAccountPasswordRequest {
+  string current_password = 1;
+  string new_password = 2;
+}
+message PortalSession {
+  string token = 1;
+  PortalProfile profile = 2;
+  string recovery_code = 3; // Once, on creation or rotation only.
+  string expires_at = 4;
+}
+message PortalProfile {
+  string login = 1;
+  string full_name = 2;
+  string phone = 3;
+  string birth_date = 4;
+  string etag = 5;
+  bool linked = 6;
+}
+message UpdateMyProfileRequest {
+  string full_name = 1;
+  string phone = 2;
+  string birth_date = 3;
+  string etag = 4;
+}
+message LinkTicket {
+  string ticket = 1;
+  string expires_at = 2;
+}
+message ConfirmChartLinkRequest {
+  string code = 1;
+}
+message AssignAppointmentPatientRequest {
+  string name = 1;
+  string patient = 2;
+  string etag = 3;
+}
+message GetChartLinkRequest {
+  string name = 1;
+}
+message ChartLink {
+  string login = 1;
+  string status = 2;
+  string etag = 3;
+}
+message IssuePortalCodeRequest {
+  string name = 1;
+  string ticket = 2;
+  bool recovery = 3;
+}
+message PortalCode {
+  string code = 1;
+  string expires_at = 2;
+  string login = 3;
+}
+message RevokeChartLinkRequest {
+  string name = 1;
+  string etag = 2;
+  string reason = 3;
+  bool suspend = 4;
+}
+message BookMyAppointmentRequest {
+  string public_key = 1;
+  string starts_at = 2;
+  string request_id = 3;
+  BookingOption option = 4;
+}
+message RescheduleMyAppointmentRequest {
+  string name = 1;
+  string etag = 2;
+  string starts_at = 3;
+  string request_id = 4;
+}
+message ListMyAppointmentsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+message ListMyAppointmentsResponse {
+  repeated MyAppointment items = 1;
+  string next_page_token = 2;
+}
+message MyAppointment {
+  string name = 1;
+  string public_key = 2;
+  string doctor_full_name = 3;
+  string specialty = 4;
+  string starts_at = 5;
+  string ends_at = 6;
+  string status = 7;
+  string etag = 8;
+  bool needs_verification = 9;
+  repeated VisitEvent events = 10;
+  VisitSummary summary = 11;
+  string updated_at = 12;
+  BookedService service = 13;
+  string performed_at = 14;
+}
+message VisitEvent {
+  string action = 1;
+  string occurred_at = 2;
+  bool by_me = 3;
+  string previous_starts_at = 4;
+  string starts_at = 5;
+}
+message VisitSummary {
+  string diagnosis = 1;
+  string recommendations = 2;
+  int32 version = 3;
+  string published_at = 4;
+  repeated VisitPrescription prescriptions = 5;
+  repeated VisitStudy studies = 6;
+}
+message VisitPrescription {
+  string text = 1;
+  bool cancelled = 2;
+}
+message VisitStudy {
+  string study = 1;
+  string status = 2; // WAITING, REVIEW, AVAILABLE, CORRECTION, CANCELLED.
+  string result_text = 3;
+  string conclusion = 4;
+  string published_at = 5;
+  int32 version = 6;
+  string changed_at = 7; // Status change, not authorization to read the result.
+}
+
+message MedicalService {
+  string code = 1;
+  string display_name = 2;
+  string kind = 3;
+  string description = 4;
+  string preparation = 5;
+  int32 min_age = 6;
+  int32 max_age = 7;
+  bool requires_referral = 8;
+  bool active = 9;
+  string etag = 10;
+}
+message ServicePrice {
+  int64 price_kopecks = 1;
+  string currency = 2;
+  int32 duration_minutes = 3;
+  string valid_from = 4;
+  string valid_to = 5;
+}
+message ServiceTerms {
+  MedicalService service = 1;
+  ServicePrice price = 2;
+  string version = 3;
+}
+message DoctorService {
+  string name = 1;
+  string doctor = 2;
+  string code = 3;
+  string valid_from = 4;
+  string valid_to = 5;
+  bool revoked = 6;
+  string etag = 7;
+  int32 affected_bookings = 8;
+}
+message PublishServiceRequest {
+  MedicalService service = 1;
+  ServicePrice price = 2;
+  string request_id = 3;
+}
+message DisableServiceRequest {
+  string code = 1;
+  string etag = 2;
+  string request_id = 3;
+}
+message SetDoctorServiceRequest {
+  DoctorService resource = 1;
+  string request_id = 2;
+}
+message ListDoctorServicesRequest {
+  string doctor = 1;
+  string code = 2;
+  string date = 3;
+}
+message ListDoctorServicesResponse {
+  repeated DoctorService items = 1;
+}
+message ListServicesRequest {
+  string date = 1;
+  string public_key = 2;
+  string code = 3;
+  bool include_inactive = 4;
+}
+message ListServicesResponse {
+  repeated ServiceTerms items = 1;
+  bool can_manage = 2;
+}
+message GetMoveAvailabilityRequest {
+  string name = 1;
+  string date = 2;
+}
+message GetProfileMoveAvailabilityRequest {
+  string profile = 1;
+  string name = 2;
+  string date = 3;
+}
+message GetServiceAvailabilityRequest {
+  string code = 1;
+  string date = 2;
+  string public_key = 3;
+}
+message ServiceAvailability {
+  ServiceTerms terms = 1;
+  string as_of = 2;
+  repeated PublicDoctor items = 3;
+}
+message BookingOption {
+  string code = 1;
+  string version = 2;
+  string step = 3;
+  string step_etag = 4;
+}
+message BookedService {
+  string code = 1;
+  string version = 2;
+  string display_name = 3;
+  int64 price_kopecks = 4;
+  string currency = 5;
+  int32 duration_minutes = 6;
+  string step = 7;
+  int32 ordinal = 8;
+  string course = 9;
+  bool needs_attention = 10;
+}
+message CourseWindow {
+  string starts_at = 1;
+  string ends_at = 2;
+}
+message PrescribeCourseRequest {
+  string encounter = 1;
+  string code = 2;
+  repeated CourseWindow windows = 3;
+  int32 min_interval_minutes = 4;
+  int32 max_interval_minutes = 5;
+  string preparation = 6;
+  string request_id = 7;
+}
+message Course {
+  string name = 1;
+  string appointment = 2;
+  string code = 3;
+  string display_name = 4;
+  string preparation = 5;
+  int32 min_interval_minutes = 6;
+  int32 max_interval_minutes = 7;
+  string status = 8;
+  string etag = 9;
+  repeated CourseStep steps = 10;
+  string published_at = 11;
+}
+message CourseStep {
+  string name = 1;
+  int32 ordinal = 2;
+  CourseWindow window = 3;
+  string status = 4;
+  string appointment = 5;
+  string starts_at = 6;
+  string performed_at = 7;
+  string etag = 8;
+}
+message StopCourseRequest {
+  string name = 1;
+  string etag = 2;
+  string reason = 3;
+  string request_id = 4;
+}
+message ReopenStepRequest {
+  string name = 1;
+  string etag = 2;
+  string reason = 3;
+  string request_id = 4;
+}
+message ListCoursesRequest {
+  string encounter = 1;
+  string patient = 2;
+}
+message ListCoursesResponse {
+  repeated Course items = 1;
+}
+message GetCourseRequest {
+  string name = 1;
+}
+message RecordPerformanceRequest {
+  string encounter = 1;
+  string performed_at = 2;
+  string request_id = 3;
+}
+message CorrectPerformanceRequest {
+  string name = 1;
+  string etag = 2;
+  string performed_at = 3;
+  string correction_reason = 4;
+  string request_id = 5;
+}
+message GetPerformanceRequest {
+  string encounter = 1;
+}
+message Performance {
+  string name = 1;
+  string encounter = 2;
+  string code = 3;
+  string step = 4;
+  string performed_at = 5;
+  string performer = 6;
+  string etag = 7;
+}
+message MinorPatientRequest {
+  Patient resource = 1;
+  string verification_ref = 2;
+  string request_id = 3;
+}
+message Representation {
+  string name = 1;
+  string patient = 2;
+  string display_name = 3;
+  string basis_ref = 4;
+  string valid_from = 5;
+  string valid_until = 6;
+  repeated string permissions = 7;
+  string status = 8;
+  string etag = 9;
+}
+message GrantRepresentationRequest {
+  string patient = 1;
+  string ticket = 2;
+  string basis_ref = 3;
+  string valid_from = 4;
+  string valid_until = 5;
+  repeated string permissions = 6;
+  string request_id = 7;
+}
+message ChangeRepresentationRequest {
+  string name = 1;
+  string etag = 2;
+  string status = 3;
+  string reason = 4;
+  string request_id = 5;
+}
+message ListRepresentationsRequest {
+  string patient = 1;
+}
+message ListRepresentationsResponse {
+  repeated Representation items = 1;
+}
+message FamilyProfile {
+  string name = 1;
+  string display_name = 2;
+  string kind = 3;
+  repeated string permissions = 4;
+  string valid_until = 5;
+  string etag = 6;
+  string basis_ref = 7;
+}
+message ListMyProfilesResponse {
+  repeated FamilyProfile items = 1;
+}
+message ListProfileAppointmentsRequest {
+  string profile = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+message GetProfileAppointmentRequest {
+  string profile = 1;
+  string name = 2;
+}
+message BookProfileAppointmentRequest {
+  string profile = 1;
+  BookMyAppointmentRequest booking = 2;
+}
+message RescheduleProfileAppointmentRequest {
+  string profile = 1;
+  string name = 2;
+  string etag = 3;
+  string starts_at = 4;
+  string request_id = 5;
+}
+message CancelProfileAppointmentRequest {
+  string profile = 1;
+  string name = 2;
+  string etag = 3;
+  string reason = 4;
+  string request_id = 5;
+}
+message ListProfileCoursesRequest {
+  string profile = 1;
+}
+message GetProfileCourseRequest {
+  string profile = 1;
+  string name = 2;
 }

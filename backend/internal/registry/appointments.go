@@ -12,6 +12,9 @@ import (
 type slot struct {
 	doctor, schedule string
 	start, end       time.Time
+	option           *pb.BookingOption
+	service          *pb.BookedService
+	step             string
 }
 
 func slotOf(doc, sch, a, b string) (slot, error) {
@@ -23,43 +26,12 @@ func slotOf(doc, sch, a, b string) (slot, error) {
 	if v.schedule, e = id(sch, "schedules"); e != nil {
 		return v, e
 	}
-	v.start, v.end, e = interval(a, b)
+	if b == "" {
+		v.start, e = parsedTime(a)
+	} else {
+		v.start, v.end, e = interval(a, b)
+	}
 	return v, e
-}
-
-func (v slot) inside(ctx context.Context, o *op, patient string) (bool, error) {
-	db := o.db
-	var uid string
-	if e := db.QueryRow(ctx, `SELECT id FROM patient WHERE id=$1 FOR UPDATE`, patient).Scan(&uid); e != nil {
-		return false, e
-	}
-
-	var inside bool
-	e := db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM schedule WHERE id=$1 AND doctor_id=$2 AND starts_at<=$3 AND ends_at>=$4 AND $3>=clock_timestamp())`, v.schedule, v.doctor, v.start, v.end).Scan(&inside)
-	return inside, e
-}
-
-func slotAllowed(free bool) error {
-	if !free {
-		return state("Запись в прошлом или вне рабочего интервала врача")
-	}
-	return nil
-}
-
-func rescheduleOrder(tag string, version int, status string, slotFree func() (bool, error)) error {
-	if e := checkTag(tag, version); e != nil {
-		return e
-	}
-
-	free, e := slotFree()
-	if e != nil {
-		return e
-	}
-	if e = slotAllowed(free); e != nil {
-		return e
-	}
-
-	return editableBooking(status)
 }
 
 func appointmentSaved(ctx context.Context, o *op, uid string) (*pb.Appointment, error) {
@@ -71,14 +43,14 @@ func appointmentSaved(ctx context.Context, o *op, uid string) (*pb.Appointment, 
 
 func (s *Service) ListAppointments(ctx context.Context, token string, r *pb.ListAppointmentsRequest) (*pb.ListAppointmentsResponse, error) {
 	return run(ctx, s, token, "ListAppointments", tx.Query, r, func(o *op, c context.Context, r *pb.ListAppointmentsRequest) (*pb.ListAppointmentsResponse, error) {
-		xs, t, n, e := list(c, o, appointmentSpec, r, func() *pb.Appointment { return new(pb.Appointment) })
+		xs, t, n, e := list(c, o, staffAppointment(o), r, func() *pb.Appointment { return new(pb.Appointment) })
 		return &pb.ListAppointmentsResponse{Items: xs, NextPageToken: t, TotalCount: n}, e
 	})
 }
 
 func (s *Service) GetAppointment(ctx context.Context, token string, r *pb.GetAppointmentRequest) (*pb.Appointment, error) {
 	return run(ctx, s, token, "GetAppointment", tx.Query, r, func(o *op, c context.Context, r *pb.GetAppointmentRequest) (*pb.Appointment, error) {
-		return get(c, o, appointmentSpec, r.Name, new(pb.Appointment))
+		return get(c, o, staffAppointment(o), r.Name, new(pb.Appointment))
 	})
 }
 
@@ -93,7 +65,12 @@ func (s *Service) CreateAppointment(ctx context.Context, token string, r *pb.Cre
 			return nil, e
 		}
 
-		v, e := slotOf(p.Doctor, p.Schedule, p.StartsAt, p.EndsAt)
+		end := p.EndsAt
+		if r.Option != nil {
+			end = ""
+		}
+		v, e := slotOf(p.Doctor, p.Schedule, p.StartsAt, end)
+		v.option = r.Option
 		if e != nil {
 			return nil, e
 		}
@@ -104,6 +81,7 @@ func (s *Service) CreateAppointment(ctx context.Context, token string, r *pb.Cre
 
 		requestID := strings.ToLower(r.RequestId)
 		digest := commandDigest("CreateAppointment", patient, v.doctor, v.schedule, v.start.Format(time.RFC3339Nano), v.end.Format(time.RFC3339Nano))
+		digest = optionDigest(digest, r.Option)
 		if e = o.lockRequest(c, requestID); e != nil {
 			return nil, e
 		}
@@ -115,20 +93,7 @@ func (s *Service) CreateAppointment(ctx context.Context, token string, r *pb.Cre
 			return out, nil
 		}
 
-		if e = lockDoctors(c, o, v.doctor, v.doctor); e != nil {
-			return nil, e
-		}
-		free, e := v.inside(c, o, patient)
-		if e != nil {
-			return nil, e
-		}
-
-		if e = slotAllowed(free); e != nil {
-			return nil, e
-		}
-
-		var uid string
-		e = o.db.QueryRow(c, `INSERT INTO appointment(patient_id,doctor_id,schedule_id,starts_at,ends_at,status,created_by,request_id,request_hash) VALUES($1,$2,$3,$4,$5,'BOOKED',$6,$7,$8) RETURNING id`, patient, v.doctor, v.schedule, v.start, v.end, o.actor, requestID, digest).Scan(&uid)
+		uid, e := v.create(c, o, Recipient{Patient: patient}, requestID, digest)
 		if e != nil {
 			return nil, e
 		}
@@ -190,24 +155,19 @@ func (s *Service) RescheduleAppointment(ctx context.Context, token string, r *pb
 			}
 		}
 
-		db := o.db
+		if e = lockVisitCourse(c, o.db, uid); e != nil {
+			return nil, e
+		}
 		var old, patient, status string
 		var version int
-		e = db.QueryRow(c, `SELECT doctor_id,patient_id,status,version FROM appointment WHERE id=$1 FOR UPDATE`, uid).Scan(&old, &patient, &status, &version)
+		e = o.db.QueryRow(c, `SELECT doctor_id,coalesce(patient_id::text,''),status,version FROM appointment WHERE id=$1 FOR UPDATE`, uid).Scan(&old, &patient, &status, &version)
 		if e != nil {
 			return nil, e
 		}
-
-		if e = rescheduleOrder(r.Etag, version, status, func() (bool, error) {
-			if er := lockDoctors(c, o, old, v.doctor); er != nil {
-				return false, er
-			}
-			return v.inside(c, o, patient)
-		}); e != nil {
+		if e = checkTag(r.Etag, version); e != nil {
 			return nil, e
 		}
-
-		if _, e = db.Exec(c, `UPDATE appointment SET doctor_id=$2,schedule_id=$3,starts_at=$4,ends_at=$5,version=version+1 WHERE id=$1`, uid, v.doctor, v.schedule, v.start, v.end); e != nil {
+		if e = v.move(c, o, uid, old, patient, status); e != nil {
 			return nil, e
 		}
 
@@ -256,11 +216,14 @@ func (s *Service) CancelAppointment(ctx context.Context, token string, r *pb.Can
 			}
 		}
 
+		if e = lockVisitCourse(c, o.db, uid); e != nil {
+			return nil, e
+		}
 		if e = booked(c, o, uid, r.Etag); e != nil {
 			return nil, e
 		}
 
-		if _, e = o.db.Exec(c, `UPDATE appointment SET status='CANCELLED',cancel_reason=$2,version=version+1 WHERE id=$1`, uid, r.Reason); e != nil {
+		if e = cancelBooking(c, o.db, uid, r.Reason, false); e != nil {
 			return nil, e
 		}
 

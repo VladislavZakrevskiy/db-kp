@@ -2,6 +2,7 @@ package application
 
 import (
 	"errors"
+	"sync/atomic"
 
 	auditlog "github.com/VladislavZakrevskiy/db-kp/backend/internal/audit"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
@@ -12,6 +13,9 @@ type Service struct {
 	pool   *pgxpool.Pool
 	secret []byte
 	public [publicDays]availabilityEntry
+
+	calendarVersion atomic.Uint64
+	BookingPaused   bool
 }
 
 func New(pool *pgxpool.Pool, secret []byte) *Service { return &Service{pool: pool, secret: secret} }

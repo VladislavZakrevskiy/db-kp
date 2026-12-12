@@ -1,0 +1,53 @@
+.family,
+.panel,
+.card,
+.gate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.family {
+  margin-bottom: 24px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.panel,
+.card,
+.gate {
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  padding: clamp(14px, 3vw, 24px);
+}
+.panel :is(h2, h3, p, ul),
+.gate p {
+  margin: 0;
+}
+.panel p,
+.card ul {
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.card {
+  background: var(--paper);
+  align-content: start;
+}
+.ticket {
+  user-select: all;
+  font-size: 1.125rem;
+}
+.gate {
+  width: min(460px, 100% - 32px);
+  margin: 10vh auto;
+}

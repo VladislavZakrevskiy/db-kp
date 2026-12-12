@@ -149,7 +149,7 @@
 .landing-times {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
+  gap: 10px;
   font: 500 18px/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
 }
@@ -157,6 +157,25 @@
 .landing-notice {
   border-top: 1px solid var(--landing-rule);
   padding-top: 28px;
+}
+
+.landing-times a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 70px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.landing .landing-times a:hover,
+.landing .landing-times a:focus-visible {
+  background: var(--directory-text);
+  color: var(--directory-panel);
+  outline-color: var(--directory-text);
+  outline-offset: 2px;
 }
 
 .landing-times time {

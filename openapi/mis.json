@@ -66,15 +66,7 @@
                     }
                 },
                 "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {}
-                            }
-                        }
-                    },
-                    "required": true
+                    "$ref": "#/components/requestBodies/MIS_RefreshAnalyticsBody"
                 },
                 "tags": [
                     "MIS"
@@ -265,6 +257,188 @@
                 ]
             }
         },
+        "/v1/courses": {
+            "get": {
+                "operationId": "MIS_ListCourses",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListCoursesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "patient",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            },
+            "post": {
+                "operationId": "MIS_PrescribeCourse",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Course"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1PrescribeCourseRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/doctorServices": {
+            "get": {
+                "operationId": "MIS_ListDoctorServices",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListDoctorServicesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "doctor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/doctorServices:set": {
+            "post": {
+                "operationId": "MIS_SetDoctorService",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1DoctorService"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1SetDoctorServiceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
         "/v1/encounters": {
             "get": {
                 "operationId": "MIS_ListEncounters",
@@ -325,6 +499,1144 @@
                         }
                     }
                 ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me": {
+            "get": {
+                "operationId": "MIS_GetMyProfile",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalProfile"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "MIS"
+                ]
+            },
+            "patch": {
+                "operationId": "MIS_UpdateMyProfile",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalProfile"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1UpdateMyProfileRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/appointments": {
+            "get": {
+                "operationId": "MIS_ListMyAppointments",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListMyAppointmentsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "pageToken",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            },
+            "post": {
+                "operationId": "MIS_BookMyAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/v1BookMyAppointmentRequest"
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/courses": {
+            "get": {
+                "operationId": "MIS_ListMyCourses",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListCoursesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/profiles": {
+            "get": {
+                "operationId": "MIS_ListMyProfiles",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListMyProfilesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{name_1}": {
+            "get": {
+                "operationId": "MIS_GetMyCourse",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Course"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name_1",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "courses/[^/]+"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{name}": {
+            "get": {
+                "operationId": "MIS_GetMyAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{name}/availability": {
+            "get": {
+                "operationId": "MIS_GetMyMoveAvailability",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ServiceAvailability"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{name}:cancel": {
+            "post": {
+                "operationId": "MIS_CancelMyAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISCancelMyAppointmentBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{name}:reschedule": {
+            "post": {
+                "operationId": "MIS_RescheduleMyAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISRescheduleMyAppointmentBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile_1}/{name}": {
+            "get": {
+                "operationId": "MIS_GetProfileCourse",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Course"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile_1",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "courses/[^/]+"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile}/appointments": {
+            "get": {
+                "operationId": "MIS_ListProfileAppointments",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListMyAppointmentsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "pageSize",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    },
+                    {
+                        "name": "pageToken",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            },
+            "post": {
+                "operationId": "MIS_BookProfileAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/v1BookMyAppointmentRequest"
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile}/courses": {
+            "get": {
+                "operationId": "MIS_ListProfileCourses",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListCoursesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile}/{name}": {
+            "get": {
+                "operationId": "MIS_GetProfileAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile}/{name}/availability": {
+            "get": {
+                "operationId": "MIS_GetProfileMoveAvailability",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ServiceAvailability"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile}/{name}:cancel": {
+            "post": {
+                "operationId": "MIS_CancelProfileAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISCancelProfileAppointmentBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me/{profile}/{name}:reschedule": {
+            "post": {
+                "operationId": "MIS_RescheduleProfileAppointment",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MyAppointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "profile",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "profiles/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISRescheduleProfileAppointmentBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me:beginLink": {
+            "post": {
+                "operationId": "MIS_BeginChartLink",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1LinkTicket"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/MIS_RefreshAnalyticsBody"
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me:beginRepresentation": {
+            "post": {
+                "operationId": "MIS_BeginRepresentation",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1LinkTicket"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/MIS_RefreshAnalyticsBody"
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me:changePassword": {
+            "post": {
+                "operationId": "MIS_ChangeAccountPassword",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalSession"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1ChangeAccountPasswordRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me:confirmLink": {
+            "post": {
+                "operationId": "MIS_ConfirmChartLink",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalProfile"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1ConfirmChartLinkRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/me:logout": {
+            "post": {
+                "operationId": "MIS_LogoutAccount",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {}
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1LogoutAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/minors": {
+            "post": {
+                "operationId": "MIS_CreateMinorPatient",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Patient"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1MinorPatientRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/minors/{resource.name}": {
+            "patch": {
+                "operationId": "MIS_UpdateMinorPatient",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Patient"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "resource.name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "patients/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISUpdateMinorPatientBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "tags": [
                     "MIS"
                 ]
@@ -488,6 +1800,159 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/v1CreatePatientRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/performances": {
+            "post": {
+                "operationId": "MIS_RecordPerformance",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Performance"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1RecordPerformanceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/portal:login": {
+            "post": {
+                "operationId": "MIS_LoginAccount",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalSession"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "$ref": "#/components/requestBodies/v1LoginRequest"
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/portal:recover": {
+            "post": {
+                "operationId": "MIS_RecoverAccount",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalSession"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1RecoverAccountRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/portal:register": {
+            "post": {
+                "operationId": "MIS_RegisterAccount",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalSession"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1RegisterAccountRequest"
                             }
                         }
                     },
@@ -823,6 +2288,84 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/v1CreateReferralRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/representations": {
+            "get": {
+                "operationId": "MIS_ListRepresentations",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListRepresentationsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            },
+            "post": {
+                "operationId": "MIS_GrantRepresentation",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Representation"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1GrantRepresentationRequest"
                             }
                         }
                     },
@@ -1183,6 +2726,206 @@
                 ]
             }
         },
+        "/v1/services": {
+            "get": {
+                "operationId": "MIS_ListServices",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ListServicesResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "publicKey",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "includeInactive",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/services/{code}/availability": {
+            "get": {
+                "operationId": "MIS_GetServiceAvailability",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ServiceAvailability"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "code",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "publicKey",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/services:disable": {
+            "post": {
+                "operationId": "MIS_DisableService",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1MedicalService"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1DisableServiceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/services:publish": {
+            "post": {
+                "operationId": "MIS_PublishService",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ServiceTerms"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/v1PublishServiceRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
         "/v1/sessions:login": {
             "post": {
                 "operationId": "MIS_Login",
@@ -1209,14 +2952,7 @@
                     }
                 },
                 "requestBody": {
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/v1LoginRequest"
-                            }
-                        }
-                    },
-                    "required": true
+                    "$ref": "#/components/requestBodies/v1LoginRequest"
                 },
                 "tags": [
                     "MIS"
@@ -1384,6 +3120,47 @@
                         "required": false,
                         "schema": {
                             "type": "boolean"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{encounter}/performance": {
+            "get": {
+                "operationId": "MIS_GetPerformance",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Performance"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "encounter",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "encounters/[^/]+"
                         }
                     }
                 ],
@@ -2003,6 +3780,55 @@
                 ]
             }
         },
+        "/v1/{name}/availability": {
+            "get": {
+                "operationId": "MIS_GetMoveAvailability",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ServiceAvailability"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
         "/v1/{name}/chart": {
             "get": {
                 "operationId": "MIS_GetChart",
@@ -2039,6 +3865,98 @@
                         }
                     }
                 ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{name}/portalLink": {
+            "get": {
+                "operationId": "MIS_GetChartLink",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1ChartLink"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "patients/[^/]+"
+                        }
+                    }
+                ],
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{name}:assignPatient": {
+            "post": {
+                "operationId": "MIS_AssignAppointmentPatient",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Appointment"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "appointments/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISAssignAppointmentPatientBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
                 "tags": [
                     "MIS"
                 ]
@@ -2085,6 +4003,57 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/MISCancelAppointmentBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{name}:change": {
+            "post": {
+                "operationId": "MIS_ChangeRepresentation",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Representation"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "representations/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISChangeRepresentationBody"
                             }
                         }
                     },
@@ -2146,6 +4115,57 @@
                 ]
             }
         },
+        "/v1/{name}:correct": {
+            "post": {
+                "operationId": "MIS_CorrectPerformance",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Performance"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "performances/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISCorrectPerformanceBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
         "/v1/{name}:disable": {
             "post": {
                 "operationId": "MIS_DisableStaff",
@@ -2187,6 +4207,108 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/MISDisableStaffBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{name}:issuePortalCode": {
+            "post": {
+                "operationId": "MIS_IssuePortalCode",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1PortalCode"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "patients/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISIssuePortalCodeBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{name}:reopen": {
+            "post": {
+                "operationId": "MIS_ReopenStep",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Course"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "steps/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISReopenStepBody"
                             }
                         }
                     },
@@ -2248,6 +4370,58 @@
                 ]
             }
         },
+        "/v1/{name}:revokeLink": {
+            "post": {
+                "operationId": "MIS_RevokeChartLink",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {}
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "patients/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISRevokeChartLinkBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
         "/v1/{name}:start": {
             "post": {
                 "operationId": "MIS_StartAppointment",
@@ -2289,6 +4463,57 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/MISStartAppointmentBody"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "tags": [
+                    "MIS"
+                ]
+            }
+        },
+        "/v1/{name}:stop": {
+            "post": {
+                "operationId": "MIS_StopCourse",
+                "responses": {
+                    "200": {
+                        "description": "A successful response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/v1Course"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "An unexpected error response.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/rpcStatus"
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "courses/[^/]+"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MISStopCourseBody"
                             }
                         }
                     },
@@ -2505,8 +4730,66 @@
         }
     },
     "components": {
+        "requestBodies": {
+            "MIS_RefreshAnalyticsBody": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {}
+                        }
+                    }
+                },
+                "required": true
+            },
+            "v1BookMyAppointmentRequest": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/v1BookMyAppointmentRequest"
+                        }
+                    }
+                },
+                "required": true
+            },
+            "v1LoginRequest": {
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/v1LoginRequest"
+                        }
+                    }
+                },
+                "required": true
+            }
+        },
         "schemas": {
+            "MISAssignAppointmentPatientBody": {
+                "type": "object",
+                "properties": {
+                    "patient": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    }
+                }
+            },
             "MISCancelAppointmentBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MISCancelMyAppointmentBody": {
                 "type": "object",
                 "properties": {
                     "etag": {
@@ -2531,6 +4814,20 @@
                     }
                 }
             },
+            "MISCancelProfileAppointmentBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
             "MISCancelReferralBody": {
                 "type": "object",
                 "properties": {
@@ -2542,10 +4839,62 @@
                     }
                 }
             },
+            "MISChangeRepresentationBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
             "MISCompleteEncounterBody": {
                 "type": "object",
                 "properties": {
                     "etag": {
+                        "type": "string"
+                    },
+                    "publishRecordEtag": {
+                        "type": "string",
+                        "description": "Omitted by staff clients that do not confirm publication."
+                    },
+                    "publishOrders": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Exact set previewed by the doctor: resource name + \"@\" + etag."
+                    },
+                    "publishCourses": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "courses/UUID@etag"
+                    }
+                }
+            },
+            "MISCorrectPerformanceBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "performedAt": {
+                        "type": "string"
+                    },
+                    "correctionReason": {
+                        "type": "string"
+                    },
+                    "requestId": {
                         "type": "string"
                     }
                 }
@@ -2554,6 +4903,31 @@
                 "type": "object",
                 "properties": {
                     "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MISIssuePortalCodeBody": {
+                "type": "object",
+                "properties": {
+                    "ticket": {
+                        "type": "string"
+                    },
+                    "recovery": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "MISReopenStepBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "requestId": {
                         "type": "string"
                     }
                 }
@@ -2581,10 +4955,66 @@
                     }
                 }
             },
+            "MISRescheduleMyAppointmentBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MISRescheduleProfileAppointmentBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MISRevokeChartLinkBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "suspend": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "MISStartAppointmentBody": {
                 "type": "object",
                 "properties": {
                     "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MISStopCourseBody": {
+                "type": "object",
+                "properties": {
+                    "etag": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "requestId": {
                         "type": "string"
                     }
                 }
@@ -2619,6 +5049,37 @@
                         "type": "string"
                     },
                     "reason": {
+                        "type": "string"
+                    }
+                }
+            },
+            "MISUpdateMinorPatientBody": {
+                "type": "object",
+                "properties": {
+                    "resource": {
+                        "type": "object",
+                        "properties": {
+                            "fullName": {
+                                "type": "string"
+                            },
+                            "birthDate": {
+                                "type": "string"
+                            },
+                            "phone": {
+                                "type": "string"
+                            },
+                            "identityRef": {
+                                "type": "string"
+                            },
+                            "etag": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "verificationRef": {
+                        "type": "string"
+                    },
+                    "requestId": {
                         "type": "string"
                     }
                 }
@@ -2773,6 +5234,16 @@
                         "type": "string",
                         "description": "Output only. ФИО из справочника на момент чтения; не участвует в etag.",
                         "readOnly": true
+                    },
+                    "contactPhone": {
+                        "type": "string",
+                        "description": "Only for the registrar while the online booking awaits identity verification."
+                    },
+                    "contactBirthDate": {
+                        "type": "string"
+                    },
+                    "service": {
+                        "$ref": "#/components/schemas/v1BookedService"
                     }
                 }
             },
@@ -2807,6 +5278,89 @@
                         "type": "string"
                     },
                     "reason": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1BookMyAppointmentRequest": {
+                "type": "object",
+                "properties": {
+                    "publicKey": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    },
+                    "option": {
+                        "$ref": "#/components/schemas/v1BookingOption"
+                    }
+                }
+            },
+            "v1BookedService": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "priceKopecks": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "durationMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "step": {
+                        "type": "string"
+                    },
+                    "ordinal": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "course": {
+                        "type": "string"
+                    },
+                    "needsAttention": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "v1BookingOption": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "string"
+                    },
+                    "step": {
+                        "type": "string"
+                    },
+                    "stepEtag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1ChangeAccountPasswordRequest": {
+                "type": "object",
+                "properties": {
+                    "currentPassword": {
+                        "type": "string"
+                    },
+                    "newPassword": {
                         "type": "string"
                     }
                 }
@@ -2855,6 +5409,112 @@
                     }
                 }
             },
+            "v1ChartLink": {
+                "type": "object",
+                "properties": {
+                    "login": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1ConfirmChartLinkRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1Course": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "appointment": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "preparation": {
+                        "type": "string"
+                    },
+                    "minIntervalMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "maxIntervalMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1CourseStep"
+                        }
+                    },
+                    "publishedAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1CourseStep": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "ordinal": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "window": {
+                        "$ref": "#/components/schemas/v1CourseWindow"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "appointment": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "type": "string"
+                    },
+                    "performedAt": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1CourseWindow": {
+                "type": "object",
+                "properties": {
+                    "startsAt": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "type": "string"
+                    }
+                }
+            },
             "v1CreateAppointmentRequest": {
                 "type": "object",
                 "properties": {
@@ -2863,6 +5523,9 @@
                     },
                     "requestId": {
                         "type": "string"
+                    },
+                    "option": {
+                        "$ref": "#/components/schemas/v1BookingOption"
                     }
                 }
             },
@@ -2905,6 +5568,9 @@
                     "requestId": {
                         "type": "string",
                         "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                    },
+                    "publishToPatient": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -2947,6 +5613,9 @@
                     "requestId": {
                         "type": "string",
                         "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                    },
+                    "publishToPatient": {
+                        "type": "boolean"
                     }
                 }
             },
@@ -2977,6 +5646,50 @@
                     }
                 }
             },
+            "v1DisableServiceRequest": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1DoctorService": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "doctor": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "validFrom": {
+                        "type": "string"
+                    },
+                    "validTo": {
+                        "type": "string"
+                    },
+                    "revoked": {
+                        "type": "boolean"
+                    },
+                    "etag": {
+                        "type": "string"
+                    },
+                    "affectedBookings": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
             "v1Encounter": {
                 "type": "object",
                 "properties": {
@@ -3002,6 +5715,75 @@
                         "type": "string",
                         "description": "Output only. Derived from the appointment; not part of TransferItem.",
                         "readOnly": true
+                    }
+                }
+            },
+            "v1FamilyProfile": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "validUntil": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    },
+                    "basisRef": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1GrantRepresentationRequest": {
+                "type": "object",
+                "properties": {
+                    "patient": {
+                        "type": "string"
+                    },
+                    "ticket": {
+                        "type": "string"
+                    },
+                    "basisRef": {
+                        "type": "string"
+                    },
+                    "validFrom": {
+                        "type": "string"
+                    },
+                    "validUntil": {
+                        "type": "string"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1LinkTicket": {
+                "type": "object",
+                "properties": {
+                    "ticket": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string"
                     }
                 }
             },
@@ -3043,6 +5825,28 @@
                     }
                 }
             },
+            "v1ListCoursesResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1Course"
+                        }
+                    }
+                }
+            },
+            "v1ListDoctorServicesResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1DoctorService"
+                        }
+                    }
+                }
+            },
             "v1ListEncountersResponse": {
                 "type": "object",
                 "properties": {
@@ -3078,6 +5882,31 @@
                         "type": "integer",
                         "format": "int32",
                         "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                    }
+                }
+            },
+            "v1ListMyAppointmentsResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1MyAppointment"
+                        }
+                    },
+                    "nextPageToken": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1ListMyProfilesResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1FamilyProfile"
+                        }
                     }
                 }
             },
@@ -3157,6 +5986,17 @@
                     }
                 }
             },
+            "v1ListRepresentationsResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1Representation"
+                        }
+                    }
+                }
+            },
             "v1ListResultQueueResponse": {
                 "type": "object",
                 "properties": {
@@ -3233,6 +6073,20 @@
                     }
                 }
             },
+            "v1ListServicesResponse": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1ServiceTerms"
+                        }
+                    },
+                    "canManage": {
+                        "type": "boolean"
+                    }
+                }
+            },
             "v1ListStaffResponse": {
                 "type": "object",
                 "properties": {
@@ -3282,6 +6136,115 @@
                     }
                 }
             },
+            "v1LogoutAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "allSessions": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "v1MedicalService": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "preparation": {
+                        "type": "string"
+                    },
+                    "minAge": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "maxAge": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "requiresReferral": {
+                        "type": "boolean"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1MinorPatientRequest": {
+                "type": "object",
+                "properties": {
+                    "resource": {
+                        "$ref": "#/components/schemas/v1Patient"
+                    },
+                    "verificationRef": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1MyAppointment": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "publicKey": {
+                        "type": "string"
+                    },
+                    "doctorFullName": {
+                        "type": "string"
+                    },
+                    "specialty": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "type": "string"
+                    },
+                    "endsAt": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    },
+                    "needsVerification": {
+                        "type": "boolean"
+                    },
+                    "events": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1VisitEvent"
+                        }
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/v1VisitSummary"
+                    },
+                    "updatedAt": {
+                        "type": "string"
+                    },
+                    "service": {
+                        "$ref": "#/components/schemas/v1BookedService"
+                    },
+                    "performedAt": {
+                        "type": "string"
+                    }
+                }
+            },
             "v1Patient": {
                 "type": "object",
                 "properties": {
@@ -3301,6 +6264,118 @@
                         "type": "string"
                     },
                     "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1Performance": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "encounter": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "step": {
+                        "type": "string"
+                    },
+                    "performedAt": {
+                        "type": "string"
+                    },
+                    "performer": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1PortalCode": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    },
+                    "login": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1PortalProfile": {
+                "type": "object",
+                "properties": {
+                    "login": {
+                        "type": "string"
+                    },
+                    "fullName": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    },
+                    "linked": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "v1PortalSession": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    },
+                    "profile": {
+                        "$ref": "#/components/schemas/v1PortalProfile"
+                    },
+                    "recoveryCode": {
+                        "type": "string",
+                        "description": "Once, on creation or rotation only."
+                    },
+                    "expiresAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1PrescribeCourseRequest": {
+                "type": "object",
+                "properties": {
+                    "encounter": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "windows": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1CourseWindow"
+                        }
+                    },
+                    "minIntervalMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "maxIntervalMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "preparation": {
+                        "type": "string"
+                    },
+                    "requestId": {
                         "type": "string"
                     }
                 }
@@ -3371,6 +6446,10 @@
                         "items": {
                             "$ref": "#/components/schemas/v1PublicShift"
                         }
+                    },
+                    "publicKey": {
+                        "type": "string",
+                        "description": "Random public identifier, never the staff resource name."
                     }
                 }
             },
@@ -3381,6 +6460,20 @@
                         "type": "string"
                     },
                     "endsAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1PublishServiceRequest": {
+                "type": "object",
+                "properties": {
+                    "service": {
+                        "$ref": "#/components/schemas/v1MedicalService"
+                    },
+                    "price": {
+                        "$ref": "#/components/schemas/v1ServicePrice"
+                    },
+                    "requestId": {
                         "type": "string"
                     }
                 }
@@ -3424,6 +6517,34 @@
                     }
                 }
             },
+            "v1RecordPerformanceRequest": {
+                "type": "object",
+                "properties": {
+                    "encounter": {
+                        "type": "string"
+                    },
+                    "performedAt": {
+                        "type": "string"
+                    },
+                    "requestId": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1RecoverAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "login": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "newPassword": {
+                        "type": "string"
+                    }
+                }
+            },
             "v1Referral": {
                 "type": "object",
                 "properties": {
@@ -3456,6 +6577,17 @@
                     }
                 }
             },
+            "v1RegisterAccountRequest": {
+                "type": "object",
+                "properties": {
+                    "login": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    }
+                }
+            },
             "v1Registration": {
                 "type": "object",
                 "properties": {
@@ -3467,6 +6599,41 @@
                         "items": {
                             "$ref": "#/components/schemas/v1Patient"
                         }
+                    }
+                }
+            },
+            "v1Representation": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "patient": {
+                        "type": "string"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "basisRef": {
+                        "type": "string"
+                    },
+                    "validFrom": {
+                        "type": "string"
+                    },
+                    "validUntil": {
+                        "type": "string"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
                     }
                 }
             },
@@ -3550,6 +6717,59 @@
                     }
                 }
             },
+            "v1ServiceAvailability": {
+                "type": "object",
+                "properties": {
+                    "terms": {
+                        "$ref": "#/components/schemas/v1ServiceTerms"
+                    },
+                    "asOf": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1PublicDoctor"
+                        }
+                    }
+                }
+            },
+            "v1ServicePrice": {
+                "type": "object",
+                "properties": {
+                    "priceKopecks": {
+                        "type": "string",
+                        "format": "int64"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "durationMinutes": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "validFrom": {
+                        "type": "string"
+                    },
+                    "validTo": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1ServiceTerms": {
+                "type": "object",
+                "properties": {
+                    "service": {
+                        "$ref": "#/components/schemas/v1MedicalService"
+                    },
+                    "price": {
+                        "$ref": "#/components/schemas/v1ServicePrice"
+                    },
+                    "version": {
+                        "type": "string"
+                    }
+                }
+            },
             "v1Session": {
                 "type": "object",
                 "properties": {
@@ -3558,6 +6778,17 @@
                     },
                     "staff": {
                         "$ref": "#/components/schemas/v1Staff"
+                    }
+                }
+            },
+            "v1SetDoctorServiceRequest": {
+                "type": "object",
+                "properties": {
+                    "resource": {
+                        "$ref": "#/components/schemas/v1DoctorService"
+                    },
+                    "requestId": {
+                        "type": "string"
                     }
                 }
             },
@@ -3601,6 +6832,113 @@
                     },
                     "etag": {
                         "type": "string"
+                    }
+                }
+            },
+            "v1UpdateMyProfileRequest": {
+                "type": "object",
+                "properties": {
+                    "fullName": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "birthDate": {
+                        "type": "string"
+                    },
+                    "etag": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1VisitEvent": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "occurredAt": {
+                        "type": "string"
+                    },
+                    "byMe": {
+                        "type": "boolean"
+                    },
+                    "previousStartsAt": {
+                        "type": "string"
+                    },
+                    "startsAt": {
+                        "type": "string"
+                    }
+                }
+            },
+            "v1VisitPrescription": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string"
+                    },
+                    "cancelled": {
+                        "type": "boolean"
+                    }
+                }
+            },
+            "v1VisitStudy": {
+                "type": "object",
+                "properties": {
+                    "study": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "WAITING, REVIEW, AVAILABLE, CORRECTION, CANCELLED."
+                    },
+                    "resultText": {
+                        "type": "string"
+                    },
+                    "conclusion": {
+                        "type": "string"
+                    },
+                    "publishedAt": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "changedAt": {
+                        "type": "string",
+                        "description": "Status change, not authorization to read the result."
+                    }
+                }
+            },
+            "v1VisitSummary": {
+                "type": "object",
+                "properties": {
+                    "diagnosis": {
+                        "type": "string"
+                    },
+                    "recommendations": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "publishedAt": {
+                        "type": "string"
+                    },
+                    "prescriptions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1VisitPrescription"
+                        }
+                    },
+                    "studies": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/v1VisitStudy"
+                        }
                     }
                 }
             },

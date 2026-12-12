@@ -2,6 +2,7 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   notFound,
   redirect,
   type RouterHistory,
@@ -72,6 +73,17 @@ export function createAppRouter(history?: RouterHistory) {
       </Page>
     ),
   });
+
+  const patientRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/patient",
+    ...ROUTE_STATE,
+    component: lazyRouteComponent(() => import("../pages/patient/Patient"), "Patient"),
+  });
+
+  function patientPath<const Path extends string>(path: Path) {
+    return createRoute({ getParentRoute: () => patientRoute, path });
+  }
 
   const forbiddenRoute = createRoute({
     getParentRoute: () => root,
@@ -189,6 +201,17 @@ export function createAppRouter(history?: RouterHistory) {
     routeTree: root.addChildren([
       indexRoute,
       loginRoute,
+      patientRoute.addChildren([
+        patientPath("/"),
+        patientPath("login"),
+        patientPath("register"),
+        patientPath("recover"),
+        patientPath("profile"),
+        patientPath("health"),
+        patientPath("book"),
+        patientPath("appointments"),
+        patientPath("appointments/$id"),
+      ]),
       aboutRoute,
       forbiddenRoute,
       cabinetRoute,

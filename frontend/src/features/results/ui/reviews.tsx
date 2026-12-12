@@ -59,9 +59,11 @@ export function Reviews({
             onClose={() => setEditor(false)}
             title={`Заключение · версия ${selected.version}`}
           >
-            {known !== undefined && (
+            {known !== undefined && selected.name && (
               <ReviewEditor
-                result={selected.name ?? ""}
+                result={selected.name}
+                resultVersion={selected.version}
+                resultText={selected.resultText}
                 version={known}
                 isAllowed={isAllowed}
                 reload={() => {
