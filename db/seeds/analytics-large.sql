@@ -1,137 +1,106 @@
+-- Run via make seed-large. The optional profile must already exist; never create credentials.
+\set ON_ERROR_STOP on
+\if :{?showcase_login}
+\else
+  \set showcase_login ''
+\endif
+\getenv demo_password DEMO_PASSWORD
+BEGIN;
 SET LOCAL TIME ZONE 'Europe/Moscow';
+SET LOCAL lock_timeout = '8s';
+SET LOCAL work_mem = '48MB';
+SELECT pg_advisory_xact_lock(hashtext('seed-large'));
 
-CREATE FUNCTION pg_temp.key(kind text, n bigint) RETURNS uuid IMMUTABLE LANGUAGE sql AS
-$$ SELECT md5(kind || ':' || n)::uuid $$;
+CREATE FUNCTION pg_temp.seed_id(kind text,n bigint) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
+ SELECT md5(kind || ':' || n)::uuid
+$$;
+-- Independent repeatable draws: adding a field does not reshuffle the existing population.
+CREATE FUNCTION pg_temp.pick(kind text,n bigint,bound integer) RETURNS integer LANGUAGE sql IMMUTABLE AS $$
+ SELECT ((hashtextextended(kind,n) & 2147483647) % bound)::integer
+$$;
 
-INSERT INTO staff(id, full_name, specialty, login, password_hash, role)
-SELECT pg_temp.key('big:staff', d),
-       'Врач ' || d,
-       (ARRAY['Терапия','Кардиология','Неврология','Педиатрия','Хирургия'])[1 + ((d - 1) % 5)],
-       'doctor-big-' || d,
-       crypt(:'demo_password', gen_salt('bf', 10)),
-       'doctor'
-FROM generate_series(1, 10) d
-ON CONFLICT DO NOTHING;
+DO $$ BEGIN
+ IF NOT EXISTS (SELECT FROM mis_schema_migration WHERE name='seed:demo') THEN
+  RAISE EXCEPTION 'seed-large requires a demo database';
+ END IF;
+END $$;
 
-INSERT INTO staff(id, full_name, login, password_hash, role)
-VALUES (pg_temp.key('big:staff', 1001), 'Регистратор Большой', 'registrar-big',
-        crypt(:'demo_password', gen_salt('bf', 10)), 'registrar')
-ON CONFLICT DO NOTHING;
+SELECT count(*) AS existing, count(*) < 100000 AS needs_seed FROM appointment \gset
+CREATE TEMP TABLE seed_profile ON COMMIT DROP AS
+ SELECT id AS account_id, pg_temp.seed_id('large-showcase',1) AS patient_id, full_name,birth_date
+ FROM portal_account WHERE lower(login)=lower(:'showcase_login') AND active AND :'showcase_login'<>''
+ FOR UPDATE;
+SELECT :'showcase_login'<>'' AS requested \gset
+\if :requested
+DO $$ BEGIN
+ IF NOT EXISTS (SELECT FROM seed_profile) THEN
+  RAISE EXCEPTION 'SEED_LOGIN: active portal account not found';
+ END IF;
+END $$;
+\endif
 
-INSERT INTO patient(id, full_name, birth_date)
-SELECT pg_temp.key('big:patient', i),
-       'Пациент ' || i,
-       date '1950-01-01' + ((i * 37) % 22000)
-FROM generate_series(1, 5000) i
-ON CONFLICT DO NOTHING;
+\if :needs_seed
+DO $$ BEGIN
+ IF NOT EXISTS (SELECT FROM staff WHERE id=md5('staff:1')::uuid AND active AND role='registrar') THEN
+  RAISE EXCEPTION 'active demo registrar required';
+ END IF;
+ IF EXISTS (SELECT FROM seed_profile WHERE btrim(full_name)='' OR birth_date IS NULL
+            OR birth_date>current_date-interval '20 years') THEN
+  RAISE EXCEPTION 'SEED_LOGIN: name and age of at least 20 required for two years of adult visits';
+ END IF;
+ IF EXISTS (SELECT FROM seed_profile p JOIN patient_account_link l USING(account_id))
+    OR EXISTS (SELECT FROM seed_profile p JOIN portal_challenge c USING(account_id)
+              WHERE c.kind='link' AND c.used_at IS NULL AND c.expires_at>now()) THEN
+  RAISE EXCEPTION 'SEED_LOGIN: refusing to change an existing or pending chart link';
+ END IF;
+END $$;
 
-CREATE TEMP TABLE big_days AS
-SELECT m,
-       day,
-       d,
-       pg_temp.key('big:schedule', m * 10000 + day * 100 + d) AS schedule_id,
-       pg_temp.key('big:staff', d) AS doctor_id,
-       date_trunc('month', CURRENT_DATE::timestamp) - m * interval '1 month'
-         + (day - 1) * interval '1 day' + interval '9 hours' AS starts_at
-FROM generate_series(0, 11) m
-CROSS JOIN generate_series(1, 20) day
-CROSS JOIN generate_series(1, 10) d;
+INSERT INTO patient(id,full_name,birth_date,identity_ref)
+ SELECT patient_id,full_name,birth_date,'LARGE-SHOWCASE' FROM seed_profile;
+WITH linked AS (
+ INSERT INTO patient_account_link(account_id,patient_id,verified_by)
+ SELECT account_id,patient_id,md5('staff:1')::uuid FROM seed_profile RETURNING id,verified_by
+)
+INSERT INTO audit_entry(actor_id,action,entity_type,entity_id,outcome)
+ SELECT verified_by,'SeedDemoPatientLink','patient_account_link',id,'SUCCESS' FROM linked;
 
-INSERT INTO schedule(id, doctor_id, starts_at, ends_at)
-SELECT schedule_id, doctor_id, starts_at, starts_at + interval '8 hours'
-FROM big_days
-ON CONFLICT DO NOTHING;
+\ir large-directory.sql
+\ir large-schedule.sql
+\ir large-visits.sql
+\ir large-materials.sql
 
-CREATE TEMP TABLE big_appts AS
-SELECT pg_temp.key('big:appointment', m * 100000 + day * 1000 + d * 100 + n) AS id,
-       pg_temp.key('big:patient', 1 + ((m * 100000 + day * 1000 + d * 100 + n) % 5000)) AS patient_id,
-       doctor_id,
-       schedule_id,
-       starts_at + n * interval '30 minutes' AS starts_at,
-       starts_at + (n + 1) * interval '30 minutes' AS ends_at,
-       CASE
-         WHEN starts_at::date = CURRENT_DATE AND n < 2 THEN 'IN_PROGRESS'
-         WHEN starts_at + n * interval '30 minutes' < now() THEN
-           CASE WHEN ((m * 13 + day * 7 + d * 3 + n) % 10) = 0 THEN 'CANCELLED' ELSE 'COMPLETED' END
-         ELSE 'BOOKED'
-       END AS status,
-       pg_temp.key('big:request', m * 100000 + day * 1000 + d * 100 + n) AS request_id,
-       pg_temp.key('big:staff', 1001) AS created_by
-FROM big_days
-CROSS JOIN generate_series(0, 11) n;
-
-INSERT INTO appointment(id, patient_id, doctor_id, schedule_id, starts_at, ends_at, status,
-                        created_by, request_id, request_hash, cancel_reason)
-SELECT id, patient_id, doctor_id, schedule_id, starts_at, ends_at, status, created_by, request_id,
-       md5('big:' || id::text),
-       CASE WHEN status = 'CANCELLED' THEN 'По просьбе пациента' END
-FROM big_appts
-ON CONFLICT DO NOTHING;
-
-INSERT INTO encounter(id, appointment_id, responsible_doctor_id, opened_at, closed_at)
-SELECT md5('big:enc:' || id::text)::uuid,
-       id,
-       doctor_id,
-       starts_at,
-       CASE WHEN status = 'COMPLETED' THEN starts_at + interval '30 minutes' END
-FROM big_appts
-WHERE status IN ('COMPLETED','IN_PROGRESS')
-ON CONFLICT (appointment_id) DO NOTHING;
-
-INSERT INTO record_version(id, encounter_id, version, author_id, created_at, diagnosis)
-SELECT md5('big:record:' || e.appointment_id::text)::uuid,
-       e.id, 1, e.responsible_doctor_id, e.opened_at,
-       (ARRAY['ОРВИ','Гипертония','Мигрень','Бронхит','Гастрит'])[1 + (abs(hashtext(e.id::text)) % 5)]
-FROM encounter e
-JOIN big_appts a ON a.id = e.appointment_id
-WHERE a.status = 'COMPLETED'
-ON CONFLICT DO NOTHING;
-
-INSERT INTO prescription(id, encounter_id, author_id, created_at, text)
-SELECT md5('big:prescription:' || e.appointment_id::text)::uuid,
-       e.id, e.responsible_doctor_id, e.opened_at, 'Синтетическое назначение'
-FROM encounter e
-JOIN big_appts a ON a.id = e.appointment_id
-WHERE a.status = 'COMPLETED' AND (abs(hashtext(e.id::text)) % 3) = 0
-ON CONFLICT DO NOTHING;
-
-INSERT INTO referral(id, responsible_doctor_id, encounter_id, author_id, created_at, study)
-SELECT md5('big:referral:' || e.appointment_id::text)::uuid,
-       e.responsible_doctor_id, e.id, e.responsible_doctor_id, e.opened_at,
-       (ARRAY['Общий анализ крови','ЭКГ','МРТ','УЗИ','Рентген'])[1 + (abs(hashtext(e.id::text)) % 5)]
-FROM encounter e
-JOIN big_appts a ON a.id = e.appointment_id
-WHERE a.status = 'COMPLETED' AND (abs(hashtext(e.id::text)) % 4) = 0
-ON CONFLICT DO NOTHING;
-
-INSERT INTO result_version(id, referral_id, version, author_id, entered_at, performed_at, source, result_text)
-SELECT md5('big:result:' || r.id::text)::uuid,
-       r.id, 1, r.author_id, r.created_at + interval '2 hours', r.created_at,
-       'LAB', 'Синтетический результат'
-FROM referral r
-WHERE r.id IN (SELECT md5('big:referral:' || e.appointment_id::text)::uuid
-               FROM encounter e JOIN big_appts a ON a.id = e.appointment_id
-               WHERE a.status = 'COMPLETED' AND (abs(hashtext(e.id::text)) % 4) = 0)
-  AND (abs(hashtext(r.id::text)) % 2) = 0
-ON CONFLICT DO NOTHING;
-
-INSERT INTO result_review(result_id, version, doctor_id, reviewed_at, conclusion)
-SELECT rv.id, 1, rv.author_id, rv.entered_at + interval '1 day', 'Синтетическое заключение'
-FROM result_version rv
-WHERE rv.id IN (SELECT md5('big:result:' || r.id::text)::uuid
-                FROM referral r
-                WHERE (abs(hashtext(r.id::text)) % 2) = 0)
-  AND (abs(hashtext(rv.id::text)) % 3) = 0
-ON CONFLICT DO NOTHING;
-
-INSERT INTO audit_entry(id, actor_id, event_at, action, entity_type, entity_id, outcome)
-SELECT md5('big:audit:' || id::text)::uuid, created_by, starts_at,
-       'CreateAppointment', 'appointment', id, 'SUCCESS'
-FROM big_appts
-ON CONFLICT DO NOTHING;
-
-SELECT public.refresh_monthly_workload(true);
-DELETE FROM bi_publish.snapshot_status;
-SELECT bi_publish.publish_snapshot(NULL);
-
-ANALYZE;
+DO $$ DECLARE snap bigint;
+BEGIN
+ IF (SELECT count(*) FROM appointment)<>100000 THEN
+  RAISE EXCEPTION 'seed-large: not enough compatible time slots';
+ END IF;
+ IF EXISTS (SELECT FROM seed_profile) AND (SELECT count(*) FROM seed_done WHERE featured)<>24 THEN
+  RAISE EXCEPTION 'incomplete showcase history';
+ END IF;
+ -- The ordinary publisher freezes closed months. Rebuild from source and switch atomically.
+ PERFORM pg_advisory_xact_lock(8937141);
+ DELETE FROM bi_publish.snapshot_status;
+ snap := bi_publish.publish_snapshot(NULL);
+ IF NOT EXISTS (SELECT FROM bi_publish.snapshot_status s JOIN bi_publish.snapshot_run r ON r.id=s.snapshot_id
+                WHERE r.id=snap AND r.status='OK') THEN
+  RAISE EXCEPTION 'seed-large: incomplete BI snapshot';
+ END IF;
+END $$;
+DROP TRIGGER large_event_clock ON appointment_event;
+DROP TRIGGER large_shift_clock ON schedule_version;
+DROP FUNCTION public.large_history_clock();
+\else
+-- Never hand a pre-existing chart, even a demo chart, to a different account.
+DO $$ BEGIN
+ IF EXISTS (SELECT FROM seed_profile p WHERE NOT EXISTS (
+   SELECT FROM patient_account_link l JOIN patient c ON c.id=l.patient_id
+   WHERE l.account_id=p.account_id AND l.patient_id=p.patient_id AND l.status='active'
+     AND c.identity_ref='LARGE-SHOWCASE')) THEN
+  RAISE EXCEPTION 'SEED_LOGIN must be specified on first load; will not reassign any chart';
+ END IF;
+END $$;
+\endif
+SELECT :existing AS before_seed, count(*) AS appointments, count(*)-:existing AS inserted,
+       count(*) FILTER (WHERE patient_id IN (SELECT patient_id FROM seed_profile)) AS showcase
+FROM appointment;
+COMMIT;
