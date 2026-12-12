@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { CircleInfo, Xmark } from "@gravity-ui/icons";
 import {
@@ -8,7 +8,6 @@ import {
   Dialog,
   Pagination,
   PlaceholderContainer,
-  Skeleton,
   Table,
   Text,
   type TableColumnConfig,
@@ -16,21 +15,12 @@ import {
 } from "@gravity-ui/uikit";
 
 import styles from "../admin.module.css";
+import { AdminRows } from "./loading";
+import { useReadOnly } from "./use-read-only";
 
 // Страницы админки передают pageToken по цепочке, поэтому «прыжок» на
 // произвольную страницу недоступен: Pagination показывает только шаги.
 const PAGE_SIZE = 25;
-
-const mobile = window.matchMedia?.("(max-width: 767px)");
-
-function subscribe(listener: () => void) {
-  mobile?.addEventListener("change", listener);
-  return () => mobile?.removeEventListener("change", listener);
-}
-
-export function useReadOnly() {
-  return useSyncExternalStore(subscribe, () => mobile?.matches ?? false);
-}
 
 export function Section({
   title,
@@ -118,18 +108,15 @@ export function Editor({
 export function AdminNotice({
   error,
   note,
-  loading,
 }: {
   error?: string;
   note?: string;
-  loading?: boolean;
 }) {
-  if (!error && !note && !loading) return null;
+  if (!error && !note) return null;
   return (
     <div className={styles.notice}>
       {error ? <Alert theme="danger" view="outlined" message={error} /> : null}
-      {loading ? <Alert theme="info" view="outlined" message="Загрузка…" /> : null}
-      {!loading && note ? <Alert theme="success" view="outlined" message={note} /> : null}
+      {note ? <Alert theme="success" view="outlined" message={note} /> : null}
     </div>
   );
 }
@@ -139,6 +126,7 @@ export function AdminTable<I extends TableDataItem>({
   columns,
   getRowId,
   loading = false,
+  initialRows,
   error,
   emptyMessage,
   emptyAction,
@@ -152,20 +140,34 @@ export function AdminTable<I extends TableDataItem>({
   compact?: (item: I) => ReactNode;
   getRowId: (item: I) => string;
   loading?: boolean;
+  initialRows?: number;
   error?: string;
   emptyMessage: string;
   emptyAction?: { label: string; onClick: () => void };
 }) {
   const readOnly = useReadOnly();
+  const table = useRef<HTMLDivElement>(null);
+  const lastRows = useRef(initialRows ?? (readOnly && !compact ? 3 : 8));
+  useLayoutEffect(() => {
+    const node = table.current;
+    if (!node || loading || error) return;
+    lastRows.current = Math.max(1, data.length);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) node.style.setProperty("--loaded-height", `${entry.contentRect.height}px`);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loading, error, data.length]);
   return (
-    <div className={styles.table}>
+    <div className={styles.table} ref={table} aria-busy={loading}>
       {error ? <Alert theme="danger" view="outlined" message={error} /> : null}
-      {loading && data.length === 0 ? (
-        <div className={styles.skeleton} role="status" aria-label="Загрузка списка">
-          {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} variant="text" size="m" />
-          ))}
-        </div>
+      {loading ? (
+        <AdminRows
+          rows={lastRows.current}
+          cols={columns.length}
+          compact={!!compact || readOnly}
+          facts={readOnly && !compact}
+        />
       ) : data.length === 0 ? (
         <PlaceholderContainer
           size="s"

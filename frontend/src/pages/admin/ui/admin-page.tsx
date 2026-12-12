@@ -50,6 +50,7 @@ export function AdminPage() {
   );
   const management = section === "management";
   const staff = directory.data ?? [];
+  const directoryProps = { staff, error: directory.error, directoryLoading: directory.loading };
 
   return (
     <div className={styles.admin}>
@@ -64,14 +65,14 @@ export function AdminPage() {
         />
       )}
       {(management || section === "transfers") && (
-        <Transfers revision={revision} onSaved={touch} staff={staff} error={directory.error} />
+        <Transfers revision={revision} onSaved={touch} {...directoryProps} />
       )}
       {(management || section === "audit") && (
-        <Audit revision={revision} staff={staff} error={directory.error} />
+        <Audit revision={revision} {...directoryProps} />
       )}
       {(management || section === "snapshots") && <Snapshot revision={revision} onSaved={touch} />}
       {section === "analytics" && (
-        <Analytics revision={revision} staff={staff} error={directory.error} />
+        <Analytics revision={revision} {...directoryProps} />
       )}
     </div>
   );

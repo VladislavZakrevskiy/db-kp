@@ -43,10 +43,12 @@ export function Audit({
   revision,
   staff,
   error,
+  directoryLoading,
 }: {
   revision: number;
   staff: Staff[];
   error?: string;
+  directoryLoading: boolean;
 }) {
   const [draft, setDraft] = useState("");
   const [filter, setFilter] = useState("");
@@ -187,7 +189,7 @@ export function Audit({
           },
         ]}
         getRowId={(r) => r.name ?? [r.eventAt, r.action, r.entityId].filter(Boolean).join("|")}
-        loading={audit.loading}
+        loading={audit.loading || directoryLoading}
         error={audit.error || error}
         emptyMessage="Событий нет"
         emptyAction={{

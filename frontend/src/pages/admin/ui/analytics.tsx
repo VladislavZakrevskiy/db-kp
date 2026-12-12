@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, Link, Text } from "@gravity-ui/uikit";
+import { Button, Link, Skeleton, Text } from "@gravity-ui/uikit";
 
 import type { Staff } from "../../../entities/staff";
 import { useLiveList, useLiveRead } from "../../../features";
@@ -9,12 +9,12 @@ import { fmt, useAction } from "../../../shared/lib";
 import styles from "../admin.module.css";
 import {
   Section,
-  useReadOnly,
   AdminConfirm,
   AdminNotice,
   AdminPagination,
   AdminTable,
 } from "./admin-kit";
+import { useReadOnly } from "./use-read-only";
 
 const PERCENT = new Intl.NumberFormat("ru-RU", {
   style: "percent",
@@ -54,10 +54,12 @@ export function Analytics({
   revision,
   staff,
   error,
+  directoryLoading,
 }: {
   revision: number;
   staff: Staff[];
   error?: string;
+  directoryLoading: boolean;
 }) {
   const [refresh, reload] = useState(0);
   const studio = useLiveRead("studio", loadStudioUrl, revision);
@@ -74,7 +76,9 @@ export function Analytics({
     <Section
       title="Месячная загрузка врачей"
       actions={
-        studio.data ? (
+        studio.loading ? (
+          <Skeleton variant="text" width={156} />
+        ) : studio.data ? (
           <Link
             href={studio.data}
             target="_blank"
@@ -88,7 +92,7 @@ export function Analytics({
         ) : null
       }
     >
-      <AdminNotice error={studio.error} loading={studio.loading} />
+      <AdminNotice error={studio.error} />
       <form
         className={styles.filters}
         onSubmit={(event) => {
@@ -163,7 +167,7 @@ export function Analytics({
           },
         ]}
         getRowId={(r) => [r.month, r.doctor].filter(Boolean).join("|")}
-        loading={work.loading}
+        loading={work.loading || directoryLoading}
         error={work.error || error}
         emptyMessage="За этот месяц данных нет"
       />
@@ -205,6 +209,7 @@ export function Snapshot({ revision, onSaved }: { revision: number; onSaved: () 
         data={status.data ? [status.data] : []}
         getRowId={() => "workload"}
         loading={status.loading}
+        initialRows={1}
         error={status.error}
         emptyMessage="Снимка пока нет."
         columns={[
@@ -262,7 +267,7 @@ export function Snapshot({ revision, onSaved }: { revision: number; onSaved: () 
         <p>Действие видно в интерфейсе и сохранится в техническом аудите.</p>
         {action.error && <p role="alert">{action.error}</p>}
       </AdminConfirm>
-      <AdminNotice error={action.error} note={action.note} loading={action.busy} />
+      <AdminNotice error={action.error} note={action.busy ? undefined : action.note} />
     </Section>
   );
 }

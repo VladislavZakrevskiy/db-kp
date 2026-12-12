@@ -1,12 +1,9 @@
-import "@fontsource/literata/500.css";
 import { ArrowUpRight, Plus } from "@gravity-ui/icons";
 import { Icon } from "@gravity-ui/uikit";
 
 import { RitmBrand, ThemeSwitcher } from "../shared/ui";
 import { clinic, faq } from "./landing/content";
 import { Directory } from "./landing/Directory";
-import "./landing/directory.css";
-import "./landing/landing.css";
 
 export function LandingPage() {
   const staffLogin =

@@ -1,6 +1,6 @@
 .skeleton {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--skeleton-row-gap, var(--space-3));
   padding: var(--space-3) 0;
 }
 

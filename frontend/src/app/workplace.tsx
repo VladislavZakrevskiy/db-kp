@@ -4,6 +4,7 @@ import { useUnit } from "effector-react";
 import { $session, isRole } from "./auth";
 import { AppShell, Page } from "./ui";
 import { Registrar, Doctor, AdminPage } from "./lazy-pages";
+import { AdminPending } from "../pages/admin/ui/loading";
 
 const ROLES = {
   registrar: "Регистратура",
@@ -39,7 +40,7 @@ export function Workplace({ role }: { role?: Role }) {
         {active !== "admin" && (
           <h1 className="workplace-title">{ROLES[active]}</h1>
         )}
-        <Page>
+        <Page fallback={active === "admin" ? <AdminPending /> : undefined}>
           {active === "registrar" ? (
             <Registrar />
           ) : active === "doctor" ? (

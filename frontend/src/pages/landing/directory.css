@@ -22,6 +22,7 @@
 .landing-directory {
   display: grid;
   grid-template-columns: 42% minmax(0, 1fr);
+  min-height: 590px;
 }
 
 .landing-doctors {
@@ -29,6 +30,19 @@
   flex-direction: column;
   max-height: 590px;
   overflow: auto;
+}
+
+.landing-doctor-placeholder {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  flex: 0 0 101px;
+  padding-inline: 24px;
+  border-top: 1px solid var(--landing-rule);
+}
+
+.landing-doctor-placeholder:first-child {
+  background: var(--brand-soft);
 }
 
 .landing-doctors button {
@@ -77,13 +91,14 @@
 }
 
 .landing-profile {
+  --g-color-base-generic: color-mix(in srgb, var(--directory-text) 18%, transparent);
   padding: clamp(28px, 4vw, 70px);
   background: var(--directory-panel);
   color: var(--directory-text);
   overflow-wrap: anywhere;
 }
 
-.landing .landing-profile h2 {
+.landing .landing-profile .landing-name {
   color: inherit;
   font: 500 clamp(32px, 3.8vw, 60px)/1.16 var(--serif);
   letter-spacing: -0.045em;
@@ -106,7 +121,7 @@
   outline-offset: 4px;
 }
 
-.landing-profile h3 {
+.landing-date {
   margin: 28px 0 8px;
   font: 550 17px/1.5 var(--sans);
 }
@@ -119,12 +134,16 @@
   font-variant-numeric: tabular-nums;
 }
 
-.landing-profile h4 {
+.landing-times-title {
   border-top: 1px solid var(--directory-rule);
   margin: 16px 0 8px;
   padding-top: 14px;
   font: 500 16px/1.5 var(--sans);
   color: var(--directory-subtle);
+}
+
+.landing-line {
+  display: grid;
 }
 
 .landing-times {
@@ -142,4 +161,34 @@
 
 .landing-times time {
   white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .landing-directory {
+    min-height: 0;
+  }
+  .landing-doctors {
+    min-height: 78px;
+  }
+  .landing-doctor-placeholder {
+    flex-basis: 180px;
+    height: 78px;
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .landing-profile {
+    min-height: 456px;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-profile {
+    min-height: 532px;
+  }
+}
+
+@media (max-width: 420px) {
+  .landing-profile {
+    min-height: 594px;
+  }
 }

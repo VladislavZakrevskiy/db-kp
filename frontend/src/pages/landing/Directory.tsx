@@ -6,23 +6,12 @@ import { Button, Icon, Select } from "@gravity-ui/uikit";
 import { useFactoryInstance } from "../../shared/effector/factories";
 import { local, today } from "../../shared/lib";
 import { createAvailabilityModel, type Doctor } from "./availability";
-import { clinic } from "./content";
-
-function Phone() {
-  return (
-    <div className="landing-phone">
-      Запись только по телефону
-      <a className="landing-tel" href={clinic.tel}>
-        {clinic.phone}
-      </a>
-    </div>
-  );
-}
+import { Catalog, Phone } from "./Catalog";
 
 function Schedule({ doctor, date }: { doctor: Doctor; date: string }) {
   return (
     <>
-      <h3>{date} · МСК</h3>
+      <h3 className="landing-date">{date} · МСК</h3>
       <div className="landing-shifts">
         {doctor.shifts.length === 1 ? "Смена" : "Смены"}
         {doctor.shifts.map(({ start, end }) => (
@@ -32,7 +21,7 @@ function Schedule({ doctor, date }: { doctor: Doctor; date: string }) {
           </span>
         ))}
       </div>
-      <h4>Свободное время</h4>
+      <h4 className="landing-times-title">Свободное время</h4>
       {doctor.times.length ? (
         <div className="landing-times">
           {doctor.times.map((iso) => (
@@ -82,10 +71,9 @@ export function Directory() {
   const current = visible.find((doctor) => doctor.key === selected) ?? visible[0];
 
   return (
-    <section className="landing-catalog" id="doctors" aria-labelledby="directory-title">
-      <div className="landing-heading">
-        <h1 id="directory-title">Наши врачи</h1>
-        <div className="landing-filters">
+    <Catalog
+      filters={
+        <>
           <Select
             aria-label="Дата приёма по Москве"
             size="xl"
@@ -109,9 +97,10 @@ export function Directory() {
               setSelected("");
             }}
           />
-        </div>
-      </div>
-      {current ? (
+        </>
+      }
+    >
+      {state.status === "loading" ? null : current ? (
         <div className="landing-directory">
           <div className="landing-doctors" role="group" aria-label="Выбор врача" key={filter}>
             {visible.map((doctor) => (
@@ -134,7 +123,7 @@ export function Directory() {
           <section className="landing-profile" id="doctor-profile" aria-labelledby="doctor-name">
             <div aria-live="polite" aria-atomic="true">
               {current.specialty}
-              <h2 id="doctor-name">{current.fullName}</h2>
+              <h2 className="landing-name" id="doctor-name">{current.fullName}</h2>
             </div>
             <Phone />
             <Schedule doctor={current} date={dateLabel} />
@@ -144,11 +133,9 @@ export function Directory() {
         <div className="landing-notice">
           <div>
             <p role="status">
-              {state.status === "loading"
-                ? "Загружаем расписание…"
-                : state.status === "error"
-                  ? "Не удалось загрузить расписание. Уточните время в регистратуре."
-                  : "На этот день нет смен врачей. Выберите другую дату."}
+              {state.status === "error"
+                ? "Не удалось загрузить расписание. Уточните время в регистратуре."
+                : "На этот день нет смен врачей. Выберите другую дату."}
             </p>
             {state.status === "error" && (
               <Button view="outlined" size="l" onClick={() => refresh(today())}>
@@ -159,6 +146,6 @@ export function Directory() {
           <Phone />
         </div>
       )}
-    </section>
+    </Catalog>
   );
 }

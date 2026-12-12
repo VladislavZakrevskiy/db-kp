@@ -5,7 +5,6 @@
 .nativeField,
 .form label,
 .notice,
-.skeleton,
 .dangerZone {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -56,14 +55,27 @@
   min-width: 148px;
   max-width: 100%;
 }
-.notice,
-.skeleton {
+.notice {
   gap: 8px;
+}
+.gridLoading {
+  --skeleton-row-gap: 32px;
+  padding: 6px 12px;
+}
+.entryLoading {
+  display: grid;
+  gap: 4px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
 }
 .table {
   min-width: 0;
   overflow: auto;
   overflow-wrap: anywhere;
+}
+.table[aria-busy="true"] {
+  height: var(--loaded-height);
+  overflow: clip;
 }
 .table :global(.g-table__cell) {
   padding-block: 12px;

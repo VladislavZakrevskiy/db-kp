@@ -13,8 +13,8 @@ import {
   AdminTable,
   Editor,
   Section,
-  useReadOnly,
 } from "./admin-kit";
+import { useReadOnly } from "./use-read-only";
 
 const ROLES = [
   { value: "registrar", content: "Регистратор" },

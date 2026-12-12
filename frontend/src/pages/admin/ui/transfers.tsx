@@ -13,8 +13,8 @@ import {
   AdminTable,
   Editor,
   Section,
-  useReadOnly,
 } from "./admin-kit";
+import { useReadOnly } from "./use-read-only";
 
 type TransferItem = MisApiTypes.components["schemas"]["v1TransferItem"] & { label?: string };
 const kind = (name?: string) => (name?.startsWith("encounters/") ? "Приём" : "Направление");
@@ -27,11 +27,13 @@ export function Transfers({
   onSaved,
   staff,
   error,
+  directoryLoading,
 }: {
   revision: number;
   onSaved: () => void;
   staff: Staff[];
   error?: string;
+  directoryLoading: boolean;
 }) {
   const readOnly = useReadOnly();
   const [d, patch] = useDraft({ doctor: "", closedEncounters: false });
@@ -72,7 +74,7 @@ export function Transfers({
           size="l"
           filterable
           hasClear
-          disabled={busy}
+          disabled={busy || directoryLoading}
           aria-label="Текущий ответственный врач"
           placeholder={d.closedEncounters ? "Выберите врача" : "Все врачи"}
           value={d.doctor ? [d.doctor] : []}
@@ -112,7 +114,7 @@ export function Transfers({
           <div>
             <AdminTable<TransferItem>
               data={rows.items}
-              loading={rows.loading}
+              loading={rows.loading || directoryLoading}
               error={rows.error || error}
               getRowId={(r) => r.name ?? objectLabel(r)}
               emptyMessage="Объектов для передачи нет"

@@ -23,6 +23,7 @@ import {
 import { SessionAlert } from "./session-alert";
 import { FatalError, Page } from "./ui";
 import { Workplace } from "./workplace";
+import { LandingPending } from "../pages/landing/Catalog";
 
 const ROUTE_STATE = {
   pendingComponent: RoutePending,
@@ -54,7 +55,7 @@ export function createAppRouter(history?: RouterHistory) {
     path: "/",
     ...ROUTE_STATE,
     component: () => (
-      <Page>
+      <Page fallback={<LandingPending />}>
         <LandingPage />
       </Page>
     ),
