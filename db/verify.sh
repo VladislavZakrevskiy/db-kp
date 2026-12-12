@@ -8,6 +8,7 @@ sql -q -f checks/integrity.sql -f checks/privileges.sql -f checks/idempotency.sq
  -f checks/analytics_services.sql \
  -f lab/queries.sql -f checks/analytics.sql -f checks/metrics.sql -f checks/history.sql -f checks/publication.sql || exit 1
 bash checks/concurrency.sh || exit 1
+bash checks/import-schedule.sh || exit 1
 revision=${EVIDENCE_REVISION:-${GIT_SHA:-unknown}}
 generated=$(sql -qAt -c "SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"')")
 checksum=$(sql -qAt -c "SELECT coalesce(md5(string_agg(name||':'||coalesce(checksum,''),',' ORDER BY name)),'') FROM mis_schema_migration")

@@ -1,6 +1,6 @@
-index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
-referral_responsible_active_idx	candidate	set1	2195456	1536	1375	10.5	t	t	f	t	t	f	KEEP
-referral_responsible_active_idx	candidate	set2	2195456	465	3	99.4	t	t	f	t	t	f	KEEP
-referral_responsible_active_idx	candidate	set3	2195456	1536	1375	10.5	t	t	f	t	t	f	KEEP
-referral_responsible_active_idx	candidate	set4	2195456	1536	1375	10.5	t	t	f	t	t	f	KEEP
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision	execution_ms_before	execution_ms_after
+referral_responsible_active_idx	candidate	set1	6250496	6111	5582	8.7	t	t	f	t	t	f	KEEP	32.284	18.293
+referral_responsible_active_idx	candidate	set2	6250496	1542	6	99.6	t	t	f	t	t	f	KEEP	7.010	0.116
+referral_responsible_active_idx	candidate	set3	6250496	6111	5582	8.7	t	t	f	t	t	f	KEEP	18.183	17.834
+referral_responsible_active_idx	candidate	set4	6250496	6111	5582	8.7	t	t	f	t	t	f	KEEP	20.155	14.128
 decision for referral_responsible_active_idx: KEEP (worst set 1)

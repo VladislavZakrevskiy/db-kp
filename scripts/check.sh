@@ -51,7 +51,8 @@ ui() {
   env -u COMPOSE_PROJECT_NAME bash scripts/check.sh extension
 }
 case "$mode" in
- db) verify_db;; indexes) db bash db/verify-indexes.sh;;
+ db) verify_db;;
+ indexes) "${compose[@]}" exec -T -w /work -e PERF_DAYS="${PERF_DAYS:-30}" db bash db/verify-indexes.sh;;
  api) initialize; verify_api;; ui) initialize; ui;;
  extension) initialize; serve; bash tests/e2e/run.sh extension-suite.mjs; restore;;
  restore) initialize; restore;;

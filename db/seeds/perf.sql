@@ -1,5 +1,14 @@
 SET LOCAL TIME ZONE 'Europe/Moscow';
 
+-- k6 reads 2024-01-01 and reserves separate future write/protocol shifts.
+\set perf_days 30
+\getenv perf_days PERF_DAYS
+SELECT (:'perf_days' ~ '^[1-9][0-9]*$' AND :'perf_days'::numeric <= current_date - date '2024-01-01' + 1) AS valid_days \gset
+\if :valid_days
+\else
+DO $$ BEGIN RAISE EXCEPTION 'PERF_DAYS must be positive and the history must not extend past today'; END $$;
+\endif
+
 CREATE FUNCTION pg_temp.key(kind text,n integer) RETURNS uuid IMMUTABLE LANGUAGE sql AS $$ SELECT md5(kind||':'||n)::uuid $$;
 
 CREATE TEMP TABLE fixture_settings AS SELECT crypt(:'demo_password',gen_salt('bf',10)) AS pass;
@@ -12,12 +21,12 @@ INSERT INTO staff(id,full_name,login,password_hash,role) SELECT pg_temp.key(role
 INSERT INTO patient(id,full_name,birth_date) SELECT pg_temp.key('patient',i),'Демо Пациент '||i,'1980-01-01' FROM generate_series(1,1000)i;
 
 INSERT INTO schedule(id,doctor_id,starts_at,ends_at)
-SELECT pg_temp.key('shift',day*100+d),pg_temp.key('doctor',d),s,s+interval '8 hours' FROM generate_series(0,29)day CROSS JOIN generate_series(1,100)d
+SELECT pg_temp.key('shift',day*100+d),pg_temp.key('doctor',d),s,s+interval '8 hours' FROM generate_series(0,:'perf_days'::int-1)day CROSS JOIN generate_series(1,100)d
  CROSS JOIN LATERAL (SELECT timestamptz '2024-01-01 09:00+03'+day*interval '1 day' AS s)t ORDER BY day,d;
 
 INSERT INTO appointment(id,patient_id,doctor_id,schedule_id,starts_at,ends_at,status,created_by,request_id,request_hash)
 SELECT pg_temp.key('appointment',i),pg_temp.key('patient',slot*100+d),pg_temp.key('doctor',d),pg_temp.key('shift',day*100+d),s,s+interval '30 minutes','COMPLETED',
- pg_temp.key('registrar',1),pg_temp.key('request',i),md5('fixture:'||i) FROM generate_series(0,29)day CROSS JOIN generate_series(0,9)slot CROSS JOIN generate_series(1,100)d
+ pg_temp.key('registrar',1),pg_temp.key('request',i),md5('fixture:'||i) FROM generate_series(0,:'perf_days'::int-1)day CROSS JOIN generate_series(0,9)slot CROSS JOIN generate_series(1,100)d
  CROSS JOIN LATERAL (SELECT day*1000+slot*100+d AS i, timestamptz '2024-01-01 09:00+03'+day*interval '1 day'+slot*interval '30 minutes' AS s)t ORDER BY i;
 
 INSERT INTO encounter(id,appointment_id,responsible_doctor_id,opened_at,closed_at) SELECT md5('enc:'||id)::uuid,id,doctor_id,starts_at,ends_at FROM appointment;

@@ -95,6 +95,10 @@ verify-db verify-indexes verify-api verify-ui verify-restore verify-quality veri
 seed-large: .env
 	bash scripts/seed-large.sh
 
+.PHONY: import-schedule
+import-schedule: .env
+	docker compose exec -T -w /work db sh -c 'DATABASE_URL="postgresql://mis_app:$$MIS_DB_PASSWORD@localhost/mis" exec bash db/import-schedule.sh'
+
 
 generate:
 	bash scripts/generate.sh

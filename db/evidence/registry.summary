@@ -1,16 +1,16 @@
-index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision
-appointment_doctor_starts_idx	candidate	set1	2793472	769	26	96.6	t	t	f	t	t	f	KEEP
-appointment_doctor_starts_idx	candidate	set2	2793472	175	3	98.3	t	f	f	t	f	f	KEEP
-appointment_doctor_starts_idx	candidate	set3	2793472	175	3	98.3	t	f	f	t	f	f	KEEP
-appointment_doctor_starts_idx	candidate	set4	2793472	769	26	96.6	t	t	f	t	t	f	KEEP
+index	probe	param	bytes	buffers_before	buffers_after	drop_pct	sorted_before	sorted_after	used_before	used_after	seq_before	seq_after	decision	execution_ms_before	execution_ms_after
+appointment_doctor_starts_idx	candidate	set1	10166272	2539	33	98.7	t	t	f	t	t	f	KEEP	43.457	2.216
+appointment_doctor_starts_idx	candidate	set2	10166272	578	3	99.5	t	f	f	t	f	f	KEEP	194.601	0.330
+appointment_doctor_starts_idx	candidate	set3	10166272	578	3	99.5	t	f	f	t	f	f	KEEP	3.211	0.188
+appointment_doctor_starts_idx	candidate	set4	10166272	2539	33	98.7	t	t	f	t	t	f	KEEP	19.465	0.506
 decision for appointment_doctor_starts_idx: KEEP (worst set 1)
-appointment_patient_starts_idx	candidate	set1	1392640	761	37	95.1	t	t	f	t	t	f	KEEP
-appointment_patient_starts_idx	candidate	set2	1392640	761	37	95.1	t	t	f	t	t	f	KEEP
-appointment_patient_starts_idx	candidate	set3	1392640	314	4	98.7	t	t	f	t	f	f	KEEP
-appointment_patient_starts_idx	candidate	set4	1392640	761	37	95.1	t	t	f	t	t	f	KEEP
+appointment_patient_starts_idx	candidate	set1	4710400	2509	43	98.3	t	t	f	t	t	f	KEEP	8.214	0.209
+appointment_patient_starts_idx	candidate	set2	4710400	2509	43	98.3	t	t	f	t	t	f	KEEP	11.117	0.231
+appointment_patient_starts_idx	candidate	set3	4710400	315	11	96.5	t	t	f	t	f	f	KEEP	3.405	0.199
+appointment_patient_starts_idx	candidate	set4	4710400	2509	43	98.3	t	t	f	t	t	f	KEEP	12.537	0.640
 decision for appointment_patient_starts_idx: KEEP (worst set 1)
-encounter_responsible_idx	candidate	set1	319488	530	458	13.6	t	t	f	t	t	f	KEEP
-encounter_responsible_idx	candidate	set2	319488	377	5	98.7	t	t	f	t	t	f	KEEP
-encounter_responsible_idx	candidate	set3	319488	680	609	10.4	t	t	f	t	t	f	KEEP
-encounter_responsible_idx	candidate	set4	319488	683	611	10.5	t	t	f	t	t	f	KEEP
+encounter_responsible_idx	candidate	set1	835584	1445	1212	16.1	t	t	f	t	t	f	KEEP	8.218	2.576
+encounter_responsible_idx	candidate	set2	835584	1241	8	99.4	t	t	f	t	t	f	KEEP	14.827	0.170
+encounter_responsible_idx	candidate	set3	835584	1645	1412	14.2	t	t	f	t	t	f	KEEP	7.560	3.406
+encounter_responsible_idx	candidate	set4	835584	1649	1416	14.1	t	t	f	t	t	f	KEEP	8.659	2.470
 decision for encounter_responsible_idx: KEEP (worst set 4)

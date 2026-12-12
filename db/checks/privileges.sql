@@ -59,9 +59,13 @@ SELECT pg_temp.check_that(
  AND has_function_privilege('mis_app','public.set_staff_state(uuid,text,boolean,uuid)','EXECUTE'),
  'privileges: staff profile is editable, role/activity only through set_staff_state');
 
-SELECT id AS booked_app FROM public.appointment WHERE status='BOOKED' ORDER BY id LIMIT 1 \gset
-
 SET LOCAL ROLE mis_app;
+
+SELECT pg_temp.check_that(
+ NOT has_sequence_privilege(current_user,'public.appointment_event_id_seq','USAGE,SELECT,UPDATE'),
+ 'privileges: mis_app has no direct access to the appointment event sequence');
+SELECT pg_temp.reject($q$SELECT nextval('public.appointment_event_id_seq')$q$,'42501');
+SELECT pg_temp.reject('SELECT last_value FROM public.appointment_event_id_seq','42501');
 
 SELECT pg_temp.reject($q$INSERT INTO appointment_event(appointment_id,event) VALUES(gen_random_uuid(),'BOOKED')$q$,'42501');
 
@@ -83,13 +87,26 @@ SELECT pg_temp.reject('SELECT record_schedule_version()','42501');
 
 SELECT pg_temp.reject('SELECT reject_history_change()','42501');
 
-UPDATE public.appointment SET status='CANCELLED',cancel_reason='Права' WHERE id=:'booked_app'::uuid;
-
-RESET ROLE;
+-- Use a new shift and booking so the check also works without demo data.
+INSERT INTO public.staff(full_name,login,password_hash,role,specialty)
+ VALUES('Врач',gen_random_uuid()::text,'hash','doctor','Терапия') RETURNING id AS doctor \gset
+INSERT INTO public.staff(full_name,login,password_hash,role)
+ VALUES('Регистратор',gen_random_uuid()::text,'hash','registrar') RETURNING id AS registrar \gset
+INSERT INTO public.patient(full_name,birth_date) VALUES('Пациент','1980-01-01') RETURNING id AS patient \gset
+INSERT INTO public.schedule(doctor_id,starts_at,ends_at)
+ VALUES(:'doctor',now()+interval '1 day',now()+interval '1 day 1 hour') RETURNING id AS shift \gset
+SET LOCAL mis.actor_id=:'registrar';
+INSERT INTO public.appointment(patient_id,doctor_id,schedule_id,starts_at,ends_at,status,created_by,request_id,request_hash)
+ SELECT :'patient',doctor_id,id,starts_at,ends_at,'BOOKED',:'registrar',gen_random_uuid(),'privileges'
+ FROM public.schedule WHERE id=:'shift' RETURNING id AS booked_app \gset
+UPDATE public.appointment SET status='CANCELLED',cancel_reason='Права',version=version+1 WHERE id=:'booked_app';
 
 SELECT pg_temp.check_that(
- (SELECT count(*)=1 FROM public.appointment_event WHERE appointment_id=:'booked_app'::uuid AND event='CANCELLED')
- AND (SELECT status='CANCELLED' FROM public.appointment WHERE id=:'booked_app'::uuid),
+ (SELECT count(*)=2 AND count(*) FILTER (WHERE event='BOOKED' AND version=1)=1
+   AND count(*) FILTER (WHERE event='CANCELLED' AND version=2)=1
+   AND bool_and(actor_id IS NOT DISTINCT FROM :'registrar'::uuid)
+  FROM public.appointment_event WHERE appointment_id=:'booked_app')
+ AND (SELECT status='CANCELLED' FROM public.appointment WHERE id=:'booked_app'),
  'privileges: history trigger still records appointment events for mis_app');
 
 ROLLBACK;
