@@ -8,4 +8,3 @@ export type {
   ScheduleListQuery,
   SchedulePage,
 } from "./types";
-export { ScheduleFacts } from "./ui/schedule-facts";

@@ -8,7 +8,6 @@ export type {
   AppointmentListQuery,
   AppointmentPage,
 } from "./types";
-export { AppointmentFacts } from "./ui/appointment-facts";
 export type { AppointmentStatusTheme } from "./ui/appointment-status";
 export {
   appointmentStatusLabel,

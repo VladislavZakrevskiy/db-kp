@@ -9,7 +9,7 @@ import {
   withRegion,
 } from "effector";
 import { useUnit } from "effector-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { sessionChanged } from "../contracts";
 import { createFailedEffectsMap, type FailedEffectsMap } from "../effector/failed";
@@ -177,62 +177,6 @@ export async function collect<T>(
   } while (token);
 
   return items;
-}
-
-export function useList<Q extends { pageToken?: string; pageSize?: number }, T>(
-  fetch: (q: Q, s?: AbortSignal) => Promise<Page<T>>,
-  query: Omit<Q, "pageToken" | "pageSize"> | null,
-) {
-  const key = query === null ? null : JSON.stringify(query);
-
-  return useRead(key, (signal) =>
-    collect(
-      (pageToken, s) => fetch({ ...query, pageToken, pageSize: 100 } as Q, s),
-      signal,
-    ),
-  );
-}
-
-const PAGE_SIZE = 25;
-
-export function usePaged<
-  Q extends { pageToken?: string; pageSize?: number },
-  T,
->(
-  fetch: (q: Q, s?: AbortSignal) => Promise<Page<T>>,
-  query: Omit<Q, "pageToken" | "pageSize"> | null,
-) {
-  const key = JSON.stringify(query);
-  const [pos, set] = useState({ key, tokens: [""] });
-  const tokens = useMemo(
-    () => (pos.key === key ? pos.tokens : [""]),
-    [pos, key],
-  );
-  const token = tokens.at(-1)!;
-  const result = useRead(
-    query === null ? null : JSON.stringify([key, token]),
-    (s) => fetch({ ...query, pageSize: PAGE_SIZE, pageToken: token } as Q, s),
-  );
-  const total = result.data?.totalCount;
-
-  return {
-    ...result,
-    items: result.data?.items ?? [],
-    page: tokens.length,
-    total,
-    totalPages:
-      total === undefined ? undefined : Math.max(1, Math.ceil(total / PAGE_SIZE)),
-    hasNext: !!result.data?.nextPageToken,
-    next: () => {
-      if (result.data?.nextPageToken)
-        set({ key, tokens: [...tokens, result.data.nextPageToken] });
-    },
-    prev: () => set({ key, tokens: tokens.slice(0, -1) }),
-    first: () => {
-      set({ key, tokens: [""] });
-      result.refresh();
-    },
-  };
 }
 
 const msk = new Intl.DateTimeFormat("sv-SE", {

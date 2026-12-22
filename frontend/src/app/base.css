@@ -159,33 +159,6 @@
   background: var(--surface);
 }
 
-.keyhints {
-  display: grid;
-  gap: var(--space-1) var(--space-3);
-  margin: var(--space-3) 0;
-}
-
-.keyhints div {
-  display: contents;
-}
-
-.keyhints dt {
-  justify-self: start;
-}
-
-.keyhints dd {
-  margin: 0;
-  color: var(--ink-2);
-}
-
-.keyhints kbd {
-  font: inherit;
-  padding: 0 var(--space-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xs);
-  background: var(--sand);
-}
-
 .field-error {
   margin: var(--space-1) 0 0;
   font-size: 12px;

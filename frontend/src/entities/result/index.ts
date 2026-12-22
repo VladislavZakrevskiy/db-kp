@@ -14,4 +14,3 @@ export type {
   Review,
   ReviewPage,
 } from "./types";
-export {ResultFacts, ResultVersionLabel, ReviewFacts} from "./ui/result-facts";

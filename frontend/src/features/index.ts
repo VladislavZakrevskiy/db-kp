@@ -2,12 +2,10 @@ export { useLiveList, useLiveRead } from "./lib/live";
 export type {
   EncounterCommandModel,
   EncounterCommands,
-  EncounterWorkProps,
 } from "./encounter";
 export {
   createEncounterCommandModel,
   encounterCommands,
-  EncounterWork,
 } from "./encounter";
 export type {
   ResultsCommandModel,

@@ -1,5 +1,3 @@
-export type { EncounterWorkProps } from "./ui/encounter-work";
-export { EncounterWork } from "./ui/encounter-work";
 export type {
   EncounterCommandModel,
   EncounterCommands,
