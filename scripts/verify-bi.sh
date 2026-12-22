@@ -32,14 +32,12 @@ reader() { real bi_reader "$BI_READER_PASSWORD" clinic_bi "$1"; }
 deny() { if "$@" >"$work/denied" 2>&1; then echo 'Forbidden operation succeeded' >&2; exit 1; fi; grep -Eiq 'permission denied|does not exist' "$work/denied" || { cat "$work/denied" >&2; exit 1; }; }
 reader 'select count(*) from analytics.clinic_monthly' >/dev/null
 reader 'select count(*) from analytics.snapshot' >/dev/null
-deny reader 'select * from analytics.capacity_monthly'
-deny reader 'select * from analytics.booking_monthly'
+deny reader 'select * from analytics.mart_monthly'
 real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select count(*) from bi_publish.clinic_monthly' >/dev/null
 real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select count(*) from bi_publish.snapshot' >/dev/null
 real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select count(*) from bi_publish.snapshot_run' >/dev/null
 real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select count(*) from bi_publish.snapshot_status' >/dev/null
-deny real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select * from bi_publish.capacity_monthly'
-deny real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select * from bi_publish.booking_monthly'
+deny real bi_bridge "$BI_BRIDGE_PASSWORD" mis 'select * from bi_publish.mart_monthly'
 real metabase_app "$BI_APP_PASSWORD" metabase_app 'select 1' >/dev/null
 for db in mis metabase_app postgres; do deny real bi_reader "$BI_READER_PASSWORD" "$db" 'select 1'; done
 for db in mis clinic_bi; do deny real metabase_app "$BI_APP_PASSWORD" "$db" 'select 1'; done

@@ -25,29 +25,11 @@ SELECT bi_publish.refresh_snapshot() AS stamp \gset
 
 SELECT pg_temp.check_that((SELECT count(*)=1 FROM bi_publish.snapshot_run WHERE refreshed_at=:'stamp'),'one publication run recorded');
 
-SELECT pg_temp.check_that((SELECT max(refreshed_at) FROM bi_publish.capacity_monthly)=(SELECT max(refreshed_at) FROM bi_publish.booking_monthly)
- AND (SELECT max(refreshed_at) FROM bi_publish.capacity_monthly)=:'stamp','both marts share one snapshot stamp');
-
-SELECT pg_temp.check_that((SELECT bool_and(working_minutes>=0 AND completed_minutes>=0 AND completed_count>=0) FROM bi_publish.capacity_monthly)
- AND (SELECT bool_and(booking_count>=0) FROM bi_publish.booking_monthly),'marts contain non-negative aggregates');
-
-SELECT pg_temp.check_that((SELECT capacity_rows=(SELECT count(*) FROM bi_publish.capacity_monthly)
- AND booking_rows=(SELECT count(*) FROM bi_publish.booking_monthly) FROM bi_publish.snapshot_run WHERE refreshed_at=:'stamp'),'run counters match published rows');
-
 SELECT pg_temp.check_that((SELECT count(*)=0 FROM bi_publish.clinic_monthly WHERE completed_minutes>working_minutes)
  AND (SELECT count(*)=0 FROM bi_publish.clinic_monthly WHERE cancelled>bookings),'clinic keeps completed minutes within the plan');
 
 CREATE TEMP TABLE frozen_clinic AS
- SELECT month_start,specialty,working_minutes,completed_minutes,completed_count,bookings,cancelled,refreshed_at
- FROM bi_publish.clinic_monthly WHERE month_start<date_trunc('month',now())::date;
-
-CREATE TEMP TABLE frozen_capacity AS
- SELECT month_start,current_specialty,working_minutes,completed_minutes,completed_count,refreshed_at
- FROM bi_publish.capacity_monthly WHERE month_start<date_trunc('month',now())::date;
-
-CREATE TEMP TABLE frozen_booking AS
- SELECT month_start,current_specialty,status,booking_count,refreshed_at
- FROM bi_publish.booking_monthly WHERE month_start<date_trunc('month',now())::date;
+ SELECT * FROM bi_publish.clinic_monthly WHERE month_start<date_trunc('month',now())::date;
 
 SELECT pg_temp.check_that((SELECT count(*)>0 FROM frozen_clinic),'freeze: the fixture has closed months');
 
@@ -72,65 +54,35 @@ SELECT pg_temp.check_that(
 
 SELECT bi_publish.refresh_snapshot() AS stamp2 \gset
 
-SELECT pg_temp.check_that((
- SELECT count(*)=0 FROM (
-  (SELECT month_start,specialty,working_minutes,completed_minutes,completed_count,bookings,cancelled FROM frozen_clinic EXCEPT
-   SELECT month_start,specialty,working_minutes,completed_minutes,completed_count,bookings,cancelled
-   FROM bi_publish.clinic_monthly WHERE month_start<date_trunc('month',now())::date)
-  UNION ALL
-  (SELECT month_start,specialty,working_minutes,completed_minutes,completed_count,bookings,cancelled
-   FROM bi_publish.clinic_monthly WHERE month_start<date_trunc('month',now())::date
-   EXCEPT SELECT month_start,specialty,working_minutes,completed_minutes,completed_count,bookings,cancelled FROM frozen_clinic)
- ) d),'freeze: closed clinic rows survive a later publication unchanged');
+SELECT pg_temp.check_that(
+ NOT EXISTS (TABLE frozen_clinic EXCEPT TABLE bi_publish.clinic_monthly)
+ AND NOT EXISTS (SELECT * FROM bi_publish.clinic_monthly WHERE month_start<date_trunc('month',now())::date
+                 EXCEPT TABLE frozen_clinic),
+ 'freeze: closed months keep all values and their first publication time');
 
 SELECT pg_temp.check_that((
- SELECT count(*)=0 FROM (
-  (SELECT month_start,current_specialty,working_minutes,completed_minutes,completed_count FROM frozen_capacity EXCEPT
-   SELECT month_start,current_specialty,working_minutes,completed_minutes,completed_count
-   FROM bi_publish.capacity_monthly WHERE month_start<date_trunc('month',now())::date)
-  UNION ALL
-  (SELECT month_start,current_specialty,working_minutes,completed_minutes,completed_count
-   FROM bi_publish.capacity_monthly WHERE month_start<date_trunc('month',now())::date
-   EXCEPT SELECT month_start,current_specialty,working_minutes,completed_minutes,completed_count FROM frozen_capacity)
- ) d),'freeze: closed capacity rows survive a later publication unchanged');
-
-SELECT pg_temp.check_that((
- SELECT count(*)=0 FROM (
-  (SELECT month_start,current_specialty,status,booking_count FROM frozen_booking EXCEPT
-   SELECT month_start,current_specialty,status,booking_count
-   FROM bi_publish.booking_monthly WHERE month_start<date_trunc('month',now())::date)
-  UNION ALL
-  (SELECT month_start,current_specialty,status,booking_count
-   FROM bi_publish.booking_monthly WHERE month_start<date_trunc('month',now())::date
-   EXCEPT SELECT month_start,current_specialty,status,booking_count FROM frozen_booking)
- ) d),'freeze: closed booking rows survive a later publication unchanged');
-
-SELECT pg_temp.check_that((
- SELECT sum(w.working_minutes)>(SELECT working_minutes FROM frozen_capacity
+ SELECT sum(w.working_minutes)>(SELECT working_minutes FROM frozen_clinic
   WHERE month_start=(date_trunc('month',now())::date-interval '1 month')::date AND current_specialty='Терапия')
  FROM public.v_monthly_workload w JOIN public.staff s ON s.id=w.doctor_id
  WHERE w.month_start=(date_trunc('month',now())::date-interval '1 month')::date AND s.specialty='Терапия'
 ),'freeze: recomputation would have changed the closed month');
 
-SELECT pg_temp.check_that(
- NOT EXISTS(SELECT FROM frozen_capacity f JOIN bi_publish.capacity_monthly c USING(month_start,current_specialty)
-  WHERE c.refreshed_at<>f.refreshed_at)
- AND NOT EXISTS(SELECT FROM frozen_booking f JOIN bi_publish.booking_monthly c USING(month_start,current_specialty,status)
-  WHERE c.refreshed_at<>f.refreshed_at)
- AND NOT EXISTS(SELECT FROM frozen_clinic f JOIN bi_publish.clinic_monthly c USING(month_start,specialty)
-  WHERE c.refreshed_at<>f.refreshed_at),
- 'freeze: closed rows keep their first stamp');
+SELECT pg_temp.check_that((
+ SELECT bool_and(refreshed_at=:'stamp2') FROM bi_publish.clinic_monthly
+ WHERE month_start>=date_trunc('month',now())::date
+),'freeze: current and future months are rebuilt with the new stamp');
 
-SELECT pg_temp.check_that(
- (SELECT count(*)>0 FROM bi_publish.capacity_monthly WHERE month_start>=date_trunc('month',now())::date AND refreshed_at=:'stamp2'::timestamptz)
- AND NOT EXISTS(SELECT FROM bi_publish.capacity_monthly WHERE month_start>=date_trunc('month',now())::date AND refreshed_at<>:'stamp2'::timestamptz)
- AND NOT EXISTS(SELECT FROM bi_publish.clinic_monthly WHERE month_start>=date_trunc('month',now())::date AND refreshed_at<>:'stamp2'::timestamptz),
- 'freeze: current and future months are rebuilt with the new stamp');
+SELECT pg_temp.check_that((
+ SELECT clinic_rows=(SELECT count(*) FROM bi_publish.clinic_monthly)
+ FROM bi_publish.snapshot_run r JOIN bi_publish.snapshot_status s ON s.snapshot_id=r.id
+ WHERE s.refreshed_at=:'stamp2'
+),'freeze: the latest run counts frozen and rebuilt rows');
 
-SELECT pg_temp.check_that((SELECT capacity_rows=(SELECT count(*) FROM bi_publish.capacity_monthly)
- AND booking_rows=(SELECT count(*) FROM bi_publish.booking_monthly) FROM bi_publish.snapshot_run WHERE refreshed_at=:'stamp2'),
- 'freeze: run counters cover frozen and rebuilt rows');
+SELECT bi_publish.rollback_snapshot(id) FROM bi_publish.snapshot_run WHERE refreshed_at=:'stamp';
 
-SELECT pg_temp.check_that((SELECT refreshed_at=:'stamp2' FROM bi_publish.snapshot_status),'freeze: status points at the latest run');
+SELECT pg_temp.check_that((
+ SELECT bool_and(refreshed_at=:'stamp') FROM bi_publish.clinic_monthly
+ WHERE month_start>=date_trunc('month',now())::date
+),'rollback restores the original publication time');
 
 ROLLBACK;

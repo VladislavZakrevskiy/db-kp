@@ -4,7 +4,7 @@ import { fmt, useAction } from "../../../shared/lib";
 import { Confirm, Notice } from "../../../shared/ui";
 import { patientName } from "./day";
 
-export type StartEncounterDialogProps = {
+type StartEncounterDialogProps = {
   appointment: Appointment | null;
   onClose: () => void;
   onStarted: (name: string) => void;

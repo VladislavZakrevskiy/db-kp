@@ -7,7 +7,7 @@ import {
   UNAVAILABLE_CODE,
 } from "./errors";
 
-export type TransportMethod = "GET" | "POST" | "PATCH" | "DELETE";
+type TransportMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
 export type TransportInit = {
   method: TransportMethod;

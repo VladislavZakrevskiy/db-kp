@@ -3,7 +3,7 @@ import { notFound, redirect } from "@tanstack/react-router";
 import { requireAccess, type SessionGetter } from "../auth";
 import { resourceName, type DoctorSearch } from "./search";
 
-export type DoctorEntityField = "encounter" | "patient" | "referral";
+type DoctorEntityField = "encounter" | "patient" | "referral";
 
 type EntityContext = {
   location: { href: string };

@@ -19,17 +19,10 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  --r-xs: 3px;
   --r-s: 6px;
   --r-m: 8px;
   --r-l: 10px;
   --r-pill: 999px;
-
-  --shadow: 0 1px 2px rgb(23 33 30 / 0.06), 0 12px 32px rgb(23 33 30 / 0.08);
-  --shadow-soft:
-    0 1px 2px rgb(23 33 30 / 0.06), 0 6px 18px rgb(23 33 30 / 0.06);
-
-  --t-fast: 120ms;
 }
 
 .g-root_theme_light {
@@ -57,8 +50,6 @@
   --warning-soft: #f1e9db;
   --danger: #a33b2b;
   --danger-soft: #f4e6e0;
-  --disabled-bg: #f0f2f2;
-  --disabled-text: #63706f;
   --on-brand: #ffffff;
   --focus: var(--brand);
   --info: var(--brand);
@@ -89,8 +80,6 @@
   --warning-soft: #313123;
   --danger: #e08b79;
   --danger-soft: #322e28;
-  --disabled-bg: #222a26;
-  --disabled-text: #7c8983;
   --on-brand: #121714;
   --focus: var(--brand);
   --info: var(--brand);

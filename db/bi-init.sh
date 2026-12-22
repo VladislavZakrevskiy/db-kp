@@ -32,7 +32,7 @@ REVOKE ALL ON DATABASE clinic_bi, metabase_app FROM PUBLIC;
 GRANT CONNECT ON DATABASE clinic_bi TO bi_reader;
 GRANT CONNECT ON DATABASE :"mis" TO bi_bridge;
 GRANT USAGE ON SCHEMA bi_publish TO bi_bridge;
-REVOKE ALL ON bi_publish.capacity_monthly, bi_publish.booking_monthly FROM bi_bridge;
+REVOKE ALL ON bi_publish.mart_monthly FROM bi_bridge;
 REVOKE ALL ON bi_publish.booking_daily_snapshot, bi_publish.patient_flow_monthly_snapshot,
  bi_publish.service_performance_monthly_snapshot, bi_publish.course_progress_monthly_snapshot,
  bi_publish.result_queue_daily_snapshot, bi_publish.result_turnaround_monthly_snapshot FROM bi_bridge;
@@ -63,7 +63,7 @@ CREATE FOREIGN TABLE analytics.clinic_monthly (
 ) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'clinic_monthly');
 CREATE FOREIGN TABLE analytics.snapshot (
  snapshot_id bigint, refreshed_at timestamptz, age interval, stale boolean, current_status text, status text,
- schema_version integer, capacity_rows bigint, booking_rows bigint, clinic_rows bigint
+ schema_version integer, clinic_rows bigint
 ) SERVER mis_publication OPTIONS (schema_name 'bi_publish',table_name 'snapshot');
 DROP FOREIGN TABLE IF EXISTS analytics.doctor_monthly;
 DROP FOREIGN TABLE IF EXISTS analytics.booking_daily;

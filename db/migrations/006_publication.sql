@@ -1,3 +1,49 @@
+CREATE OR REPLACE VIEW bi_publish.clinic_monthly AS
+WITH frozen AS (
+  SELECT m.month_start,
+    coalesce(max(r.finished_at) FILTER (WHERE NOT m.is_complete),
+      min(r.finished_at) FILTER (WHERE m.is_complete)) AS frozen_at
+  FROM bi_publish.mart_monthly m JOIN bi_publish.snapshot_run r ON r.id = m.snapshot_id
+  WHERE m.snapshot_id <= (SELECT snapshot_id FROM bi_publish.snapshot_status)
+  GROUP BY m.month_start
+)
+SELECT m.month_start,
+  coalesce(m.current_specialty, 'Не указана') AS specialty,
+  coalesce(m.current_specialty, 'Не указана') AS current_specialty,
+  sum(m.working_minutes) AS working_minutes,
+  sum(m.completed_minutes) AS completed_minutes,
+  sum(m.completed_started_count) AS completed_count,
+  sum(m.bookings) AS bookings,
+  sum(m.booked) AS booked,
+  sum(m.in_progress) AS in_progress,
+  sum(m.completed) AS completed,
+  sum(m.cancelled) AS cancelled,
+  bool_and(m.is_complete) AS is_complete,
+  coalesce(f.frozen_at, r.finished_at) AS refreshed_at
+FROM bi_publish.mart_monthly m
+JOIN bi_publish.snapshot_run r ON r.id = m.snapshot_id
+LEFT JOIN frozen f ON f.month_start = m.month_start
+WHERE m.snapshot_id = (SELECT snapshot_id FROM bi_publish.snapshot_status)
+  AND m.is_doctor
+GROUP BY m.month_start, coalesce(m.current_specialty, 'Не указана'), r.finished_at, f.frozen_at;
+
+CREATE OR REPLACE VIEW bi_publish.snapshot AS
+SELECT p.snapshot_id,
+  coalesce(p.refreshed_at, l.finished_at) AS refreshed_at,
+  now()-coalesce(p.refreshed_at, l.finished_at) AS age,
+  coalesce(l.status IN ('PARTIAL', 'FAILED'), false)
+    OR coalesce(cur.status = 'OK' AND now()-coalesce(p.refreshed_at, l.finished_at) > interval '24 hours', false) AS stale,
+  cur.status AS current_status,
+  l.status,
+  coalesce(l.schema_version, 0) AS schema_version,
+  coalesce(l.clinic_rows, 0) AS clinic_rows
+FROM (SELECT 1) one
+LEFT JOIN (SELECT snapshot_id, refreshed_at FROM bi_publish.snapshot_status LIMIT 1) p ON true
+LEFT JOIN (SELECT * FROM bi_publish.snapshot_run ORDER BY id DESC LIMIT 1) l ON true
+LEFT JOIN bi_publish.snapshot_run cur ON cur.id = p.snapshot_id;
+
+GRANT SELECT ON bi_publish.clinic_monthly, bi_publish.snapshot TO mis_app;
+
 CREATE OR REPLACE FUNCTION bi_publish.publish_snapshot(actor uuid) RETURNS bigint
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE
@@ -13,8 +59,6 @@ DECLARE
   snap bigint;
   stage_rows bigint;
   new_clinic bigint;
-  cap_rows bigint;
-  book_rows bigint;
   new_digest bytea;
   run_status text := 'OK';
 
@@ -122,16 +166,13 @@ BEGIN
     run_status := 'PARTIAL';
   END IF;
 
-  INSERT INTO bi_publish.snapshot_run(refreshed_at, finished_at, capacity_rows, booking_rows, source, actor_id,
+  INSERT INTO bi_publish.snapshot_run(refreshed_at, finished_at, source, actor_id,
     schema_version, clinic_rows, digest, changed, status)
-  VALUES (stamp, stamp, 0, 0, src, actor, ver, new_clinic, new_digest,
+  VALUES (stamp, stamp, src, actor, ver, new_clinic, new_digest,
     prev_digest IS DISTINCT FROM new_digest, run_status)
   RETURNING id INTO snap;
 
   IF run_status = 'PARTIAL' THEN
-    cap_rows := (SELECT count(*) FROM bi_publish.capacity_monthly);
-    book_rows := (SELECT count(*) FROM bi_publish.booking_monthly);
-    UPDATE bi_publish.snapshot_run SET capacity_rows = cap_rows, booking_rows = book_rows WHERE id = snap;
     RETURN snap;
   END IF;
 
@@ -143,38 +184,12 @@ BEGIN
     cancelled, month_start < cutoff
   FROM bi_mart_stage;
 
-  DELETE FROM bi_publish.capacity_monthly WHERE month_start >= cutoff;
-
-  INSERT INTO bi_publish.capacity_monthly(month_start, current_specialty, working_minutes, completed_minutes, completed_count, refreshed_at)
-  SELECT month_start, coalesce(current_specialty, 'Не указана'), sum(working_minutes), sum(completed_minutes),
-    sum(completed_started_count), stamp
-  FROM bi_mart_stage WHERE is_doctor
-  GROUP BY 1, 2
-  ON CONFLICT (month_start, current_specialty) DO NOTHING;
-
-  DELETE FROM bi_publish.booking_monthly WHERE month_start >= cutoff;
-
-  INSERT INTO bi_publish.booking_monthly(month_start, current_specialty, status, booking_count, refreshed_at)
-  SELECT month_start, coalesce(current_specialty, 'Не указана'), v.status,
-    sum(CASE v.status WHEN 'BOOKED' THEN booked WHEN 'IN_PROGRESS' THEN in_progress
-      WHEN 'COMPLETED' THEN completed ELSE cancelled END), stamp
-  FROM bi_mart_stage CROSS JOIN (VALUES ('BOOKED'), ('IN_PROGRESS'), ('COMPLETED'), ('CANCELLED')) v(status)
-  WHERE is_doctor
-  GROUP BY 1, 2, 3
-  ON CONFLICT (month_start, current_specialty, status) DO NOTHING;
-
-  cap_rows := (SELECT count(*) FROM bi_publish.capacity_monthly);
-  book_rows := (SELECT count(*) FROM bi_publish.booking_monthly);
-
-  UPDATE bi_publish.snapshot_run SET capacity_rows = cap_rows, booking_rows = book_rows WHERE id = snap;
-
   IF run_status = 'OK' THEN
     PERFORM bi_publish.publish_aggregates(snap, stamp, cutoff, prev_ok);
   END IF;
 
   INSERT INTO bi_publish.snapshot_status(snapshot_id, refreshed_at) VALUES (snap, stamp)
   ON CONFLICT ((true)) DO UPDATE SET snapshot_id = excluded.snapshot_id, refreshed_at = excluded.refreshed_at;
-
 
   RETURN snap;
 END $$;

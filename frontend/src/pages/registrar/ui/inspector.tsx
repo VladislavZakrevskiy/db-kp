@@ -14,7 +14,7 @@ import {
   type Staff,
 } from "./types";
 
-export type BookingDraft = {
+type BookingDraft = {
   schedule: string;
   start: string;
   end: string;

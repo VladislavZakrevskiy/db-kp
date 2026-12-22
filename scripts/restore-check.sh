@@ -152,8 +152,8 @@ done
 migrate 10 11
 [[ $(legacy_result mis) == "$legacy_digest" ]]
 sql <<'SQL'
-INSERT INTO bi_publish.snapshot_run(refreshed_at,finished_at,capacity_rows,booking_rows,schema_version,clinic_rows,changed,status)
- SELECT now(),now(),0,0,11,0,true,state FROM (VALUES ('OK'),('ROLLED_BACK')) s(state);
+INSERT INTO bi_publish.snapshot_run(refreshed_at,finished_at,schema_version,clinic_rows,changed,status)
+ SELECT now(),now(),11,0,true,state FROM (VALUES ('OK'),('ROLLED_BACK')) s(state);
 INSERT INTO bi_publish.snapshot_status(snapshot_id,refreshed_at)
  SELECT id,finished_at FROM bi_publish.snapshot_run WHERE status='OK';
 INSERT INTO bi_publish.service_performance_monthly_snapshot

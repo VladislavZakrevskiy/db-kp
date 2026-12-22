@@ -16,14 +16,14 @@ INSERT INTO migration_versions VALUES
      '085054dd97bf4bf2b938b263179a1c40066d32c68e84c52b47e239c154fa94a6', NULL,
      '2a043ebe3b26b63d971773022b751da2b06cebe913e344a738373c070bec1491'),
     ('004_monthly_marts.sql',
-     '2b6c098bd98fe957831bf78145106571d29b796a28997e32f8d76d06d390f608', ARRAY['b9bc17b0d6910038474baa3093a8255083d613cc2f47dbaacbb7a052d2822e1b'],
-     '142763fac8e7dba27716da0e167d8d961b9388ceed865fdcbd260d97c4942335'),
+     '2b6c098bd98fe957831bf78145106571d29b796a28997e32f8d76d06d390f608', ARRAY['b9bc17b0d6910038474baa3093a8255083d613cc2f47dbaacbb7a052d2822e1b', '142763fac8e7dba27716da0e167d8d961b9388ceed865fdcbd260d97c4942335'],
+     '5a398eb4b577a36e455d9f424b1da228ed185d20356b7e25c80e7cb07ae7bd30'),
     ('005_dashboards.sql',
      '8864eddba1cf3c8920cdbc4b8925f04b9dcba3f34a37bc4fd26a4693afe5ef9b', NULL,
      '7ea02a7f486bb2265c07525ac39f51c3993b51354b1681c5c15b212ab48c202b'),
     ('006_publication.sql',
-     '860b2a85999f9229eaf3156a91896b10e1af18f86de4351c06b5d99969d5fc21', ARRAY['5c25b39a7399faf3be048841bbd5ff24466acab3ce7320cc42ea0d3b246aae78'],
-     '104e2d4283ca56a6b7a033674d4a6768c3983b3130def199963b63e38c40ddf9'),
+     '860b2a85999f9229eaf3156a91896b10e1af18f86de4351c06b5d99969d5fc21', ARRAY['5c25b39a7399faf3be048841bbd5ff24466acab3ce7320cc42ea0d3b246aae78', '104e2d4283ca56a6b7a033674d4a6768c3983b3130def199963b63e38c40ddf9'],
+     'e6bb99915054a23dd68c011631bd3f9e83f55d0d186f96531410cd69574b1643'),
     ('007_patient_portal.sql',
      'a3f48b46bdd8825e3008121d0e90537a0c0fdcf6e2dcb03cd4fc92b72a5b40fd', ARRAY['7e08dde222db5cf9ac85257590d0c90fd5ea89436cb5a193829d960bb1e4922d', '385b160ef97d574a45e1a10be3ceb87099ca3afed2b6f5e50175c5b38b119450'],
      '610b48835c0bfd3effdc747d229cce498c54a49095707b1538319a70e4772760'),
@@ -75,7 +75,8 @@ BEGIN
     WHERE left(name, 3)::integer <= checkpoint;
 END $$;
 
-SELECT to_regclass('public.audit_entry') IS NOT NULL AS old_schema,
+SELECT to_regclass('bi_publish.capacity_monthly') IS NOT NULL AS old_marts,
+       to_regclass('public.audit_entry') IS NOT NULL AS old_schema,
        to_regclass('public.portal_session') IS NOT NULL AS has_portal,
        to_regclass('public.patient_representative') IS NOT NULL AS has_family,
        EXISTS (SELECT FROM mis_schema_migration WHERE name='006_publication.sql') AS has_snapshot
@@ -109,8 +110,28 @@ ALTER TABLE public.patient_representative
     DROP CONSTRAINT patient_representative_ticket_id_fkey,
     ADD FOREIGN KEY (ticket_id) REFERENCES public.portal_ticket;
 \endif
+DROP TABLE public.audit_entry;
+\endif
+
+\if :old_marts
+SELECT EXISTS (
+    SELECT FROM pg_roles WHERE rolname='bi_bridge' AND has_table_privilege(oid, 'bi_publish.snapshot', 'SELECT')
+) AS bridge_access \gset
+DROP VIEW bi_publish.snapshot;
+ALTER TABLE bi_publish.snapshot_run DROP COLUMN capacity_rows, DROP COLUMN booking_rows;
+DROP TABLE bi_publish.capacity_monthly, bi_publish.booking_monthly;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM bi_publish.clinic_monthly_legacy) THEN
+        DROP TABLE bi_publish.clinic_monthly_legacy;
+    ELSE
+        RAISE NOTICE 'Preserved nonempty bi_publish.clinic_monthly_legacy';
+    END IF;
+END $$;
 \if :has_snapshot
 \ir migrations/006_publication.sql
+\if :bridge_access
+GRANT SELECT ON bi_publish.snapshot TO bi_bridge;
 \endif
-DROP TABLE public.audit_entry;
+\endif
 \endif

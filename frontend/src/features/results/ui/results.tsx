@@ -9,7 +9,7 @@ import { useLiveList, useLiveRead } from "../../../shared/lib/live";
 import { latest, Reviews } from "./reviews";
 import { ResultEditor } from "./result-editor";
 
-export type ResultsProps = {
+type ResultsProps = {
   name: string;
   doctor: string;
   preferred?: string;

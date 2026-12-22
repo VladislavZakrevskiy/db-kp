@@ -24,7 +24,7 @@ CLINIC_COLUMNS = ['month_start', 'current_specialty', 'working_minutes', 'comple
 SNAPSHOT_COLUMNS = ['snapshot_id', 'refreshed_at', 'age', 'stale', 'current_status', 'status', 'schema_version', 'clinic_rows']
 ALLOWED = {
     CLINIC: CLINIC_COLUMNS + ['specialty'],
-    SNAPSHOT: SNAPSHOT_COLUMNS + ['capacity_rows', 'booking_rows'],
+    SNAPSHOT: SNAPSHOT_COLUMNS,
     'doctor_monthly': ['doctor_id', 'doctor_name', 'current_specialty', 'month_start', 'working_minutes', 'completed_minutes',
                        'completed_count', 'bookings', 'booked', 'in_progress', 'completed', 'cancelled', 'utilization',
                        'delta', 'is_complete', 'refreshed_at'],
@@ -110,17 +110,15 @@ def source(api, password):
         if any(t['schema'] != 'analytics' or t['name'] not in ALLOWED for t in tables):
             raise RuntimeError('Источник содержит непредусмотренные таблицы.')
         fields = {t['name']: {f['name']: f['id'] for f in t['fields']} for t in tables}
-        if any(fields[t].keys() - set(ALLOWED[t]) for t in fields):
-            raise RuntimeError('Источник содержит непредусмотренные столбцы.')
-        missing = {t: sorted(set(cols) - fields.get(t, {}).keys()) for t, cols in ALLOWED.items()
-                   if set(cols) - fields.get(t, {}).keys()}
-        if not missing:
+        drift = {t: sorted(set(cols) ^ fields.get(t, {}).keys()) for t, cols in ALLOWED.items()
+                 if set(cols) != fields.get(t, {}).keys()}
+        if not drift:
             break
         if sync_on_drift:
             api('POST', f"/database/{db['id']}/sync_schema")
             sync_on_drift = False
         if time.monotonic() >= deadline:
-            raise RuntimeError(f'Metabase не синхронизировал курируемые витрины: {missing}')
+            raise RuntimeError(f'Metabase не синхронизировал курируемые витрины: {drift}')
         time.sleep(1)
     probe = 'SELECT EXISTS (SELECT 1 FROM analytics.clinic_monthly), EXISTS (SELECT 1 FROM analytics.snapshot)'
     result = api('POST', '/dataset', {'database': db['id'], 'type': 'native', 'native': {'query': probe}})

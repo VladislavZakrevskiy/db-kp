@@ -22,7 +22,7 @@ export function offerOf(terms?: Model<"ServiceTerms">): Offer | undefined {
 const rubles = new Intl.NumberFormat("ru-RU");
 const serviceDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "Europe/Moscow" });
 
-export function cost(offer: Offer) {
+function cost(offer: Offer) {
   const { priceKopecks, currency } = offer;
   if (currency !== "RUB" || !priceKopecks || !/^\d+$/.test(priceKopecks)) return;
   const amount = BigInt(priceKopecks);

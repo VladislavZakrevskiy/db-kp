@@ -17,7 +17,7 @@ const sections = [
 
 export type PatientSection = (typeof sections)[number]["target"];
 
-export type PatientShellProps = {
+type PatientShellProps = {
   children: ReactNode;
   active: PatientSection;
   onNavigate: (target: PatientSection) => void;

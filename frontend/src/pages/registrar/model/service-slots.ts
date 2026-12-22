@@ -7,7 +7,7 @@ type Step = Model<"CourseStep">;
 type Visit = Model<"Appointment">;
 const minute = 60_000;
 
-export function permitsStep(course: Course, step: Step, start: number, end: number) {
+function permitsStep(course: Course, step: Step, start: number, end: number) {
   if (!(
     start >= Date.parse(step.window?.startsAt ?? "") && end <= Date.parse(step.window?.endsAt ?? "")
   )) {

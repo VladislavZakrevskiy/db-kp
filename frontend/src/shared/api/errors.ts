@@ -1,4 +1,4 @@
-export type ApiErrorKind = "network" | "timeout" | "http" | "aborted";
+type ApiErrorKind = "network" | "timeout" | "http" | "aborted";
 
 export const MESSAGES: Record<number, string> = {
   3: "Проверьте введённые данные.",
@@ -12,7 +12,7 @@ export const MESSAGES: Record<number, string> = {
   16: "Войдите в систему заново.",
 };
 
-export const UNKNOWN_CODE = 13;
+const UNKNOWN_CODE = 13;
 export const UNAVAILABLE_CODE = 14;
 export const ABORTED_CODE = 13;
 

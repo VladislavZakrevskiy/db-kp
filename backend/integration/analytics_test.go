@@ -51,55 +51,34 @@ func TestAnalyticsPublication(t *testing.T) {
 	}
 	expectCode(t, err, codes.FailedPrecondition)
 
-	key := uuid.NewString()
-	must(owner.Exec(ctx, `INSERT INTO bi_publish.capacity_monthly (month_start,current_specialty,working_minutes,completed_minutes,completed_count,refreshed_at) VALUES(current_date,$1,0,0,0,clock_timestamp())`, key))
-	defer func() {
-		must(owner.Exec(ctx, `DELETE FROM bi_publish.capacity_monthly WHERE current_specialty=$1`, key))
-	}()
-	runs := func() int {
-		var n int
-		if err := owner.QueryRow(ctx, `SELECT count(*) FROM bi_publish.snapshot_run`).Scan(&n); err != nil {
-			t.Fatal(err)
-		}
-		return n
-	}
-	baseline := runs()
-	assertSnapshot := func(hasSentinel bool, stamp string) {
+	snapshot := func() (runs, rows int) {
 		t.Helper()
-		var found bool
-		if err := owner.QueryRow(ctx, `SELECT EXISTS(SELECT FROM bi_publish.capacity_monthly WHERE current_specialty=$1)`, key).Scan(&found); err != nil {
+		if err := owner.QueryRow(ctx, `SELECT count(*), (SELECT count(*) FROM bi_publish.mart_monthly)
+			FROM bi_publish.snapshot_run`).Scan(&runs, &rows); err != nil {
 			t.Fatal(err)
 		}
-		if found != hasSentinel || must(s.GetAnalyticsStatus(admin, r)).GetRefreshedAt() != stamp {
-			t.Fatal("publication and timestamp did not change atomically")
-		}
+		return runs, rows
 	}
-	for _, fault := range []struct{ table, check string }{
-		{"bi_publish.snapshot_status", "false"},
-		{"bi_publish.snapshot_run", "false"},
-	} {
-		must(owner.Exec(ctx, `ALTER TABLE `+fault.table+` ADD CONSTRAINT analytics_test_failure CHECK (`+fault.check+`) NOT VALID`))
+	baseline, initialRows := snapshot()
+	for _, table := range []string{"bi_publish.snapshot_status", "bi_publish.snapshot_run"} {
+		must(owner.Exec(ctx, `ALTER TABLE `+table+` ADD CONSTRAINT analytics_test_failure CHECK (false) NOT VALID`))
 		_, err := s.RefreshAnalytics(admin, r)
-		must(owner.Exec(ctx, `ALTER TABLE `+fault.table+` DROP CONSTRAINT analytics_test_failure`))
+		must(owner.Exec(ctx, `ALTER TABLE `+table+` DROP CONSTRAINT analytics_test_failure`))
 		if err == nil {
-			t.Fatal("failed publication acknowledged: " + fault.table)
+			t.Fatal("failed publication acknowledged: " + table)
 		}
-		assertSnapshot(true, before.GetRefreshedAt())
-		if runs() != baseline {
-			t.Fatal("failed publication left a snapshot")
+		runs, rows := snapshot()
+		if runs != baseline || rows != initialRows || must(s.GetAnalyticsStatus(admin, r)).GetRefreshedAt() != before.GetRefreshedAt() {
+			t.Fatal("failed publication changed the snapshot")
 		}
 	}
 	after := must(s.RefreshAnalytics(admin, r)).GetRefreshedAt()
-	if _, err := time.Parse(time.RFC3339Nano, after); err != nil || after == before.GetRefreshedAt() {
+	stamp, err := time.Parse(time.RFC3339Nano, after)
+	if err != nil || after == before.GetRefreshedAt() || must(s.GetAnalyticsStatus(admin, r)).GetRefreshedAt() != after {
 		t.Fatal("publication did not return a new timestamp")
 	}
-	assertSnapshot(false, after)
-	if runs() != baseline+1 {
-		t.Fatal("expected exactly one committed refresh event")
-	}
-	stamp, parseErr := time.Parse(time.RFC3339Nano, after)
-	if parseErr != nil {
-		t.Fatal(parseErr)
+	if runs, rows := snapshot(); runs != baseline+1 || rows <= initialRows {
+		t.Fatal("expected one new snapshot with monthly data")
 	}
 	var rows, stamps int
 	var minStamp time.Time
@@ -111,21 +90,13 @@ func TestAnalyticsPublication(t *testing.T) {
 	}
 	var consistent bool
 	if err := owner.QueryRow(ctx, `SELECT
-		(SELECT sum(working_minutes) FROM bi_publish.clinic_monthly)=(SELECT sum(working_minutes) FROM bi_publish.capacity_monthly)
-		AND (SELECT sum(completed_minutes) FROM bi_publish.clinic_monthly)=(SELECT sum(completed_minutes) FROM bi_publish.capacity_monthly)
-		AND (SELECT sum(completed_count) FROM bi_publish.clinic_monthly)=(SELECT sum(completed_count) FROM bi_publish.capacity_monthly)
-		AND (SELECT sum(bookings) FROM bi_publish.clinic_monthly)=(SELECT sum(booking_count) FROM bi_publish.booking_monthly)
-		AND (SELECT sum(cancelled) FROM bi_publish.clinic_monthly)=(SELECT sum(booking_count) FROM bi_publish.booking_monthly WHERE status='CANCELLED')`).Scan(&consistent); err != nil {
+		(SELECT ROW(sum(working_minutes),sum(completed_minutes),sum(completed_count),sum(bookings),sum(cancelled))
+		 FROM bi_publish.clinic_monthly) =
+		(SELECT ROW(sum(working_minutes),sum(completed_minutes),sum(completed_started_count),sum(bookings),sum(cancelled))
+		 FROM bi_publish.mart_monthly WHERE is_doctor AND snapshot_id=(SELECT snapshot_id FROM bi_publish.snapshot_status))`).Scan(&consistent); err != nil {
 		t.Fatal(err)
 	}
 	if !consistent {
-		t.Fatal("curated mart totals do not reconcile with the raw marts")
-	}
-	var latest time.Time
-	if err := owner.QueryRow(ctx, `SELECT max(refreshed_at) FROM bi_publish.snapshot_run`).Scan(&latest); err != nil {
-		t.Fatal(err)
-	}
-	if !latest.Equal(stamp) {
-		t.Fatalf("snapshot history latest = %s, want %s", latest, after)
+		t.Fatal("clinic totals differ from the published snapshot")
 	}
 }

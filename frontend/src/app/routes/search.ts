@@ -1,7 +1,7 @@
 import { internalPath } from "../auth";
 
-export type LoginSearch = { next?: string };
-export type RegistrarSearch = { date?: string; doctor?: string };
+type LoginSearch = { next?: string };
+type RegistrarSearch = { date?: string; doctor?: string };
 
 export type DoctorSearch = {
   date?: string;

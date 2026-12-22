@@ -16,7 +16,7 @@ import { Chart, Queue } from "./queue";
 import type { VisitDraft } from "./protocol";
 import { StartEncounterDialog } from "./start-encounter-dialog";
 
-export type DoctorProps = {
+type DoctorProps = {
   doctor: string;
 };
 

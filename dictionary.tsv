@@ -119,8 +119,6 @@ bi_publish.clinic_monthly	cancelled	BIGINT	NOT NULL, CHECK cancelled >= 0 AND ca
 bi_publish.clinic_monthly	refreshed_at	TIMESTAMPTZ	NOT NULL; общий штамп публикации
 bi_publish.snapshot_run	id	BIGSERIAL	PK
 bi_publish.snapshot_run	refreshed_at	TIMESTAMPTZ	NOT NULL; штамп публикации
-bi_publish.snapshot_run	capacity_rows	BIGINT	NOT NULL; число строк витрины ёмкости
-bi_publish.snapshot_run	booking_rows	BIGINT	NOT NULL; число строк витрины броней
 bi_publish.snapshot_run	source	TEXT	NOT NULL, DEFAULT 'manual'; источник вызова
 schema_version	applied	INTEGER	Число записей журнала, включая seed-маркер
 schema_version	updated_at	TIMESTAMPTZ	Время последней записи журнала
