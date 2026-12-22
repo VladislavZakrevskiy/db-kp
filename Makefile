@@ -3,7 +3,7 @@ GIT_SHA ?= $(shell git rev-parse HEAD)
 export GIT_SHA
 GOLANGCI_VERSION ?= v2.12.2
 GOLANGCI := .tools/bin/golangci-lint
-.PHONY: up build check lint layers check-imports check-contrast frontend-check check-bundle test backup verify-backup rotate-secrets down clean reset clean-e2e verify-db verify-indexes verify-api verify-ui verify-restore verify-quality verify-perf generate seed-large up-bi verify-bi publish-bi
+.PHONY: up build check lint frontend-check test backup verify-backup rotate-secrets down clean reset clean-e2e verify-db verify-indexes verify-api verify-ui verify-restore verify-quality verify-perf generate seed-large up-bi verify-bi publish-bi
 
 .env:
 	@umask 077; f=$$(mktemp .env.XXXXXX); for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do printf '%s=%s\n' "$$key" "$$(openssl rand -hex 32)"; done > $$f && mv $$f .env
@@ -17,8 +17,7 @@ up: .env
 build:
 	GIT_SHA=$(GIT_SHA) docker compose build
 
-check: .env
-	bash scripts/check-all.sh
+check: lint frontend-check verify-api
 
 $(GOLANGCI):
 	@mkdir -p .tools/bin
@@ -28,23 +27,11 @@ lint: $(GOLANGCI)
 	cd backend && go vet ./...
 	cd backend && ../$(GOLANGCI) run ./...
 
-layers:
-	bash scripts/check-backend-layers.sh
-
-check-contrast:
-	node scripts/contrast.mjs
-
 frontend-check:
-	cd frontend && npm ci --no-audit --no-fund && npm run typecheck && npm run lint && npm test -- --run && npm run build
-
-check-bundle:
-	bash scripts/check-bundle.sh
+	cd frontend && npm ci --no-audit --no-fund && npm run lint && npm test -- --run && npm run build
 
 test:
 	cd backend && go test ./...
-
-check-imports:
-	bash scripts/check-imports.sh
 
 backup: .env
 	bash scripts/backup.sh

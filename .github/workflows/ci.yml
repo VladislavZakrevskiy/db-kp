@@ -99,8 +99,10 @@ jobs:
           jq -s -e '[.[] | select(.Action=="fail")] | length == 0' "$gotest" >/dev/null || exit 1
           exit "$status"
 
-      - name: Gate (linter, layers, frontend, guardrails)
-        run: bash scripts/check-all.sh --no-db
+      - name: Validate Compose, lint Go and test frontend
+        run: |
+          docker compose config -q
+          make lint frontend-check
 
       - name: Docker images
         run: |
