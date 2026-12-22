@@ -1,6 +1,6 @@
 import { Alert, Button } from "@gravity-ui/uikit";
 import { useUnit } from "effector-react";
-import { $sessionExpired, sessionExpiredDismissed } from "./auth";
+import { $sessionExpired, sessionExpiredDismissed } from "../shared/lib";
 
 export function SessionAlert() {
   const expired = useUnit($sessionExpired);

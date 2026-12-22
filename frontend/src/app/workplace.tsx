@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useUnit } from "effector-react";
-import { $session, isRole } from "./auth";
+import { $session, isRole, type Role } from "../shared/lib";
 import { AppShell, Page } from "./ui";
 import { Registrar, Doctor, AdminPage } from "./lazy-pages";
 import { AdminPending } from "../pages/admin/ui/loading";
@@ -13,8 +13,6 @@ const ROLES = {
   doctor: "Кабинет врача",
   admin: "Администрирование",
 } as const;
-
-type Role = keyof typeof ROLES;
 
 const pending = { admin: AdminPending, doctor: DoctorPending, registrar: RegistrarPending };
 

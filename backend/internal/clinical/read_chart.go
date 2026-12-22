@@ -6,6 +6,7 @@ import (
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	regsql "github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical/sql"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -14,19 +15,16 @@ func (u *operation) listResultQueue(ctx context.Context, r *pb.ListResultQueueRe
 		return nil, e
 	}
 
-	sz, off, e := paging(r.PageSize, r.PageToken)
+	p, e := dbread.ParsePage(r.PageSize, r.PageToken, false)
 	if e != nil {
 		return nil, e
 	}
 
-	xs, e := collect(ctx, u, projectSQL(resultSpec, regsql.PendingResults, "x.referral_id"), []any{u.actor, sz + 1, off}, func() *pb.Result { return new(pb.Result) })
+	xs, e := dbread.Collect(ctx, u.db, projectSQL(resultSpec, regsql.PendingResults, "x.referral_id"), []any{u.actor, p.Limit + 1, p.Offset}, func() *pb.Result { return new(pb.Result) })
 	if e != nil {
 		return nil, e
 	}
-	xs, t, e := pageEnd(xs, sz, off)
-	if e != nil {
-		return nil, e
-	}
+	xs, t := dbread.Trim(xs, p, nil)
 
 	var total int32
 	if e := u.db.QueryRow(ctx, `SELECT count(*) FROM (`+strings.SplitN(regsql.PendingResults, "ORDER BY", 2)[0]+`) c`, u.actor).Scan(&total); e != nil {
@@ -37,7 +35,7 @@ func (u *operation) listResultQueue(ctx context.Context, r *pb.ListResultQueueRe
 
 func chartRows[M proto.Message](ctx context.Context, u *operation, sp spec, p string, mk func() M) ([]M, error) {
 	f := filter{[]string{patientOf(sp) + "=$1"}, []any{p}}
-	return collect(ctx, u, selection(sp, f), f.args, mk)
+	return dbread.Collect(ctx, u.db, selection(sp, f), f.args, mk)
 }
 
 func (u *operation) getChart(ctx context.Context, r *pb.GetChartRequest) (*pb.Chart, error) {

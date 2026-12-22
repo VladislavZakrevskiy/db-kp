@@ -1,24 +1,18 @@
-import { useEffect } from "react";
 import { Button, Label } from "@gravity-ui/uikit";
 import { useNavigate } from "@tanstack/react-router";
-import type { Domain } from "effector";
 import { useUnit } from "effector-react";
 
 import {
-  appointmentApi,
   appointmentStatusTheme,
   isBooked,
   isInProgress,
 } from "../../../entities/appointment";
-import { useLiveList, useLiveRead } from "../../../features";
+import { useLiveList } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
-import { useFactoryInstance } from "../../../shared/effector/factories";
-import { $session, bounds, fmt, statusLabel, today, useRead } from "../../../shared/lib";
+import { $session, bounds, fmt, isRole, statusLabel, today, useRead } from "../../../shared/lib";
 import { Meta, Table } from "../../../shared/ui";
-import { createCabinetPageModel, type CabinetPageDeps } from "../model";
 import styles from "../cabinet.module.css";
 import { Profile, Section } from "./cards";
-import { ROLE_PATHS } from "./roles";
 
 const DAY_FORMAT = new Intl.DateTimeFormat("ru-RU", {
   weekday: "long",
@@ -27,84 +21,27 @@ const DAY_FORMAT = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Europe/Moscow",
 });
 
-const CABINET_DEPS: CabinetPageDeps = { appointments: appointmentApi };
-
-const createCabinetModel = (domain: Domain) => createCabinetPageModel(domain, CABINET_DEPS);
-
 export function CabinetPage() {
   const session = useUnit($session);
   const nav = useNavigate();
-  const model = useFactoryInstance(createCabinetModel);
-  const [gate, dayItems, dayPending, dayError, dayHasNext, reloadDay, revision, refreshQueue] =
-    useUnit([
-      model.gate,
-      model.appointments.$items,
-      model.appointments.$isPending,
-      model.appointments.$error,
-      model.appointments.$hasNext,
-      model.appointments.reload,
-      model.$revision,
-      model.touch,
-    ]);
   const staff = session?.staff;
   const role = staff?.role ?? "";
   const doctor = role === "doctor" ? (staff?.name ?? "") : "";
 
   const day = today();
   const dayLabel = DAY_FORMAT.format(new Date(`${day}T12:00:00+03:00`));
-  const appointments = {
-    items: dayItems ?? [],
-    loading: dayPending,
-    error: dayError?.message,
-    reload: reloadDay,
-    hasNext: dayHasNext,
-  };
-  const queue = useLiveList({
-    load: api.resultQueue,
-    query: doctor ? {} : null,
-    revision,
-  });
-
-  const dayFilter =
-    role === "doctor" ? (doctor ? { doctor } : null) : role === "registrar" ? {} : null;
-  const dayStats = useRead(
-    dayFilter === null ? null : JSON.stringify(["cabinet-day", day, dayFilter, revision]),
-    (signal) => api.appointments({ ...bounds(day), ...dayFilter, pageSize: 1 }, signal),
+  const dayFilter = doctor ? { doctor, ...bounds(day) } : role === "registrar" ? bounds(day) : null;
+  const appointments = useRead(dayFilter && JSON.stringify(dayFilter), (signal) =>
+    api.appointments({ ...dayFilter, pageSize: doctor ? 25 : 1 }, signal),
   );
-  const dayTotal = dayStats.data?.totalCount;
+  const dayTotal = appointments.data?.totalCount;
+  const rows = appointments.data?.items ?? [];
+  const hasNext = Boolean(appointments.data?.nextPageToken);
+  const queue = useLiveList({ load: api.resultQueue, query: doctor ? {} : null });
+  const shifts = useLiveList({ load: api.schedules, query: dayFilter });
+  const publication = useRead(role === "admin" ? "cabinet-publication" : null, api.analyticsStatus);
 
-  const shifts = useLiveList({
-    load: api.schedules,
-    query:
-      role === "doctor"
-        ? doctor
-          ? { doctor, ...bounds(day) }
-          : null
-        : role === "registrar"
-          ? { ...bounds(day) }
-          : null,
-    revision,
-  });
-  const publication = useLiveRead(
-    role === "admin" ? "cabinet-publication" : null,
-    api.analyticsStatus,
-    revision,
-  );
-
-  const openWorkplace = () => void nav({ to: ROLE_PATHS[role] ?? "/" });
-  const refreshDay = () => {
-    reloadDay();
-    dayStats.refresh();
-  };
-
-  useEffect(() => {
-    gate({ doctor, date: day });
-  }, [gate, doctor, day]);
-
-  useEffect(() => {
-    if (!session) void nav({ to: "/login", replace: true });
-  }, [session, nav]);
-
+  const openWorkplace = () => void nav({ to: isRole(role) ? `/${role}` : "/" });
   if (!session || !staff) return null;
 
   const intervals = doctor
@@ -114,7 +51,7 @@ export function CabinetPage() {
         .map((item) => `${fmt(item.startsAt).slice(11)}–${fmt(item.endsAt).slice(11)}`)
     : [];
 
-  const appointmentRows = appointments.items.map((row) => [
+  const appointmentRows = rows.map((row) => [
     `${fmt(row.startsAt).slice(11)}–${fmt(row.endsAt).slice(11)}`,
     <Label size="s" theme={appointmentStatusTheme(row.status)}>
       {statusLabel(row.status)}
@@ -131,8 +68,8 @@ export function CabinetPage() {
 
   const now = Date.now();
   const next =
-    appointments.items.find((row) => isInProgress(row.status)) ??
-    appointments.items
+    rows.find((row) => isInProgress(row.status)) ??
+    rows
       .filter((row) => isBooked(row.status) && row.startsAt && Date.parse(row.startsAt) >= now)
       .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))[0];
   const openAdmin = (section: "snapshots" | "analytics") =>
@@ -189,25 +126,25 @@ export function CabinetPage() {
               </div>
             ) : (
               <>
-                {dayStats.error && (
+                {!doctor && appointments.error && (
                   <p role="alert" className="error">
-                    {dayStats.error}
+                    {appointments.error}
                   </p>
                 )}
                 <dl className={styles.facts}>
                   <div>
                     <dt>Сегодня</dt>
                     <dd>
-                      {dayStats.loading ? (
+                      {appointments.loading ? (
                         "Загрузка…"
                       ) : dayTotal !== undefined ? (
                         <>
                           <b>{dayTotal}</b>{" "}
                           {doctor ? "записей в моём расписании" : "записей в клинике"}
                         </>
-                      ) : doctor && !appointments.error && !appointments.loading ? (
+                      ) : doctor && !appointments.error ? (
                         <span>
-                          на странице <b>{appointments.items.length}</b>, итог неизвестен
+                          на странице <b>{rows.length}</b>, итог неизвестен
                         </span>
                       ) : (
                         "Итог неизвестен"
@@ -242,7 +179,7 @@ export function CabinetPage() {
                             <>
                               <b>{fmt(next.startsAt).slice(11)}</b> · {statusLabel(next.status)}
                             </>
-                          ) : appointments.hasNext ? (
+                          ) : hasNext ? (
                             "Нет на странице"
                           ) : (
                             "Нет запланированных"
@@ -260,43 +197,33 @@ export function CabinetPage() {
               <Section
                 title="Записи на сегодня"
                 aside={
-                  <Button view="flat" size="s" onClick={refreshDay}>
+                  <Button view="flat" size="s" onClick={appointments.refresh}>
                     Обновить
                   </Button>
                 }
               >
-                {appointments.error && appointments.items.length > 0 && (
-                  <p role="alert" className="error">
-                    {appointments.error}
-                  </p>
-                )}
                 <Table
                   cols={["Время", "Статус"]}
                   rows={appointmentRows}
-                  rowKey={(_, index) => appointments.items[index]?.name ?? String(index)}
+                  rowKey={(_, index) => rows[index]?.name ?? String(index)}
                   loading={appointments.loading}
                   error={appointments.error}
                   empty="На сегодня записей нет."
                   emptyAction={{ label: "К записям", onClick: openWorkplace }}
                 />
                 <div className={styles.tableMeta}>
-                  <Meta page={1} pageSize={25} hasNext={appointments.hasNext} total={dayTotal} />
+                  <Meta page={1} pageSize={25} hasNext={hasNext} total={dayTotal} />
                 </div>
               </Section>
 
               <Section
                 title="Очередь результатов"
                 aside={
-                  <Button view="flat" size="s" onClick={refreshQueue}>
+                  <Button view="flat" size="s" onClick={queue.reload}>
                     Обновить
                   </Button>
                 }
               >
-                {queue.error && queue.items.length > 0 && (
-                  <p role="alert" className="error">
-                    {queue.error}
-                  </p>
-                )}
                 <Table
                   cols={["Версия", "Результат", "Внесено"]}
                   rows={queueRows}
@@ -304,7 +231,7 @@ export function CabinetPage() {
                   loading={queue.loading}
                   error={queue.error}
                   empty="Нерассмотренных результатов нет."
-                  emptyAction={{ label: "Обновить", onClick: refreshQueue }}
+                  emptyAction={{ label: "Обновить", onClick: queue.reload }}
                 />
                 <div className={styles.tableMeta}>
                   <Meta

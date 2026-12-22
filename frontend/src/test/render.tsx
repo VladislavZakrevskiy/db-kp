@@ -43,8 +43,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-export function render(element: ReactElement) {
+export function render(element: ReactElement, theme: "light" | "dark" = "light") {
   return renderComponent(element, {
-    wrapper: ({ children }) => <ThemeProvider theme="light">{children}</ThemeProvider>,
+    wrapper: ({ children }) => <ThemeProvider theme={theme}>{children}</ThemeProvider>,
   });
 }

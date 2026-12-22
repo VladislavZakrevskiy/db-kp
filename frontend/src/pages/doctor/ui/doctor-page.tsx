@@ -3,15 +3,15 @@ import { Button } from "@gravity-ui/uikit";
 import { useEffect, useReducer, useRef, useState } from "react";
 
 import { type Appointment, isInProgress } from "../../../entities/appointment";
-import { Results, useLiveList, useLiveRead } from "../../../features";
+import { Results } from "../../../features";
+import { useLiveList, useLiveRead } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import { bounds, collect, today, useAction } from "../../../shared/lib";
 import { Confirm, Notice } from "../../../shared/ui";
 import { VisitSkeleton } from "./loading";
 import { Day } from "./day";
 import { EncounterPanel } from "./encounter";
-// eslint-disable-next-line boundaries/dependencies -- общий формат идентификаторов в адресах страниц
-import { fullResourceName, shortResourceId } from "../../lib/ids";
+import { fullResourceName, shortResourceId } from "../../../shared/lib/ids";
 import { Chart, Queue } from "./queue";
 import type { VisitDraft } from "./protocol";
 import { StartEncounterDialog } from "./start-encounter-dialog";

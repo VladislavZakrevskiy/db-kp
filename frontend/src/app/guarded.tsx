@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useUnit } from "effector-react";
-import { $session } from "./auth";
+import { $session } from "../shared/lib";
 import { AppShell } from "./ui";
 
 export function Guarded({ children }: { children: ReactNode }) {
@@ -12,5 +12,5 @@ export function Guarded({ children }: { children: ReactNode }) {
   }, [session, nav]);
 
   if (!session) return null;
-  return <AppShell>{children}</AppShell>;
+  return <AppShell key={session.staff?.name}>{children}</AppShell>;
 }

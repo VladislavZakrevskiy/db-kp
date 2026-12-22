@@ -66,6 +66,15 @@ test.describe("сессия и URL рабочего места", () => {
     await expect(page).toHaveURL(/\/registrar\?date=2026-12-21$/);
   });
 
+  test("кабинет врача получает записи и их количество одним запросом", async ({ page, api }, info) => {
+    test.skip(!info.project.metadata.apiMock);
+    await seedSession(page, sessionFor("doctor", "Тестовый Врач"));
+    await page.goto("/cabinet");
+    await expect(page.getByText("записей в моём расписании")).toContainText("1");
+    await expect(page.getByText("Запланирована", { exact: true })).toBeVisible();
+    expect(api.requests.filter((r) => r.path === "/v1/appointments")).toHaveLength(1);
+  });
+
   test("раздел администрирования сохраняется в URL после F5", async ({ page }) => {
     await seedSession(page, ADMIN);
     await page.goto("/cabinet");

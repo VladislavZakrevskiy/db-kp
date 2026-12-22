@@ -3,10 +3,9 @@ import { Button, Label } from "@gravity-ui/uikit";
 import { useNavigate } from "@tanstack/react-router";
 
 import type { Staff } from "../../../entities/staff";
-import { signedOut } from "../../../shared/lib";
+import { isRole, ROLE_NAMES, signedOut } from "../../../shared/lib";
 import { StatusPill } from "../../../shared/ui";
 import styles from "../cabinet.module.css";
-import { ROLE_NAMES } from "./roles";
 
 export function Section({
   title,
@@ -34,7 +33,7 @@ export function Profile({ staff }: { staff: Staff }) {
   const role = staff.role ?? "";
   return (
     <div>
-      <Section title="Профиль" aside={<StatusPill entity="staff" value={staff.active !== false} />}>
+      <Section title="Профиль" aside={<StatusPill value={staff.active !== false} />}>
         <p className={styles.name}>{staff.fullName}</p>
         <dl className={styles.facts}>
           <div>
@@ -60,7 +59,7 @@ export function Profile({ staff }: { staff: Staff }) {
         <dl className={styles.facts}>
           <div>
             <dt>Роль</dt>
-            <dd>{ROLE_NAMES[role] ?? role}</dd>
+            <dd>{isRole(role) ? ROLE_NAMES[role] : role}</dd>
           </div>
           <div>
             <dt>Карта пациента</dt>

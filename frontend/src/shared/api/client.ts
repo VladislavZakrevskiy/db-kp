@@ -1,24 +1,10 @@
-import {
-  getSessionToken,
-  notifyUnauthorized,
-} from "../lib";
+import { getSessionToken, notifyUnauthorized } from "../lib/session-storage";
 import { createApi } from "./endpoints";
 import { createTransport } from "./transport";
 
-export { ApiError } from "./errors";
-export type { Model } from "./mis";
-export {
-  $session,
-  $sessionExpired,
-  sessionExpired,
-  sessionExpiredDismissed,
-  signedIn,
-  signedOut,
-} from "../lib";
-
-const transport = createTransport({
+export const request = createTransport({
   getToken: getSessionToken,
   onUnauthorized: notifyUnauthorized,
 });
 
-export const api = createApi(transport);
+export const api = createApi(request);

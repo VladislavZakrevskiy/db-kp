@@ -3,9 +3,9 @@ import { useReducer, useState } from "react";
 import { useUnit } from "effector-react";
 
 import type { Staff as Employee } from "../../../entities/staff";
-import { useLiveRead } from "../../../features";
-import { $session, api } from "../../../shared/api";
-import { collect } from "../../../shared/lib";
+import { useLiveRead } from "../../../shared/lib/live";
+import { api } from "../../../shared/api";
+import { $session, collect } from "../../../shared/lib";
 import styles from "../admin.module.css";
 import { Analytics, Snapshot } from "./analytics";
 import { Audit } from "./audit";

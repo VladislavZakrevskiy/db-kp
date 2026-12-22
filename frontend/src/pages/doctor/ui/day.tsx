@@ -69,7 +69,7 @@ export function Day({
           <li key={r.name} aria-current={selected && selected === r.name ? true : undefined}>
             <div className="dr-row">
               <time dateTime={r.startsAt}>{fmt(r.startsAt).slice(11)}</time>
-              <StatusPill entity="appointment" value={r.status ?? ""} />
+              <StatusPill value={r.status ?? ""} />
             </div>
             <strong>{r.patient ? patientName(r) : "Запись без карты"}</strong>
             {r.service && (

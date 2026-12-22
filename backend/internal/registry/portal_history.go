@@ -6,6 +6,7 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -98,7 +99,7 @@ func MyAppointments(ctx context.Context, db pgx.Tx, recipient Recipient, uid str
 	if err := recipient.validate(ctx, db, ""); err != nil {
 		return nil, err
 	}
-	p, err := pageStart(page.GetPageSize(), page.GetPageToken(), true)
+	p, err := dbread.ParsePage(page.GetPageSize(), page.GetPageToken(), true)
 	if err != nil {
 		return nil, err
 	}
@@ -106,11 +107,11 @@ func MyAppointments(ctx context.Context, db pgx.Tx, recipient Recipient, uid str
 	if uid != "" {
 		one = uid
 	}
-	if p.id != "" {
-		after, key = p.key, p.id
+	if p.ID != "" {
+		after, key = p.Time, p.ID
 	}
 	rows, err := db.Query(ctx, myAppointmentsSQL, recipient.owner(), recipient.Patient, one, after, key,
-		p.limit+1, recipient.Medical, recipient.MedicalOnly)
+		p.Limit+1, recipient.Medical, recipient.MedicalOnly)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +141,7 @@ func MyAppointments(ctx context.Context, db pgx.Tx, recipient Recipient, uid str
 	if uid != "" && len(items) == 0 {
 		return nil, denied()
 	}
-	items, next := keysetEnd(items, p.limit, func(m proto.Message) (string, string) {
+	items, next := dbread.Trim(items, p, func(m proto.Message) (string, string) {
 		a := m.(*pb.MyAppointment)
 		return a.StartsAt, strings.TrimPrefix(a.Name, "appointments/")
 	})

@@ -11,7 +11,6 @@ export { History } from "./history";
 export { Confirm } from "./confirm";
 export { Empty, TableSkeleton } from "./empty";
 export { StatusPill } from "./StatusPill";
-export { statusOf } from "./status";
 export { Drawer } from "./drawer";
 export { Inspector } from "./inspector";
 export { Meta } from "./meta";

@@ -6,7 +6,7 @@ import { fork } from "effector";
 import { Provider } from "effector-react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { render } from "../../test/doctor-gravity";
+import { render } from "../../test/render";
 import { createAppRouter } from "../router";
 import { LandingPage } from "../../pages/LandingPage";
 

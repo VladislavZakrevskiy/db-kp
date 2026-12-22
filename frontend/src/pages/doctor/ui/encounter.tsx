@@ -2,7 +2,8 @@ import { Button, Checkbox, Label, Tab, TabList, TabProvider } from "@gravity-ui/
 import { useState } from "react";
 
 import type { Appointment } from "../../../entities/appointment";
-import { encounterCommands, useLiveRead } from "../../../features";
+import { encounterCommands } from "../../../features";
+import { useLiveRead } from "../../../shared/lib/live";
 import { api, ApiError } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { bounds, collect, fmt, local, useAction } from "../../../shared/lib";

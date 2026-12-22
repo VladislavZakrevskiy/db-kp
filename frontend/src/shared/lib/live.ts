@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { useRead } from "../../shared/lib";
-
-type Page<T> = { items?: T[]; nextPageToken?: string; totalCount?: number };
+import { type Page, useRead } from "./state";
 
 const PAGE_SIZE = 25;
 
@@ -11,14 +9,14 @@ type PageQuery = { pageToken?: string; pageSize?: number };
 export function useLiveList<Q extends PageQuery, T>({
   load,
   query,
-  revision,
+  revision = 0,
 }: {
   load: (
     query: Omit<Q, "pageToken" | "pageSize"> & PageQuery,
     signal?: AbortSignal,
   ) => Promise<Page<T>>;
   query: Omit<Q, "pageToken" | "pageSize"> | null;
-  revision: number;
+  revision?: number;
 }) {
   const key = query === null ? null : JSON.stringify(query);
   const [state, setState] = useState({ key, revision, tokens: [""] });

@@ -4,20 +4,9 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useUnit } from "effector-react";
 
 import { api } from "../../../shared/api";
-import { $session, signedIn } from "../../../shared/lib";
+import { $session, isRole, parseSession, signedIn } from "../../../shared/lib";
 import { RitmBrand, ThemeSwitcher } from "../../../shared/ui";
 import styles from "../login.module.css";
-
-const ROLES = {
-  registrar: "Регистратура",
-  doctor: "Кабинет врача",
-  admin: "Администрирование",
-} as const;
-
-type Role = keyof typeof ROLES;
-
-const isRole = (value: unknown): value is Role =>
-  typeof value === "string" && Object.hasOwn(ROLES, value);
 
 export function LoginPage() {
   const nav = useNavigate();
@@ -42,10 +31,8 @@ export function LoginPage() {
     setError("");
 
     try {
-      const s = await api.login({ login, password });
-      const role = s.staff?.role ?? "";
-
-      if (!s.token || !s.staff?.fullName || !isRole(role)) {
+      const s = parseSession(await api.login({ login, password }));
+      if (!s) {
         throw new Error("В ответе нет действующей сессии сотрудника.");
       }
 

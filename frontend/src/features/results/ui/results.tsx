@@ -5,8 +5,7 @@ import { isNamed } from "../../../entities";
 import { api } from "../../../shared/api";
 import { fmt } from "../../../shared/lib";
 import { Btn, Facts, Notice, Panel, Table, TableSkeleton } from "../../../shared/ui";
-// eslint-disable-next-line boundaries/dependencies -- helper of the features layer
-import { useLiveList, useLiveRead } from "../../lib/live";
+import { useLiveList, useLiveRead } from "../../../shared/lib/live";
 import { latest, Reviews } from "./reviews";
 import { ResultEditor } from "./result-editor";
 

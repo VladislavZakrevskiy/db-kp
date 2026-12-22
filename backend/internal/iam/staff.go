@@ -2,13 +2,13 @@ package iam
 
 import (
 	"context"
-	"encoding/base64"
 	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -16,16 +16,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const (
-	defaultPageSize = 50
-	maxPageSize     = 100
-	staffGuardKey   = "staff_state_guard"
-)
+const staffGuardKey = "staff_state_guard"
 
 type spec struct{ table, kind, fields, order string }
 
 var (
-	staffSpec = spec{"staff", "staff", `'staff/'||x.id name,x.full_name,x.specialty,x.login,x.role,x.active,x.version::text etag`, "x.full_name,x.id"}
+	staffSpec          = spec{"staff", "staff", `'staff/'||x.id name,x.full_name,x.specialty,x.login,x.role,x.active,x.version::text etag`, "x.full_name,x.id"}
 	staffDirectorySpec = spec{"staff", "staff", `'staff/'||x.id name,x.full_name,x.specialty,x.role,x.active,x.version::text etag`, "x.full_name,x.id"}
 )
 
@@ -59,27 +55,6 @@ func selection(sp spec, f filter) string {
 	return "SELECT row_to_json(o) FROM (SELECT " + sp.fields + " FROM " + sp.table + " x" + f.sql() + " ORDER BY " + sp.order + ") o"
 }
 
-func collect[M proto.Message](ctx context.Context, db pgx.Tx, query string, args []any, mk func() M) ([]M, error) {
-	rows, e := db.Query(ctx, query, args...)
-	if e != nil {
-		return nil, e
-	}
-	defer rows.Close()
-	var out []M
-	for rows.Next() {
-		var b []byte
-		if e = rows.Scan(&b); e != nil {
-			return nil, e
-		}
-		m := mk()
-		if e = protojson.Unmarshal(b, m); e != nil {
-			return nil, e
-		}
-		out = append(out, m)
-	}
-	return out, rows.Err()
-}
-
 func one[M proto.Message](ctx context.Context, db pgx.Tx, sp spec, uid string, m M) (M, error) {
 	f := filter{[]string{"x.id=$1"}, []any{uid}}
 	var b []byte
@@ -88,34 +63,6 @@ func one[M proto.Message](ctx context.Context, db pgx.Tx, sp spec, uid string, m
 		e = protojson.Unmarshal(b, m)
 	}
 	return m, e
-}
-
-func paging(size int32, token string) (int, int, error) {
-	if size < 0 || size > maxPageSize {
-		return 0, 0, invalid("Некорректный page_size")
-	}
-	if size == 0 {
-		size = defaultPageSize
-	}
-	if token == "" {
-		return int(size), 0, nil
-	}
-	b, e := base64.RawURLEncoding.DecodeString(token)
-	if e != nil {
-		return 0, 0, invalid("Некорректный page_token")
-	}
-	off, e := strconv.Atoi(string(b))
-	if e != nil || off < 0 || off > 1<<30 {
-		return 0, 0, invalid("Некорректный page_token")
-	}
-	return int(size), off, nil
-}
-
-func pageEnd[M proto.Message](xs []M, size, off int) ([]M, string, error) {
-	if len(xs) <= size {
-		return xs, "", nil
-	}
-	return xs[:size], base64.RawURLEncoding.EncodeToString([]byte(strconv.Itoa(off + size))), nil
 }
 
 func (o *op) allow(roles ...string) error {
@@ -307,7 +254,7 @@ func (s *Service) DisableStaff(ctx context.Context, token string, r *pb.DisableS
 
 func (s *Service) ListStaff(ctx context.Context, token string, r *pb.ListStaffRequest) (*pb.ListStaffResponse, error) {
 	return run(ctx, s, token, "ListStaff", tx.Query, r, func(o *op, c context.Context, r *pb.ListStaffRequest) (*pb.ListStaffResponse, error) {
-		size, off, e := paging(r.PageSize, r.PageToken)
+		p, e := dbread.ParsePage(r.PageSize, r.PageToken, false)
 		if e != nil {
 			return nil, e
 		}
@@ -326,12 +273,12 @@ func (s *Service) ListStaff(ctx context.Context, token string, r *pb.ListStaffRe
 		if e = o.db.QueryRow(c, `SELECT count(*) FROM `+sp.table+` x`+f.sql(), f.args...).Scan(&total); e != nil {
 			return nil, e
 		}
-		xs, e := collect(c, o.db, selection(sp, f)+" LIMIT "+strconv.Itoa(size+1)+" OFFSET "+strconv.Itoa(off), f.args, func() *pb.Staff { return new(pb.Staff) })
+		xs, e := dbread.Collect(c, o.db, selection(sp, f)+" LIMIT "+strconv.Itoa(p.Limit+1)+" OFFSET "+strconv.Itoa(p.Offset), f.args, func() *pb.Staff { return new(pb.Staff) })
 		if e != nil {
 			return nil, e
 		}
-		xs, t, e := pageEnd(xs, size, off)
-		return &pb.ListStaffResponse{Items: xs, NextPageToken: t, TotalCount: total}, e
+		xs, t := dbread.Trim(xs, p, nil)
+		return &pb.ListStaffResponse{Items: xs, NextPageToken: t, TotalCount: total}, nil
 	})
 }
 

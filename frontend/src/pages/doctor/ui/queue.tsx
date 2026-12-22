@@ -2,7 +2,7 @@ import { Button, Select } from "@gravity-ui/uikit";
 import { useEffect, useState, type ReactNode } from "react";
 
 import type { Appointment } from "../../../entities/appointment";
-import { useLiveList, useLiveRead } from "../../../features";
+import { useLiveList, useLiveRead } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { fmt } from "../../../shared/lib";

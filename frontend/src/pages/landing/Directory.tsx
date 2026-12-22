@@ -1,11 +1,9 @@
-import { useUnit } from "effector-react";
 import { useEffect, useState } from "react";
 import { ChevronRight } from "@gravity-ui/icons";
 import { Button, Icon, Select } from "@gravity-ui/uikit";
 
-import { useFactoryInstance } from "../../shared/effector/factories";
-import { local, today } from "../../shared/lib";
-import { createAvailabilityModel, type Doctor } from "./availability";
+import { local, today, useRead } from "../../shared/lib";
+import { appointmentDates, type Doctor, loadDay } from "./availability";
 import { Catalog, Phone } from "./Catalog";
 import { cabinetOrigin } from "./content";
 
@@ -47,33 +45,31 @@ function Schedule({ doctor, date }: { doctor: Doctor; date: string }) {
 }
 
 export function Directory() {
-  const model = useFactoryInstance(createAvailabilityModel);
-  const [state, dates, selectDate, refresh, reset] = useUnit([
-    model.$state,
-    model.$dates,
-    model.selectDate,
-    model.refresh,
-    model.reset,
-  ]);
+  const [first, setFirst] = useState(today);
+  const [chosen, selectDate] = useState(first);
+  const date = chosen < first ? first : chosen;
+  const dates = appointmentDates(first);
+  const { data: doctors = [], loading, error, refresh } = useRead(
+    date, (signal) => loadDay(date, signal), { keepOnRefresh: true },
+  );
 
   useEffect(() => {
     function reload() {
-      if (!document.hidden) refresh(today());
+      if (document.hidden) return;
+      setFirst(today());
+      refresh();
     }
-    reload();
     const timer = window.setInterval(reload, 60_000);
     document.addEventListener("visibilitychange", reload);
     return () => {
-      reset();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", reload);
     };
-  }, [refresh, reset]);
+  }, [refresh]);
 
-  const dateLabel = dates.find(({ value }) => value === state.date)?.label ?? state.date;
+  const dateLabel = dates.find(({ value }) => value === date)?.label ?? date;
   const [specialty, setSpecialty] = useState("");
   const [selected, setSelected] = useState("");
-  const doctors = state.status === "ready" ? state.doctors : [];
   const specialties = new Set(doctors.map((doctor) => doctor.specialty));
   const filter = specialties.has(specialty) ? specialty : "";
   const visible = filter ? doctors.filter((doctor) => doctor.specialty === filter) : doctors;
@@ -91,7 +87,7 @@ export function Directory() {
             aria-label="Дата приёма по Москве"
             size="xl"
             width="max"
-            value={[state.date]}
+            value={[date]}
             options={dates.map(({ value, label }) => ({ value, content: label }))}
             onUpdate={([date]) => date && selectDate(date)}
           />
@@ -113,7 +109,7 @@ export function Directory() {
         </>
       }
     >
-      {state.status === "loading" ? null : visible.length ? (
+      {loading ? null : visible.length ? (
         <div className="landing-directory">
           <div className="landing-doctors" role="group" aria-label="Выбор врача" key={filter}>
             {visible.map((doctor) => (
@@ -149,12 +145,12 @@ export function Directory() {
         <div className="landing-notice">
           <div>
             <p role="status">
-              {state.status === "error"
+              {error
                 ? "Не удалось загрузить расписание. Уточните время в регистратуре."
                 : "На этот день нет смен врачей. Выберите другую дату."}
             </p>
-            {state.status === "error" && (
-              <Button view="outlined" size="l" onClick={() => refresh(today())}>
+            {error && (
+              <Button view="outlined" size="l" onClick={refresh}>
                 Повторить
               </Button>
             )}

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
-import { renderRegistrar as render } from "./registrar-test";
+import { render } from "../../../test/render";
 import { portalApi } from "../portal-api";
 import { PortalLink } from "./portal-link";
 

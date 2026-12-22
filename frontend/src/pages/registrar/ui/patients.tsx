@@ -2,7 +2,7 @@ import { Button, Icon, TextInput } from "@gravity-ui/uikit";
 import { Magnifier } from "@gravity-ui/icons";
 import { useRef, useState } from "react";
 import { api } from "../../../shared/api";
-import { useLiveList } from "../../../features";
+import { useLiveList } from "../../../shared/lib/live";
 import { today, useAction, useDraft, withRequestId } from "../../../shared/lib";
 import { Btn, Field, Form, Notice, Pages, TableSkeleton } from "../../../shared/ui";
 import { majorityDate, MinorVerification } from "./family-minor";

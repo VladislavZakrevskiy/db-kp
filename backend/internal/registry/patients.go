@@ -7,6 +7,7 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 )
 
@@ -69,7 +70,7 @@ func (s *Service) CreatePatient(ctx context.Context, token string, r *pb.CreateP
 		}
 		if !r.ConfirmDistinct {
 			f := filter{[]string{`lower(regexp_replace(btrim(x.full_name),'\s+',' ','g'))=lower($1) AND x.birth_date=$2`}, []any{key, p.BirthDate}}
-			xs, e := collect(c, db, selection(patientSpec, f), f.args, func() *pb.Patient { return new(pb.Patient) })
+			xs, e := dbread.Collect(c, db, selection(patientSpec, f), f.args, func() *pb.Patient { return new(pb.Patient) })
 			if e != nil {
 				return nil, e
 			}

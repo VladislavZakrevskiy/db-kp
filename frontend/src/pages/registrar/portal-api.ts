@@ -1,8 +1,5 @@
-import { createTransport, resourceName } from "../../shared/api";
+import { request, resourceName } from "../../shared/api";
 import type { ApiBody, ApiOutput } from "../../shared/api/mis";
-import { getSessionToken, notifyUnauthorized } from "../../shared/lib";
-
-const request = createTransport({ getToken: getSessionToken, onUnauthorized: notifyUnauthorized });
 
 export const portalApi = {
   assign(name: string, body: ApiBody<"MIS_AssignAppointmentPatient">) {

@@ -62,24 +62,3 @@ func decodeOne[M proto.Message](ctx context.Context, u *operation, query string,
 func one[M proto.Message](ctx context.Context, u *operation, sp spec, uid string, m M) (M, error) {
 	return decodeOne(ctx, u, selection(sp, filter{[]string{"x.id=$1"}, []any{uid}}), []any{uid}, m)
 }
-
-func collect[M proto.Message](ctx context.Context, u *operation, query string, args []any, mk func() M) ([]M, error) {
-	rows, e := u.db.Query(ctx, query, args...)
-	if e != nil {
-		return nil, e
-	}
-	defer rows.Close()
-	var out []M
-	for rows.Next() {
-		var b []byte
-		if e = rows.Scan(&b); e != nil {
-			return nil, e
-		}
-		m := mk()
-		if e = protojson.Unmarshal(b, m); e != nil {
-			return nil, e
-		}
-		out = append(out, m)
-	}
-	return out, rows.Err()
-}

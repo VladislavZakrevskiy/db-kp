@@ -18,7 +18,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useUnit } from "effector-react";
 
 import { RitmBrand, RitmMark, ThemeSwitcher } from "../../shared/ui";
-import { $session, isRole, signedOut } from "../auth";
+import { $session, isRole, ROLE_NAMES, signedOut } from "../../shared/lib";
 
 const workplaces = {
   admin: [
@@ -31,7 +31,6 @@ const workplaces = {
   doctor: [{ href: "/doctor", title: "Кабинет врача", icon: Stethoscope }],
   registrar: [{ href: "/registrar", title: "Регистратура", icon: Calendar }],
 };
-const roles = { admin: "Администратор", doctor: "Врач", registrar: "Регистратор" };
 const profile = { href: "/cabinet", title: "Личный кабинет", icon: Person };
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -117,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <RitmBrand />
             </div>
             <Text className="shell-role" color="secondary">
-              {roles[role]}{staff.specialty && ` · ${staff.specialty}`}
+              {ROLE_NAMES[role]}{staff.specialty && ` · ${staff.specialty}`}
             </Text>
             <div className="shell-user">
               <Text ellipsis className="shell-name">{staff.fullName}</Text>

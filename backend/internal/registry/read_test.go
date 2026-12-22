@@ -6,6 +6,7 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 )
 
@@ -37,11 +38,11 @@ func TestAppointmentKeyset(t *testing.T) {
 		{Name: "appointments/" + sampleID, StartsAt: "2026-12-10T09:00:00+00:00"},
 		{Name: "appointments/" + secondID, StartsAt: "2026-12-10T10:00:00+00:00"},
 	}
-	page, token := keysetEnd(rows, 1, ks.mark)
+	page, token := dbread.Trim(rows, dbread.Page{Limit: 1}, ks.mark)
 	if len(page) != 1 || token == "" {
 		t.Fatalf("first page: %d rows, token %q", len(page), token)
 	}
-	p, e := pageStart(1, token, true)
+	p, e := dbread.ParsePage(1, token, true)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -49,8 +50,8 @@ func TestAppointmentKeyset(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if !p.key.Equal(want) || p.id != sampleID {
-		t.Errorf("cursor (%v, %q); want (%v, %q)", p.key, p.id, want, sampleID)
+	if !p.Time.Equal(want) || p.ID != sampleID {
+		t.Errorf("cursor (%v, %q); want (%v, %q)", p.Time, p.ID, want, sampleID)
 	}
 }
 

@@ -1,26 +1,4 @@
-import {
-  createEffect,
-  createEvent,
-  createStore,
-  type Domain,
-  type EventCallable,
-  type Store,
-  sample,
-} from "effector";
-import { useUnit } from "effector-react";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-
-import { sessionChanged } from "../contracts";
-import { createFailedEffectsMap, type FailedEffectsMap } from "../effector/failed";
-import { useFactoryInstance } from "../effector/factories";
-import { createPendingEffectsMap } from "../effector/pending";
-import { $session, $sessionExpired } from "./session-storage";
-
-sample({
-  clock: [$session, $sessionExpired],
-  fn: (): void => undefined,
-  target: sessionChanged,
-});
 
 const ACTION_ERROR_FALLBACK = "Связь прервана. Проверьте состояние операции.";
 
@@ -35,85 +13,46 @@ function isAbortError(error: unknown): boolean {
   );
 }
 
-function firstActionError(errors: FailedEffectsMap<Error>): string {
-  for (const error of Object.values(errors)) {
-    if (error && !isAbortError(error)) {
-      return error instanceof Error && error.message
-        ? error.message
-        : ACTION_ERROR_FALLBACK;
-    }
-  }
-
-  return "";
-}
-
-type ActionModel = {
-  run: EventCallable<() => Promise<void>>;
-  setNote: EventCallable<string>;
-  $isPending: Store<boolean>;
-  $errors: Store<FailedEffectsMap<Error>>;
-  $note: Store<string>;
-};
-
-function createActionModel(domain: Domain): ActionModel {
-  const run = createEvent<() => Promise<void>>({ domain });
-  const setNote = createEvent<string>({ domain });
-
-  const runFx = createEffect<() => Promise<void>, void, Error>({
-    domain,
-    handler: (command) => command(),
-  });
-
-  const $pendings = createPendingEffectsMap({
-    domain,
-    effectFx: runFx,
-    getKey: () => "run",
-  });
-  const $errors = createFailedEffectsMap({
-    domain,
-    effectFx: runFx,
-    getKey: () => "run",
-  });
-  const $isPending = $pendings.map((pendings) => pendings.run === true);
-
-  const $note = createStore("", { domain });
-  sample({ clock: setNote, target: $note });
-  sample({ clock: run, fn: () => "", target: $note });
-
-  sample({
-    clock: run,
-    source: $isPending,
-    filter: (pending) => !pending,
-    fn: (_, command) => command,
-    target: runFx,
-  });
-
-  return { run, setNote, $isPending, $errors, $note };
-}
-
 export function useDraft<T extends object>(initial: T) {
   return useReducer((draft: T, patch: Partial<T>) => ({ ...draft, ...patch }), initial);
 }
 
 export function useAction() {
-  const model = useFactoryInstance(createActionModel);
-  const busy = useUnit(model.$isPending);
-  const errors = useUnit(model.$errors);
-  const note = useUnit(model.$note);
-  const run = useUnit(model.run);
-  const setNote = useUnit(model.setNote);
-  return { run, busy, error: firstActionError(errors), note, setNote };
+  const running = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+
+  const run = useCallback(async (command: () => Promise<void>) => {
+    // Повторный клик возможен до перерисовки кнопки.
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setError("");
+    setNote("");
+    try {
+      await command();
+    } catch (e) {
+      if (!isAbortError(e)) setError(e instanceof Error && e.message ? e.message : ACTION_ERROR_FALLBACK);
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }, []);
+
+  return { run, busy, error, note, setNote };
 }
 
 export function useRead<T>(
   key: string | null,
   loader: (signal: AbortSignal) => Promise<T>,
+  { keepOnRefresh = false } = {},
 ) {
   const latest = useRef(loader);
   latest.current = loader;
   const [rev, setRev] = useState(0);
   const refresh = useCallback(() => setRev((n) => n + 1), []);
-  const tag = JSON.stringify([key, rev]);
+  const tag = JSON.stringify([key, keepOnRefresh ? 0 : rev]);
   const [res, set] = useState<{ tag: string; data?: T; error?: string }>();
   useEffect(() => {
     if (key === null) return;
@@ -135,7 +74,7 @@ export function useRead<T>(
     );
 
     return () => controller.abort();
-  }, [tag, key]);
+  }, [tag, key, rev]);
 
   const value = key !== null && res?.tag === tag ? res : undefined;
 
@@ -147,7 +86,7 @@ export function useRead<T>(
   };
 }
 
-type Page<T> = { items?: T[]; nextPageToken?: string; totalCount?: number };
+export type Page<T> = { items?: T[]; nextPageToken?: string; totalCount?: number };
 
 export async function collect<T>(
   fetch: (token: string, signal: AbortSignal) => Promise<Page<T>>,

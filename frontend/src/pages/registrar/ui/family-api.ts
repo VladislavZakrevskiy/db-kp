@@ -1,10 +1,7 @@
 import { useRef } from "react";
 
-import { createTransport, resourceName } from "../../../shared/api";
+import { request, resourceName } from "../../../shared/api";
 import type { ApiBody, ApiOutput } from "../../../shared/api/mis";
-import { getSessionToken, notifyUnauthorized } from "../../../shared/lib";
-
-const request = createTransport({ getToken: getSessionToken, onUnauthorized: notifyUnauthorized });
 
 // Номер подтверждения остаётся только в открытом диалоге, не в общем кэше команд.
 export function useFamilyRequestId() {

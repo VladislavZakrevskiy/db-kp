@@ -89,12 +89,8 @@ for (const screen of SCREENS) {
     await page.evaluate(() => document.fonts.ready);
     await shot(page, screen.id);
 
-    // Известное ограничение: прокручиваемый контейнер таблицы реестра не получает
-    // фокус клавиатурой (Table/Panel — shared/ui, вне FE-19). Зафиксировано в
-    // report/evidence/ui/manual-2026-12-11.md как defect для FE-15/FE-16.
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa"])
-      .disableRules(["scrollable-region-focusable"])
       .analyze();
     await record(screen.id, {
       url: result.url,

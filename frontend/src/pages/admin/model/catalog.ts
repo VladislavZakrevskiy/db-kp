@@ -1,7 +1,5 @@
-import { ApiError, createTransport, type Model } from "../../../shared/api";
-import { getSessionToken, notifyUnauthorized, withRequestId } from "../../../shared/lib";
-
-const request = createTransport({ getToken: getSessionToken, onUnauthorized: notifyUnauthorized });
+import { ApiError, type Model,request } from "../../../shared/api";
+import { withRequestId } from "../../../shared/lib";
 
 export type Terms = Model<"ServiceTerms">;
 export type Grant = Model<"DoctorService">;

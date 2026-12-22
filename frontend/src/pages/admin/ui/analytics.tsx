@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button, Link, Skeleton, Text } from "@gravity-ui/uikit";
 
 import type { Staff } from "../../../entities/staff";
-import { useLiveList, useLiveRead } from "../../../features";
+import { useLiveList, useLiveRead } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import { fmt, useAction } from "../../../shared/lib";
 import { Field } from "../../../shared/ui";
@@ -156,7 +156,7 @@ export function Analytics({
               <>
                 {fmt(r.refreshedAt)}
                 {r.refreshedAt && Date.now() - Date.parse(r.refreshedAt) > 86400000 && (
-                  <Text color="warning"> · старше суток</Text>
+                  <Text color="warning-heavy"> · старше суток</Text>
                 )}
               </>
             ),
@@ -224,7 +224,7 @@ export function Snapshot({ revision, onSaved }: { revision: number; onSaved: () 
               ) : !publishedAt ? (
                 "Не опубликовано"
               ) : Date.now() - Date.parse(publishedAt) > 86400000 ? (
-                <Text color="warning">Снимок старше суток</Text>
+                <Text color="warning-heavy">Снимок старше суток</Text>
               ) : (
                 "Обновлено за последние сутки"
               ),

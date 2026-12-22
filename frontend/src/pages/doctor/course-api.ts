@@ -1,8 +1,6 @@
-import { ApiError, createTransport, resourceName } from "../../shared/api";
+import { ApiError, request, resourceName } from "../../shared/api";
 import type { ApiBody, ApiOutput } from "../../shared/api/mis";
-import { getSessionToken, notifyUnauthorized, today, withRequestId } from "../../shared/lib";
-
-const request = createTransport({ getToken: getSessionToken, onUnauthorized: notifyUnauthorized });
+import { today, withRequestId } from "../../shared/lib";
 
 type Command =
   | "MIS_PrescribeCourse"

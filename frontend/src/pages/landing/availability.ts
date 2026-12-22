@@ -1,8 +1,5 @@
-import { createEffect, createEvent, createStore, type Domain, sample } from "effector";
-
 import { api } from "../../shared/api";
-import { createAbortableEffect } from "../../shared/effector/abortable";
-import { local, today } from "../../shared/lib";
+import { local } from "../../shared/lib";
 
 export type Doctor = {
   key: string;
@@ -11,10 +8,6 @@ export type Doctor = {
   shifts: { start: string; end: string }[];
   times: string[];
 };
-
-type State =
-  | { status: "loading" | "error"; date: string }
-  | { status: "ready"; date: string; doctors: Doctor[] };
 
 const dayLabel = new Intl.DateTimeFormat("ru-RU", {
   timeZone: "Europe/Moscow",
@@ -32,7 +25,7 @@ export function appointmentDates(first: string) {
   });
 }
 
-async function loadDay({ params: date, signal }: { params: string; signal: AbortSignal }) {
+export async function loadDay(date: string, signal: AbortSignal) {
   const { items } = await api.publicAvailability(date, signal);
   const doctors: Doctor[] = [];
   const names = new Map<string, number>();
@@ -56,47 +49,5 @@ async function loadDay({ params: date, signal }: { params: string; signal: Abort
   for (const doctor of doctors) {
     if (names.get(doctor.fullName) !== 1) doctor.fullName += ` · код ${doctor.key}`;
   }
-  return { date, doctors };
-}
-
-export function createAvailabilityModel(domain: Domain) {
-  const first = today();
-  const refresh = createEvent<string>({ domain });
-  const selectDate = createEvent<string>({ domain });
-  const reset = createEvent({ domain });
-  const $today = createStore(first, { domain });
-  const $state = createStore<State>({ status: "loading", date: first }, { domain });
-  const loadFx = createAbortableEffect({
-    effectFx: createEffect({ domain, handler: loadDay }),
-    reset: [reset],
-  });
-
-  sample({ clock: refresh, target: $today });
-  sample({
-    clock: refresh,
-    source: $state,
-    fn: ({ date }, now) => (date < now ? now : date),
-    target: selectDate,
-  });
-  sample({
-    clock: selectDate,
-    source: $state,
-    filter: (state, date) => state.date !== date || state.status === "error",
-    fn: (_, date): State => ({ status: "loading", date }),
-    target: $state,
-  });
-  sample({ clock: selectDate, target: loadFx });
-  sample({
-    clock: loadFx.latestDoneData,
-    fn: ({ date, doctors }): State => ({ status: "ready", date, doctors }),
-    target: $state,
-  });
-  sample({
-    clock: loadFx.latestFailData,
-    source: $state,
-    fn: ({ date }): State => ({ status: "error", date }),
-    target: $state,
-  });
-
-  return { $state, $dates: $today.map(appointmentDates), selectDate, refresh, reset };
+  return doctors;
 }

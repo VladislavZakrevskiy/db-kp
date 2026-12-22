@@ -81,6 +81,7 @@ function routeAPI(requests, overrides) {
         return reply({
           asOf: `${date}T05:00:00Z`,
           items: [{
+            publicKey: "6acb4a1f-8864-4a05-852b-ea7b0690ed22",
             fullName: doctor.fullName, specialty: doctor.specialty,
             shifts: [{ startsAt: `${date}T06:00:00Z`, endsAt: `${date}T15:00:00Z` }],
             startsAt: [`${date}T06:30:00Z`],

@@ -1,60 +1,10 @@
-import { render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
+import { render } from "../../../../test/render";
 import { Table } from "../table";
 
-interface MockColumn {
-  id: string;
-  name?: ReactNode;
-  template?: (row: { cells: ReactNode[] }) => ReactNode;
-}
-
-interface MockTableProps {
-  data: { id: string; cells: ReactNode[] }[];
-  columns: MockColumn[];
-  getRowDescriptor?: (
-    row: { id: string; cells: ReactNode[] },
-    index: number,
-  ) => { id?: string } | undefined;
-  emptyMessage?: string;
-}
-
-vi.mock("@gravity-ui/uikit", () => ({
-  Table: ({ data, columns, getRowDescriptor, emptyMessage }: MockTableProps) => (
-    <table>
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column.id}>{column.name}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((row, index) => (
-          <tr key={getRowDescriptor?.(row, index)?.id ?? index}>
-            {columns.map((column) => (
-              <td key={column.id}>{column.template?.(row)}</td>
-            ))}
-          </tr>
-        ))}
-        {data.length === 0 && (
-          <tr>
-            <td>{emptyMessage}</td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-  ),
-  PlaceholderContainer: ({ title }: { title: string }) => <div>{title}</div>,
-  Skeleton: () => <div />,
-}));
-
 describe("Table", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("uses rowKey as the row identity", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
 

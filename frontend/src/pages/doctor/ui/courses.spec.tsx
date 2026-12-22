@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { render } from "../../../test/doctor-gravity";
+import { render } from "../../../test/render";
 import type { Model } from "../../../shared/api";
 import { courseApi } from "../course-api";
 import { Courses } from "./courses";

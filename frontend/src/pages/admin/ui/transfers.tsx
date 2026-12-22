@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Button, Checkbox, Select, Text, TextArea } from "@gravity-ui/uikit";
 import { Link } from "@tanstack/react-router";
 import type { Staff } from "../../../entities/staff";
-import { useLiveList } from "../../../features";
+import { useLiveList } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { useAction, useDraft } from "../../../shared/lib";

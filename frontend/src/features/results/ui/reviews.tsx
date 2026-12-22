@@ -3,8 +3,7 @@ import { useState } from "react";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { Btn, Drawer, Facts, History, Notice, TableSkeleton } from "../../../shared/ui";
-// eslint-disable-next-line boundaries/dependencies -- helper of the features layer
-import { useLiveList } from "../../lib/live";
+import { useLiveList } from "../../../shared/lib/live";
 import { ReviewEditor } from "./review-editor";
 
 type Result = MisApiTypes.components["schemas"]["v1Result"];

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Empty, Pages, TableSkeleton } from "../../../shared/ui";
 import { fmt, statusLabel } from "../../../shared/lib";
 import { isBooked } from "../../../entities/appointment";
-import { appointmentPatientName, type Appointment, type Patient, type Staff } from "./types";
+import { appointmentPatientName, type Appointment, type Patient } from "./types";
 
 type AppointmentsPage = {
   items: Appointment[];
@@ -18,11 +18,10 @@ export function DayRegister({
   onSelect,
   onReload,
 }: {
-  doctors: Staff[];
   appts: AppointmentsPage;
   patient?: Patient;
   isUncertain: boolean;
-  onSelect: (r?: Appointment) => void;
+  onSelect: (r: Appointment) => void;
   onReload: () => void;
 }) {
   const [position, setPosition] = useState(1);
@@ -38,7 +37,7 @@ export function DayRegister({
       {appts.loading ? (
         <TableSkeleton rows={6} cols={5} />
       ) : items.length ? (
-        <div className="reg-scroll">
+        <div className="reg-scroll" tabIndex={0} role="group" aria-labelledby="reg-title">
           <Table
             data={items}
             width="max"

@@ -17,7 +17,6 @@ const LIGHT_PAIRS = [
   ["danger/surface", "danger", "surface", 4.5],
   ["ink/sand", "ink", "sand", 4.5],
   ["brand/brand-soft", "brand", "brand-soft", 4.5],
-  // Статусы DS-T07: текст Label на своей soft-подложке.
   ["success/success-soft", "success", "success-soft", 4.5],
   ["warning/warning-soft", "warning", "warning-soft", 4.5],
   ["danger/danger-soft", "danger", "danger-soft", 4.5],

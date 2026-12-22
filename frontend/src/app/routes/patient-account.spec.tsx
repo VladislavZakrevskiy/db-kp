@@ -2,7 +2,7 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 
-import { render } from "../../test/doctor-gravity";
+import { render } from "../../test/render";
 import { createAppRouter } from "../router";
 
 vi.stubGlobal("scrollTo", vi.fn());

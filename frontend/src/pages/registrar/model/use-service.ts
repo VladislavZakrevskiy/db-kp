@@ -1,12 +1,11 @@
 import { useState } from "react";
 
 import { isBooked } from "../../../entities/appointment";
-import { api, createTransport, resourceName } from "../../../shared/api";
+import { api, request, resourceName } from "../../../shared/api";
 import type { ApiOutput, Model } from "../../../shared/api/mis";
-import { getSessionToken, notifyUnauthorized, useRead } from "../../../shared/lib";
+import { useRead } from "../../../shared/lib";
 import { serviceSlots } from "./service-slots";
 
-const request = createTransport({ getToken: getSessionToken, onUnauthorized: notifyUnauthorized });
 type Selection = { code: string; step?: string; accepted?: Model<"ServiceTerms"> };
 
 export function useService({

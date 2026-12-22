@@ -11,11 +11,8 @@ export type CapturedRequest = {
 
 const SELF = sessionFor("doctor", "Врач Проверочный").staff.name;
 
-/**
- * Перехват `/v1/**` для fast-лейна: ответы детерминированы, данные — из run_id.
- * Один экранный ресурс на сценарий; неизвестные списки пустые.
- */
 export function createApiMock(data: DemoData, requests: CapturedRequest[]) {
+  let appointment = data.appointment;
   const encounter = {
     name: "encounters/e1",
     appointment: data.appointment.name,
@@ -100,20 +97,19 @@ export function createApiMock(data: DemoData, requests: CapturedRequest[]) {
       return reply({ items: [data.patient] });
     if (path === "/v1/schedules") return reply({ items: [data.schedule] });
     if (path === "/v1/appointments" && method === "GET")
-      return reply({ items: [data.appointment] });
+      return reply({ items: [appointment], totalCount: 1 });
     if (path === "/v1/appointments" && method === "POST")
       return reply({ ...data.appointment, name: "appointments/a2", etag: "1" });
     if (path === "/v1/appointments/a1:start")
       return reply(encounter);
-    if (path === "/v1/appointments/a1:reschedule")
-      return reply({ ...data.appointment, ...body, etag: "2" });
-    if (path === "/v1/appointments/a1:cancel")
-      return reply({
-        ...data.appointment,
-        status: "CANCELLED",
-        cancelReason: body?.reason,
-        etag: "3",
-      });
+    if (path === "/v1/appointments/a1:reschedule") {
+      appointment = { ...appointment, ...body, etag: "2" };
+      return reply(appointment);
+    }
+    if (path === "/v1/appointments/a1:cancel") {
+      appointment = { ...appointment, status: "CANCELLED", etag: "3" };
+      return reply({ ...appointment, cancelReason: body?.reason });
+    }
 
     if (path === "/v1/encounters" && method === "GET")
       return reply({ items: [encounter] });

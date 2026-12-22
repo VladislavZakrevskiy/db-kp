@@ -1,22 +1,15 @@
 export { withRequestId } from "./idempotent-command";
 
-export type { Session } from "./session-storage";
+export type { Role, Session } from "./session-storage";
 export {
   $session,
   $sessionExpired,
-  clearStoredSession,
-  getSessionToken,
-  notifyUnauthorized,
+  isRole,
   parseSession,
-  persistSession,
-  persistSessionFx,
-  restoreSession,
-  SESSION_KEY,
-  sessionExpired,
+  ROLE_NAMES,
   sessionExpiredDismissed,
   signedIn,
   signedOut,
-  unauthorized,
 } from "./session-storage";
 
 export {

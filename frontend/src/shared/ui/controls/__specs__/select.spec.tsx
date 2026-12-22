@@ -1,28 +1,8 @@
-import { forwardRef } from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { render } from "../../../../test/render";
 import { Select } from "../select";
-
-interface MockSelectProps {
-  label?: string;
-  "aria-label"?: string;
-  value?: string[];
-  filterable?: boolean;
-}
-
-vi.mock("@gravity-ui/uikit", () => ({
-  Select: forwardRef<HTMLButtonElement, MockSelectProps>(function MockSelect(
-    { label, "aria-label": ariaLabel, value },
-    ref,
-  ) {
-    return (
-      <button ref={ref} type="button" role="combobox" aria-label={ariaLabel ?? label}>
-        {value?.[0] ?? ""}
-      </button>
-    );
-  }),
-}));
 
 const options = [
   { value: "ivanov", label: "Иванов И. И." },

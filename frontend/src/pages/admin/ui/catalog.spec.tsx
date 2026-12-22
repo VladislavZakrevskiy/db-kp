@@ -1,23 +1,8 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { ThemeProvider } from "@gravity-ui/uikit";
-import { afterEach, expect, test, vi, type Mock } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { render } from "../../../test/render";
+import { expect, test, vi, type Mock } from "vitest";
 import { kopecks, rubles } from "../model/catalog";
 import { Catalog } from "./catalog";
-
-// Vitest externalizes Gravity's ESM and Node cannot import its CSS. Keep real
-// controls and skip only stylesheet loading during the synchronous CJS import.
-vi.mock("@gravity-ui/uikit", async () => {
-  const { createRequire } = await import("node:module");
-  const load = createRequire(import.meta.url);
-  const previous = load.extensions[".css"];
-  load.extensions[".css"] = () => {};
-  try {
-    return load("@gravity-ui/uikit");
-  } finally {
-    if (previous) load.extensions[".css"] = previous;
-    else delete load.extensions[".css"];
-  }
-});
 
 const service = {
   code: "A",
@@ -49,33 +34,15 @@ const response = (data: unknown, status = 200) => Response.json(data, { status }
 function open(theme: "light" | "dark" = "light") {
   const fetch = vi.fn<typeof globalThis.fetch>();
   vi.stubGlobal("fetch", fetch);
-  vi.stubGlobal("matchMedia", (media: string) =>
-    Object.assign(new EventTarget(), {
-      media,
-      matches: false,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    }),
-  );
-  vi.stubGlobal(
-    "ResizeObserver",
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  );
   render(
-    <ThemeProvider theme={theme}>
-      <Catalog
-        staff={[{ name: "staff/1", role: "doctor", active: true, fullName: "Анна" }]}
-        directoryLoading={false}
-      />
-    </ThemeProvider>,
+    <Catalog
+      staff={[{ name: "staff/1", role: "doctor", active: true, fullName: "Анна" }]}
+      directoryLoading={false}
+    />,
+    theme,
   );
   return fetch;
 }
-afterEach(() => vi.unstubAllGlobals());
 
 async function select(fetch: Mock<typeof globalThis.fetch>) {
   fetch.mockResolvedValueOnce(response(list)).mockResolvedValueOnce(response({ items: [grant] }));

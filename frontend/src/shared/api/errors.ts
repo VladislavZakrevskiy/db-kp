@@ -52,7 +52,3 @@ export class ApiError extends Error {
     this.name = "ApiError";
   }
 }
-
-export function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === "AbortError";
-}

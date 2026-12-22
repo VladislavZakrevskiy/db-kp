@@ -2,27 +2,15 @@ package registry
 
 import (
 	"context"
-	"encoding/base64"
 	"strconv"
 	"strings"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	regsql "github.com/VladislavZakrevskiy/db-kp/backend/internal/registry/sql"
 	"google.golang.org/protobuf/proto"
 )
-
-const (
-	defaultPageSize = 50
-	maxPageSize     = 100
-)
-
-type pageCursor struct {
-	limit int
-	off   int
-	key   time.Time
-	id    string
-}
 
 type keyset struct {
 	pred func(key, id string) string
@@ -46,58 +34,6 @@ func appointmentKey(m proto.Message) (string, string) {
 		return a.GetStartsAt(), ""
 	}
 	return a.GetStartsAt(), v
-}
-
-func pageStart(size int32, token string, keyed bool) (pageCursor, error) {
-	if size < 0 || size > maxPageSize {
-		return pageCursor{}, invalid("Некорректный page_size")
-	}
-	if size == 0 {
-		size = defaultPageSize
-	}
-
-	p := pageCursor{limit: int(size)}
-	if token == "" {
-		return p, nil
-	}
-
-	b, e := base64.RawURLEncoding.DecodeString(token)
-	if e != nil {
-		return pageCursor{}, invalid("Некорректный page_token")
-	}
-	if !keyed {
-		off, e := strconv.Atoi(string(b))
-		if e != nil || off < 0 || off > 1<<30 {
-			return pageCursor{}, invalid("Некорректный page_token")
-		}
-		p.off = off
-		return p, nil
-	}
-
-	key, uid, ok := strings.Cut(string(b), "|")
-	if !ok || !validUUID(uid) {
-		return pageCursor{}, invalid("Некорректный page_token")
-	}
-	if p.key, e = parsedTime(key); e != nil {
-		return pageCursor{}, invalid("Некорректный page_token")
-	}
-	p.id = strings.ToLower(uid)
-	return p, nil
-}
-
-func pageEnd[M proto.Message](xs []M, size, off int) ([]M, string, error) {
-	if len(xs) <= size {
-		return xs, "", nil
-	}
-	return xs[:size], base64.RawURLEncoding.EncodeToString([]byte(strconv.Itoa(off + size))), nil
-}
-
-func keysetEnd[M proto.Message](xs []M, size int, mark func(proto.Message) (string, string)) ([]M, string) {
-	if len(xs) <= size {
-		return xs, ""
-	}
-	key, uid := mark(any(xs[size-1]).(proto.Message))
-	return xs[:size], base64.RawURLEncoding.EncodeToString([]byte(key + "|" + uid))
 }
 
 func appointmentPlan(q *pb.ListAppointmentsRequest, cursor bool) (from, to time.Time, day bool, e error) {
@@ -135,7 +71,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 	GetPageToken() string
 }, mk func() M) ([]M, string, int32, error) {
 	ks, keyed := keysetOf(sp.kind)
-	p, e := pageStart(r.GetPageSize(), r.GetPageToken(), keyed)
+	p, e := dbread.ParsePage(r.GetPageSize(), r.GetPageToken(), keyed)
 	if e != nil {
 		return nil, "", 0, e
 	}
@@ -195,7 +131,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 	case *pb.ListAppointmentsRequest:
 		ref("x.doctor_id", "staff", q.Doctor)
 		ref("x.patient_id", "patients", q.Patient)
-		from, to, day, er := appointmentPlan(q, !p.key.IsZero())
+		from, to, day, er := appointmentPlan(q, !p.Time.IsZero())
 		if er != nil {
 			return nil, "", 0, er
 		}
@@ -213,7 +149,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 			if o.role == "doctor" && o.actor != d {
 				return nil, "", 0, denied()
 			}
-			args = []any{d, from, to, p.limit + 1, 0}
+			args = []any{d, from, to, p.Limit + 1, 0}
 			dayQuery, dayArgs = regsql.DayAppointments, []any{d, from, to}
 			query = projectSQL(sp, regsql.DayAppointments, sp.order)
 		}
@@ -223,19 +159,19 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 		return nil, "", 0, e
 	}
 
-	counted := filter{where: append([]string(nil), f.where...), args: append([]any(nil), f.args...)}
-	if keyed && !p.key.IsZero() {
-		f.add(ks.pred(f.arg(p.key), f.arg(p.id)))
+	counted := f
+	if keyed && !p.Time.IsZero() {
+		f.add(ks.pred(f.arg(p.Time), f.arg(p.ID)))
 	}
 	if query == "" {
-		query = selection(sp, f) + " LIMIT " + strconv.Itoa(p.limit+1)
+		query = selection(sp, f) + " LIMIT " + strconv.Itoa(p.Limit+1)
 		if !keyed {
-			query += " OFFSET " + strconv.Itoa(p.off)
+			query += " OFFSET " + strconv.Itoa(p.Offset)
 		}
 		args = f.args
 	}
 
-	xs, e := collect(ctx, o.db, query, args, mk)
+	xs, e := dbread.Collect(ctx, o.db, query, args, mk)
 	if e != nil {
 		return nil, "", 0, e
 	}
@@ -250,10 +186,6 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 		return nil, "", 0, e
 	}
 
-	if keyed {
-		xs, token := keysetEnd(xs, p.limit, ks.mark)
-		return xs, token, total, nil
-	}
-	xs, token, e := pageEnd(xs, p.limit, p.off)
-	return xs, token, total, e
+	xs, token := dbread.Trim(xs, p, ks.mark)
+	return xs, token, total, nil
 }

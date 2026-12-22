@@ -4,7 +4,7 @@ import { Alert, Button, Icon, Label, Select, Text, TextInput } from "@gravity-ui
 import type { Staff as Employee } from "../../../entities/staff";
 import { staffCommands } from "../../../features";
 import { api } from "../../../shared/api";
-import { useAction, useDraft } from "../../../shared/lib";
+import { isRole, ROLE_NAMES, useAction, useDraft } from "../../../shared/lib";
 import styles from "../admin.module.css";
 import {
   AdminConfirm,
@@ -16,18 +16,13 @@ import {
 } from "./admin-kit";
 import { useReadOnly } from "./use-read-only";
 
-const ROLES = [
-  { value: "registrar", content: "Регистратор" },
-  { value: "doctor", content: "Врач" },
-  { value: "admin", content: "Администратор" },
-];
+const ROLES = Object.entries(ROLE_NAMES).map(([value, content]) => ({ value, content }));
 const ACCESS = [
   { value: "all", content: "Любой доступ" },
   { value: "active", content: "Действует" },
   { value: "disabled", content: "Отключён" },
 ];
-const roleTitle = (s: Employee) =>
-  ROLES.find((r) => r.value === s.role)?.content ?? "Роль не указана";
+const roleTitle = (s: Employee) => isRole(s.role) ? ROLE_NAMES[s.role] : "Роль не указана";
 const status = (s: Employee) => (
   <Label size="s" theme={s.active ? "success" : "normal"}>
     {s.active ? "Действует" : "Отключён"}

@@ -16,7 +16,6 @@ export {
   Panel,
   Select,
   StatusPill,
-  statusOf,
   Table,
   TableSkeleton,
 } from "./controls";

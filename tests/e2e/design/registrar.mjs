@@ -1,4 +1,4 @@
-// DS-T14: доска регистратора на фикстурах (без БД): имя в слоте, выбор
+// доска регистратора на фикстурах (без БД): имя в слоте, выбор
 // свободного времени, roving-фокус, повтор после ошибки чтения и 360px.
 import assert from "node:assert/strict";
 import {
@@ -224,13 +224,6 @@ try {
   await empty.close();
 }
 
-// DS-T15: инспектор записи — диалог «было → станет», Esc, итог отмены.
-const click = (counter, locator) => {
-  counter.value += 1;
-  return locator.click();
-};
-
-const transferClicks = { value: 0 };
 let transferItems = [booked];
 const transferCtx = await context({
   role: "registrar",
@@ -257,7 +250,7 @@ try {
   await page.getByRole("button", { name: "09:30 свободно" }).click();
   await page.getByRole("button", { name: "Перенести сюда" }).click();
   const dialog = page.getByRole("dialog", { name: "Перенос записи" });
-  await dialog.getByText("было 09:00 → станет 09:30", { exact: true }).waitFor();
+  await dialog.getByText("было 09:00–09:30 → станет 09:30–10:00", { exact: true }).waitFor();
   await dialog.getByText("Пациент Проверочный", { exact: false }).waitFor();
   await dialog
     .getByRole("button", { name: "Перенести на 09:30", exact: true })
@@ -273,35 +266,21 @@ try {
   );
   console.log("PASS: esc-focus");
 
-  transferClicks.value = 0;
-  await click(
-    transferClicks,
-    page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }),
-  );
-  await click(
-    transferClicks,
-    page.getByRole("button", { name: "09:30 свободно" }),
-  );
-  await click(
-    transferClicks,
-    page.getByRole("button", { name: "Перенести сюда" }),
-  );
-  await click(
-    transferClicks,
-    page.getByRole("button", { name: "Перенести на 09:30", exact: true }),
-  );
+  await page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }).click();
+  await page.getByRole("button", { name: "09:30 свободно" }).click();
+  await page.getByRole("button", { name: "Перенести сюда" }).click();
+  await dialog.getByRole("button", { name: "Перенести на 09:30", exact: true }).click();
   await page.getByText("Запись перенесена", { exact: false }).waitFor();
-  const move = transferCtx.requests.find(
+  const moves = transferCtx.requests.filter(
     (r) => r.path === "/v1/appointments/a9:reschedule",
   );
-  assert.equal(move?.body?.startsAt, new Date(at("09:30:00")).toISOString(), "перенос ушёл на 09:30");
-  assert.equal(transferClicks.value, 4, `перенос: ${transferClicks.value} действий`);
+  assert.equal(moves.length, 1);
+  assert.equal(moves[0].body.startsAt, new Date(at("09:30:00")).toISOString(), "перенос ушёл на 09:30");
 } finally {
   await transferCtx.close();
 }
 
 // Отмена: причина, карточка итога и следующий шаг.
-const cancelClicks = { value: 0 };
 let cancelItems = [booked];
 const cancelCtx = await context({
   role: "registrar",
@@ -326,20 +305,17 @@ try {
   });
   await pickPatient.waitFor();
   await pickPatient.click();
-  await click(cancelClicks, page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }));
-  await click(cancelClicks, page.getByRole("button", { name: /^Отменить запись…/ }));
+  await page.getByRole("button", { name: "09:00 Ковалёв Иван Сергеевич" }).click();
+  await page.getByRole("button", { name: /^Отменить запись…/ }).click();
   const dialog = page.getByRole("dialog", { name: "Отменить запись?" });
   await dialog.getByLabel("Причина отмены", { exact: true }).fill("Просьба пациента");
-  await click(
-    cancelClicks,
-    dialog.getByRole("button", { name: "Отменить запись", exact: true }),
-  );
+  await dialog.getByRole("button", { name: "Отменить запись", exact: true }).click();
   await page.getByText("Запись отменена", { exact: true }).waitFor();
   const next = page.getByRole("button", { name: "Выбрать другой слот" });
   await next.waitFor();
   await shot(page, "cancel-outcome");
+  assert.equal(cancelCtx.requests.filter((r) => r.path === "/v1/appointments/a9:cancel").length, 1);
   console.log("PASS: cancel-outcome");
-  assert.equal(cancelClicks.value, 3, `отмена: ${cancelClicks.value} действий`);
 
   await next.click();
   await page.waitForFunction(
@@ -460,8 +436,6 @@ try {
   await intervalsCtx.close();
 }
 
-// Бюджет записи: пациент → слот → «Записать».
-const createClicks = { value: 0 };
 let createItems = [];
 const createCtx = await context({
   role: "registrar",
@@ -484,34 +458,15 @@ const createCtx = await context({
 try {
   const { page } = createCtx;
   await page.goto(URL_DAY, { waitUntil: "load" });
-  await click(
-    createClicks,
-    page.getByRole("button", {
-      name: "Выбрать пациента: Пациент Проверочный",
-    }),
-  );
-  await click(
-    createClicks,
-    page.getByRole("button", { name: "09:30 свободно" }),
-  );
-  await click(
-    createClicks,
-    page.getByRole("button", { name: "Записать", exact: true }),
-  );
+  await page.getByRole("button", { name: "Выбрать пациента: Пациент Проверочный" }).click();
+  await page.getByRole("button", { name: "09:30 свободно" }).click();
+  await page.getByRole("button", { name: "Записать", exact: true }).click();
   await page.getByText("Запись подтверждена", { exact: false }).waitFor();
-  const created = createCtx.requests.find(
+  const created = createCtx.requests.filter(
     (r) => r.path === "/v1/appointments" && r.method === "POST",
   );
-  assert.equal(created?.body?.resource?.startsAt, new Date(at("09:30:00")).toISOString());
-  assert.equal(createClicks.value, 3, `запись: ${createClicks.value} действий`);
+  assert.equal(created.length, 1);
+  assert.equal(created[0].body.resource.startsAt, new Date(at("09:30:00")).toISOString());
 } finally {
   await createCtx.close();
 }
-
-assert.ok(createClicks.value <= 3, `запись: ${createClicks.value} > 3`);
-assert.ok(transferClicks.value <= 4, `перенос: ${transferClicks.value} > 4`);
-assert.ok(cancelClicks.value <= 4, `отмена: ${cancelClicks.value} > 4`);
-console.log(
-  `budget: запись ${createClicks.value}, перенос ${transferClicks.value}, отмена ${cancelClicks.value}`,
-);
-console.log("PASS: budget");

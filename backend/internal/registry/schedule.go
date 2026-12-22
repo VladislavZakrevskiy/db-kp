@@ -2,6 +2,7 @@ package registry
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
@@ -145,7 +146,7 @@ func (s *Service) CreateSchedule(ctx context.Context, token string, r *pb.Create
 		if e != nil {
 			return nil, e
 		}
-		if e = o.finish(c, "CreateSchedule", r.RequestId, "schedule", pathID(out.Name), digest, out); e != nil {
+		if e = o.finish(c, "CreateSchedule", r.RequestId, "schedule", strings.TrimPrefix(out.Name, "schedules/"), digest, out); e != nil {
 			return nil, e
 		}
 		return out, nil
@@ -188,18 +189,4 @@ func (s *Service) DeleteSchedule(ctx context.Context, token string, r *pb.Delete
 		}
 		return &emptypb.Empty{}, nil
 	})
-}
-
-func pathID(name string) string {
-	_, uid, _ := cutSlash(name)
-	return uid
-}
-
-func cutSlash(name string) (string, string, bool) {
-	for i := 0; i < len(name); i++ {
-		if name[i] == '/' {
-			return name[:i], name[i+1:], true
-		}
-	}
-	return name, "", false
 }

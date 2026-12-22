@@ -1,4 +1,4 @@
-// DS-T08: оболочка начинается со skip-link; на 360 шапка — одна строка,
+// оболочка начинается со skip-link; на 360 шапка — одна строка,
 // меню открывается кнопкой, Esc закрывает и возвращает фокус.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";

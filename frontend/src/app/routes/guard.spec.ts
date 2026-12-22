@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { requireAccess, resolveAccess } from "../auth";
 import { openDoctorEntity } from "./doctor-entity";
 
-import type { Session } from "../auth";
+import type { Session } from "../../shared/lib";
 
 const registrar: Session = {
   token: "token-registrar",

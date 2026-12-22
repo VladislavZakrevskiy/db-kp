@@ -1,7 +1,8 @@
 import { Button } from "@gravity-ui/uikit";
 import { useState } from "react";
 
-import { encounterCommands, useLiveList } from "../../../features";
+import { encounterCommands } from "../../../features";
+import { useLiveList } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import { fmt, useAction } from "../../../shared/lib";
 import { Confirm, Field, Form, Notice, Pages } from "../../../shared/ui";
@@ -152,8 +153,7 @@ export function Orders({
           }
         >
           <p>
-            «{cancel.label}» перестанет действовать. Причина останется в истории приёма и
-            техническом аудите.
+            «{cancel.label}» перестанет действовать. Причина останется в истории приёма.
           </p>
           <Field label="Причина отмены" required value={reason} onChange={setReason} />
           <Notice error={action.error} />

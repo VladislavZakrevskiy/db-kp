@@ -5,13 +5,14 @@ import (
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical/sql"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/jackc/pgx/v5"
 )
 
 const issuedCourse = "pub.id IS NOT NULL AND e.closed_at IS NOT NULL AND c.status IN ('ACTIVE','STOPPED')"
 
 func readCourses(ctx context.Context, db pgx.Tx, f filter) (*pb.ListCoursesResponse, error) {
-	items, err := collect(ctx, &operation{db: db}, sql.Courses+f.sql()+" ORDER BY c.created_at DESC,c.id", f.args, func() *pb.Course { return new(pb.Course) })
+	items, err := dbread.Collect(ctx, db, sql.Courses+f.sql()+" ORDER BY c.created_at DESC,c.id", f.args, func() *pb.Course { return new(pb.Course) })
 	if err != nil {
 		return nil, err
 	}

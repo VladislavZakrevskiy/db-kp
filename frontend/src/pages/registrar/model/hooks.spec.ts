@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import { useAction, useDraft } from "../../../shared/lib";
 
@@ -22,7 +22,7 @@ test("изменение назначения сохраняет протоко�
   expect(result.current[0]).toEqual({ protocol: { diagnosis: "Диагноз" }, study: "Анализ крови" });
 });
 
-test("useAction читает busy/error из карт и сохраняет note до новой команды", async () => {
+test("useAction сохраняет сообщение об ошибке до новой команды", async () => {
   const { result } = renderHook(() => useAction());
 
   await act(async () => {
@@ -40,4 +40,20 @@ test("useAction читает busy/error из карт и сохраняет note
   expect(result.current.error).toBe(
     "Связь прервана. Проверьте состояние операции.",
   );
+});
+
+test("повторная отправка блокируется до окончания команды, отмена не показывает ошибку", async () => {
+  const { result } = renderHook(() => useAction());
+  const command = vi.fn(async () => {
+    throw new DOMException("Отмена", "AbortError");
+  });
+
+  await act(async () => {
+    await Promise.all([result.current.run(command), result.current.run(command)]);
+  });
+  expect(command).toHaveBeenCalledTimes(1);
+  expect(result.current.error).toBe("");
+  expect(result.current.busy).toBe(false);
+  await act(() => result.current.run(command));
+  expect(command).toHaveBeenCalledTimes(2);
 });

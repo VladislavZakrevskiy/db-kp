@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { renderRegistrar as render } from "./registrar-test";
+import { render } from "../../../test/render";
 import { familyApi } from "./family-api";
 import { majorityDate, MinorVerification } from "./family-minor";
 import { FamilyRepresentatives } from "./family-representatives";

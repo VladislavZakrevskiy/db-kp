@@ -236,7 +236,7 @@ function CatalogContent({
                               </>
                             )}
                             {!!grant.affectedBookings && (
-                              <Text color="warning">
+                              <Text color="warning-heavy">
                                 Требуют внимания: {grant.affectedBookings}
                               </Text>
                             )}

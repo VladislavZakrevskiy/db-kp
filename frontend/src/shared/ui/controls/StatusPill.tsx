@@ -1,39 +1,28 @@
-import {
-  CircleCheck,
-  CircleExclamation,
-  CircleInfo,
-  CircleMinus,
-  CircleXmark,
-} from "@gravity-ui/icons";
-
-import { statusOf, type StatusEntity, type StatusTone } from "./status";
+import { CircleCheck, CircleInfo, CircleMinus } from "@gravity-ui/icons";
 
 import "./StatusPill.css";
 
-const ICONS: Record<StatusTone, typeof CircleInfo> = {
-  info: CircleInfo,
-  success: CircleCheck,
-  warning: CircleExclamation,
-  danger: CircleXmark,
-  muted: CircleMinus,
+type Status = { tone: string; label: string; icon: typeof CircleInfo };
+
+const statuses: Record<string, Status> = {
+  BOOKED: { tone: "info", label: "Записан", icon: CircleInfo },
+  IN_PROGRESS: { tone: "info", label: "Идёт приём", icon: CircleInfo },
+  COMPLETED: { tone: "success", label: "Завершён", icon: CircleCheck },
+  CANCELLED: { tone: "muted", label: "Отменён", icon: CircleMinus },
+  ACTIVE: { tone: "success", label: "Активен", icon: CircleCheck },
+  DISABLED: { tone: "muted", label: "Отключён", icon: CircleMinus },
 };
 
-export function StatusPill({
-  entity,
-  value,
-  size = "s",
-}: {
-  entity: StatusEntity;
-  value: string | boolean;
-  size?: "s" | "m";
-}) {
-  const status = statusOf(entity, value);
-  const Icon = ICONS[status.tone];
+export function StatusPill({ value }: { value: string | boolean }) {
+  const key = typeof value === "boolean" ? (value ? "ACTIVE" : "DISABLED") : value.toUpperCase();
+  const { tone, label, icon: Icon } = statuses[key] ?? {
+    tone: "muted", label: value || "—", icon: CircleMinus,
+  };
 
   return (
-    <span className={`pill pill_${status.tone} pill_size_${size}`}>
-      <Icon width={size === "s" ? 12 : 14} height={size === "s" ? 12 : 14} aria-hidden="true" />
-      <span>{status.label}</span>
+    <span className={`pill pill_${tone}`}>
+      <Icon width={12} height={12} aria-hidden="true" />
+      <span>{label}</span>
     </span>
   );
 }

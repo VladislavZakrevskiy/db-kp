@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { render } from "../../test/doctor-gravity";
+import { render } from "../../test/render";
 import { Booking } from "./Booking";
 import { useRecipient } from "./family";
 

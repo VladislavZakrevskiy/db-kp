@@ -17,11 +17,6 @@ type Execer interface {
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 }
 
-type Writer interface {
-	Success(ctx context.Context, db Execer, e Event) error
-	Denied(ctx context.Context, db Execer, e Event) error
-}
-
 var ErrEntity = errors.New("audit entry rejected")
 
 const insert = `INSERT INTO audit_entry(actor_id,event_at,action,entity_type,entity_id,outcome,old_doctor_id,new_doctor_id,reason) VALUES($1,now(),$2,$3,NULLIF($4,'')::uuid,$5,NULLIF($6,'')::uuid,NULLIF($7,'')::uuid,NULLIF($8,''))`

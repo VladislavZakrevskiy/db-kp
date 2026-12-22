@@ -1,12 +1,6 @@
 import { redirect } from "@tanstack/react-router";
 
-import { $session, type Session } from "../model";
-
-export type Role = "registrar" | "doctor" | "admin";
-
-export function isRole(value: unknown): value is Role {
-  return value === "registrar" || value === "doctor" || value === "admin";
-}
+import { $session, type Role, type Session } from "../shared/lib";
 
 export type SessionGetter = () => Session | null;
 
@@ -19,7 +13,7 @@ export function internalPath(value: unknown): string | undefined {
   return value;
 }
 
-export type AccessDecision =
+type AccessDecision =
   | { allowed: true }
   | { allowed: false; to: "/login"; next?: string }
   | { allowed: false; to: "/forbidden" };

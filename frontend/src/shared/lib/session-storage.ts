@@ -5,13 +5,17 @@ import type { Model } from "../api";
 export type Session = Model<"Session">;
 
 export const SESSION_KEY = "mis.session.v1";
-const SESSION_ROLES = ["registrar", "doctor", "admin"] as const;
 
-function isRole(value: unknown): value is (typeof SESSION_ROLES)[number] {
-  return (
-    typeof value === "string" &&
-    (SESSION_ROLES as readonly string[]).includes(value)
-  );
+export const ROLE_NAMES = {
+  registrar: "Регистратор",
+  doctor: "Врач",
+  admin: "Администратор",
+};
+
+export type Role = keyof typeof ROLE_NAMES;
+
+export function isRole(value: unknown): value is Role {
+  return typeof value === "string" && Object.hasOwn(ROLE_NAMES, value);
 }
 
 export function parseSession(value: unknown): Session | null {
@@ -89,7 +93,7 @@ sample({
   target: [signedOut, sessionExpired],
 });
 
-export const persistSessionFx = createEffect((session: Session | null) => {
+const persistSessionFx = createEffect((session: Session | null) => {
   if (session) persistSession(session);
   else clearStoredSession();
 });

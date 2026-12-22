@@ -1,37 +1,10 @@
-import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
+import { render } from "../../../../test/render";
 import { Field } from "../field";
 
-interface VendorFieldProps {
-  label?: string;
-  validationState?: "invalid";
-  errorMessage?: unknown;
-  controlProps?: Record<string, unknown>;
-}
-
-const vendor = vi.hoisted(() => ({
-  textInput: [] as VendorFieldProps[],
-  textArea: [] as VendorFieldProps[],
-}));
-
-vi.mock("@gravity-ui/uikit", () => ({
-  TextInput: (props: VendorFieldProps) => {
-    vendor.textInput.push(props);
-    return null;
-  },
-  TextArea: (props: VendorFieldProps) => {
-    vendor.textArea.push(props);
-    return null;
-  },
-}));
-
 describe("Field", () => {
-  beforeEach(() => {
-    vendor.textInput.length = 0;
-    vendor.textArea.length = 0;
-  });
-
   it("associates the label and the error with a native date input", () => {
     render(
       <Field
@@ -56,30 +29,9 @@ describe("Field", () => {
     expect(input).not.toHaveAttribute("aria-describedby");
   });
 
-  it("forwards label and error to TextInput instead of a screen-wide Alert", () => {
-    render(<Field label="Телефон" value="" onChange={vi.fn()} error="Укажите телефон" />);
-
-    expect(vendor.textInput.at(-1)).toMatchObject({
-      label: "Телефон",
-      validationState: "invalid",
-      errorMessage: "Укажите телефон",
-    });
-  });
-
-  it("forwards errorMessage to TextArea", () => {
-    render(
-      <Field
-        label="Жалобы"
-        area
-        value=""
-        onChange={vi.fn()}
-        errorMessage="Заполните жалобы"
-      />,
-    );
-
-    expect(vendor.textArea.at(-1)).toMatchObject({
-      validationState: "invalid",
-      errorMessage: "Заполните жалобы",
-    });
+  it.each([false, true])("shows the validation error for a text field (area=%s)", (area) => {
+    render(<Field label="Жалобы" area={area} value="" onChange={vi.fn()} error="Заполните жалобы" />);
+    expect(screen.getByRole("textbox", { name: "Жалобы" })).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText("Заполните жалобы")).toBeVisible();
   });
 });

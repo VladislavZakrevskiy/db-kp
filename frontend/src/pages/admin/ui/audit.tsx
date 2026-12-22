@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Button, Label, Text, TextInput } from "@gravity-ui/uikit";
 import type { Staff } from "../../../entities/staff";
 
-import { useLiveList } from "../../../features";
+import { useLiveList } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { fmt } from "../../../shared/lib";
