@@ -38,4 +38,15 @@ BEGIN
     END IF;
 END $$;
 
+UPDATE appointment
+SET ends_at = ends_at - interval '30 minutes', status = 'IN_PROGRESS', version = 2;
+
+DO $$
+BEGIN
+    IF (SELECT array_agg(event ORDER BY id) FROM appointment_event)
+       IS DISTINCT FROM ARRAY['RESCHEDULED', 'STARTED'] THEN
+        RAISE EXCEPTION 'expected move and start in the pre-portal history';
+    END IF;
+END $$;
+
 ROLLBACK;

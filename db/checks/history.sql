@@ -36,6 +36,21 @@ SELECT pg_temp.check_that((
 
 SELECT set_config('mis.actor_id',:'registrar',true);
 
+SAVEPOINT combined_update;
+UPDATE appointment SET version = version + 1 WHERE id = :'appointment_id';
+UPDATE appointment
+SET starts_at = starts_at + interval '30 minutes', ends_at = ends_at + interval '30 minutes',
+    status = 'CANCELLED', cancel_reason = 'Отмена', version = version + 1
+WHERE id = :'appointment_id';
+
+SELECT pg_temp.check_that((
+  SELECT array_agg(event ORDER BY id) = ARRAY['BOOKED', 'RESCHEDULED', 'CANCELLED']
+     AND array_agg(reason ORDER BY id) = ARRAY[NULL, NULL, 'Отмена']
+     AND array_agg(version ORDER BY id) = ARRAY[1, 3, 3]
+  FROM appointment_event WHERE appointment_id = :'appointment_id'
+), 'history: a move and cancellation share a version, only cancellation has a reason');
+ROLLBACK TO combined_update;
+
 UPDATE public.appointment SET starts_at=starts_at+interval '30 minutes',ends_at=ends_at+interval '30 minutes',version=version+1
  WHERE id=:'appointment_id'::uuid;
 

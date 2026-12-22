@@ -47,42 +47,33 @@ CREATE FUNCTION public.record_appointment_event() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE
   actor uuid := nullif(current_setting('mis.actor_id', true), '')::uuid;
-
+  move_event text;
   status_event text;
-
 BEGIN
   IF TG_OP = 'INSERT' THEN
-    INSERT INTO public.appointment_event(appointment_id, event, actor_id, old_starts_at, new_starts_at, new_ends_at, version, new_status, reason)
-    VALUES (NEW.id, 'BOOKED', actor, NULL, NEW.starts_at, NEW.ends_at, NEW.version, NEW.status, NEW.cancel_reason);
-
-    RETURN NEW;
-  END IF;
-  -- A move keeps both sides: the old month still counts the visit it originally received.
-  IF NEW.starts_at IS DISTINCT FROM OLD.starts_at OR NEW.ends_at IS DISTINCT FROM OLD.ends_at
-    OR NEW.doctor_id IS DISTINCT FROM OLD.doctor_id OR NEW.schedule_id IS DISTINCT FROM OLD.schedule_id THEN
-    INSERT INTO public.appointment_event(appointment_id, event, actor_id, old_starts_at, new_starts_at, old_ends_at, new_ends_at,
-      old_doctor_id, old_schedule_id, version, old_status, new_status)
-    VALUES (NEW.id, 'RESCHEDULED', actor, OLD.starts_at, NEW.starts_at, OLD.ends_at, NEW.ends_at, OLD.doctor_id, OLD.schedule_id,
-      NEW.version, OLD.status, NEW.status);
-  END IF;
-
-  IF NEW.status IS DISTINCT FROM OLD.status THEN
-    status_event := CASE NEW.status
-      WHEN 'IN_PROGRESS' THEN 'STARTED'
-      WHEN 'COMPLETED' THEN 'COMPLETED'
-      WHEN 'CANCELLED' THEN 'CANCELLED'
-      WHEN 'BOOKED' THEN 'BOOKED'
-    END;
-
-    IF status_event IS NULL THEN
-      RAISE EXCEPTION 'unsupported appointment status %', NEW.status;
+    status_event := 'BOOKED';
+  ELSE
+    IF (NEW.starts_at, NEW.ends_at, NEW.doctor_id, NEW.schedule_id)
+       IS DISTINCT FROM (OLD.starts_at, OLD.ends_at, OLD.doctor_id, OLD.schedule_id) THEN
+      move_event := 'RESCHEDULED';
     END IF;
 
-    INSERT INTO public.appointment_event(appointment_id, event, actor_id, old_starts_at, new_starts_at, old_ends_at, new_ends_at,
-      old_doctor_id, old_schedule_id, version, old_status, new_status, reason)
-    VALUES (NEW.id, status_event, actor, OLD.starts_at, NEW.starts_at, OLD.ends_at, NEW.ends_at, OLD.doctor_id, OLD.schedule_id,
-      NEW.version, OLD.status, NEW.status, NEW.cancel_reason);
+    IF OLD.status <> NEW.status THEN
+      status_event := CASE NEW.status WHEN 'IN_PROGRESS' THEN 'STARTED' ELSE NEW.status END;
+    END IF;
   END IF;
+
+  -- Одно изменение может одновременно перенести и отменить приём.
+  INSERT INTO public.appointment_event (
+    appointment_id, event, reason, actor_id, version,
+    old_starts_at, new_starts_at, old_ends_at, new_ends_at,
+    old_doctor_id, old_schedule_id, old_status, new_status
+  )
+  SELECT NEW.id, e.event, e.reason, actor, NEW.version,
+         OLD.starts_at, NEW.starts_at, OLD.ends_at, NEW.ends_at,
+         OLD.doctor_id, OLD.schedule_id, OLD.status, NEW.status
+  FROM (VALUES (move_event, NULL), (status_event, NEW.cancel_reason)) AS e(event, reason)
+  WHERE e.event IS NOT NULL;
 
   RETURN NEW;
 END $$;
