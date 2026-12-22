@@ -43,13 +43,13 @@ expect_restore_failure() {
   fi
   echo "PASS: rejected $1"
 }
-for base in 21 25; do
+for base in 6 7; do
   createdb mis
   sql -c 'CREATE TABLE mis_schema_migration(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now(), checksum text)'
   migrate 0 "$base"
   sql -c 'CREATE VIEW schema_version AS SELECT count(*)::integer AS applied FROM mis_schema_migration'
-  if (( base == 21 )); then
-    # Legacy demo predates the separate catalog seed. Migration 027 grants access.
+  if (( base == 6 )); then
+    # Legacy demo predates the separate catalog seed. Migration 008 grants access.
     sql -1 -v demo_password=temporary -f db/seeds/demo.sql -c "INSERT INTO mis_schema_migration(name) VALUES ('seed:demo')" >/dev/null
   else
     sql <<'SQL'
@@ -70,7 +70,7 @@ INSERT INTO result_version(referral_id,version,author_id,performed_at,source,res
  (:'ref',1,:'doc','2000-01-01 11:00+03','Manual','First',NULL),
  (:'ref',2,:'doc','2000-01-01 11:00+03','Manual','Second','Revision');
 SQL
-    # Freeze the 025 length-prefixed digest and receipt before any upgrade.
+    # Freeze the 007 length-prefixed digest and receipt before any upgrade.
     # This slot is in the past: a fresh booking cannot substitute for replay.
     sql <<'SQL'
 INSERT INTO portal_account(login,password_hash) VALUES ('legacy',crypt('restore-test',gen_salt('bf',4))) RETURNING id AS owner \gset
@@ -94,8 +94,8 @@ SQL
   DUMP_FILE=$work/legacy.dump bash scripts/restore.sh
   createdb mis
   pg_restore -e -d mis "$work/legacy.dump"
-  migrate "$base" 30
-  [[ $(sql -c 'SELECT count(*) FROM staff WHERE catalog_manage') == "$((base == 21))" ]]
+  migrate "$base" 10
+  [[ $(sql -c 'SELECT count(*) FROM staff WHERE catalog_manage') == "$((base == 6))" ]]
   [[ $(sql -c 'SELECT count(*)>0 AND bool_and(service_id IS NULL AND price_kopecks IS NULL) FROM appointment') == t ]]
   sql <<'SQL'
 BEGIN;
@@ -154,15 +154,15 @@ INSERT INTO representation_permission VALUES (:'other_rep','MEDICAL');
 COMMIT;
 SQL
   bash scripts/restore.sh
-  if (( base == 21 )); then dropdb mis; fi
+  if (( base == 6 )); then dropdb mis; fi
 done
-migrate 30 31
+migrate 10 11
 [[ $(legacy_result mis) == "$legacy_digest" ]]
 # Deliberately different from today's clinical facts. The current snapshot is
 # not the newest run, and both retained publications must survive the dump.
 sql <<'SQL'
 INSERT INTO bi_publish.snapshot_run(refreshed_at,finished_at,capacity_rows,booking_rows,schema_version,clinic_rows,changed,status)
- SELECT now(),now(),0,0,31,0,true,state FROM (VALUES ('OK'),('ROLLED_BACK')) s(state);
+ SELECT now(),now(),0,0,11,0,true,state FROM (VALUES ('OK'),('ROLLED_BACK')) s(state);
 INSERT INTO bi_publish.snapshot_status(snapshot_id,refreshed_at)
  SELECT id,finished_at FROM bi_publish.snapshot_run WHERE status='OK';
 INSERT INTO bi_publish.service_performance_monthly_snapshot
@@ -174,7 +174,7 @@ sql -c "UPDATE portal_account SET password_hash=crypt('restore-test',gen_salt('b
 (cd backend && go build -mod=readonly -buildvcs=false -o "$work/mis-server" .)
 python3 scripts/restore-http.py "$work"
 [[ $(legacy_result raw_restore) == "$legacy_digest" ]]
-echo 'PASS: 025 -> 031 -> restored: same visit, referral, authors and both manual result versions, no publication'
+echo 'PASS: 007 -> 011 -> restored: same visit, referral, authors and both manual result versions, no publication'
 files=("$work"/backups/mis-*.dump)
 archive=${files[0]}
 [[ $(sql -c 'SELECT EXISTS (SELECT FROM portal_session WHERE revoked_at IS NULL) AND EXISTS (SELECT FROM portal_challenge WHERE used_at IS NULL)') == t ]]
@@ -195,6 +195,9 @@ for table in service_performance_monthly_snapshot course_progress_monthly_snapsh
   pg_dump -Fc -d mis --exclude-table-data="bi_publish.$table" -f "$work/incomplete.dump"
   DUMP_FILE=$work/incomplete.dump expect_restore_failure 'snapshot table data mismatch'
 done
+sql -c 'GRANT USAGE ON SEQUENCE appointment_event_id_seq TO mis_app'
+expect_restore_failure 'event sequence grants mismatch'
+sql -c 'REVOKE USAGE ON SEQUENCE appointment_event_id_seq FROM mis_app'
 sql -c "UPDATE bi_publish.snapshot_status SET snapshot_id=(SELECT id FROM bi_publish.snapshot_run WHERE status='ROLLED_BACK')"
 expect_restore_failure 'publication pointer mismatch'
 sql -c "UPDATE bi_publish.snapshot_status SET snapshot_id=(SELECT id FROM bi_publish.snapshot_run WHERE status='OK');
@@ -221,7 +224,7 @@ DUMP_FILE=$work/legacy.dump MANIFEST_FILE=${archive%.dump}.json expect_restore_f
 dropdb mis
 createdb mis
 sql -c 'CREATE TABLE mis_schema_migration(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now(), checksum text)'
-migrate 0 31
+migrate 0 11
 sql -1 -v demo_password=temporary -f db/seeds/demo.sql -f db/seeds/catalog.sql \
   -c "INSERT INTO mis_schema_migration(name) VALUES ('seed:demo')" >/dev/null
 [[ $(sql -c "SELECT count(*)=1 AND bool_and(id=md5('staff:3')::uuid AND login='admin' AND role='admin') FROM staff WHERE catalog_manage") == t ]]
@@ -230,4 +233,4 @@ sql -c "INSERT INTO staff(full_name,login,password_hash,role,catalog_manage)
 bash scripts/restore.sh
 sql -c "UPDATE staff SET role='registrar' WHERE login='catalog-admin'"
 [[ $(sql -c "SELECT NOT catalog_manage FROM staff WHERE login='catalog-admin'") == t ]]
-echo 'PASS: 021/025 -> 030, 031 publications, demo grants and credential invalidation'
+echo 'PASS: 006/007 -> 010, 011 publications, demo grants and credential invalidation'

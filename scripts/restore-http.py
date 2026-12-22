@@ -81,7 +81,7 @@ def replay(api):
                  {'publicKey': key, 'requestId': request_id, 'startsAt': '2000-01-01T06:30:00Z'})
     if result.get('name') != 'appointments/' + visit or query('raw_restore', state) != before:
         sys.exit('Legacy booking replay changed the visit or journal')
-    print('PASS: HTTP 025 -> 031 receipt returned original visit, no duplicate booking, event, receipt or audit')
+    print('PASS: HTTP 007 -> 011 receipt returned original visit, no duplicate booking, event, receipt or audit')
 
 
 active, revoked, course = query('mis', '''SELECT max(r.id::text) FILTER (WHERE r.status='ACTIVE'),

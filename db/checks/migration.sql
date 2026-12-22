@@ -1,6 +1,8 @@
 BEGIN;
 
-\i migrations/001_schema.sql
+SELECT 'CREATE ROLE mis_app' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname='mis_app') \gexec
+
+\i migrations/001_clinic.sql
 
 INSERT INTO staff(full_name,specialty,login,password_hash,role) VALUES('Демо','Терапия','test','hash','doctor') RETURNING id AS doctor \gset
 
@@ -15,12 +17,25 @@ CREATE TEMP TABLE before_shift AS TABLE schedule;
 
 CREATE TEMP TABLE before_appointment AS TABLE appointment;
 
-\i migrations/002_schedule_version.sql
+\i migrations/002_appointment_history.sql
 
-DO $$ BEGIN
- IF EXISTS(SELECT * FROM before_shift EXCEPT SELECT id,doctor_id,starts_at,ends_at FROM schedule) OR EXISTS(SELECT id,doctor_id,starts_at,ends_at FROM schedule EXCEPT TABLE before_shift)
- OR EXISTS(TABLE before_appointment EXCEPT TABLE appointment) OR EXISTS(TABLE appointment EXCEPT TABLE before_appointment) OR EXISTS(SELECT FROM schedule WHERE version<>1) THEN RAISE EXCEPTION 'migration changed history'; END IF;
+DO $$
+BEGIN
+    IF EXISTS (TABLE before_shift EXCEPT SELECT id, doctor_id, starts_at, ends_at FROM schedule)
+       OR EXISTS (SELECT id, doctor_id, starts_at, ends_at FROM schedule EXCEPT TABLE before_shift)
+       OR EXISTS (TABLE before_appointment EXCEPT TABLE appointment)
+       OR EXISTS (TABLE appointment EXCEPT TABLE before_appointment) THEN
+        RAISE EXCEPTION 'migration changed existing shifts or appointments';
+    END IF;
 
+    IF EXISTS (
+        SELECT FROM schedule s
+        LEFT JOIN schedule_version v ON (s.id, s.version) = (v.schedule_id, v.version)
+        WHERE s.version <> 1 OR v.schedule_id IS NULL
+           OR (v.doctor_id, v.starts_at, v.ends_at) IS DISTINCT FROM (s.doctor_id, s.starts_at, s.ends_at)
+    ) THEN
+        RAISE EXCEPTION 'existing shift missing from version history';
+    END IF;
 END $$;
 
 ROLLBACK;

@@ -14,6 +14,10 @@ SELECT format('CREATE ROLE mis_app LOGIN PASSWORD %L', :'runtime_password') WHER
 SELECT format('ALTER ROLE mis_app PASSWORD %L', :'runtime_password') \gexec
 CREATE TABLE IF NOT EXISTS mis_schema_migration(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
 ALTER TABLE mis_schema_migration ADD COLUMN IF NOT EXISTS checksum text;
+SELECT EXISTS (SELECT FROM mis_schema_migration WHERE name = '001_schema.sql') AS legacy_schema \gset
+\if :legacy_schema
+\i upgrade.sql
+\endif
 SQL
  for migration in migrations/*.sql; do
   name=${migration##*/}

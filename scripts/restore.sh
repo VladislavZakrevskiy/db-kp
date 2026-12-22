@@ -4,7 +4,7 @@ umask 077
 export PGUSER=postgres LC_ALL=C
 work=$(mktemp -d)
 export TMPDIR=$work
-restored="mis_restore_${BASHPID}_${RANDOM}"
+restored="mis_restore_$$_${RANDOM}"
 trap 'rm -rf "$work"' EXIT
 fail() { echo "restore: $*" >&2; exit 1; }
 sql() { psql -XAtq -v ON_ERROR_STOP=1 -d "$restored" "$@"; }
@@ -87,6 +87,10 @@ BEGIN
    'prescription','referral','result_version','result_review','audit_entry'] LOOP
   IF to_regclass(t) IS NULL THEN RAISE EXCEPTION 'missing relation %',t; END IF;
  END LOOP;
+ -- The checks below use the original feature numbers, also found in old backups.
+ IF v >= 7 AND EXISTS (SELECT FROM mis_schema_migration WHERE name = '001_clinic.sql') THEN
+  v := CASE v WHEN 7 THEN 25 WHEN 8 THEN 28 WHEN 9 THEN 29 WHEN 10 THEN 30 ELSE 32 END;
+ END IF;
  -- pg_restore recomputes the materialized view. Worked minutes change with
  -- clock_timestamp(), so compare stable measures and keys in both directions.
  IF EXISTS (WITH mv AS (SELECT doctor_id,month_start,planned_minutes,completed_minutes,completed_count FROM mv_monthly_workload),
@@ -96,6 +100,9 @@ BEGIN
  END IF;
  IF (to_regclass('portal_session') IS NOT NULL) <> (v>=22) THEN RAISE EXCEPTION 'portal version mismatch'; END IF;
  IF v<22 THEN RETURN; END IF;
+ IF v>=32 AND has_sequence_privilege('mis_app','appointment_event_id_seq','USAGE,SELECT') THEN
+  RAISE EXCEPTION 'event sequence grants mismatch';
+ END IF;
  IF EXISTS (SELECT FROM pg_constraint WHERE connamespace='public'::regnamespace
             AND contype IN ('f','c') AND NOT convalidated)
     OR EXISTS (SELECT FROM pg_trigger g JOIN pg_class c ON c.oid=g.tgrelid

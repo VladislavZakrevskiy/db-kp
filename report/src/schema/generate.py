@@ -54,8 +54,7 @@ def catalog():
                                        cwd=HERE, env=dict(os.environ, WEB_PORT='0')).strip()
 
     sql = ['\\o /dev/null', 'CREATE ROLE mis_app; CREATE TABLE mis_schema_migration(name text PRIMARY KEY);']
-    for i in range(1, 32):
-        path, = MIGRATIONS.glob(f'{i:03}_*.sql')
+    for path in sorted(MIGRATIONS.glob('*.sql')):
         sql.extend(['BEGIN;', path.read_text(encoding='utf8'),
                     f"INSERT INTO mis_schema_migration VALUES ('{path.name}'); COMMIT;"])
     try:
