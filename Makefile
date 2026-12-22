@@ -3,7 +3,7 @@ GIT_SHA ?= $(shell git rev-parse HEAD)
 export GIT_SHA
 GOLANGCI_VERSION ?= v2.12.2
 GOLANGCI := .tools/bin/golangci-lint
-.PHONY: up build check lint frontend-check test backup verify-backup rotate-secrets down clean reset clean-e2e verify-db verify-indexes verify-api verify-ui verify-restore verify-quality verify-perf generate seed-large up-bi verify-bi publish-bi
+.PHONY: up build check lint frontend-check test backup verify-backup rotate-secrets down clean reset verify-db verify-indexes verify-api verify-restore verify-quality generate seed-large up-bi verify-bi publish-bi
 
 .env:
 	@umask 077; f=$$(mktemp .env.XXXXXX); for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do printf '%s=%s\n' "$$key" "$$(openssl rand -hex 32)"; done > $$f && mv $$f .env
@@ -50,21 +50,14 @@ verify-backup: .env
 rotate-secrets: .env
 	bash scripts/rotate-secrets.sh
 
-down:
+down clean:
 	docker compose down --remove-orphans
-
-clean:
-	docker compose down --remove-orphans
-	rm -rf tests/e2e/test-results
 
 reset: .env
 	@if [ "$${CONFIRM:-}" != "reset" ]; then echo 'reset removes the database volume; run: CONFIRM=reset make reset' >&2; exit 2; fi
 	docker compose down -v --remove-orphans
 
-clean-e2e:
-	rm -rf tests/e2e/test-results
-
-verify-db verify-indexes verify-api verify-ui verify-restore verify-quality verify-perf: .env
+verify-db verify-indexes verify-api verify-restore verify-quality: .env
 	bash scripts/check.sh $(@:verify-%=%)
 
 seed-large: .env

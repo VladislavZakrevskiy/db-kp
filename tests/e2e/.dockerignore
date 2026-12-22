@@ -1,6 +1,0 @@
-*
-!live/
-!bi/
-!live/*.mjs
-!bi/bi.mjs
-!package*.json

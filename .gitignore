@@ -4,8 +4,6 @@
 .tools/
 node_modules/
 dist/
-test-results/
-playwright-report/
 *.dump
 __pycache__/
 .DS_Store
@@ -22,15 +20,8 @@ report/~$*
 report/chapters.md
 report/analysis.md
 report/defense.md
-report/e2e.md
-report/evidence/e2e/
-report/evidence/e2e.sha256
 report/evidence/ui/
 report/import_evidence.py
-tests/e2e/screenshots/
-tests/e2e/test-results/
-tests/e2e/artifacts/
-tests/perf/results/
 frontend/public/swagger/swagger-ui.css
 frontend/public/swagger/swagger-ui-bundle.js
 frontend/public/swagger/swagger-ui-standalone-preset.js

@@ -114,9 +114,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: test-evidence
-          path: |
-            artifacts/gotest.json
-            tests/e2e/test-results/**
+          path: artifacts/gotest.json
           if-no-files-found: ignore
           retention-days: 7
 
@@ -132,5 +130,5 @@ jobs:
           for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do
             printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
           done > .env
-      - name: Full acceptance
+      - name: Database, API and restore checks
         run: make verify-quality

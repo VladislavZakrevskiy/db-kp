@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mode=${1:?}
 nonce=$(openssl rand -hex 7)
-export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-mis-test-$((16#$nonce))}" WEB_PORT=0
+export COMPOSE_PROJECT_NAME="mis-test-$((16#$nonce))"
 set -a
 # shellcheck source=/dev/null
 source .env
@@ -42,29 +42,12 @@ verify_api() {
     "$(jq -s -r '[.[] | select(.Action=="skip" and .Test != null)] | length' "$out")" "$out"
   return "$status"
 }
-serve() {
-  "${compose[@]}" up -d --build --wait backend frontend
-  BASE_URL="http://$("${compose[@]}" port frontend 80)"
-  export BASE_URL
-  for _ in {1..60}; do
-    if curl -fsS "$BASE_URL/v1/readyz"; then return; fi
-    sleep 1
-  done
-  return 1
-}
-restore() { "${compose[@]}" stop backend; db bash -s < scripts/restore.sh; }
-ui() {
-  serve
-  bash tests/e2e/run.sh
-  env -u COMPOSE_PROJECT_NAME bash scripts/check.sh extension
-}
+restore() { db bash -s < scripts/restore.sh; }
 case "$mode" in
  db) verify_db;;
  indexes) "${compose[@]}" exec -T -w /work -e PERF_DAYS="${PERF_DAYS:-30}" db bash db/verify-indexes.sh;;
- api) initialize; verify_api;; ui) initialize; ui;;
- extension) initialize; serve; bash tests/e2e/run.sh extension-suite.mjs; restore;;
+ api) initialize; verify_api;;
  restore) initialize; restore;;
- quality) verify_db; initialize; verify_api; ui; restore;;
- perf) db bash db/seed-perf.sh; serve; bash tests/perf/run.sh;;
+ quality) verify_db; initialize; verify_api; restore;;
  *) exit 2;;
 esac

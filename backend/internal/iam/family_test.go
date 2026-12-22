@@ -127,11 +127,14 @@ func TestFamilyAccess(t *testing.T) {
 	must(s.pool.QueryRow(ctx, `INSERT INTO staff(login,full_name,password_hash,role,specialty) VALUES(gen_random_uuid(),'Doctor','hash','doctor','A') RETURNING id`).Scan(&doctor))
 	must(s.pool.QueryRow(ctx, `INSERT INTO schedule(doctor_id,starts_at,ends_at) VALUES($1,now()+interval '1 hour',now()+interval '2 hours') RETURNING id`, doctor).Scan(&shift))
 	must(s.pool.QueryRow(ctx, `INSERT INTO medical_service(code,display_name,kind) VALUES(gen_random_uuid()::text,'Visit','visit') RETURNING id`).Scan(&service))
+	_, err = s.pool.Exec(ctx, `INSERT INTO service_price(service_id,price_kopecks,currency,duration_minutes,valid_from)
+		VALUES($1,100,'RUB',60,current_date)`, service)
+	must(err)
 	book := func(author string) error {
 		_, err := s.pool.Exec(ctx, `INSERT INTO appointment(patient_id,doctor_id,schedule_id,starts_at,ends_at,status,created_by_account_id,representation_id,request_id,request_hash,
 			service_id,service_code,service_version,service_name,price_kopecks,currency,duration_minutes)
-			SELECT $1,s.doctor_id,s.id,s.starts_at,s.ends_at,'BOOKED',$2,$3,gen_random_uuid(),'hash',m.id,m.code,'1',m.display_name,100,'RUB',60
-			FROM schedule s,medical_service m WHERE s.id=$4 AND m.id=$5`, one.Patient, author, one.Representation, shift, service)
+			SELECT $1,s.doctor_id,s.id,s.starts_at,s.ends_at,'BOOKED',$2,$3,gen_random_uuid(),'hash',m.id,m.code,p.id::text,m.display_name,p.price_kopecks,p.currency,p.duration_minutes
+			FROM schedule s,medical_service m JOIN service_price p ON p.service_id=m.id WHERE s.id=$4 AND m.id=$5`, one.Patient, author, one.Representation, shift, service)
 		return err
 	}
 	wantFault(t, book(b), faults.KindPrecondition)

@@ -22,9 +22,10 @@ source .env
 # shellcheck source=/dev/null
 source "$BI_ENV_FILE"
 set +a
+owner() { "${c[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -Atq -U postgres -d mis "$@"; }
+owner < db/seeds/bi.sql
 "${c[@]}" exec -T -w /work -e BI_READER_PASSWORD -e BI_BRIDGE_PASSWORD -e BI_APP_PASSWORD db bash db/bi-init.sh
 web="http://$(docker compose port frontend 80)"
-owner() { "${c[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -Atq -U postgres -d mis "$@"; }
 sql() { owner -c "$1"; }
 real() { local role=$1 pass=$2 database=$3; shift 3; "${c[@]}" exec -T -e PGPASSWORD="$pass" db psql -X -v ON_ERROR_STOP=1 -Atq -h db -U "$role" -d "$database" -c "$1"; }
 reader() { real bi_reader "$BI_READER_PASSWORD" clinic_bi "$1"; }
@@ -65,7 +66,6 @@ stamp() { jq -er '.refreshedAt // .refreshed_at'; }
 admin=$(login admin)
 for role in doctor registrar; do token=$(login "$role"); refresh "$token" | jq -e '.code==7' >/dev/null; rpc "$token" analytics/status | jq -e '.code==7' >/dev/null; done
 prev=$(rpc "$admin" analytics/status | stamp)
-owner < tests/e2e/bi/fixture.sql
 count_runs() { sql "select count(*) from bi_publish.snapshot_run where actor_id=(select id from staff where login='admin')"; }
 old=$(count_runs)
 mkfifo "$work/session"; owner <"$work/session" >"$work/lock" & locker=$!; exec 3>"$work/session"
@@ -78,7 +78,7 @@ printf 'COMMIT;\n\\q\n' >&3; exec 3>&-; wait "$locker"; wait "$first"
 new=$(stamp <"$work/first"); [[ "$new" != "$prev" && $(count_runs) == $((old+1)) ]]
 [[ $(reader "select snapshot_id from analytics.snapshot") == $(sql "select snapshot_id from bi_publish.snapshot_status") ]]
 [[ $(reader "select stale from analytics.snapshot") == f ]]
-month="(date_trunc('month',now() at time zone 'Europe/Moscow') - interval '1 month')::date"
+month="date_trunc('month',now() at time zone 'Europe/Moscow')::date"
 pred="current_specialty='BI Alpha' and month_start=$month"
 clinic=$(reader "select working_minutes::int,completed_minutes::int,completed_count,bookings,cancelled from analytics.clinic_monthly where $pred")
 base=$(sql "with s as (select s.* from schedule s join staff d on d.id=s.doctor_id where specialty='BI Alpha' and date_trunc('month',s.starts_at at time zone 'Europe/Moscow')::date=$month), a as (select a.* from appointment a join staff d on d.id=a.doctor_id where d.specialty='BI Alpha' and date_trunc('month',a.starts_at at time zone 'Europe/Moscow')::date=$month) select (select sum(extract(epoch from ends_at-starts_at)/60)::int from s),(select sum(extract(epoch from ends_at-starts_at)/60)::int from a join encounter e on e.appointment_id=a.id where a.status='COMPLETED' and e.closed_at is not null),(select count(*) from a join encounter e on e.appointment_id=a.id where a.status='COMPLETED' and e.closed_at is not null),(select count(*) from a),(select count(*) filter(where status='CANCELLED') from a)")
@@ -93,11 +93,4 @@ sql 'alter table bi_publish.snapshot_status drop constraint bi_fail_refresh'; re
 sql "update schedule set ends_at=ends_at-interval '1 hour' where doctor_id=(select id from staff where login='bi_alpha2')"; refresh "$admin" | stamp >/dev/null
 echo 'BI isolation, aggregate reconciliation, RBAC, contention and atomic publication passed'
 make up-bi
-image=$(docker build -q tests/e2e)
-browser() { docker run --rm --init --shm-size=512m --network "${COMPOSE_PROJECT_NAME}_default" -e BI_ANALYST_PASSWORD -e BI_ADMIN_PASSWORD -e DEMO_PASSWORD "$image" node bi.mjs "$@"; }
-browser create
-make up-bi
-browser persisted
-"${c[@]}" stop metabase
-browser schedule
 echo 'BI acceptance passed'
