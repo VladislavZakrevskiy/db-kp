@@ -16,7 +16,7 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"google.golang.org/grpc/codes"
@@ -27,25 +27,25 @@ import (
 
 func TestContractBoundaries(t *testing.T) {
 	type row struct {
-		kind  application.Kind
+		kind  faults.Kind
 		code  codes.Code
 		http  int
 		retry string
 	}
 	want := []row{
-		{application.Invalid, codes.InvalidArgument, http.StatusBadRequest, ""},
-		{application.Precondition, codes.FailedPrecondition, http.StatusBadRequest, ""},
-		{application.Forbidden, codes.PermissionDenied, http.StatusForbidden, ""},
-		{application.Unauthenticated, codes.Unauthenticated, http.StatusUnauthorized, ""},
-		{application.Conflict, codes.Aborted, http.StatusConflict, ""},
-		{application.Missing, codes.NotFound, http.StatusNotFound, ""},
-		{application.Duplicate, codes.AlreadyExists, http.StatusConflict, ""},
-		{application.Internal, codes.Internal, http.StatusInternalServerError, ""},
-		{application.Unavailable, codes.Unavailable, http.StatusServiceUnavailable, ""},
-		{application.Canceled, codes.Canceled, 499, ""},
-		{application.Deadline, codes.DeadlineExceeded, http.StatusGatewayTimeout, ""},
-		{application.Exhausted, codes.ResourceExhausted, http.StatusTooManyRequests, "1"},
-		{application.KindTransient, codes.Unavailable, http.StatusServiceUnavailable, "1"},
+		{faults.KindInvalid, codes.InvalidArgument, http.StatusBadRequest, ""},
+		{faults.KindPrecondition, codes.FailedPrecondition, http.StatusBadRequest, ""},
+		{faults.KindForbidden, codes.PermissionDenied, http.StatusForbidden, ""},
+		{faults.KindUnauthenticated, codes.Unauthenticated, http.StatusUnauthorized, ""},
+		{faults.KindConflict, codes.Aborted, http.StatusConflict, ""},
+		{faults.KindMissing, codes.NotFound, http.StatusNotFound, ""},
+		{faults.KindDuplicate, codes.AlreadyExists, http.StatusConflict, ""},
+		{faults.KindInternal, codes.Internal, http.StatusInternalServerError, ""},
+		{faults.KindUnavailable, codes.Unavailable, http.StatusServiceUnavailable, ""},
+		{faults.KindCanceled, codes.Canceled, 499, ""},
+		{faults.KindDeadline, codes.DeadlineExceeded, http.StatusGatewayTimeout, ""},
+		{faults.KindExhausted, codes.ResourceExhausted, http.StatusTooManyRequests, "1"},
+		{faults.KindTransient, codes.Unavailable, http.StatusServiceUnavailable, "1"},
 	}
 	if len(rpcCodes) != len(want) {
 		t.Fatalf("rpcCodes has %d rows, contract lists %d", len(rpcCodes), len(want))
@@ -57,7 +57,7 @@ func TestContractBoundaries(t *testing.T) {
 	}
 	for _, tc := range want {
 		t.Run("kind_"+strconv.Itoa(int(tc.kind)), func(t *testing.T) {
-			fault := &application.Fault{Kind: tc.kind, Message: "сообщение класса"}
+			fault := &faults.Fault{Kind: tc.kind, Message: "сообщение класса"}
 			if tc.retry != "" {
 				fault.RetryAfter = time.Second
 			}

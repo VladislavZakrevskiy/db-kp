@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION pg_temp.check_that(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'check failed: %',msg; END IF; END $$;
+\ir assertions.sql
 
 WITH cutoff AS (
  SELECT date_trunc('month',now() AT TIME ZONE 'Europe/Moscow')::date AS m

@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
+
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/authn"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
@@ -89,7 +91,7 @@ func (u *op) login(ctx context.Context, r *pb.LoginRequest) (*pb.Session, error)
 	}
 
 	u.actor = uid
-	staff, e := one(ctx, u.db, staffSpec, uid, new(pb.Staff))
+	staff, e := dbread.ByID(ctx, u.db, staffSpec, uid, new(pb.Staff))
 	if e != nil {
 		return nil, e
 	}
@@ -106,15 +108,7 @@ func (u *op) login(ctx context.Context, r *pb.LoginRequest) (*pb.Session, error)
 	return &pb.Session{Token: token, Staff: staff}, nil
 }
 
-func (s *Service) Authenticate(ctx context.Context, to *tx.Op, bearer string) error {
-	return s.authenticate(ctx, to, bearer, false)
-}
-
-func (s *Service) AuthenticateCommand(ctx context.Context, to *tx.Op, bearer string) error {
-	return s.authenticate(ctx, to, bearer, true)
-}
-
-func (s *Service) authenticate(ctx context.Context, to *tx.Op, bearer string, lock bool) error {
+func (s *Service) Authenticate(ctx context.Context, to *tx.Op, bearer string, lock bool) error {
 	subject, e := authn.Subject(s.secret, bearer)
 	if e != nil {
 		return unauth()

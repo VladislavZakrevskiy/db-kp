@@ -3,6 +3,8 @@ package clinical
 import (
 	"context"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
+
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 )
 
@@ -163,12 +165,12 @@ func (u *operation) createReferral(ctx context.Context, r *pb.CreateReferralRequ
 	return out, nil
 }
 
-func cancelOrder(ctx context.Context, u *operation, sp spec, name, tag, why string) (string, error) {
+func cancelOrder(ctx context.Context, u *operation, sp dbread.Spec, name, tag, why string) (string, error) {
 	if e := u.allow("doctor"); e != nil {
 		return "", e
 	}
 
-	uid, e := id(name, sp.kind)
+	uid, e := id(name, sp.Kind)
 	if e != nil {
 		return "", e
 	}
@@ -178,17 +180,17 @@ func cancelOrder(ctx context.Context, u *operation, sp spec, name, tag, why stri
 	}
 
 	var encounter string
-	if e = u.db.QueryRow(ctx, "SELECT encounter_id FROM "+sp.table+" WHERE id=$1", uid).Scan(&encounter); e != nil {
+	if e = u.db.QueryRow(ctx, "SELECT encounter_id FROM "+sp.Table+" WHERE id=$1", uid).Scan(&encounter); e != nil {
 		return "", e
 	}
 	if _, e = clinicalEncounter(ctx, u, "encounters/"+encounter, true); e != nil {
 		return "", e
 	}
-	if e = verifyTag(ctx, u, sp.table, uid, tag); e != nil {
+	if e = verifyTag(ctx, u, sp.Table, uid, tag); e != nil {
 		return "", e
 	}
 
-	if sp.kind == "referrals" {
+	if sp.Kind == "referrals" {
 		var has bool
 		if e = u.db.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM result_version WHERE referral_id=$1)", uid).Scan(&has); e != nil {
 			return "", e
@@ -197,7 +199,7 @@ func cancelOrder(ctx context.Context, u *operation, sp spec, name, tag, why stri
 			return "", state("По направлению уже зарегистрирован результат")
 		}
 	}
-	changed, e := u.db.Exec(ctx, "UPDATE "+sp.table+" SET cancelled_at=clock_timestamp(),cancel_reason=$2,version=version+1 WHERE id=$1 AND cancelled_at IS NULL", uid, why)
+	changed, e := u.db.Exec(ctx, "UPDATE "+sp.Table+" SET cancelled_at=clock_timestamp(),cancel_reason=$2,version=version+1 WHERE id=$1 AND cancelled_at IS NULL", uid, why)
 	if e != nil {
 		return "", e
 	}

@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
+
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 )
 
@@ -34,12 +36,12 @@ func TransferOrder(tag string, version int, old, owner string, fit func() (strin
 	return nil
 }
 
-func transfer(ctx context.Context, u *operation, sp spec, name, oldName, newName, why, tag string) (*pb.TransferItem, error) {
+func transfer(ctx context.Context, u *operation, sp dbread.Spec, name, oldName, newName, why, tag string) (*pb.TransferItem, error) {
 	if e := u.allow("admin"); e != nil {
 		return nil, e
 	}
 
-	uid, e := id(name, sp.kind)
+	uid, e := id(name, sp.Kind)
 	if e != nil {
 		return nil, e
 	}
@@ -71,7 +73,7 @@ func transfer(ctx context.Context, u *operation, sp spec, name, oldName, newName
 		return s, same, active, er
 	}
 
-	if sp.kind == "encounters" {
+	if sp.Kind == "encounters" {
 		x, er := lockEncounter(ctx, u, uid)
 		if er != nil {
 			return nil, er
@@ -106,7 +108,7 @@ func transfer(ctx context.Context, u *operation, sp spec, name, oldName, newName
 		}
 	}
 
-	if sp.kind == "encounters" && !closed {
+	if sp.Kind == "encounters" && !closed {
 		rows, er := u.db.Query(ctx, `SELECT id,responsible_doctor_id FROM referral WHERE encounter_id=$1 AND cancelled_at IS NULL ORDER BY id FOR UPDATE`, uid)
 		if er != nil {
 			return nil, er
@@ -138,11 +140,11 @@ func transfer(ctx context.Context, u *operation, sp spec, name, oldName, newName
 		}
 	}
 
-	if _, e = u.db.Exec(ctx, "UPDATE "+sp.table+" SET responsible_doctor_id=$2,version=version+1 WHERE id=$1", uid, next); e != nil {
+	if _, e = u.db.Exec(ctx, "UPDATE "+sp.Table+" SET responsible_doctor_id=$2,version=version+1 WHERE id=$1", uid, next); e != nil {
 		return nil, e
 	}
 
-	if e = audit(ctx, u, sp.table, uid, old, next, why); e != nil {
+	if e = audit(ctx, u, sp.Table, uid, old, next, why); e != nil {
 		return nil, e
 	}
 

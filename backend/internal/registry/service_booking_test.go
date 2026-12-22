@@ -5,6 +5,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
+
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	regsql "github.com/VladislavZakrevskiy/db-kp/backend/internal/registry/sql"
@@ -131,9 +133,9 @@ func TestServiceBooking(t *testing.T) {
 	move := &pb.RescheduleMyAppointmentRequest{Name: "appointments/" + uid, Etag: "1", RequestId: uuid.NewString(), StartsAt: f.at(2*1440 + 55).Format(time.RFC3339)}
 	_, err = RescheduleMyAppointment(ctx, f.db, f.r, move)
 	f.must(err)
-	staff, err := one(ctx, f.db, appointmentSpec, uid, new(pb.Appointment))
+	staff, err := dbread.ByID(ctx, f.db, appointmentSpec, uid, new(pb.Appointment))
 	f.must(err)
-	day, err := decodeOne(ctx, f.db, projectSQL(appointmentSpec, regsql.DayAppointments, appointmentSpec.order), []any{f.doc, f.at(2 * 1440), f.at(3 * 1440), 10, 0}, new(pb.Appointment))
+	day, err := dbread.DecodeOne(ctx, f.db, appointmentSpec.Project(regsql.DayAppointments, appointmentSpec.Order), []any{f.doc, f.at(2 * 1440), f.at(3 * 1440), 10, 0}, new(pb.Appointment))
 	f.must(err)
 	for _, a := range []*pb.Appointment{staff, day} {
 		if s := a.Service; s.GetPriceKopecks() != 9000 || s.DisplayName != "Procedure" || s.DurationMinutes != 45 || s.Version != f.price {
@@ -145,7 +147,7 @@ func TestServiceBooking(t *testing.T) {
 	_, err = RescheduleMyAppointment(ctx, f.db, f.r, move)
 	want(faults.KindPrecondition, err)
 	f.exec(`UPDATE doctor_service SET revoked=true WHERE service_id=$1`, f.service)
-	staff, err = one(ctx, f.db, appointmentSpec, uid, new(pb.Appointment))
+	staff, err = dbread.ByID(ctx, f.db, appointmentSpec, uid, new(pb.Appointment))
 	f.must(err)
 	if !staff.Service.NeedsAttention || staff.Etag != "2" {
 		t.Fatalf("lost revoked grant or changed time: %v", staff)

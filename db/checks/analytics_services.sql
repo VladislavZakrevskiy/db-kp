@@ -1,3 +1,5 @@
+\ir assertions.sql
+
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 SELECT set_config('mis.actor_id','',true),set_config('mis.actor_account_id','',true);

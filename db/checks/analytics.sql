@@ -1,3 +1,5 @@
+\ir assertions.sql
+
 SELECT pg_temp.check_that((SELECT count(DISTINCT status)=4 AND count(*)>=30 AND count(DISTINCT date_trunc('month',starts_at))>=3 FROM appointment),'fixture status/date coverage');
 
 SELECT pg_temp.check_that((SELECT count(*) FROM appointment)+(SELECT count(*) FROM encounter)+(SELECT count(*) FROM referral)+(SELECT count(*) FROM patient)>=100,'at least 100 domain rows');

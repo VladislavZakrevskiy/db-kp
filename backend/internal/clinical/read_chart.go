@@ -20,7 +20,7 @@ func (u *operation) listResultQueue(ctx context.Context, r *pb.ListResultQueueRe
 		return nil, e
 	}
 
-	xs, e := dbread.Collect(ctx, u.db, projectSQL(resultSpec, regsql.PendingResults, "x.referral_id"), []any{u.actor, p.Limit + 1, p.Offset}, func() *pb.Result { return new(pb.Result) })
+	xs, e := dbread.Collect(ctx, u.db, resultSpec.Project(regsql.PendingResults, "x.referral_id"), []any{u.actor, p.Limit + 1, p.Offset}, func() *pb.Result { return new(pb.Result) })
 	if e != nil {
 		return nil, e
 	}
@@ -33,9 +33,9 @@ func (u *operation) listResultQueue(ctx context.Context, r *pb.ListResultQueueRe
 	return &pb.ListResultQueueResponse{Items: xs, NextPageToken: t, TotalCount: total}, nil
 }
 
-func chartRows[M proto.Message](ctx context.Context, u *operation, sp spec, p string, mk func() M) ([]M, error) {
-	f := filter{[]string{patientOf(sp) + "=$1"}, []any{p}}
-	return dbread.Collect(ctx, u.db, selection(sp, f), f.args, mk)
+func chartRows[M proto.Message](ctx context.Context, u *operation, sp dbread.Spec, p string, mk func() M) ([]M, error) {
+	f := dbread.Filter{Where: []string{patientOf(sp) + "=$1"}, Args: []any{p}}
+	return dbread.Collect(ctx, u.db, sp.Select(f), f.Args, mk)
 }
 
 func (u *operation) getChart(ctx context.Context, r *pb.GetChartRequest) (*pb.Chart, error) {
@@ -57,7 +57,7 @@ func (u *operation) getChart(ctx context.Context, r *pb.GetChartRequest) (*pb.Ch
 	}
 
 	c := new(pb.Chart)
-	if c.Patient, e = one(ctx, u, patientSpec, p, new(pb.Patient)); e != nil {
+	if c.Patient, e = dbread.ByID(ctx, u.db, patientSpec, p, new(pb.Patient)); e != nil {
 		return nil, e
 	}
 	if c.Encounters, e = chartRows(ctx, u, encounterSpec, p, func() *pb.Encounter { return new(pb.Encounter) }); e != nil {

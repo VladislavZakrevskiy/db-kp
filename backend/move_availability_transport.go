@@ -7,7 +7,7 @@ import (
 )
 
 func (s *server) GetMoveAvailability(ctx context.Context, r *pb.GetMoveAvailabilityRequest) (*pb.ServiceAvailability, error) {
-	return response(s.app.GetMoveAvailability(ctx, bearer(ctx), r))
+	return response(s.app.Registry.GetMoveAvailability(ctx, bearer(ctx), r))
 }
 
 func (s *server) GetMyMoveAvailability(ctx context.Context, r *pb.GetMoveAvailabilityRequest) (*pb.ServiceAvailability, error) {

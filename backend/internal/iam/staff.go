@@ -3,7 +3,6 @@ package iam
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 
@@ -12,57 +11,29 @@ import (
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
 
 const staffGuardKey = "staff_state_guard"
 
-type spec struct{ table, kind, fields, order string }
-
 var (
-	staffSpec          = spec{"staff", "staff", `'staff/'||x.id name,x.full_name,x.specialty,x.login,x.role,x.active,x.version::text etag`, "x.full_name,x.id"}
-	staffDirectorySpec = spec{"staff", "staff", `'staff/'||x.id name,x.full_name,x.specialty,x.role,x.active,x.version::text etag`, "x.full_name,x.id"}
+	staffSpec = dbread.Spec{
+		Table: "staff", Kind: "staff",
+		Fields: `'staff/'||x.id name,x.full_name,x.specialty,x.login,x.role,x.active,x.version::text etag`,
+		Order:  "x.full_name,x.id",
+	}
+	staffDirectorySpec = dbread.Spec{
+		Table: "staff", Kind: "staff",
+		Fields: `'staff/'||x.id name,x.full_name,x.specialty,x.role,x.active,x.version::text etag`,
+		Order:  "x.full_name,x.id",
+	}
 )
 
-func staffProjection(role string) spec {
+func staffProjection(role string) dbread.Spec {
 	if role == "admin" {
 		return staffSpec
 	}
 	return staffDirectorySpec
-}
-
-type filter struct {
-	where []string
-	args  []any
-}
-
-func (f *filter) arg(v any) string {
-	f.args = append(f.args, v)
-	return fmt.Sprintf("$%d", len(f.args))
-}
-
-func (f *filter) add(q string) { f.where = append(f.where, q) }
-
-func (f *filter) sql() string {
-	if len(f.where) == 0 {
-		return ""
-	}
-	return " WHERE " + strings.Join(f.where, " AND ")
-}
-
-func selection(sp spec, f filter) string {
-	return "SELECT row_to_json(o) FROM (SELECT " + sp.fields + " FROM " + sp.table + " x" + f.sql() + " ORDER BY " + sp.order + ") o"
-}
-
-func one[M proto.Message](ctx context.Context, db pgx.Tx, sp spec, uid string, m M) (M, error) {
-	f := filter{[]string{"x.id=$1"}, []any{uid}}
-	var b []byte
-	e := db.QueryRow(ctx, selection(sp, f), uid).Scan(&b)
-	if e == nil {
-		e = protojson.Unmarshal(b, m)
-	}
-	return m, e
 }
 
 func (o *op) allow(roles ...string) error {
@@ -74,11 +45,11 @@ func (o *op) allow(roles ...string) error {
 	return denied()
 }
 
-func (o *op) saved(ctx context.Context, sp spec, uid string, out proto.Message) error {
-	if e := o.journal.Success(ctx, o.db, o.actor, o.method, sp.kind, uid, "", "", ""); e != nil {
+func (o *op) saved(ctx context.Context, sp dbread.Spec, uid string, out proto.Message) error {
+	if e := o.journal.Success(ctx, o.db, o.actor, o.method, sp.Kind, uid, "", "", ""); e != nil {
 		return e
 	}
-	_, e := one(ctx, o.db, sp, uid, out)
+	_, e := dbread.ByID(ctx, o.db, sp, uid, out)
 	return e
 }
 
@@ -259,21 +230,21 @@ func (s *Service) ListStaff(ctx context.Context, token string, r *pb.ListStaffRe
 			return nil, e
 		}
 		sp := staffProjection(o.role)
-		f := filter{}
+		f := dbread.Filter{}
 		if o.role != "admin" {
-			f.add("x.role='doctor' AND x.active")
+			f.Add("x.role='doctor' AND x.active")
 		}
 		if r.Role != "" {
-			f.add("x.role=" + f.arg(r.Role))
+			f.Add("x.role=" + f.Arg(r.Role))
 		}
 		if r.ActiveOnly {
-			f.add("x.active")
+			f.Add("x.active")
 		}
 		var total int32
-		if e = o.db.QueryRow(c, `SELECT count(*) FROM `+sp.table+` x`+f.sql(), f.args...).Scan(&total); e != nil {
+		if e = o.db.QueryRow(c, `SELECT count(*) FROM `+sp.Table+` x`+f.SQL(), f.Args...).Scan(&total); e != nil {
 			return nil, e
 		}
-		xs, e := dbread.Collect(c, o.db, selection(sp, f)+" LIMIT "+strconv.Itoa(p.Limit+1)+" OFFSET "+strconv.Itoa(p.Offset), f.args, func() *pb.Staff { return new(pb.Staff) })
+		xs, e := dbread.Collect(c, o.db, sp.Select(f)+" LIMIT "+strconv.Itoa(p.Limit+1)+" OFFSET "+strconv.Itoa(p.Offset), f.Args, func() *pb.Staff { return new(pb.Staff) })
 		if e != nil {
 			return nil, e
 		}
@@ -288,13 +259,13 @@ func (s *Service) GetStaff(ctx context.Context, token string, r *pb.GetStaffRequ
 		if e != nil {
 			return nil, e
 		}
-		f := filter{}
+		f := dbread.Filter{}
 		if o.role != "admin" {
-			f.add("x.role='doctor' AND x.active")
+			f.Add("x.role='doctor' AND x.active")
 		}
-		f.add("x.id=" + f.arg(uid))
+		f.Add("x.id=" + f.Arg(uid))
 		out := new(pb.Staff)
-		if _, e := getInto(c, o.db, selection(staffProjection(o.role), f), f.args, out); e != nil {
+		if _, e := dbread.DecodeOne(c, o.db, staffProjection(o.role).Select(f), f.Args, out); e != nil {
 			if errors.Is(e, pgx.ErrNoRows) && o.role == "doctor" {
 				return nil, denied()
 			}
@@ -336,12 +307,3 @@ func verifyTag(ctx context.Context, o *op, uid, tag string) error {
 }
 
 func present(v string) bool { return strings.TrimSpace(v) != "" }
-
-func getInto[M proto.Message](ctx context.Context, db pgx.Tx, query string, args []any, m M) (M, error) {
-	var b []byte
-	e := db.QueryRow(ctx, query, args...).Scan(&b)
-	if e == nil {
-		e = protojson.Unmarshal(b, m)
-	}
-	return m, e
-}

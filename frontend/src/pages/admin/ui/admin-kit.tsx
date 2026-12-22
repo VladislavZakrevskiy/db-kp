@@ -5,7 +5,6 @@ import {
   Alert,
   Button,
   Icon,
-  Dialog,
   Pagination,
   PlaceholderContainer,
   Table,
@@ -103,13 +102,7 @@ export function Editor({
   );
 }
 
-export function AdminNotice({
-  error,
-  note,
-}: {
-  error?: string;
-  note?: string;
-}) {
+export function AdminNotice({ error, note }: { error?: string; note?: string }) {
   if (!error && !note) return null;
   return (
     <div className={styles.notice}>
@@ -255,57 +248,5 @@ export function AdminPagination({ p }: { p: Pager }) {
         {p.totalPages === undefined ? "" : ` из ${p.totalPages}`}
       </Text>
     </div>
-  );
-}
-
-export function AdminConfirm({
-  open,
-  title,
-  confirmLabel,
-  busy = false,
-  disabled = false,
-  danger = true,
-  onClose,
-  onConfirm,
-  children,
-}: {
-  open: boolean;
-  title: string;
-  confirmLabel: string;
-  busy?: boolean;
-  disabled?: boolean;
-  danger?: boolean;
-  onClose: () => void;
-  onConfirm: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <Dialog
-      open={open}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
-      maxWidth="s"
-      initialFocus="cancel"
-      hasCloseButton={!busy}
-      disableEscapeKeyDown={busy}
-      disableOutsideClick={busy}
-      aria-label={title}
-    >
-      <Dialog.Header caption={title} as="h2" />
-      <Dialog.Body>{children}</Dialog.Body>
-      <Dialog.Footer
-        preset={danger ? "danger" : "default"}
-        textButtonApply={confirmLabel}
-        textButtonCancel="Отмена"
-        onClickButtonApply={onConfirm}
-        onClickButtonCancel={() => {
-          if (!busy) onClose();
-        }}
-        loading={busy}
-        propsButtonApply={{ disabled: busy || disabled }}
-        propsButtonCancel={{ disabled: busy }}
-      />
-    </Dialog>
   );
 }

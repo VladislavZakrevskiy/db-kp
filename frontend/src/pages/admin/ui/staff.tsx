@@ -5,15 +5,9 @@ import type { Staff as Employee } from "../../../entities/staff";
 import { staffCommands } from "../../../features";
 import { api } from "../../../shared/api";
 import { isRole, ROLE_NAMES, useAction, useDraft } from "../../../shared/lib";
+import { Confirm } from "../../../shared/ui";
 import styles from "../admin.module.css";
-import {
-  AdminConfirm,
-  AdminNotice,
-  AdminPagination,
-  AdminTable,
-  Editor,
-  Section,
-} from "./admin-kit";
+import { AdminNotice, AdminPagination, AdminTable, Editor, Section } from "./admin-kit";
 import { useReadOnly } from "./use-read-only";
 
 const ROLES = Object.entries(ROLE_NAMES).map(([value, content]) => ({ value, content }));
@@ -22,7 +16,7 @@ const ACCESS = [
   { value: "active", content: "Действует" },
   { value: "disabled", content: "Отключён" },
 ];
-const roleTitle = (s: Employee) => isRole(s.role) ? ROLE_NAMES[s.role] : "Роль не указана";
+const roleTitle = (s: Employee) => (isRole(s.role) ? ROLE_NAMES[s.role] : "Роль не указана");
 const status = (s: Employee) => (
   <Label size="s" theme={s.active ? "success" : "normal"}>
     {s.active ? "Действует" : "Отключён"}
@@ -376,7 +370,7 @@ function StaffEditor({
           >
             Отключить сотрудника
           </Button>
-          <AdminConfirm
+          <Confirm
             open={confirm}
             title="Отключить доступ сотруднику?"
             confirmLabel="Отключить сотрудника"
@@ -401,7 +395,7 @@ function StaffEditor({
               только через администратора БД.
             </p>
             {action.error && <Alert theme="danger" message={action.error} />}
-          </AdminConfirm>
+          </Confirm>
         </div>
       )}
     </Editor>

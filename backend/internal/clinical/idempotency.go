@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/idempotency"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -62,7 +63,7 @@ func (u *operation) foreignRequestKey(ctx context.Context, requestID string) err
 func replayResponse[M interface {
 	proto.Message
 	GetName() string
-}](ctx context.Context, u *operation, sp spec, raw []byte, m M) (M, error) {
+}](ctx context.Context, u *operation, sp dbread.Spec, raw []byte, m M) (M, error) {
 	var zero M
 	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(raw, m); err != nil {
 		return zero, err
@@ -72,7 +73,7 @@ func replayResponse[M interface {
 		return zero, err
 	}
 	var allowed bool
-	if err := u.db.QueryRow(ctx, "SELECT EXISTS(SELECT FROM "+sp.table+" x"+f.sql()+")", f.args...).Scan(&allowed); err != nil {
+	if err := u.db.QueryRow(ctx, "SELECT EXISTS(SELECT FROM "+sp.Table+" x"+f.SQL()+")", f.Args...).Scan(&allowed); err != nil {
 		return zero, err
 	}
 	if !allowed {

@@ -29,9 +29,9 @@ func (c *extensionClinic) checkPausedCourse(a extensionActor, before *pb.Course)
 	c.t.Helper()
 	app, mux := c.paused()
 	ctx := c.t.Context()
-	login := must(app.Login(ctx, &pb.LoginRequest{Login: "reg" + c.suffix, Password: c.password}))
+	login := must(app.IAM.Login(ctx, &pb.LoginRequest{Login: "reg" + c.suffix, Password: c.password}))
 	third := before.Steps[2].Appointment
-	visit := must(app.GetAppointment(ctx, login.Token, &pb.GetAppointmentRequest{Name: third}))
+	visit := must(app.Registry.GetAppointment(ctx, login.Token, &pb.GetAppointmentRequest{Name: third}))
 	if visit.Status != "BOOKED" || !proto.Equal(visit, c.staffVisit(c.reg, third)) {
 		c.t.Fatal("pause changed the registrar's booked step")
 	}

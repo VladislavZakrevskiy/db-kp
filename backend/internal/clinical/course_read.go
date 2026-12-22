@@ -11,8 +11,8 @@ import (
 
 const issuedCourse = "pub.id IS NOT NULL AND e.closed_at IS NOT NULL AND c.status IN ('ACTIVE','STOPPED')"
 
-func readCourses(ctx context.Context, db pgx.Tx, f filter) (*pb.ListCoursesResponse, error) {
-	items, err := dbread.Collect(ctx, db, sql.Courses+f.sql()+" ORDER BY c.created_at DESC,c.id", f.args, func() *pb.Course { return new(pb.Course) })
+func readCourses(ctx context.Context, db pgx.Tx, f dbread.Filter) (*pb.ListCoursesResponse, error) {
+	items, err := dbread.Collect(ctx, db, sql.Courses+f.SQL()+" ORDER BY c.created_at DESC,c.id", f.Args, func() *pb.Course { return new(pb.Course) })
 	if err != nil {
 		return nil, err
 	}
@@ -23,15 +23,15 @@ func PortalCourses(ctx context.Context, db pgx.Tx, patientID, name string) (*pb.
 	if patientID == "" {
 		return &pb.ListCoursesResponse{}, nil
 	}
-	f := filter{args: []any{false}}
-	f.add(issuedCourse)
-	f.add("c.patient_id=" + f.arg(patientID))
+	f := dbread.Filter{Args: []any{false}}
+	f.Add(issuedCourse)
+	f.Add("c.patient_id=" + f.Arg(patientID))
 	if name != "" {
 		uid, err := id(name, "courses")
 		if err != nil {
 			return nil, err
 		}
-		f.add("c.id=" + f.arg(uid))
+		f.Add("c.id=" + f.Arg(uid))
 	}
 	return readCourses(ctx, db, f)
 }
@@ -43,31 +43,31 @@ func (u *operation) listCourses(ctx context.Context, r *pb.ListCoursesRequest) (
 	if r.Patient == "" && r.Encounter == "" {
 		return nil, invalid("Укажите карту или приём")
 	}
-	f := filter{args: []any{u.role == "registrar"}}
+	f := dbread.Filter{Args: []any{u.role == "registrar"}}
 	if r.Patient != "" {
 		patient, err := id(r.Patient, "patients")
 		if err != nil {
 			return nil, err
 		}
-		f.add("c.patient_id=" + f.arg(patient))
+		f.Add("c.patient_id=" + f.Arg(patient))
 	}
 	if r.Encounter != "" {
 		enc, err := id(r.Encounter, "encounters")
 		if err != nil {
 			return nil, err
 		}
-		f.add("c.encounter_id=" + f.arg(enc))
+		f.Add("c.encounter_id=" + f.Arg(enc))
 	}
 	if u.role == "registrar" {
-		f.add(issuedCourse)
+		f.Add(issuedCourse)
 	} else {
-		actor := f.arg(u.actor)
-		f.add("(e.responsible_doctor_id=" + actor + " OR " + chartRight("c.patient_id", actor) + ")")
+		actor := f.Arg(u.actor)
+		f.Add("(e.responsible_doctor_id=" + actor + " OR " + chartRight("c.patient_id", actor) + ")")
 	}
 	return readCourses(ctx, u.db, f)
 }
 
 func (u *operation) loadCourse(ctx context.Context, uid string, out *pb.Course) error {
-	_, err := decodeOne(ctx, u, sql.Courses+" WHERE c.id=$2", []any{false, uid}, out)
+	_, err := dbread.DecodeOne(ctx, u.db, sql.Courses+" WHERE c.id=$2", []any{false, uid}, out)
 	return err
 }

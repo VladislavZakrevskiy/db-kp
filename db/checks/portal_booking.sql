@@ -1,3 +1,5 @@
+\ir assertions.sql
+
 BEGIN;
 SET LOCAL ROLE mis_app;
 SELECT id AS registrar FROM staff WHERE role='registrar' AND active LIMIT 1 \gset

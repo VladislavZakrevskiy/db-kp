@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
+
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -24,7 +26,7 @@ func (u *operation) getPerformance(ctx context.Context, r *pb.GetPerformanceRequ
 		return nil, err
 	}
 	query := performanceSQL + " AND (e.responsible_doctor_id=$2 OR " + chartRight("a.patient_id", "$2") + ") ORDER BY p.version DESC LIMIT 1"
-	return decodeOne(ctx, u, query, []any{uid, u.actor}, new(pb.Performance))
+	return dbread.DecodeOne(ctx, u.db, query, []any{uid, u.actor}, new(pb.Performance))
 }
 
 func (u *operation) recordPerformance(ctx context.Context, r *pb.RecordPerformanceRequest) (*pb.Performance, error) {
@@ -118,7 +120,7 @@ func (u *operation) savePerformance(ctx context.Context, r courseRequest, enc, u
 				return "", err
 			}
 		}
-		_, err = decodeOne(ctx, u, performanceSQL+" AND p.version=$2", []any{enc, version}, out)
+		_, err = dbread.DecodeOne(ctx, u.db, performanceSQL+" AND p.version=$2", []any{enc, version}, out)
 		return uid, err
 	})
 }

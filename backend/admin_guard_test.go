@@ -177,7 +177,7 @@ func TestLoginQuotaPerIP(t *testing.T) {
 		return metadata.NewIncomingContext(t.Context(), metadata.Pairs(pairs...))
 	}
 	attempt := func(ctx context.Context, password string) error {
-		_, err := app.Login(ctx, &pb.LoginRequest{Login: login, Password: password})
+		_, err := app.IAM.Login(ctx, &pb.LoginRequest{Login: login, Password: password})
 		return err
 	}
 	wrong := uuid.NewString()
@@ -205,7 +205,7 @@ func TestLoginQuotaPerIP(t *testing.T) {
 	if n := rows(`ip='203.0.113.7'::inet`); n != 5 {
 		t.Fatalf("charged failures for the address = %d, want 5", n)
 	}
-	session, err := app.Login(caller("x-real-ip", "198.51.100.9"), &pb.LoginRequest{Login: login, Password: password})
+	session, err := app.IAM.Login(caller("x-real-ip", "198.51.100.9"), &pb.LoginRequest{Login: login, Password: password})
 	if err != nil || session.Token == "" {
 		t.Fatalf("valid login from a clean address failed: %v", err)
 	}

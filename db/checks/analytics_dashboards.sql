@@ -1,9 +1,4 @@
-CREATE OR REPLACE FUNCTION pg_temp.check_that(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'check failed: %',msg; END IF; END $$;
-
-CREATE OR REPLACE FUNCTION pg_temp.reject(stmt text,expected text) RETURNS void LANGUAGE plpgsql AS $$
-BEGIN BEGIN EXECUTE stmt; EXCEPTION WHEN OTHERS THEN
- IF SQLSTATE<>expected THEN RAISE EXCEPTION 'expected %, got %: %',expected,SQLSTATE,stmt; END IF; RETURN; END;
- RAISE EXCEPTION 'accepted forbidden statement: %',stmt; END $$;
+\ir assertions.sql
 
 BEGIN;
 

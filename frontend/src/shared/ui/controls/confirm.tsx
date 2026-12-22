@@ -36,7 +36,7 @@ export function Confirm({
       disableOutsideClick={busy}
       aria-label={title}
     >
-      <Dialog.Header caption={title} />
+      <Dialog.Header caption={title} as="h2" />
       <Dialog.Body>
         <div className={styles.body}>{children}</div>
       </Dialog.Body>

@@ -269,8 +269,8 @@ func TestClinicTransactions(t *testing.T) {
 	}
 	_, e := newPat(suffix, birth.AddDate(0, 0, 1).Format(time.DateOnly), false)
 	expectCode(t, e, codes.InvalidArgument)
-	session := must(s.app.Login(ctx, &pb.LoginRequest{Login: regLogin, Password: password}))
-	p := must(s.app.CreatePatient(ctx, session.Token, &pb.CreatePatientRequest{Resource: &pb.Patient{FullName: suffix, BirthDate: birth.Format(time.DateOnly), IdentityRef: suffix}})).Patient
+	session := must(s.app.IAM.Login(ctx, &pb.LoginRequest{Login: regLogin, Password: password}))
+	p := must(s.app.Registry.CreatePatient(ctx, session.Token, &pb.CreatePatientRequest{Resource: &pb.Patient{FullName: suffix, BirthDate: birth.Format(time.DateOnly), IdentityRef: suffix}})).Patient
 	if got := must(api.GetPatient(reg, &pb.GetPatientRequest{Name: p.Name})); got.IdentityRef != suffix {
 		t.Fatal("application command was not committed for the transport reader")
 	}

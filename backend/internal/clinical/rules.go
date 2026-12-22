@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/proto"
 )
@@ -81,9 +82,9 @@ func parsedTime(v string) (time.Time, error) {
 	return t.UTC(), nil
 }
 
-func saved[M proto.Message](ctx context.Context, u *operation, sp spec, uid string, out M) (M, error) {
-	if e := audit(ctx, u, sp.table, uid, "", "", ""); e != nil {
+func saved[M proto.Message](ctx context.Context, u *operation, sp dbread.Spec, uid string, out M) (M, error) {
+	if e := audit(ctx, u, sp.Table, uid, "", "", ""); e != nil {
 		return out, e
 	}
-	return one(ctx, u, sp, uid, out)
+	return dbread.ByID(ctx, u.db, sp, uid, out)
 }

@@ -134,7 +134,6 @@ SELECT p.snapshot_id,
   coalesce(p.refreshed_at, l.finished_at) AS refreshed_at,
   now()-coalesce(p.refreshed_at, l.finished_at) AS age,
   coalesce(l.status IN ('PARTIAL', 'FAILED'), false)
-    OR (p.snapshot_id IS DISTINCT FROM l.id AND coalesce(l.status IN ('PARTIAL', 'FAILED'), false))
     OR coalesce(cur.status = 'OK' AND now()-coalesce(p.refreshed_at, l.finished_at) > interval '24 hours', false) AS stale,
   cur.status AS current_status,
   l.status,

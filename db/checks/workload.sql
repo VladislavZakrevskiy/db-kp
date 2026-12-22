@@ -1,6 +1,6 @@
-SET TIME ZONE 'Europe/Moscow';
+\ir assertions.sql
 
-CREATE OR REPLACE FUNCTION pg_temp.check_that(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'check failed: %',msg; END IF; END $$;
+SET TIME ZONE 'Europe/Moscow';
 
 BEGIN;
 

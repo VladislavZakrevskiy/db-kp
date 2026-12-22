@@ -1,4 +1,0 @@
-inline-style	frontend/src/app/routes/screens.tsx	5
-inline-style	frontend/src/app/session-alert.tsx	1
-inline-style	frontend/src/shared/ui/controls/empty.tsx	1
-raw-controls	frontend/src/shared/ui/controls/field.tsx	1

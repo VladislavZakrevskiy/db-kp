@@ -2,9 +2,7 @@ package analytics
 
 import (
 	"context"
-	"fmt"
 	"strconv"
-	"strings"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
@@ -12,31 +10,10 @@ import (
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 )
 
-type spec struct{ table, kind, fields, order string }
-
-var workloadSpec = spec{"mv_monthly_workload", "monthlyWorkloads", `'staff/'||x.doctor_id doctor,to_char(x.month_start,'YYYY-MM') AS month,x.working_minutes::float8,x.completed_minutes::float8,x.completed_count,x.utilization::float8,x.delta::float8,(SELECT refreshed_at FROM bi_publish.snapshot_status) refreshed_at`, "x.month_start,x.doctor_id"}
-
-type filter struct {
-	where []string
-	args  []any
-}
-
-func (f *filter) arg(v any) string {
-	f.args = append(f.args, v)
-	return fmt.Sprintf("$%d", len(f.args))
-}
-
-func (f *filter) add(q string) { f.where = append(f.where, q) }
-
-func (f *filter) sql() string {
-	if len(f.where) == 0 {
-		return ""
-	}
-	return " WHERE " + strings.Join(f.where, " AND ")
-}
-
-func selection(sp spec, f filter) string {
-	return "SELECT row_to_json(o) FROM (SELECT " + sp.fields + " FROM " + sp.table + " x" + f.sql() + " ORDER BY " + sp.order + ") o"
+var workloadSpec = dbread.Spec{
+	Table: "mv_monthly_workload", Kind: "monthlyWorkloads",
+	Fields: `'staff/'||x.doctor_id doctor,to_char(x.month_start,'YYYY-MM') AS month,x.working_minutes::float8,x.completed_minutes::float8,x.completed_count,x.utilization::float8,x.delta::float8,(SELECT refreshed_at FROM bi_publish.snapshot_status) refreshed_at`,
+	Order:  "x.month_start,x.doctor_id",
 }
 
 func (u *op) allow(roles ...string) error {
@@ -59,20 +36,20 @@ func (s *Service) ListMonthlyWorkloads(ctx context.Context, token string, r *pb.
 			return nil, e
 		}
 
-		f := filter{}
+		f := dbread.Filter{}
 		if r.Month != "" {
 			if _, er := time.Parse("2006-01", r.Month); er != nil {
 				return nil, invalid("Месяц в формате YYYY-MM")
 			}
-			f.add("x.month_start=" + f.arg(r.Month+"-01"))
+			f.Add("x.month_start=" + f.Arg(r.Month+"-01"))
 		}
 
 		var total int32
-		if e = u.db.QueryRow(c, `SELECT count(*) FROM `+workloadSpec.table+` x`+f.sql(), f.args...).Scan(&total); e != nil {
+		if e = u.db.QueryRow(c, `SELECT count(*) FROM `+workloadSpec.Table+` x`+f.SQL(), f.Args...).Scan(&total); e != nil {
 			return nil, e
 		}
 
-		xs, e := dbread.Collect(c, u.db, selection(workloadSpec, f)+" LIMIT "+strconv.Itoa(p.Limit+1)+" OFFSET "+strconv.Itoa(p.Offset), f.args, func() *pb.Workload { return new(pb.Workload) })
+		xs, e := dbread.Collect(c, u.db, workloadSpec.Select(f)+" LIMIT "+strconv.Itoa(p.Limit+1)+" OFFSET "+strconv.Itoa(p.Offset), f.Args, func() *pb.Workload { return new(pb.Workload) })
 		if e != nil {
 			return nil, e
 		}

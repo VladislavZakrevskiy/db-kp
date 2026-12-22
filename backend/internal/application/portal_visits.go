@@ -8,6 +8,7 @@ import (
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/iam"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/registry"
 	"github.com/jackc/pgx/v5"
@@ -42,7 +43,7 @@ func mutateVisit[R any](ctx context.Context, s *Service, token, action string, p
 	var refusal error
 	err := s.withPortal(ctx, token, action, profile, tx.Command, func(db pgx.Tx, scope registry.Recipient) error {
 		if s.BookingPaused && (action == "BookMyAppointment" || action == "BookProfileAppointment") {
-			return state("Онлайн-запись временно недоступна. Позвоните в регистратуру")
+			return faults.State("Онлайн-запись временно недоступна. Позвоните в регистратуру")
 		}
 		id, err := command(ctx, db, scope, r)
 		refusal = nil

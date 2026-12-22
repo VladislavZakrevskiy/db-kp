@@ -3,6 +3,8 @@ package application
 import (
 	"testing"
 	"time"
+
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 )
 
 func TestPublicDate(t *testing.T) {
@@ -15,7 +17,7 @@ func TestPublicDate(t *testing.T) {
 	} {
 		got, err := publicDate(tc.input, now)
 		if tc.want == "" {
-			if fault, ok := err.(*Fault); !ok || fault.Kind != Invalid {
+			if fault, ok := err.(*faults.Fault); !ok || fault.Kind != faults.KindInvalid {
 				t.Errorf("%q: want INVALID_ARGUMENT, got %v", tc.input, err)
 			}
 		} else if err != nil || got.Format(time.RFC3339) != tc.want {

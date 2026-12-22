@@ -51,8 +51,8 @@ func appointmentPlan(q *pb.ListAppointmentsRequest, cursor bool) (from, to time.
 	return from, to, day, nil
 }
 
-func scope(ctx context.Context, o *op, sp spec, f *filter) error {
-	switch sp.kind {
+func scope(ctx context.Context, o *op, sp dbread.Spec, f *dbread.Filter) error {
+	switch sp.Kind {
 	case "patients":
 		return o.allow("registrar")
 	case "schedules", "appointments":
@@ -60,23 +60,23 @@ func scope(ctx context.Context, o *op, sp spec, f *filter) error {
 			return e
 		}
 		if o.role == "doctor" {
-			f.add("x.doctor_id=" + f.arg(o.actor))
+			f.Add("x.doctor_id=" + f.Arg(o.actor))
 		}
 	}
 	return nil
 }
 
-func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
+func list[M proto.Message](ctx context.Context, o *op, sp dbread.Spec, r interface {
 	GetPageSize() int32
 	GetPageToken() string
 }, mk func() M) ([]M, string, int32, error) {
-	ks, keyed := keysetOf(sp.kind)
+	ks, keyed := keysetOf(sp.Kind)
 	p, e := dbread.ParsePage(r.GetPageSize(), r.GetPageToken(), keyed)
 	if e != nil {
 		return nil, "", 0, e
 	}
 
-	f := filter{}
+	f := dbread.Filter{}
 	if e = scope(ctx, o, sp, &f); e != nil {
 		return nil, "", 0, e
 	}
@@ -87,7 +87,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 		}
 		var uid string
 		uid, e = id(name, kind)
-		f.add(col + "=" + f.arg(uid))
+		f.Add(col + "=" + f.Arg(uid))
 	}
 	var query string
 	var args []any
@@ -96,16 +96,16 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 	switch q := r.(type) {
 	case *pb.ListPatientsRequest:
 		if q.Query != "" {
-			f.add("position(lower(" + f.arg(q.Query) + ") in lower(x.full_name))>0")
+			f.Add("position(lower(" + f.Arg(q.Query) + ") in lower(x.full_name))>0")
 		}
 		if q.IdentityRef != "" {
-			f.add("x.identity_ref=" + f.arg(q.IdentityRef))
+			f.Add("x.identity_ref=" + f.Arg(q.IdentityRef))
 		}
 		if q.BirthDate != "" {
 			if _, er := time.Parse(time.DateOnly, q.BirthDate); er != nil {
 				return nil, "", 0, invalid("Некорректная дата рождения")
 			}
-			f.add("x.birth_date=" + f.arg(q.BirthDate))
+			f.Add("x.birth_date=" + f.Arg(q.BirthDate))
 		}
 	case *pb.ListSchedulesRequest:
 		ref("x.doctor_id", "staff", q.Doctor)
@@ -116,7 +116,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 				e = er
 			}
 			from = t
-			f.add("x.ends_at>" + f.arg(t))
+			f.Add("x.ends_at>" + f.Arg(t))
 		}
 		if q.EndsAt != "" {
 			t, er := parsedTime(q.EndsAt)
@@ -126,7 +126,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 			if q.StartsAt != "" && e == nil && !from.Before(t) {
 				e = invalid("Конец периода должен быть позже начала")
 			}
-			f.add("x.starts_at<" + f.arg(t))
+			f.Add("x.starts_at<" + f.Arg(t))
 		}
 	case *pb.ListAppointmentsRequest:
 		ref("x.doctor_id", "staff", q.Doctor)
@@ -136,13 +136,13 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 			return nil, "", 0, er
 		}
 		if q.StartsAt != "" {
-			f.add("x.starts_at>=" + f.arg(from))
+			f.Add("x.starts_at>=" + f.Arg(from))
 		}
 		if q.EndsAt != "" {
-			f.add("x.starts_at<" + f.arg(to))
+			f.Add("x.starts_at<" + f.Arg(to))
 		}
 		if q.Status != "" {
-			f.add("x.status=" + f.arg(q.Status))
+			f.Add("x.status=" + f.Arg(q.Status))
 		}
 		if day && e == nil {
 			d, _ := id(q.Doctor, "staff")
@@ -151,7 +151,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 			}
 			args = []any{d, from, to, p.Limit + 1, 0}
 			dayQuery, dayArgs = regsql.DayAppointments, []any{d, from, to}
-			query = projectSQL(sp, regsql.DayAppointments, sp.order)
+			query = sp.Project(regsql.DayAppointments, sp.Order)
 		}
 	}
 
@@ -161,14 +161,14 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 
 	counted := f
 	if keyed && !p.Time.IsZero() {
-		f.add(ks.pred(f.arg(p.Time), f.arg(p.ID)))
+		f.Add(ks.pred(f.Arg(p.Time), f.Arg(p.ID)))
 	}
 	if query == "" {
-		query = selection(sp, f) + " LIMIT " + strconv.Itoa(p.Limit+1)
+		query = sp.Select(f) + " LIMIT " + strconv.Itoa(p.Limit+1)
 		if !keyed {
 			query += " OFFSET " + strconv.Itoa(p.Offset)
 		}
-		args = f.args
+		args = f.Args
 	}
 
 	xs, e := dbread.Collect(ctx, o.db, query, args, mk)
@@ -180,7 +180,7 @@ func list[M proto.Message](ctx context.Context, o *op, sp spec, r interface {
 	if dayQuery != "" {
 		e = o.db.QueryRow(ctx, `SELECT count(*) FROM (`+strings.SplitN(dayQuery, "ORDER BY", 2)[0]+`) c`, dayArgs...).Scan(&total)
 	} else {
-		e = o.db.QueryRow(ctx, `SELECT count(*) FROM `+sp.table+` x`+counted.sql(), counted.args...).Scan(&total)
+		e = o.db.QueryRow(ctx, `SELECT count(*) FROM `+sp.Table+` x`+counted.SQL(), counted.Args...).Scan(&total)
 	}
 	if e != nil {
 		return nil, "", 0, e

@@ -22,3 +22,17 @@ func Collect[M proto.Message](ctx context.Context, db pgx.Tx, query string, args
 		return m, protojson.Unmarshal(raw, m)
 	})
 }
+
+func DecodeOne[M proto.Message](ctx context.Context, db pgx.Tx, query string, args []any, m M) (M, error) {
+	var b []byte
+	e := db.QueryRow(ctx, query, args...).Scan(&b)
+	if e == nil {
+		e = protojson.Unmarshal(b, m)
+	}
+	return m, e
+}
+
+func ByID[M proto.Message](ctx context.Context, db pgx.Tx, sp Spec, uid string, m M) (M, error) {
+	f := Filter{Where: []string{"x.id=$1"}, Args: []any{uid}}
+	return DecodeOne(ctx, db, sp.Select(f), f.Args, m)
+}

@@ -38,17 +38,17 @@ func auditKey(m proto.Message) (string, string) {
 	return a.GetEventAt(), pathID(a.GetName(), "auditEntries")
 }
 
-func list[M proto.Message](ctx context.Context, u *operation, sp spec, r interface {
+func list[M proto.Message](ctx context.Context, u *operation, sp dbread.Spec, r interface {
 	GetPageSize() int32
 	GetPageToken() string
 }, mk func() M) ([]M, string, int32, error) {
-	ks, keyed := keysetOf(sp.kind)
+	ks, keyed := keysetOf(sp.Kind)
 	p, e := dbread.ParsePage(r.GetPageSize(), r.GetPageToken(), keyed)
 	if e != nil {
 		return nil, "", 0, e
 	}
 
-	f := filter{}
+	f := dbread.Filter{}
 	if e = scope(ctx, u, sp, &f); e != nil {
 		return nil, "", 0, e
 	}
@@ -59,14 +59,14 @@ func list[M proto.Message](ctx context.Context, u *operation, sp spec, r interfa
 		}
 		var uid string
 		uid, e = id(name, kind)
-		f.add(col + "=" + f.arg(uid))
+		f.Add(col + "=" + f.Arg(uid))
 	}
 	switch q := r.(type) {
 	case *pb.ListEncountersRequest:
 		ref("x.responsible_doctor_id", "staff", q.Doctor)
 		ref(patientOf(sp), "patients", q.Patient)
 		if q.Patient == "" {
-			f.add("x.responsible_doctor_id=" + f.arg(u.actor))
+			f.Add("x.responsible_doctor_id=" + f.Arg(u.actor))
 		}
 	case *pb.ListRecordsRequest:
 		ref("x.encounter_id", "encounters", q.Encounter)
@@ -84,7 +84,7 @@ func list[M proto.Message](ctx context.Context, u *operation, sp spec, r interfa
 			if !validUUID(q.EntityId) {
 				return nil, "", 0, invalid("Требуется UUID объекта")
 			}
-			f.add("x.entity_id=" + f.arg(q.EntityId))
+			f.Add("x.entity_id=" + f.Arg(q.EntityId))
 		}
 	case *pb.ListTransferItemsRequest:
 		ref("x.responsible_doctor_id", "staff", q.Doctor)
@@ -92,9 +92,9 @@ func list[M proto.Message](ctx context.Context, u *operation, sp spec, r interfa
 			if q.Doctor == "" {
 				return nil, "", 0, invalid("Выберите врача закрытого приёма")
 			}
-			sp.table = `(SELECT 'encounters/'||id name,responsible_doctor_id,version FROM encounter WHERE closed_at IS NOT NULL)`
+			sp.Table = `(SELECT 'encounters/'||id name,responsible_doctor_id,version FROM encounter WHERE closed_at IS NOT NULL)`
 		} else {
-			f.add("EXISTS(SELECT 1 FROM staff s WHERE s.id=x.responsible_doctor_id AND (NOT s.active OR s.role<>'doctor'))")
+			f.Add("EXISTS(SELECT 1 FROM staff s WHERE s.id=x.responsible_doctor_id AND (NOT s.active OR s.role<>'doctor'))")
 		}
 	}
 	if e != nil {
@@ -103,19 +103,19 @@ func list[M proto.Message](ctx context.Context, u *operation, sp spec, r interfa
 
 	counted := f
 	if keyed && !p.Time.IsZero() {
-		f.add(ks.pred(f.arg(p.Time), f.arg(p.ID)))
+		f.Add(ks.pred(f.Arg(p.Time), f.Arg(p.ID)))
 	}
-	query := selection(sp, f) + " LIMIT " + strconv.Itoa(p.Limit+1)
+	query := sp.Select(f) + " LIMIT " + strconv.Itoa(p.Limit+1)
 	if !keyed {
 		query += " OFFSET " + strconv.Itoa(p.Offset)
 	}
-	xs, e := dbread.Collect(ctx, u.db, query, f.args, mk)
+	xs, e := dbread.Collect(ctx, u.db, query, f.Args, mk)
 	if e != nil {
 		return nil, "", 0, e
 	}
 
 	var total int32
-	if e = u.db.QueryRow(ctx, `SELECT count(*) FROM `+sp.table+` x`+counted.sql(), counted.args...).Scan(&total); e != nil {
+	if e = u.db.QueryRow(ctx, `SELECT count(*) FROM `+sp.Table+` x`+counted.SQL(), counted.Args...).Scan(&total); e != nil {
 		return nil, "", 0, e
 	}
 

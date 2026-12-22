@@ -73,13 +73,13 @@ func TestAppointmentNames(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	reg := must(app.Login(ctx, &pb.LoginRequest{Login: registrarLogin, Password: password})).Token
+	reg := must(app.IAM.Login(ctx, &pb.LoginRequest{Login: registrarLogin, Password: password})).Token
 	var doctorID string
 	if e := owner.QueryRow(ctx, `SELECT id FROM staff WHERE login=$1`, doctorLogin).Scan(&doctorID); e != nil {
 		t.Fatal(e)
 	}
 	doctorRef := "staff/" + doctorID
-	patient := must(app.CreatePatient(ctx, reg, &pb.CreatePatientRequest{
+	patient := must(app.Registry.CreatePatient(ctx, reg, &pb.CreatePatientRequest{
 		Resource: &pb.Patient{FullName: patientName, BirthDate: time.Now().UTC().AddDate(-30, 0, 0).Format(time.DateOnly), IdentityRef: suffix},
 	})).Patient
 	stamp := func(v time.Time) string { return v.UTC().Format(time.RFC3339Nano) }
@@ -101,9 +101,9 @@ func TestAppointmentNames(t *testing.T) {
 		}
 	}
 	want("create", booked)
-	current := must(app.GetAppointment(ctx, reg, &pb.GetAppointmentRequest{Name: booked.Name}))
+	current := must(app.Registry.GetAppointment(ctx, reg, &pb.GetAppointmentRequest{Name: booked.Name}))
 	want("get", current)
-	list := must(app.ListAppointments(ctx, reg, &pb.ListAppointmentsRequest{
+	list := must(app.Registry.ListAppointments(ctx, reg, &pb.ListAppointmentsRequest{
 		Doctor: doctorRef, StartsAt: stamp(now), EndsAt: stamp(now.Add(time.Hour)),
 	}))
 	if len(list.Items) != 1 {
@@ -117,7 +117,7 @@ func TestAppointmentNames(t *testing.T) {
 	if _, e := owner.Exec(ctx, `UPDATE patient SET full_name=$1 WHERE identity_ref=$2`, renamed, suffix); e != nil {
 		t.Fatal(e)
 	}
-	after := must(app.GetAppointment(ctx, reg, &pb.GetAppointmentRequest{Name: booked.Name}))
+	after := must(app.Registry.GetAppointment(ctx, reg, &pb.GetAppointmentRequest{Name: booked.Name}))
 	if after.PatientFullName != renamed || after.DoctorFullName != doctorName {
 		t.Fatalf("rename not projected: got (%q, %q)", after.PatientFullName, after.DoctorFullName)
 	}

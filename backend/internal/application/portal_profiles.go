@@ -6,6 +6,7 @@ import (
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/iam"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/registry"
 	"github.com/jackc/pgx/v5"
@@ -33,7 +34,7 @@ func resolveProfile(ctx context.Context, db pgx.Tx, target *registry.Recipient, 
 		allowed = access.Book || access.Manage || access.Medical
 	}
 	if !allowed {
-		return denied()
+		return faults.Denied()
 	}
 	target.Version, target.Medical = access.Version, access.Medical
 	target.MedicalOnly = !access.Book && !access.Manage
@@ -54,7 +55,7 @@ func (s *Service) GetProfileAppointment(ctx context.Context, token string, r *pb
 
 func (s *Service) BookProfileAppointment(ctx context.Context, token string, r *pb.BookProfileAppointmentRequest) (*pb.MyAppointment, error) {
 	if r.GetBooking().GetOption().GetCode() == "" {
-		return nil, invalid("Для записи ребёнка выберите услугу")
+		return nil, faults.Invalid("Для записи ребёнка выберите услугу")
 	}
 	return mutateVisit(ctx, s, token, "BookProfileAppointment", &r.Profile, r.Booking, registry.BookMyAppointment)
 }
@@ -73,7 +74,7 @@ func (s *Service) portalCourses(ctx context.Context, token, action string, profi
 	var page *pb.ListCoursesResponse
 	err := s.withPortal(ctx, token, action, profile, tx.Snapshot, func(db pgx.Tx, scope registry.Recipient) error {
 		if !scope.Medical {
-			return denied()
+			return faults.Denied()
 		}
 		var err error
 		page, err = clinical.PortalCourses(ctx, db, scope.Patient, name)
@@ -81,7 +82,7 @@ func (s *Service) portalCourses(ctx context.Context, token, action string, profi
 			return err
 		}
 		if name != "" && len(page.Items) == 0 {
-			return denied()
+			return faults.Denied()
 		}
 		_, err = db.Exec(ctx, `INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome,representation_id,recipient_id)
 			VALUES($1,$2,'patient',$3,'SUCCESS',NULLIF($4,'')::uuid,$3)`, scope.Account, action, scope.Patient, scope.Representation)
@@ -103,7 +104,7 @@ func (s *Service) ListProfileCourses(ctx context.Context, token string, r *pb.Li
 
 func (s *Service) course(ctx context.Context, token, action string, profile *string, name string) (*pb.Course, error) {
 	if name == "" {
-		return nil, invalid("Укажите курс")
+		return nil, faults.Invalid("Укажите курс")
 	}
 	page, err := s.portalCourses(ctx, token, action, profile, name)
 	if err != nil {

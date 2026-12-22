@@ -3,7 +3,7 @@ import { Alert, Button, Text } from "@gravity-ui/uikit";
 import type { Staff } from "../../../entities/staff";
 import { ApiError } from "../../../shared/api";
 import { today, useRead } from "../../../shared/lib";
-import { Field } from "../../../shared/ui";
+import { Confirm, Field } from "../../../shared/ui";
 import styles from "../admin.module.css";
 import {
   denied,
@@ -14,7 +14,7 @@ import {
   setGrant,
   type Grant,
 } from "../model/catalog";
-import { AdminConfirm, AdminNotice } from "./admin-kit";
+import { AdminNotice } from "./admin-kit";
 import { GrantForm, ServiceForm, type Save } from "./catalog-forms";
 import css from "./catalog.module.css";
 import { AdminRows } from "./loading";
@@ -289,7 +289,7 @@ function CatalogContent({
         )
       )}
       {confirm && (
-        <AdminConfirm
+        <Confirm
           open
           title={confirm === "disable" ? "Отключить услугу?" : "Отозвать допуск?"}
           confirmLabel={confirm === "disable" ? "Отключить" : "Отозвать"}
@@ -311,7 +311,7 @@ function CatalogContent({
           {service?.displayName}
           {confirm !== "disable" && ` · ${name(confirm)}`}. Новые записи будут недоступны. Прежние
           сохранятся и могут потребовать внимания.
-        </AdminConfirm>
+        </Confirm>
       )}
     </div>
   );

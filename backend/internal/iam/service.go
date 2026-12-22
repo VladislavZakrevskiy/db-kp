@@ -47,7 +47,7 @@ func run[I, O any](ctx context.Context, s *Service, bearer, action string, mode 
 		Secret: s.secret,
 		Authenticate: func(c context.Context, to *tx.Op) error {
 			o = op{db: to.DB, pool: s.pool, method: action, secret: s.secret, journal: s.journal}
-			e := s.authenticate(c, to, bearer, mode == tx.Command)
+			e := s.Authenticate(c, to, bearer, mode == tx.Command)
 			o.actor, o.role = to.Actor, to.Role
 			return e
 		},

@@ -9,10 +9,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-func (s *Service) GetMoveAvailability(ctx context.Context, token string, r *pb.GetMoveAvailabilityRequest) (*pb.ServiceAvailability, error) {
-	return s.registry().GetMoveAvailability(ctx, token, r)
-}
-
 func (s *Service) GetMyMoveAvailability(ctx context.Context, token string, r *pb.GetMoveAvailabilityRequest) (*pb.ServiceAvailability, error) {
 	return s.moveAvailability(ctx, token, nil, r.Name, r.Date)
 }

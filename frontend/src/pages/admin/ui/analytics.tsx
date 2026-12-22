@@ -6,15 +6,9 @@ import type { Staff } from "../../../entities/staff";
 import { useLiveList, useLiveRead } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
 import { fmt, useAction } from "../../../shared/lib";
-import { Field } from "../../../shared/ui";
+import { Confirm, Field } from "../../../shared/ui";
 import styles from "../admin.module.css";
-import {
-  Section,
-  AdminConfirm,
-  AdminNotice,
-  AdminPagination,
-  AdminTable,
-} from "./admin-kit";
+import { Section, AdminNotice, AdminPagination, AdminTable } from "./admin-kit";
 import { useReadOnly } from "./use-read-only";
 
 const PERCENT = new Intl.NumberFormat("ru-RU", {
@@ -231,7 +225,7 @@ export function Snapshot({ revision, onSaved }: { revision: number; onSaved: () 
           },
         ]}
       />
-      <AdminConfirm
+      <Confirm
         open={confirmPublish && !readOnly}
         title="Обновить витрины?"
         confirmLabel={action.busy ? "Публикация уже идёт…" : "Опубликовать витрины"}
@@ -261,7 +255,7 @@ export function Snapshot({ revision, onSaved }: { revision: number; onSaved: () 
           </p>
         )}
         {action.error && <p role="alert">{action.error}</p>}
-      </AdminConfirm>
+      </Confirm>
       <AdminNotice error={action.error} note={action.busy ? undefined : action.note} />
     </Section>
   );

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/proto"
 )
@@ -76,10 +77,10 @@ func (o *op) allow(roles ...string) error {
 	return denied()
 }
 
-func (o *op) saved(ctx context.Context, sp spec, uid string, out proto.Message) error {
-	if e := o.journal.Success(ctx, o.db, o.actor, o.method, sp.table, uid, "", "", ""); e != nil {
+func (o *op) saved(ctx context.Context, sp dbread.Spec, uid string, out proto.Message) error {
+	if e := o.journal.Success(ctx, o.db, o.actor, o.method, sp.Table, uid, "", "", ""); e != nil {
 		return e
 	}
-	_, e := one(ctx, o.db, sp, uid, out)
+	_, e := dbread.ByID(ctx, o.db, sp, uid, out)
 	return e
 }

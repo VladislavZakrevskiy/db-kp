@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/dbread"
+
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/tx"
 )
@@ -38,7 +40,7 @@ func appointmentSaved(ctx context.Context, o *op, uid string) (*pb.Appointment, 
 	if e := o.journal.Success(ctx, o.db, o.actor, o.method, "appointment", uid, "", "", ""); e != nil {
 		return nil, e
 	}
-	return one(ctx, o.db, appointmentSpec, uid, new(pb.Appointment))
+	return dbread.ByID(ctx, o.db, appointmentSpec, uid, new(pb.Appointment))
 }
 
 func (s *Service) ListAppointments(ctx context.Context, token string, r *pb.ListAppointmentsRequest) (*pb.ListAppointmentsResponse, error) {

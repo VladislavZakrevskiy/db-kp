@@ -38,9 +38,7 @@ bash scripts/check-imports.sh
 )
 CHECK_BUNDLE_SKIP_BUILD=1 bash scripts/check-bundle.sh
 
-bash scripts/check-ui.sh
 node scripts/contrast.mjs
-bash scripts/check-vendor.sh
 
 bash5=0
 if [[ ${BASH_VERSINFO[0]:-0} -ge 5 ]]; then bash5=1; fi

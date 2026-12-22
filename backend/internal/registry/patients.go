@@ -69,8 +69,8 @@ func (s *Service) CreatePatient(ctx context.Context, token string, r *pb.CreateP
 			return nil, e
 		}
 		if !r.ConfirmDistinct {
-			f := filter{[]string{`lower(regexp_replace(btrim(x.full_name),'\s+',' ','g'))=lower($1) AND x.birth_date=$2`}, []any{key, p.BirthDate}}
-			xs, e := dbread.Collect(c, db, selection(patientSpec, f), f.args, func() *pb.Patient { return new(pb.Patient) })
+			f := dbread.Filter{Where: []string{`lower(regexp_replace(btrim(x.full_name),'\s+',' ','g'))=lower($1) AND x.birth_date=$2`}, Args: []any{key, p.BirthDate}}
+			xs, e := dbread.Collect(c, db, patientSpec.Select(f), f.Args, func() *pb.Patient { return new(pb.Patient) })
 			if e != nil {
 				return nil, e
 			}

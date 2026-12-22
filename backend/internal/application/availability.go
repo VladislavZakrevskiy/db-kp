@@ -6,6 +6,7 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 )
 
 const publicDays = 8
@@ -40,7 +41,7 @@ func publicDate(date string, now time.Time) (time.Time, error) {
 	}
 	day, err := time.ParseInLocation(time.DateOnly, date, clinicLocation)
 	if err != nil || day.Before(today) || !day.Before(today.AddDate(0, 0, publicDays)) {
-		return time.Time{}, invalid("Укажите дату в формате ГГГГ-ММ-ДД от сегодня до семи дней вперёд по Москве")
+		return time.Time{}, faults.Invalid("Укажите дату в формате ГГГГ-ММ-ДД от сегодня до семи дней вперёд по Москве")
 	}
 	return day, nil
 }
@@ -58,7 +59,7 @@ func (s *Service) GetPublicAvailability(ctx context.Context, date string) (*pb.P
 	if entry.version == version && entry.day.Equal(day) && now.Before(entry.expires) {
 		return entry.result, nil
 	}
-	result, err := s.registry().GetPublicAvailability(ctx, day)
+	result, err := s.Registry.GetPublicAvailability(ctx, day)
 	if err != nil {
 		return nil, err
 	}
