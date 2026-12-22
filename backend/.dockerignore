@@ -4,5 +4,7 @@
 Dockerfile
 *.md
 *.test
+**/*_test.go
+integration
 coverage
 tmp

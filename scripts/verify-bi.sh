@@ -65,7 +65,7 @@ stamp() { jq -er '.refreshedAt // .refreshed_at'; }
 admin=$(login admin)
 for role in doctor registrar; do token=$(login "$role"); refresh "$token" | jq -e '.code==7' >/dev/null; rpc "$token" analytics/status | jq -e '.code==7' >/dev/null; done
 prev=$(rpc "$admin" analytics/status | stamp)
-owner < tests/e2e/bi-fixture.sql
+owner < tests/e2e/bi/fixture.sql
 count_runs() { sql "select count(*) from bi_publish.snapshot_run where actor_id=(select id from staff where login='admin')"; }
 old=$(count_runs)
 mkfifo "$work/session"; owner <"$work/session" >"$work/lock" & locker=$!; exec 3>"$work/session"
