@@ -18,8 +18,6 @@ import styles from "../admin.module.css";
 import { AdminRows } from "./loading";
 import { useReadOnly } from "./use-read-only";
 
-// Страницы админки передают pageToken по цепочке, поэтому «прыжок» на
-// произвольную страницу недоступен: Pagination показывает только шаги.
 const PAGE_SIZE = 25;
 
 export function Section({

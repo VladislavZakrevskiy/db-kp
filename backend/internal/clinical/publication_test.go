@@ -218,7 +218,6 @@ func TestVisitPublication(t *testing.T) {
 		t.Fatal("independent result lost after correction", a)
 	}
 
-	// Transfer both directions: B's unreviewed result otherwise grants full chart access.
 	next := insert(`INSERT INTO staff(full_name,specialty,role,login,password_hash) VALUES('Next','Test','doctor',gen_random_uuid()::text,'test')`)
 	exec(`UPDATE referral SET responsible_doctor_id=$1,version=version+1 WHERE encounter_id=$2 AND cancelled_at IS NULL`, next, encID)
 	u.method = "CreateResult"
@@ -233,7 +232,6 @@ func TestVisitPublication(t *testing.T) {
 	if out, err := u.createPrescription(ctx, rxRequest); out != nil || err == nil || faults.Classify(err).Kind != faults.KindForbidden {
 		t.Fatal("prescription replay without chart access", out, err)
 	}
-	// Authors retain read access to their own records and conclusions.
 	u.method = "CreateReview"
 	_, err = u.createReview(ctx, review)
 	check(err)

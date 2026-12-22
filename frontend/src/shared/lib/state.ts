@@ -24,7 +24,6 @@ export function useAction() {
   const [note, setNote] = useState("");
 
   const run = useCallback(async (command: () => Promise<void>) => {
-    // Повторный клик возможен до перерисовки кнопки.
     if (running.current) return;
     running.current = true;
     setBusy(true);

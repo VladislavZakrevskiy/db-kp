@@ -27,7 +27,6 @@ test("врач ведёт приём: протокол и завершение",
         openedAt: `${DAY}T10:05:00+03:00`, closedAt: `${DAY}T12:00:00+03:00`, etag: "2",
       } });
     });
-    // Общая фикстура возвращает пустую историю даже после записи протокола.
     await page.route("**/v1/records?*", (route) => {
       const saved = api.requests.find((r) => r.method === "POST" && r.path === "/v1/records");
       const body = saved?.body as { resource: Record<string, string> } | undefined;

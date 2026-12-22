@@ -1,6 +1,3 @@
--- Включается после seed_done внутри общей транзакции (Europe/Moscow).
--- Все тексты вымышлены. Пара исследований принадлежит клиническому сюжету,
--- а не выбирается независимо от жалоб и заключения.
 CREATE TEMP TABLE lm_case (
  specialty text, topic int, complaint text, exam text, diagnosis text, advice text,
  task text, first_test text, second_test text, PRIMARY KEY (specialty,topic)
@@ -80,7 +77,6 @@ INSERT INTO lm_case VALUES
   'Ребёнок реагирует на обращённую речь, наружное ухо без видимых изменений.','Уточнение слухового восприятия у ребёнка.',
   'Обсудить результаты проверки слуха вместе с представителем.','Отметить, в каких ситуациях ребёнок просит повторить сказанное.','tymp','audio');
 
--- Дополнение для второй версии относится к тому же исследованию и не меняет дату выполнения.
 CREATE TEMP TABLE lm_test (
  code text PRIMARY KEY, study text, source text, finding text, detail text, conclusion text
 ) ON COMMIT DROP;
@@ -112,8 +108,6 @@ INSERT INTO lm_test VALUES
  ('voice','Акустический анализ голоса','Кабинет фониатра','При длительной фонации меняется устойчивость тона.','В начале записи голос устойчив.','Изменения заметнее к концу голосовой нагрузки.'),
  ('growth','Антропометрия','Кабинет профилактики','Измерены рост и масса тела, показатели нанесены на возрастную диаграмму.','Пропорции тела сохранены.','Динамику роста оценим по серии измерений, а не по одной точке.');
 
--- Для показательного профиля чередуем сюжеты внутри специальности. Три наиболее
--- свежие консультации выделяем независимо от нумерации визитов и процедур.
 CREATE TEMP TABLE lm_visit ON COMMIT DROP AS
 WITH featured_visits AS (
  SELECT n, row_number() OVER (PARTITION BY patient_id ORDER BY closed_at DESC,n DESC) AS recent,
@@ -156,7 +150,6 @@ INSERT INTO patient_publication(id,patient_id,doctor_id,published_at,record_id)
 SELECT pg_temp.seed_id('lm.pub.record',n),patient_id,doctor_id,closed_at,pg_temp.seed_id('lm.record',n)
 FROM lm_visit WHERE issued;
 
--- Отмена до закрытия сохраняет назначение и версию, но не служебную причину в выдаче.
 WITH orders AS (
  SELECT v.*,p.slot,
         CASE WHEN p.slot=1 THEN c.task ELSE (ARRAY[
@@ -181,8 +174,6 @@ INSERT INTO patient_publication(id,patient_id,doctor_id,published_at,prescriptio
 SELECT pg_temp.seed_id('lm.pub.rx.'||p.id::text,v.n),v.patient_id,p.author_id,v.closed_at,p.id,p.version
 FROM inserted p JOIN lm_visit v USING(encounter_id) WHERE v.issued;
 
--- Первая пара: ожидание и проверка. Вторая: проверка исправления и готовое
--- заключение. Третья: повторно выданное заключение и отменённое направление.
 CREATE TEMP TABLE lm_ref ON COMMIT DROP AS
 WITH chosen AS (
  SELECT v.*,p.slot,CASE p.slot WHEN 1 THEN c.first_test ELSE c.second_test END AS code,
@@ -234,8 +225,6 @@ SELECT pg_temp.seed_id('lm.pub.ref.'||slot,n),patient_id,doctor_id,closed_at,ref
        CASE WHEN cancelled_at IS NULL THEN 1 ELSE 2 END
 FROM lm_ref WHERE issued;
 
--- В хранилище попадают только уже состоявшиеся события. Вторая версия всегда
--- следует за рассмотренной первой, но требует собственного рассмотрения.
 CREATE TEMP TABLE lm_report ON COMMIT DROP AS
 SELECT r.n,r.slot,r.code,r.ref_id,r.patient_id,r.doctor_id,r.issued,r.performed_at,r.stage,x.version,
        pg_temp.seed_id('lm.result.'||r.slot||'.'||x.version,r.n) AS result_id,

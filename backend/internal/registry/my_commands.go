@@ -38,13 +38,10 @@ func (cmd myCommand) lockBooking(ctx context.Context, db pgx.Tx, b *booking) err
 		cmd.owner(), cmd.Patient, b.id).Scan(&b.doctor, &b.patient, &b.status, &b.start, &b.version)
 }
 
-// BookingRefusal means that only the denial audit remains to be committed.
 type BookingRefusal struct{ *faults.Fault }
 
 func (e BookingRefusal) Unwrap() error { return e.Fault }
 
-// A savepoint lets the caller commit a DENIED audit even after GiST rejected
-// a conflicting interval. No failed mutation or receipt survives the rollback.
 func (cmd *myCommand) run(ctx context.Context, db pgx.Tx, apply func(*op, booking) (string, error)) (string, error) {
 	cmd.key = strings.ToLower(cmd.key)
 	if cmd.Representation != "" {
@@ -108,8 +105,6 @@ func (cmd myCommand) execute(ctx context.Context, db pgx.Tx, apply func(*op, boo
 	if err := idempotency.Lock(ctx, db, cmd.key); err != nil {
 		return b.id, false, err
 	}
-	// Never deserialize a staff snapshot. Only return a currently accessible
-	// UUID; the caller builds the current patient projection, also on replay.
 	var target string
 	var matches bool
 	err := db.QueryRow(ctx, `SELECT coalesce(appointment_id::text,''),

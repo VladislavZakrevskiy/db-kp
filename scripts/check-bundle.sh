@@ -29,7 +29,6 @@ for (const name of fs.readdirSync(path.join(dist, "assets"), {recursive: true}))
   sizes.set(key, gzipSync(fs.readFileSync(path.join(dist, key)), {level: 9}).length);
 }
 
-// Each page starts cold: shared chunks, including their styles, count once.
 function dependencies(roots) {
   const files = new Set();
   function visit(key) {

@@ -182,8 +182,6 @@ func TestPortalExtensionAuthorityLifetime(t *testing.T) {
 	c.check(`SELECT status='SUSPENDED' AND reason='BIRTH_DATE_CHANGED' FROM patient_representative WHERE id=$1`, extensionID(fresh.grant.Name))
 	near := c.minor(c.today.AddDate(-18, 0, 1))
 	birthday := c.grant(c.adult("age"), near, "BOOK")
-	// Move only the fixture clock across majority. Do not let the separate correction
-	// trigger mask a missing runtime age check by suspending the authority.
 	tx := must(c.owner.Begin(t.Context()))
 	defer tx.Rollback(t.Context())
 	must(tx.Exec(t.Context(), `SET LOCAL session_replication_role=replica`))
@@ -254,7 +252,6 @@ func TestPortalExtensionRecipientRace(t *testing.T) {
 		_, err := c.api.BookProfileAppointment(x.ctx, x.book(r))
 		expectCode(t, err, codes.InvalidArgument)
 	}
-	// A valid key must not turn a foreign UUID into a lookup oracle.
 	var baseline string
 	for i, name := range []string{v.Name, "appointments/" + uuid.NewString()} {
 		_, err := c.api.GetProfileAppointment(sibling.ctx, sibling.get(name))

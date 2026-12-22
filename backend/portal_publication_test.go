@@ -18,7 +18,6 @@ func TestPortalPublicationVersions(t *testing.T) {
 	other := portalAdult(t, c, "other")
 	chart := portalChart(c)
 	must(c.api.ConfirmChartLink(patient, portalCode(c, patient, chart)))
-	// Book ahead, then advance only this fixture to the current Moscow interval.
 	at := portalNow(t, c).Truncate(30 * time.Minute)
 	visit := portalPhone(c, chart, portalShift(c, c.docStaff.Name, at), at.Add(time.Hour))
 	must(c.owner.Exec(t.Context(), `UPDATE appointment SET starts_at=$1,ends_at=$2 WHERE id=$3`,
@@ -71,13 +70,13 @@ func TestPortalPublicationVersions(t *testing.T) {
 	rejectPreview()
 	complete.PublishRecordEtag = strconv.Itoa(int(record.Version))
 	rx = must(c.api.CancelPrescription(c.doc, &pb.CancelPrescriptionRequest{Name: rx.Name, Etag: rx.Etag, Reason: internal}))
-	rejectPreview() // Same resources, but the prescription changed after preview.
+	rejectPreview()
 	complete.PublishOrders = preview()
 	withdrawn = must(c.api.CancelReferral(c.doc, &pb.CancelReferralRequest{Name: withdrawn.Name, Etag: withdrawn.Etag, Reason: internal}))
 	rejectPreview()
 	complete.PublishOrders = nil
 	rejectPreview()
-	complete.PublishOrders = preview()[:2] // Omitting cancelled orders is not a valid preview.
+	complete.PublishOrders = preview()[:2]
 	rejectPreview()
 	complete.PublishOrders = preview()
 	must(c.api.CompleteEncounter(c.doc, complete))

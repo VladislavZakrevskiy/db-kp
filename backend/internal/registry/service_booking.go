@@ -38,8 +38,6 @@ func validateOption(option *pb.BookingOption, represented bool) error {
 	return nil
 }
 
-// A move checks current eligibility but never substitutes today's price,
-// duration or title for the snapshot accepted by the patient.
 func (v *slot) resolveTerms(ctx context.Context, db pgx.Tx, recipient Recipient, moving string) error {
 	var code, expected string
 	if moving != "" {

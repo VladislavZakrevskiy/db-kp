@@ -59,7 +59,6 @@ func (u *operation) foreignRequestKey(ctx context.Context, requestID string) err
 	return e
 }
 
-// Replay the original snapshot, but only if Get still permits this resource.
 func replayResponse[M interface {
 	proto.Message
 	GetName() string

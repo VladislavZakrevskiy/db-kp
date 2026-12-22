@@ -19,8 +19,6 @@ func readCourses(ctx context.Context, db pgx.Tx, f filter) (*pb.ListCoursesRespo
 	return &pb.ListCoursesResponse{Items: items}, nil
 }
 
-// PortalCourses receives the chart authorized for medical access by the caller
-// in this transaction, including when acting under representation.
 func PortalCourses(ctx context.Context, db pgx.Tx, patientID, name string) (*pb.ListCoursesResponse, error) {
 	if patientID == "" {
 		return &pb.ListCoursesResponse{}, nil

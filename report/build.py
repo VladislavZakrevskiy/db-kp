@@ -2,7 +2,6 @@
 # requires-python = ">=3.10"
 # dependencies = ["python-docx==1.2.0", "pillow==11.3.0", "pymupdf==1.26.7", "qrcode==8.2"]
 # ///
-"""Сборка DOCX и PDF из исходников, без шаблона и без сетевых обращений."""
 import os
 import shutil
 import subprocess
@@ -43,7 +42,6 @@ def front(r):
     return summary
 
 
-# Widths of the columns of the eleven numbered tables, in millimetres.
 WIDTHS = {1: [38, 21, 106], 2: [36, 46, 83], 3: [32, 38, 95], 4: [45, 37, 83],
           5: [41, 47, 77], 6: [40, 60, 65], 7: [16, 62, 87], 8: [37, 128], 11: [42, 56, 67]}
 

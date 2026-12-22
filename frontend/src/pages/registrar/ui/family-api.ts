@@ -3,7 +3,6 @@ import { useRef } from "react";
 import { request, resourceName } from "../../../shared/api";
 import type { ApiBody, ApiOutput } from "../../../shared/api/mis";
 
-// Номер подтверждения остаётся только в открытом диалоге, не в общем кэше команд.
 export function useFamilyRequestId() {
   const retry = useRef<{ key: string; id: string }>();
   return (body: object) => {

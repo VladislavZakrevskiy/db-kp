@@ -1,5 +1,3 @@
-// оболочка начинается со skip-link; на 360 шапка — одна строка,
-// меню открывается кнопкой, Esc закрывает и возвращает фокус.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { relative } from "node:path";
@@ -27,7 +25,6 @@ try {
   await desktop.page.getByRole("heading", { level: 1 }).first().waitFor();
   await shot(desktop.page, "shell-1280");
 
-  // Tab №1 — skip-link; Enter переносит фокус на main, а не только скроллит.
   await desktop.page.keyboard.press("Tab");
   const first = await desktop.page.evaluate(() => ({
     tag: document.activeElement?.tagName.toLowerCase(),

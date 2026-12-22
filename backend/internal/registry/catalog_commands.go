@@ -105,8 +105,6 @@ func publishService(ctx context.Context, db pgx.Tx, m *pb.MedicalService, p *pb.
 	if err != nil {
 		return "", err
 	}
-	// Close the current interval; an edit at the same boundary retires the
-	// previous revision without deleting it. GiST still protects future prices.
 	_, err = db.Exec(ctx, `UPDATE service_price SET superseded=valid_from=$2::date,
  valid_to=CASE WHEN valid_from<$2::date THEN $2::date ELSE valid_to END
  WHERE service_id=$1 AND NOT superseded AND daterange(valid_from,valid_to,'[)') @> $2::date`, uid, p.ValidFrom)

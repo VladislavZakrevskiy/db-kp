@@ -1,11 +1,9 @@
--- Reserve whole treatment sequences before sampling independent consultations.
 CREATE TEMP TABLE seed_reserved (
  day date, doc int, slot int, patient_id uuid NOT NULL, variant int NOT NULL,
  course int, step int, featured boolean NOT NULL, cancelled boolean NOT NULL, moved boolean NOT NULL,
  PRIMARY KEY(day,doc,slot)
 ) ON COMMIT DROP;
 
--- Keep visits for the showcase on different days, including any pre-existing online booking.
 WITH plan(offset_days,doc,variant) AS (VALUES
  (-699,2,2),(-653,1,2),(-601,4,2),(-577,4,1),(-501,5,2),(-473,5,1),(-425,3,2),
  (-378,1,2),(-330,8,2),(-314,8,1),(-282,10,2),(-239,11,2),(-205,3,2),(-196,3,1),
@@ -25,8 +23,6 @@ FROM plan CROSS JOIN seed_profile p CROSS JOIN LATERAL (
  ORDER BY extra LIMIT 1
 ) chosen;
 
--- Three weekly procedures after a consultation. Different stages use distinct slots
--- on the same shift. Reserve these patients exclusively for their course.
 WITH cohorts AS (
  SELECT row_number() OVER (ORDER BY week,dow,doc) AS course,doc,
         date_trunc('week',current_date)::date - 7*week + dow AS origin
@@ -56,8 +52,6 @@ SELECT *, pg_temp.seed_id('large-shift',shift_no) AS schedule_id,
 FROM duty;
 ANALYZE seed_shifts;
 
--- Each visit consumes its actual tariff duration, with occasional gaps, a break,
--- and space for the original time of a rescheduled booking.
 CREATE TEMP TABLE seed_slots ON COMMIT DROP AS
 WITH choices AS (
  SELECT s.*,slot,shift_no*20+slot AS n,r.patient_id,r.course,r.step,
@@ -83,7 +77,6 @@ SELECT n::bigint,doc,doctor_id,specialty,day,schedule_id,finish-interval '1 minu
 FROM grid WHERE finish<=ends_at AND (day<>current_date OR finish<now()-interval '1 hour' OR
        finish-interval '1 minute'*(minutes+gap)>now()+interval '1 hour');
 
--- Serialize the final count against bookings, not the expensive candidate generation.
 LOCK TABLE appointment IN SHARE ROW EXCLUSIVE MODE;
 CREATE TEMP TABLE seed_visits ON COMMIT DROP AS
 WITH chosen AS (
@@ -93,7 +86,6 @@ WITH chosen AS (
  SELECT *,row_number() OVER (PARTITION BY day,specialty='Педиатрия' ORDER BY n) AS daily_no
  FROM chosen
 ), assigned AS (
- -- 997 is coprime to both populations. A patient cannot be selected twice on a day.
  SELECT v.*,coalesce(v.patient_id,p.patient_id) AS recipient
  FROM numbered v LEFT JOIN seed_patients p ON v.patient_id IS NULL AND p.n=
    CASE WHEN specialty='Педиатрия' THEN 22001+(pg_temp.pick('kids',day-current_date,4000)+997*daily_no)%4000

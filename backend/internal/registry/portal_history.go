@@ -12,8 +12,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// A verified chart includes telephone bookings. Assigning a chart to a single
-// online booking does not grant access to the rest of that chart.
 const visitScopeSQL = `(x.patient_id = nullif($2,'')::uuid OR
   (x.account_id = $1 AND (x.patient_id IS NULL OR
      ($2 = '' AND NOT EXISTS (
@@ -51,7 +49,6 @@ func VisitID(name string) (string, error) {
 	return id(name, "appointments")
 }
 
-// Recipient is resolved and authorized by the caller in the same transaction.
 type Recipient struct {
 	Account, Patient, Representation, Version string
 	Medical, MedicalOnly                      bool
@@ -74,8 +71,6 @@ func (r Recipient) validate(ctx context.Context, db pgx.Tx, permission string) e
 	if !validUUID(r.Patient) || !validUUID(r.Representation) || !present(r.Version) {
 		return denied()
 	}
-	// The caller locks the authority. Recheck its lifetime and action before
-	// serving a stored receipt or disclosing the performed time.
 	var allowed bool
 	err := db.QueryRow(ctx, `SELECT EXISTS (
 		SELECT FROM patient_representative r JOIN patient p ON p.id=r.patient_id
@@ -148,7 +143,6 @@ func MyAppointments(ctx context.Context, db pgx.Tx, recipient Recipient, uid str
 	return &pb.ListMyAppointmentsResponse{Items: items, NextPageToken: next}, nil
 }
 
-// Only load events for appointments already selected in the same snapshot.
 func VisitEvents(ctx context.Context, db pgx.Tx, account string, ids []string, visits map[string]*pb.MyAppointment) error {
 	rows, err := db.Query(ctx, `SELECT e.appointment_id::text, e.event, e.at,
 		coalesce(e.actor_account_id=$1,false),e.old_starts_at,e.new_starts_at

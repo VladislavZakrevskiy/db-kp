@@ -1,6 +1,5 @@
 SET LOCAL TIME ZONE 'Europe/Moscow';
 
--- k6 reads 2024-01-01 and reserves separate future write/protocol shifts.
 \set perf_days 30
 \getenv perf_days PERF_DAYS
 SELECT (:'perf_days' ~ '^[1-9][0-9]*$' AND :'perf_days'::numeric <= current_date - date '2024-01-01' + 1) AS valid_days \gset

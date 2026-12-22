@@ -37,8 +37,6 @@ for name in mis clinic_bi metabase_app; do
   grep -qx "$name" <<<"$present" || continue
   file="backups/$name-$stamp.dump"
   options=()
-  # Tickets require a live session. Neither sessions nor one-time codes
-  # may survive even a direct pg_restore; their audit events stay intact.
   if [[ $name == mis ]]; then
     options+=(--exclude-table-data=public.portal_session --exclude-table-data=public.portal_challenge)
   fi
@@ -56,7 +54,6 @@ for name in mis clinic_bi metabase_app; do
 done
 databases=$(IFS=,; printf '%s' "${entries[*]}")
 
-# Read the migration ledger from this archive, not a later live snapshot.
 schema=$(pg pg_restore -a -n public -t mis_schema_migration -f - <"backups/mis-$stamp.dump" |
   awk '/^COPY public\.mis_schema_migration / {rows=1; next}
        /^\\\.$/ {rows=0}

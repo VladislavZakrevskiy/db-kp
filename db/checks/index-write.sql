@@ -1,5 +1,3 @@
--- One arm per transaction. Keep all guards, GiST exclusions, other indexes and
--- history triggers. SETUP, DROP INDEX, result validation and ROLLBACK are untimed.
 BEGIN;
 \if :without_index
 DROP INDEX public.appointment_doctor_starts_idx;
@@ -22,7 +20,6 @@ BEGIN
  EXECUTE 'EXPLAIN (ANALYZE, BUFFERS, WAL, FORMAT JSON) ' || stmt INTO plan;
  plan := plan->0;
  operation := plan->'Plan'->>'Operation';
- -- RETURNING makes the ModifyTable row count observable.
  affected := (plan->'Plan'->>'Actual Rows')::bigint;
  IF affected IS DISTINCT FROM 500 THEN RAISE EXCEPTION 'expected 500 rows, got %',affected; END IF;
  execution_ms := (plan->>'Execution Time')::numeric;

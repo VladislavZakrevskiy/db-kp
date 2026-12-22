@@ -13,8 +13,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// Like portal publication tests, advance just the booked fixture to today's
-// Moscow date. Keep the service interval and course window intact.
 func (c *extensionClinic) due(name string, at time.Time, duration int) {
 	shift := must(c.api.CreateSchedule(c.reg, &pb.CreateScheduleRequest{Resource: &pb.Schedule{Doctor: c.docStaff.Name, StartsAt: portalStamp(at), EndsAt: portalStamp(at.Add(time.Duration(duration) * time.Minute))}}))
 	must(c.owner.Exec(c.t.Context(), `UPDATE appointment SET schedule_id=$2,starts_at=$3,ends_at=$3::timestamptz+(ends_at-starts_at) WHERE id=$1`, extensionID(name), extensionID(shift.Name), at))
@@ -190,8 +188,6 @@ func TestPortalExtensionCourseProgressAndStop(t *testing.T) {
 			stop := extensionStop(started)
 			errs := extensionRace(func() error { _, err := c.api.RecordPerformance(c.doc, r); return err }, func() error { _, err := c.api.StopCourse(c.doc, stop); return err })
 			expectCode(t, errs[0], codes.OK)
-			// A stale preview is possible only if the fact committed first
-			// and changed the course revision. The visit is still open.
 			if status.Code(errs[1]) == codes.Aborted {
 				performed := c.course(a, course.Name)
 				if performed.Etag == stop.Etag || performed.Steps[i].Status != "COMPLETED" {

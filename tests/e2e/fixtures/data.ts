@@ -1,4 +1,3 @@
-/** Данные fast-лейна: один прогон = один `runId`, имена не пересекаются. */
 export type Role = "registrar" | "doctor" | "admin";
 
 export const SESSION_KEY = "mis.session.v1";

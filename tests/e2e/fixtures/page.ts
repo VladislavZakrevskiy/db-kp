@@ -10,11 +10,6 @@ export type ApiHarness = {
   requests: CapturedRequest[];
 };
 
-/**
- * Фикстуры e2e: `api` несёт run_id-данные и журнал запросов, `page` — гард
- * `pageerror`/`console`/`requestfailed`. В проекте fast API перехватывается,
- * в full — идёт в реальный gateway.
- */
 export const test = base.extend<{ api: ApiHarness }>({
   api: async ({}, use) => {
     await use({ data: demoData(), requests: [] });
@@ -46,7 +41,6 @@ export const test = base.extend<{ api: ApiHarness }>({
 
 export { expect };
 
-/** Сессия кладётся в sessionStorage до первого запроса экрана. */
 export async function seedSession(
   page: Page,
   session: SessionPayload,

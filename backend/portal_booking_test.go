@@ -99,7 +99,6 @@ func TestPortalBookingRace(t *testing.T) {
 
 func portalLostResponse(t *testing.T, c *proofClinic, ctx context.Context, path string, req proto.Message) {
 	t.Helper()
-	// Let the real gateway finish the transaction, but discard its entire body.
 	out := proofRequest(t, c.mux, ctx, http.MethodPost, "/v1/me/"+path, string(must(protojson.Marshal(req))))
 	if out.Code != http.StatusOK {
 		t.Fatalf("initial command %s: HTTP %d", path, out.Code)
@@ -130,7 +129,6 @@ func TestPortalBookingReplayAndIsolation(t *testing.T) {
 		t.Fatalf("slot conflict: expected one committed patient DENIED audit, got %d: %v", denied, err)
 	}
 
-	// A staff lookup must reject a portal receipt, not fail scanning a NULL staff actor.
 	_, err = c.api.CreateAppointment(c.reg, &pb.CreateAppointmentRequest{
 		RequestId: req.RequestId, Resource: &pb.Appointment{
 			Patient: portalChart(c), Doctor: shift.Doctor, Schedule: shift.Name,

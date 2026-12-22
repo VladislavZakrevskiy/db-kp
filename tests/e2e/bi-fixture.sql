@@ -1,4 +1,3 @@
--- Only loaded by verify-bi in its disposable project; never used by db/init.sh.
 BEGIN;
 SET LOCAL TIME ZONE 'Europe/Moscow';
 INSERT INTO patient(full_name,birth_date,identity_ref) VALUES ('BI Пациент',DATE '1980-01-01','BI-FIXTURE');

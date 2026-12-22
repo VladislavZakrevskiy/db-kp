@@ -8,8 +8,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Course operations serialize on the parent before locking the step and its
-// appointment. The step reference cannot be changed by an appointment update.
 func lockVisitCourse(ctx context.Context, db pgx.Tx, uid string) error {
 	_, err := db.Exec(ctx, `SELECT c.id FROM appointment a
 		JOIN procedure_step s ON s.id=a.procedure_step_id JOIN procedure_course c ON c.id=s.course_id

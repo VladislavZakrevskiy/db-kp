@@ -28,8 +28,6 @@ func TestPortalLogin(t *testing.T) {
 	}
 }
 
-// Run only against a disposable migrated database: these tests exercise real
-// commits, including audit entries and independent rate-limit transactions.
 func testPortal(t *testing.T) *Service {
 	t.Helper()
 	url := os.Getenv("IAM_TEST_DATABASE_URL")
@@ -209,8 +207,6 @@ func TestPortalChartLink(t *testing.T) {
 	exec(`INSERT INTO schedule(doctor_id,starts_at,ends_at) SELECT $1,starts_at,ends_at FROM schedule WHERE id=$2`, other, shift)
 	exec(`INSERT INTO appointment(id,patient_id,created_by,doctor_id,schedule_id,starts_at,ends_at,status,request_id,request_hash)
 		SELECT $1,$2,$3,doctor_id,id,starts_at,starts_at+interval '30 minutes','BOOKED',gen_random_uuid(),'hash' FROM schedule WHERE doctor_id=$4`, phoneBooking, patient, registrar, other)
-	// Simulate registrar rescheduling: while holding the appointment, the
-	// registrar must still be able to acquire the patient without waiting.
 	move, err := s.pool.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -332,7 +328,6 @@ func TestPortalExpiredAndMismatchedLink(t *testing.T) {
 		_, err := s.IssuePortalCode(ctx, staff, &pb.IssuePortalCodeRequest{Name: "patients/" + patient, Ticket: ticket})
 		return err
 	}
-	// Backdate fixtures rather than sleeping or modifying append-only audit.
 	expired := "ABCDEFGHIJKL-1"
 	_, err = s.pool.Exec(ctx, `INSERT INTO audit_entry(id,actor_account_id,action,entity_type,entity_id,outcome,event_at)
 		SELECT $1,account_id,'CreateLinkTicket','portal_session',id,'SUCCESS',clock_timestamp()-interval '11 minutes'

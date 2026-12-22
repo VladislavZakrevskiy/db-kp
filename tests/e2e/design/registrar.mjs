@@ -1,5 +1,3 @@
-// доска регистратора на фикстурах (без БД): имя в слоте, выбор
-// свободного времени, roving-фокус, повтор после ошибки чтения и 360px.
 import assert from "node:assert/strict";
 import {
   BASE,
@@ -280,7 +278,6 @@ try {
   await transferCtx.close();
 }
 
-// Отмена: причина, карточка итога и следующий шаг.
 let cancelItems = [booked];
 const cancelCtx = await context({
   role: "registrar",
@@ -333,7 +330,6 @@ try {
   await cancelCtx.close();
 }
 
-// Отключённый врач: пометка, disabled option и InlineError.
 const inactiveDoctor = {
   name: "staff/d2",
   fullName: "Врач Отключённая",
@@ -398,7 +394,6 @@ try {
   await disabledCtx.close();
 }
 
-// Ошибка чтения интервалов: Alert + «Повторить» над секцией, форма остаётся.
 let schedulesReady = false;
 const intervalsCtx = await context({
   role: "registrar",

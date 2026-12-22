@@ -16,12 +16,10 @@ ALTER TABLE public.staff ADD COLUMN catalog_manage boolean NOT NULL DEFAULT fals
 REVOKE INSERT ON public.staff FROM mis_app;
 GRANT INSERT(id, full_name, specialty, login, password_hash, role, active, version, public_key) ON public.staff TO mis_app;
 
--- Existing demo clinics retain their designated catalog administrator.
 UPDATE public.staff SET catalog_manage = true
   WHERE id = md5('staff:3')::uuid AND login = 'admin' AND role = 'admin'
   AND EXISTS (SELECT FROM public.mis_schema_migration WHERE name = 'seed:demo');
 
--- A later promotion must not revive the privileges of an earlier appointment.
 CREATE FUNCTION public.clear_catalog_permission() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
@@ -75,7 +73,6 @@ GRANT UPDATE (display_name, kind, description, preparation, min_age, max_age, re
 GRANT UPDATE (valid_to, superseded) ON public.service_price TO mis_app;
 GRANT UPDATE (valid_from, valid_to, revoked, version) ON public.doctor_service TO mis_app;
 
--- Legacy appointments retain their exact interval and have no inferred price.
 ALTER TABLE public.appointment
   ADD COLUMN service_id uuid REFERENCES public.medical_service(id),
   ADD COLUMN service_code text,
@@ -123,7 +120,6 @@ ALTER TABLE public.appointment_event ADD COLUMN representation_id uuid, ADD COLU
   ADD COLUMN service_code text, ADD COLUMN service_name text, ADD COLUMN price_kopecks bigint,
   ADD COLUMN currency text, ADD COLUMN duration_minutes integer;
 
--- The actor's authority belongs to this event, not necessarily to the original author.
 CREATE FUNCTION public.capture_booking_terms() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN

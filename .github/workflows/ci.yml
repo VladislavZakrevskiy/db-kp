@@ -16,9 +16,6 @@ jobs:
   fast:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # A real PostgreSQL is part of the gate: without it the integration tests skip
-    # themselves and a green run would prove nothing. The database is throwaway and
-    # reachable only from the job, so trust authentication is enough.
     services:
       postgres:
         image: postgres:17
@@ -57,8 +54,6 @@ jobs:
           for value in "$OWNER_PASSWORD" "$MIS_DB_PASSWORD" "$DEMO_PASSWORD" "$TOKEN_SECRET"; do
             echo "::add-mask::$value"
           done
-          # Credentials for db/init.sh and the tests. The owner DSN is overridden in
-          # the init step, because migrations must run as the database owner.
           cat .env >> "$GITHUB_ENV"
           {
             echo "TEST_DATABASE_URL=postgresql://postgres:${OWNER_PASSWORD}@localhost:5432/mis"
@@ -94,14 +89,11 @@ jobs:
           export IAM_TEST_DATABASE_URL="$TEST_DATABASE_URL"
           gotest=/tmp/gotest.json
           status=0
-          # Some tests temporarily revoke shared database privileges. Keep packages isolated.
           go test -p 1 -json -count=1 ./... >"$gotest" || status=$?
           mkdir -p ../artifacts
           cp "$gotest" ../artifacts/gotest.json
           jq -r 'select(.Test != null and (.Action=="fail" or .Action=="skip")) | "\(.Action | ascii_upcase) \(.Package) \(.Test)"' "$gotest" >&2
           jq -sr '"\([.[] | select(.Action=="pass" and .Test != null)] | length) tests passed"' "$gotest"
-          # Package-level skip events are emitted for directories without test files;
-          # only a skipped *test* means the gate proved nothing.
           jq -s -e '[.[] | select(.Action=="skip" and .Test != null)] | length == 0' "$gotest" >/dev/null \
             || { echo "ci: a test was skipped; the domain checks did not run" >&2; exit 1; }
           jq -s -e '[.[] | select(.Action=="fail")] | length == 0' "$gotest" >/dev/null || exit 1

@@ -1,6 +1,3 @@
--- The application's append-only triggers stamp inserts with wall time. Supply the
--- simulated clock only while this transaction owns the writes. No trigger is disabled;
--- the two clock triggers and their function are dropped before commit.
 CREATE FUNCTION public.large_history_clock() RETURNS trigger LANGUAGE plpgsql
 SET search_path=pg_catalog,pg_temp AS $$
 BEGIN
@@ -22,7 +19,6 @@ CREATE TRIGGER large_event_clock BEFORE INSERT ON appointment_event FOR EACH ROW
 INSERT INTO schedule(id,doctor_id,starts_at,ends_at)
 SELECT schedule_id,doctor_id,starts_at,ends_at FROM seed_shifts;
 
--- Consultations first: a procedure booking needs a real encounter, course and available step.
 CREATE FUNCTION pg_temp.book_visits(procedures boolean) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
  INSERT INTO appointment(id,patient_id,doctor_id,schedule_id,starts_at,ends_at,status,created_by,request_id,request_hash,

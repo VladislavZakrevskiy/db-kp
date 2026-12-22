@@ -13,8 +13,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// Keep the verified principal, mutation and returned projection in one transaction.
-// tx.Op.Actor is a staff FK and must not contain a portal account.
 func (s *Service) withPortal(ctx context.Context, token, action string, profile *string, mode tx.Mode, fn func(pgx.Tx, registry.Recipient) error) error {
 	var scope registry.Recipient
 	runner := tx.Runner{

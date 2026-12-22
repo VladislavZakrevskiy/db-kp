@@ -23,8 +23,6 @@ import {
   checkBooking,
 } from "./harness.mjs";
 const min = 60000;
-// The pinned Chromium's native controls expose month/day/year, hour/minute, AM/PM.
-// Tab traverses the actual page; assert the value before submitting the form.
 async function enterTime(page, input, timestamp) {
   const value = local(timestamp),
     [year, month, day, hour, minute] = value.split(/[-T:]/);
@@ -81,7 +79,6 @@ export async function registrar(reg, admin, doctor, base, shifts) {
     p.off("request", trackCreation);
   }
 
-  // The adult endpoint must still reject a direct request bypassing verification.
   const rejected = await api(reg, "patients", {
     resource: { fullName, birthDate: today, identityRef: "E2E-A" },
     requestId: crypto.randomUUID(),
@@ -149,7 +146,6 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   await p.keyboard.press("Enter");
   await enterTime(p, start, base + min);
   await enterTime(p, end, base + 31 * min);
-  // Forward the real request and lose only its response after the gateway commits.
   let committed, originalPayload;
   await p.route(
     "**/v1/appointments",
@@ -285,7 +281,6 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   const move = first.name + ":reschedule";
   const conflict = await submit(p, "Перенести запись", move, 9);
   assert.match(conflict.message, /занят/);
-  // Reload can also show the local occupied-slot alert alongside the server error.
   await expect(inspector.getByRole("alert").filter({ hasText: conflict.message })).toBeVisible();
   await button(p, "Перечитать расписание").click();
   await expect(entry(first)).toBeVisible();
@@ -342,7 +337,6 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   const cancelled = await snapshot(occupied.name);
   assert.equal(cancelled.status, "CANCELLED");
   assert.equal(cancelled.cancel_reason, "Смена времени");
-  // The UI must supply request_id, otherwise a lost response cannot be replayed.
   assert.deepEqual(
     await rows(
       "SELECT action FROM appointment_command WHERE appointment_id=$1 ORDER BY action",
@@ -372,7 +366,6 @@ export async function registrar(reg, admin, doctor, base, shifts) {
       status: moved.status,
     },
   );
-  // Two independently authenticated registrar forms retain different drafts based on the same etag.
   const q = secondReg.page;
   await choose(
     q,

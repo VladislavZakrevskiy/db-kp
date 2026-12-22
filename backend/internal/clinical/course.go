@@ -15,7 +15,6 @@ func courseWindows(r *pb.PrescribeCourseRequest) ([]time.Time, []time.Time, erro
 		return nil, nil, invalid("Проверьте шаги и интервалы курса")
 	}
 	starts, ends := make([]time.Time, len(r.Windows)), make([]time.Time, len(r.Windows))
-	// Propagate the feasible range of starts, without fixing any appointment.
 	var earliest, limit time.Time
 	for i, w := range r.Windows {
 		start, err := parsedTime(w.GetStartsAt())
@@ -78,8 +77,6 @@ func (u *operation) prescribeCourse(ctx context.Context, r *pb.PrescribeCourseRe
 	})
 }
 
-// Drafts are serialized by the open encounter lock. Only the exact preview can
-// activate them; a stale set never publishes a subset.
 func (u *operation) publishCourses(ctx context.Context, encounter string, preview []string) error {
 	var matched bool
 	err := u.db.QueryRow(ctx, `WITH drafts AS (

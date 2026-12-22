@@ -19,15 +19,12 @@ import (
 func portalClinic(t *testing.T) *proofClinic {
 	t.Helper()
 	c := newProofClinic(t)
-	// Run before proofCleanup removes staff, charts and staff-created bookings.
 	t.Cleanup(func() {
 		ctx := context.Background()
 		tx := must(c.owner.Begin(ctx))
 		defer tx.Rollback(ctx)
 		const accounts = `(SELECT id FROM portal_account WHERE right(login,36)=$1)`
 		const staff = `(SELECT id FROM staff WHERE right(login,36)=$1)`
-		// These two append-only tables reference disposable fixture rows. Only the
-		// test owner's cleanup transaction bypasses triggers, never the API pool.
 		if _, err := tx.Exec(ctx, `SET LOCAL session_replication_role = replica`); err != nil {
 			t.Fatal(err)
 		}
@@ -72,7 +69,6 @@ func portalAuth(t *testing.T, s *pb.PortalSession) context.Context {
 
 func portalRegister(t *testing.T, c *proofClinic, prefix string) *pb.PortalSession {
 	t.Helper()
-	// Separate synthetic sources keep independent runs out of the same IP quota.
 	ip := fmt.Sprintf("2001:db8:%x::1", uuid.New().ID()&0xffff)
 	ctx := metadata.AppendToOutgoingContext(t.Context(), "x-real-ip", ip)
 	s := must(c.api.RegisterAccount(ctx, &pb.RegisterAccountRequest{Login: prefix + c.suffix, Password: c.password}))
@@ -107,7 +103,7 @@ func TestPortalIAM(t *testing.T) {
 	empty := &emptypb.Empty{}
 	_, err := c.api.RegisterAccount(ctx, &pb.RegisterAccountRequest{Login: "short" + c.suffix, Password: "short"})
 	expectCode(t, err, codes.InvalidArgument)
-	s := portalRegister(t, c, "reg") // Same login as the registrar, separate identity.
+	s := portalRegister(t, c, "reg")
 	patient := portalAuth(t, s)
 	login := s.Profile.Login
 	_, err = c.api.RegisterAccount(ctx, &pb.RegisterAccountRequest{Login: strings.ToUpper(login), Password: uuid.NewString()})
@@ -158,7 +154,6 @@ func TestPortalIAM(t *testing.T) {
 
 func portalStamp(at time.Time) string { return at.UTC().Format(time.RFC3339) }
 
-// Staff reads serialize timestamps through PostgreSQL; portal reads use UTC Z.
 func sameInstant(a, b string) bool {
 	return must(time.Parse(time.RFC3339Nano, a)).Equal(must(time.Parse(time.RFC3339Nano, b)))
 }

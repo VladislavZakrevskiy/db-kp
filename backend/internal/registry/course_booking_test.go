@@ -54,7 +54,6 @@ func TestCourseBooking(t *testing.T) {
 	uid, err := book(first, "1", 25)
 	f.must(err)
 	checkVersion(2)
-	// No second visit yet: the third start must be 180–240 minutes later.
 	for _, m := range []int{190, 280} {
 		_, err = book(third, "1", m)
 		refused(err)

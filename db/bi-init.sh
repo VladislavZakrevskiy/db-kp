@@ -10,8 +10,6 @@ sql -q -f - <<'SQL'
 \getenv bridge_pw BI_BRIDGE_PASSWORD
 \getenv app_pw BI_APP_PASSWORD
 SELECT current_database() AS mis, current_setting('port') AS port \gset
--- Database ACLs have no DENY: remove ambient CONNECT/TEMP even on maintenance DBs.
--- This is a dedicated cluster, not a provisioning script for a shared Postgres service.
 SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC',datname) FROM pg_database WHERE datallowconn \gexec
 GRANT CONNECT ON DATABASE :"mis" TO mis_app;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;

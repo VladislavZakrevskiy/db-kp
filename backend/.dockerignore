@@ -1,4 +1,3 @@
-# Build context is small and secrets never enter an image layer.
 .git
 .gitignore
 .env*

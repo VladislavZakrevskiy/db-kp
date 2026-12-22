@@ -1,5 +1,3 @@
-"""Additional Metabase dashboards D2-D5. All cards read only analytics.* views."""
-
 from __future__ import annotations
 
 
@@ -89,7 +87,6 @@ SPECS = [
 
 
 def provision_extra(api, db: int, collection: int) -> list[int]:
-    """Create/update D2-D5 and return dashboard ids. Idempotent by dashboard/card name."""
     items = api("GET", f"/collection/{collection}/items")["data"]
     existing_dashboards = [item for item in items if item["model"] == "dashboard"]
     existing_cards = [item for item in items if item["model"] == "card"]

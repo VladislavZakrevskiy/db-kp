@@ -6,8 +6,6 @@ import (
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 )
 
-// All changes to an execution visit take the same course -> step -> appointment
-// locks as booking. The step reference cannot change on an existing appointment.
 func (u *operation) lockVisitStep(ctx context.Context, appointment string) error {
 	tag, err := u.db.Exec(ctx, `SELECT c.id FROM appointment a JOIN procedure_step s ON s.id=a.procedure_step_id
 		JOIN procedure_course c ON c.id=s.course_id WHERE a.id=$1 FOR UPDATE OF c`, appointment)
@@ -93,7 +91,6 @@ func (u *operation) cancelCourseVisits(ctx context.Context, course string) error
 	if blocked {
 		return state("Сначала сверьте начатые или просроченные визиты курса")
 	}
-	// A clinical stop reason must not be copied into administrative history.
 	_, err = u.db.Exec(ctx, `UPDATE appointment a SET status='CANCELLED',version=a.version+1,cancel_reason='Курс прекращён врачом'
 		FROM procedure_step s WHERE a.procedure_step_id=s.id AND s.course_id=$1 AND a.status='BOOKED'`, course)
 	return err

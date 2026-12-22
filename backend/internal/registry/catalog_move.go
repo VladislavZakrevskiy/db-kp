@@ -17,7 +17,6 @@ func (s *Service) GetMoveAvailability(ctx context.Context, token string, r *pb.G
 	})
 }
 
-// MoveAvailability uses the account and authority resolved in the caller's transaction.
 func MoveAvailability(ctx context.Context, db pgx.Tx, recipient Recipient, name, date string) (*pb.ServiceAvailability, error) {
 	if err := recipient.validate(ctx, db, "MANAGE"); err != nil {
 		return nil, err
@@ -25,8 +24,6 @@ func MoveAvailability(ctx context.Context, db pgx.Tx, recipient Recipient, name,
 	return moveAvailability(ctx, db, &recipient, name, date)
 }
 
-// A nil scope is reserved for the registrar. Neither the service nor the doctor
-// can be selected independently of the authorized booking.
 func moveAvailability(ctx context.Context, db pgx.Tx, scope *Recipient, name, date string) (*pb.ServiceAvailability, error) {
 	uid, err := VisitID(name)
 	if err != nil {
@@ -74,8 +71,6 @@ func moveAvailability(ctx context.Context, db pgx.Tx, scope *Recipient, name, da
 	if err != nil {
 		return nil, err
 	}
-	// Match the organizational projection of MyAppointments: management alone
-	// does not disclose the service or course selected by another person.
 	if scope != nil && !scope.Medical && !ownNonCourse {
 		terms.Service = nil
 		terms.Version = ""

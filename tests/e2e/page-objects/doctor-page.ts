@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/** Рабочее место врача: день, старт приёма, переход к результатам из очереди. */
 export class DoctorPage {
   constructor(private readonly page: Page) {}
 

@@ -1,5 +1,3 @@
-// Дизайн-спеки без БД и Docker: контекст Playwright, фикстуры и перехват /v1/*.
-// Запуск: tests/e2e/design/run.sh (сборка frontend + vite preview).
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { basename, relative } from "node:path";
@@ -11,7 +9,6 @@ export const SESSION_KEY = "mis.session.v1";
 const DAY = "2026-12-20";
 const at = (time) => `${DAY}T${time}+03:00`;
 
-// Имя спеки — каталог скриншотов; run.sh передаёт путь к файлу.
 const SPEC = basename(process.argv[1] ?? "spec.mjs", ".mjs");
 const SHOT_DIR = fileURLToPath(
   new URL(`../test-results/design/${SPEC}/`, import.meta.url),
@@ -21,7 +18,6 @@ const ROLE_NAMES = {
   registrar: "Тестовый Регистратор", doctor: "Тестовый Врач", admin: "Тестовый Администратор",
 };
 
-// Фикстуры повторяют proto/mis/v1/mis.proto (protojson — lowerCamelCase).
 export const patient = {
   name: "patients/p1", fullName: "Пациент Проверочный", birthDate: "1990-01-01",
   phone: "+7 800 000-00-01", identityRef: "S6-TEST", etag: "1",
@@ -58,8 +54,6 @@ function body(request) {
   }
 }
 
-// Ответы на чтение: smoke и будущие экранные спеки не ходят в живой API.
-// Мутации спека добавляет через `overrides` в context().
 function routeAPI(requests, overrides) {
   return async (route) => {
     const request = route.request();
@@ -117,13 +111,9 @@ function routeAPI(requests, overrides) {
   };
 }
 
-// Упавшая загрузка шрифта или favicon в закрытом контуре — сетевой шум,
-// а не поломка экрана; ошибки приложения остаются в consoleErrors.
 const NOISE = [/failed to load resource/i, /net::err_/i, /favicon\.ico/i];
 const isNoise = (text) => NOISE.some((re) => re.test(text));
 
-// context({role, viewport, colorScheme}) — страница, фикстуры, ошибки консоли.
-// seed:false нужен публичным экранам: с сессией /login уводит в рабочее место.
 export async function context({
   role = "registrar",
   viewport = { width: 1280, height: 900 },
@@ -151,8 +141,6 @@ export async function context({
   return { browser, context: ctx, page, requests, consoleErrors, close };
 }
 
-// seedSession(page, role): сессия до первого goto. Маркер не даёт пересеять
-// вкладку после 401 и выхода — иначе сценарий истечения сессии не проверить.
 export async function seedSession(page, role = "registrar") {
   const value = JSON.stringify(session(role));
   await page.addInitScript(
@@ -169,11 +157,9 @@ export async function seedSession(page, role = "registrar") {
       [SESSION_KEY, value],
     );
   } catch {
-    // Страница ещё без origin: сессию запишет init-скрипт при первом goto.
   }
 }
 
-// shot(page, key) → tests/e2e/test-results/design/<spec>/<key>-<width>.png
 export async function shot(page, key) {
   await mkdir(SHOT_DIR, { recursive: true });
   const width = page.viewportSize()?.width ?? 0;
@@ -183,7 +169,6 @@ export async function shot(page, key) {
   return path;
 }
 
-// expectNoOverflow(page): 360/768/1280 без горизонтальной прокрутки.
 export async function expectNoOverflow(page) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -195,7 +180,6 @@ export async function expectNoOverflow(page) {
   );
 }
 
-// contrast(page, selector): WCAG-отношение текста к первому непрозрачному фону.
 export async function contrast(page, selector) {
   return page.evaluate((sel) => {
     const el = document.querySelector(sel);

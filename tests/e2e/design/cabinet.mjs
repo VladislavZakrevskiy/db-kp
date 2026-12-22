@@ -1,7 +1,3 @@
-// кабинет считает по total (или честно пишет «на странице»), показывает
-// смену и состояние сессии, ведёт в рабочее место одной точкой.
-// Фикстура врача: 25 записей дня и два интервала смены; total сначала отсутствует,
-// затем приходит 57 — подпись обязана смениться на «1–25 из 57».
 import assert from "node:assert/strict";
 
 import { expect } from "@playwright/test";
@@ -54,7 +50,6 @@ function json(route, value) {
   });
 }
 
-// total с сервера: undefined — BE-D ещё не отдаёт поле; 57 — точный итог по фильтру.
 let total;
 const overrides = {
   "/v1/appointments": (route) =>
@@ -75,7 +70,6 @@ try {
   const day = region(page, "Записи на сегодня");
   await day.waitFor();
 
-  // counters: без total счётчик показывает загруженную страницу и прямо это пишет.
   const shift = region(page, "Смена сегодня");
   const today = shift.getByRole("definition").filter({ hasText: /на странице 25|записей в моём расписании/ });
   await expect(today).toHaveText("на странице 25, итог неизвестен");
@@ -86,7 +80,6 @@ try {
     "синтетический total на странице",
   );
 
-  // Та же страница с total: 57 — счётчик и подпись выборки называют точное число.
   total = 57;
   await day.getByRole("button", { name: "Обновить" }).click();
   await day.getByText("1–25 из 57").waitFor();
@@ -94,13 +87,11 @@ try {
   console.log("PASS: counters");
   await shot(page, "cabinet-1280");
 
-  // shift: интервалы врача из расписания, а не пустая карточка.
   const shiftText = await shift.innerText();
   assert.match(shiftText, /08:00–12:00/, `смена: ${shiftText}`);
   assert.match(shiftText, /12:30–13:00/, `смена: ${shiftText}`);
   console.log("PASS: shift");
 
-  // security: сессия и выход; последний вход API не отдаёт — экран его не выдумывает.
   const security = region(page, "Безопасность");
   const securityText = await security.innerText();
   assert.match(securityText, /Сессия активна/, `безопасность: ${securityText}`);
@@ -109,7 +100,6 @@ try {
   await security.getByRole("button", { name: "Выйти" }).waitFor();
   console.log("PASS: security");
 
-  // single-entry: в содержимом кабинета ровно один вход в рабочее место.
   const main = page.getByRole("main");
   const entry = main.getByRole("button", { name: /рабочее место/i })
     .or(main.getByRole("link", { name: /рабочее место/i }));
@@ -121,7 +111,6 @@ try {
   await desktop.close();
 }
 
-// width-360: одна колонка и никакой горизонтальной прокрутки.
 const mobile = await context({
   role: "doctor",
   viewport: { width: 360, height: 800 },

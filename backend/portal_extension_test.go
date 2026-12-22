@@ -60,8 +60,6 @@ func (c *extensionClinic) publicKey(doctor string) string {
 	return key
 }
 
-// Run before portalClinic: represented visits can own encounters and immutable facts.
-// Restrict even owner-only teardown to this fixture's unique staff/accounts.
 func (c *extensionClinic) cleanup() {
 	ctx := context.Background()
 	tx := must(c.owner.Begin(ctx))
@@ -113,7 +111,6 @@ func (c *extensionClinic) quota(action, key string) {
 }
 
 func (c *extensionClinic) adult(prefix string) context.Context {
-	// Keep the exact synthetic source so cleanup never clears another test's limit.
 	ip := fmt.Sprintf("2001:db8:%x:%x::1", uuid.New().ID()>>16, uuid.New().ID()&65535)
 	c.quota("RegisterAccount", ip)
 	ctx := metadata.AppendToOutgoingContext(c.t.Context(), "x-real-ip", ip)
@@ -172,7 +169,6 @@ func (c *extensionClinic) hidden(body string, secrets ...string) {
 	}
 }
 
-// Synchronize both callers, not just goroutine creation. Assertions stay on the test goroutine.
 func extensionRace(a, b func() error) [2]error {
 	var ready, done sync.WaitGroup
 	ready.Add(2)

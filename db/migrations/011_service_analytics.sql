@@ -1,4 +1,3 @@
--- Only the private snapshot tables carry the publication key.
 CREATE TABLE bi_publish.service_performance_monthly_snapshot (
     snapshot_id bigint NOT NULL REFERENCES bi_publish.snapshot_run(id),
     month_start date NOT NULL,
@@ -29,7 +28,6 @@ CREATE VIEW bi_publish.course_progress_monthly AS
   FROM bi_publish.course_progress_monthly_snapshot
   WHERE snapshot_id = (SELECT snapshot_id FROM bi_publish.snapshot_status);
 
--- Коррекция процедуры может изменить показатели уже закрытого месяца.
 ALTER FUNCTION bi_publish.publish_aggregates(bigint, timestamptz, date, bigint) RENAME TO publish_visit_aggregates;
 
 CREATE FUNCTION bi_publish.publish_aggregates(snap bigint, stamp timestamptz, cutoff date, prev_ok bigint)
@@ -37,7 +35,6 @@ RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   PERFORM bi_publish.publish_visit_aggregates(snap, stamp, cutoff, prev_ok);
 
-  -- Both projections use the same statement snapshot, even at READ COMMITTED.
   WITH latest AS (
     SELECT DISTINCT ON (id) appointment_id, procedure_step_id, performed_at
     FROM public.service_performance ORDER BY id, version DESC

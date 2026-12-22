@@ -75,7 +75,6 @@ export function useService({
             { method: "GET", anonymous: true, query: { date } },
             signal,
           );
-      // Only resolve display identities here. The public 30-minute grid is never used.
       if (result.items?.some((d) => !d.fullName && d.publicKey)) {
         const directory = await api.publicAvailability(date, signal);
         const names = new Map(directory.items?.map((d) => [d.publicKey, d.fullName]));

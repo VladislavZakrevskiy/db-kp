@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Provision the clinic's dedicated Metabase v0.65.7 via its /api/docs/ API."""
 
 import json
 import os
@@ -61,7 +60,6 @@ class API:
             with urlopen(request, timeout=60) as response:
                 data = response.read()
         except HTTPError as exc:
-            # Errors from setup/validation can echo secrets; never print request/response bodies.
             raise RuntimeError(f'{method} /api{path}: HTTP {exc.code}') from None
         return json.loads(data) if data else None
 
@@ -105,7 +103,6 @@ def source(api, password):
         db = api('POST', '/database', {'name': SOURCE, 'engine': 'postgres', 'details': details})
     if not api('POST', '/database/validate', {'details': {'engine': 'postgres', 'details': details}})['valid']:
         raise RuntimeError('Metabase не может подключиться к clinic_bi под bi_reader.')
-    # The initial Metabase schema sync is asynchronous. Only wait for metadata, never retry auth or writes.
     deadline = time.monotonic() + 120
     while True:
         tables = api('GET', f"/database/{db['id']}/metadata?remove_inactive=true")['tables']
@@ -125,7 +122,6 @@ def source(api, password):
         if time.monotonic() >= deadline:
             raise RuntimeError(f'Metabase не синхронизировал курируемые витрины: {missing}')
         time.sleep(1)
-    # Metadata is cached; validate the stored connection AND its FDW mappings before granting access.
     probe = 'SELECT EXISTS (SELECT 1 FROM analytics.clinic_monthly), EXISTS (SELECT 1 FROM analytics.snapshot)'
     result = api('POST', '/dataset', {'database': db['id'], 'type': 'native', 'native': {'query': probe}})
     if result['status'] != 'completed' or not all(result['data']['rows'][0]):
@@ -177,8 +173,6 @@ SNAPSHOT_SQL = '''SELECT CASE WHEN s.refreshed_at IS NULL OR s.status = 'EMPTY' 
             END AS "Состояние снимка"
 FROM analytics.snapshot AS s'''
 
-# (title, mart, visualization, projection/full SQL, grouping, settings, dashboard grid x/y/w/h).
-# Every card reads analytics.clinic_monthly or analytics.snapshot; raw marts are never used.
 QUESTIONS = [
     ('Рабочие часы', CLINIC, 'scalar', 'sum(working_minutes) / 60 AS "Часы"', '', {}, (0, 0, 6, 3)),
     ('Завершённые посещения', CLINIC, 'scalar', 'sum(completed_count) AS "Посещения"', '', {}, (6, 0, 6, 3)),

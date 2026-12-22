@@ -2060,7 +2060,6 @@
         },
         "/v1/public/availability": {
             "get": {
-                "summary": "Public, read-only. Shifts and free 30-minute slots for one Moscow date.",
                 "operationId": "MIS_GetPublicAvailability",
                 "responses": {
                     "200": {
@@ -2087,7 +2086,6 @@
                 "parameters": [
                     {
                         "name": "date",
-                        "description": "YYYY-MM-DD, today (default) through today + 7 days, Europe/Moscow.",
                         "in": "query",
                         "required": false,
                         "schema": {
@@ -3115,7 +3113,6 @@
                     },
                     {
                         "name": "closedEncounters",
-                        "description": "Only closed encounters for this explicitly selected doctor, regardless of activity.",
                         "in": "query",
                         "required": false,
                         "schema": {
@@ -4863,22 +4860,19 @@
                         "type": "string"
                     },
                     "publishRecordEtag": {
-                        "type": "string",
-                        "description": "Omitted by staff clients that do not confirm publication."
+                        "type": "string"
                     },
                     "publishOrders": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "description": "Exact set previewed by the doctor: resource name + \"@\" + etag."
+                        }
                     },
                     "publishCourses": {
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "title": "courses/UUID@etag"
+                        }
                     }
                 }
             },
@@ -5190,8 +5184,7 @@
                 "type": "object",
                 "properties": {
                     "refreshedAt": {
-                        "type": "string",
-                        "description": "Last committed publication, RFC 3339 UTC; absent before first refresh."
+                        "type": "string"
                     }
                 }
             },
@@ -5227,17 +5220,16 @@
                     },
                     "patientFullName": {
                         "type": "string",
-                        "description": "Output only. ФИО из справочника на момент чтения; не участвует в etag.",
+                        "description": "Output only.",
                         "readOnly": true
                     },
                     "doctorFullName": {
                         "type": "string",
-                        "description": "Output only. ФИО из справочника на момент чтения; не участвует в etag.",
+                        "description": "Output only.",
                         "readOnly": true
                     },
                     "contactPhone": {
-                        "type": "string",
-                        "description": "Only for the registrar while the online booking awaits identity verification."
+                        "type": "string"
                     },
                     "contactBirthDate": {
                         "type": "string"
@@ -5539,8 +5531,7 @@
                         "type": "boolean"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     }
                 }
             },
@@ -5551,8 +5542,7 @@
                         "$ref": "#/components/schemas/v1Prescription"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     }
                 }
             },
@@ -5566,8 +5556,7 @@
                         "type": "string"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     },
                     "publishToPatient": {
                         "type": "boolean"
@@ -5581,8 +5570,7 @@
                         "$ref": "#/components/schemas/v1Referral"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     }
                 }
             },
@@ -5596,8 +5584,7 @@
                         "type": "string"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     }
                 }
             },
@@ -5611,8 +5598,7 @@
                         "type": "string"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     },
                     "publishToPatient": {
                         "type": "boolean"
@@ -5626,8 +5612,7 @@
                         "$ref": "#/components/schemas/v1Schedule"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     }
                 }
             },
@@ -5641,8 +5626,7 @@
                         "type": "string"
                     },
                     "requestId": {
-                        "type": "string",
-                        "description": "Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс."
+                        "type": "string"
                     }
                 }
             },
@@ -5713,7 +5697,7 @@
                     },
                     "patient": {
                         "type": "string",
-                        "description": "Output only. Derived from the appointment; not part of TransferItem.",
+                        "description": "Output only.",
                         "readOnly": true
                     }
                 }
@@ -5801,8 +5785,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5820,8 +5803,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5861,8 +5843,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5880,8 +5861,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5924,8 +5904,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5943,8 +5922,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5962,8 +5940,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -5981,8 +5958,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6011,8 +5987,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6030,8 +6005,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6049,8 +6023,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6068,8 +6041,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6101,8 +6073,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6120,8 +6091,7 @@
                     },
                     "totalCount": {
                         "type": "integer",
-                        "format": "int32",
-                        "description": "Число строк по фильтру без учёта page_size; не меняется от страницы к странице."
+                        "format": "int32"
                     }
                 }
             },
@@ -6341,8 +6311,7 @@
                         "$ref": "#/components/schemas/v1PortalProfile"
                     },
                     "recoveryCode": {
-                        "type": "string",
-                        "description": "Once, on creation or rotation only."
+                        "type": "string"
                     },
                     "expiresAt": {
                         "type": "string"
@@ -6405,8 +6374,7 @@
                         "type": "string"
                     },
                     "etag": {
-                        "type": "string",
-                        "description": "Строковое представление version; \"1\" до первой отмены."
+                        "type": "string"
                     }
                 }
             },
@@ -6414,8 +6382,7 @@
                 "type": "object",
                 "properties": {
                     "asOf": {
-                        "type": "string",
-                        "description": "Snapshot time, RFC 3339 UTC."
+                        "type": "string"
                     },
                     "items": {
                         "type": "array",
@@ -6438,8 +6405,7 @@
                         "type": "array",
                         "items": {
                             "type": "string"
-                        },
-                        "description": "Free slot starts in chronological order, RFC 3339 UTC."
+                        }
                     },
                     "shifts": {
                         "type": "array",
@@ -6448,8 +6414,7 @@
                         }
                     },
                     "publicKey": {
-                        "type": "string",
-                        "description": "Random public identifier, never the staff resource name."
+                        "type": "string"
                     }
                 }
             },
@@ -6890,8 +6855,7 @@
                         "type": "string"
                     },
                     "status": {
-                        "type": "string",
-                        "description": "WAITING, REVIEW, AVAILABLE, CORRECTION, CANCELLED."
+                        "type": "string"
                     },
                     "resultText": {
                         "type": "string"
@@ -6907,8 +6871,7 @@
                         "format": "int32"
                     },
                     "changedAt": {
-                        "type": "string",
-                        "description": "Status change, not authorization to read the result."
+                        "type": "string"
                     }
                 }
             },

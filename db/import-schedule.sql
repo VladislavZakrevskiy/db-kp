@@ -9,8 +9,6 @@ CREATE TEMP TABLE shift_csv (
 ) ON COMMIT DROP;
 \copy shift_csv(doctor_login,starts_at,ends_at) FROM pstdin WITH (FORMAT csv, HEADER MATCH, ENCODING 'UTF8')
 
--- Match the registry's lock order. Keep the locked status and login together;
--- check existing intervals in the next statement, after any lock wait.
 CREATE TEMP TABLE shifts ON COMMIT DROP AS
 WITH doctors AS MATERIALIZED (
  SELECT id, login, role, active FROM public.staff
@@ -64,8 +62,6 @@ BEGIN
  IF failed THEN RAISE EXCEPTION 'CSV rejected; no shifts imported'; END IF;
 END $$;
 
--- The schedule trigger records version 1. This is a system import, not an
--- authenticated staff action: do not attribute it to the scheduled doctor.
 WITH added AS (
  INSERT INTO public.schedule(doctor_id,starts_at,ends_at)
  SELECT doctor_id,starts_at,ends_at FROM shifts ORDER BY doctor_id,starts_at

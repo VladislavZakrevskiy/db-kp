@@ -33,7 +33,6 @@ async function signIn(page, credentials) {
 async function patient(browser, username) {
   const credentials = { login: username, password: randomUUID() };
   const created = await api(null, "portal:register", credentials);
-  // Matching contacts must not grant the second account access to this chart.
   await api(created, "me", { ...profile, etag: created.profile.etag }, 0, "PATCH");
   const page = await browser.newPage({
     baseURL: process.env.BASE_URL, timezoneId: "Europe/Moscow", locale: "ru-RU",
@@ -47,7 +46,6 @@ async function patient(browser, username) {
 async function publicSchedule(day, doctor, forbidden) {
   const data = await api(null, `public/availability?date=${day}`);
   privateCheck(data, [...forbidden, ...medical, ...Object.values(profile), doctor.login, id(doctor.name)]);
-  // Reject private columns even when the value happens to be empty.
   const only = (item, allowed) => assert.ok(Object.keys(item).every((key) => allowed.includes(key)),
     "Лишние поля в публичном расписании");
   only(data, ["asOf", "items"]);
@@ -105,8 +103,6 @@ async function assignAndLink(reg, owner, chart, booked, day) {
 }
 
 async function startToday(reg, doctor, assigned) {
-  // The public grid needs a full half-hour before midnight. Move the same
-  // verified booking via the registrar, whose shift may cross midnight.
   const midnight = Date.parse(`${local(Date.now()).slice(0, 10)}T00:00:00+03:00`) + 86400000;
   const left = midnight - Date.now();
   if (left < 180000) await delay(left + 1000);

@@ -47,7 +47,6 @@ ALTER TABLE public.appointment
 
 CREATE INDEX appointment_representation_idx ON public.appointment(representation_id) WHERE representation_id IS NOT NULL;
 
--- Changing the date back must not silently restore a disputed authority.
 CREATE FUNCTION public.suspend_after_birth_change() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN

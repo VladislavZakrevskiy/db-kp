@@ -37,8 +37,6 @@ try {
   const [reg, doc, other] = await Promise.all(
     ["registrar", ...doctors].map(login),
   );
-  // Exercise expiration independently of a malformed signature. This fixture has always
-  // been expired; the isolated Compose key and credential never enter logs or artifacts.
   const encode = (v) => Buffer.from(JSON.stringify(v)).toString("base64url");
   const expired =
     encode({ alg: "HS256", typ: "JWT" }) +
@@ -60,8 +58,6 @@ try {
   let now = Date.now();
   const midnight =
     Date.parse(local(now).slice(0, 10) + "T00:00:00+03:00") + 86400000;
-  // StartAppointment requires today and booking requires the future. If today's last
-  // five minutes cannot fit the booking/start workflow, use the next real clinic day.
   if (midnight - now < 6 * 60000) {
     await delay(midnight - now + 1000);
     now = Date.now();

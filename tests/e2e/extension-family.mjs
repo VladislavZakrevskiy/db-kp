@@ -58,7 +58,6 @@ export async function profileIsolation(f, care, parent, second) {
   const { page } = parent;
   const markers = [...care.markers, parent.label, care.legacy.name];
   await health(page);
-  // Hold a real response at Chromium's network boundary. No body, headers or status are replaced.
   const session = await page.context().newCDPSession(page);
   const path = `/v1/${parent.base}/appointments`;
   await session.send("Fetch.enable", { patterns: [{ urlPattern: `*${path}?*`, requestStage: "Response" }] });
@@ -94,8 +93,6 @@ export async function profileIsolation(f, care, parent, second) {
   proof("T035: поздний ответ с результатом и неподтверждённое время не перешли в другой профиль", { profiles: 2 });
 }
 
-// Queue real HTTP transactions behind our row lock. pg_blocking_pids includes waiters
-// queued behind the first contender; seeing both avoids a merely sequential replay.
 async function compete(course, first, second) {
   const pending = [];
   await db.query("BEGIN");

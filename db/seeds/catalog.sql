@@ -1,4 +1,3 @@
--- Only installed with the synthetic clinic. No catalog data in a blank database.
 UPDATE staff SET catalog_manage=true WHERE id=pg_temp.key('staff',3) AND role='admin';
 
 INSERT INTO medical_service(code,display_name,kind,description,preparation,min_age,max_age,requires_referral) VALUES

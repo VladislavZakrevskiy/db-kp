@@ -10,8 +10,6 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-// The caller authenticates and locks the account and resolves its active link
-// in this transaction. Never accept either ID from the command payload.
 func BookMyAppointment(ctx context.Context, db pgx.Tx, recipient Recipient, r *pb.BookMyAppointmentRequest) (string, error) {
 	cmd := myCommand{Recipient: recipient, action: "BookMyAppointment", key: r.GetRequestId()}
 	key := strings.ToLower(r.GetPublicKey())

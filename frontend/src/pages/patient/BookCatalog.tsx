@@ -31,7 +31,6 @@ const dateFormat = new Intl.DateTimeFormat("ru-RU", {
 });
 export const when = (iso: string) => `${dateFormat.format(new Date(iso))}, ${local(iso).slice(11)}`;
 
-// The public endpoint returns only doctors with shifts on the requested Moscow day.
 async function loadSchedule(code: string, signal: AbortSignal, move?: MoveAvailability, visit?: Model<"MyAppointment">): Promise<Schedule> {
   const start = Date.parse(today());
   const days = Array.from({ length: 8 }, (_, i) =>
@@ -42,7 +41,6 @@ async function loadSchedule(code: string, signal: AbortSignal, move?: MoveAvaila
     if (move) return move(day, signal);
     const init = { method: "GET", anonymous: true } as const;
     const result = await publicCatalog<Model<"ServiceAvailability">>(`${path}?date=${day}`, init, signal);
-    // Service availability may omit names. Join only by public key, never borrow general slots.
     if (code && result.items?.some((item) => !item.fullName)) {
       const roster = await publicCatalog<Model<"PublicAvailability">>(`public/availability?date=${day}`, init, signal);
       const names = new Map(roster.items?.map((item) => [item.publicKey, item.fullName]));

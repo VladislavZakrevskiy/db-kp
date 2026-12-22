@@ -24,8 +24,6 @@ type BookingProps = {
 type Command = Choice & { requestId: string; name?: string; etag?: string; option?: Model<"BookingOption"> };
 type Saved = { key: string; choice?: Choice; pending?: Command; step?: Model<"BookingOption"> };
 
-// Only the public selection and replay fields survive a reload in this tab.
-// A reload of /patient/book loses the parent’s in-memory reschedule target.
 async function restore(scope: string): Promise<Saved> {
   const bytes = new TextEncoder().encode(scope);
   const hash = await crypto.subtle.digest("SHA-256", bytes);
@@ -110,7 +108,6 @@ function BookingForm({ token, profile, appointment, initialDoctor, initialChoice
     };
   }, [base, token, denied]);
   const latest = useRead(recheck ? `${base}/${recheck}` : null, (signal) => read<MyAppointment>(`${recheck}`, signal));
-  // An aborted confirmation may be a tariff change or another booking of this step.
   const courses = useRead(stepConflict ?? null, (signal) => read<Model<"ListCoursesResponse">>("courses", signal));
   const checkStep = stepConflict && !courses.data?.items?.some((course) =>
     course.status === "ACTIVE" && course.steps?.some((item) =>
@@ -301,7 +298,6 @@ function BookingForm({ token, profile, appointment, initialDoctor, initialChoice
         onDoctor={(key) => { setDoctor(key); setDay(""); setError(""); }}
         onSlot={(slot, button) => {
           origin.current = button;
-          // FamilyProvider tracks unsaved input, including a keyboard-picked slot.
           button.dispatchEvent(new Event("input", { bubbles: true }));
           setDoctor(slot.publicKey);
           setChoice(slot);

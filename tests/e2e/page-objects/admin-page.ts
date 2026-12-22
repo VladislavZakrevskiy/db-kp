@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/** Адресуемые разделы администрирования. */
 export class AdminPage {
   constructor(private readonly page: Page) {}
 

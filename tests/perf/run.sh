@@ -19,8 +19,6 @@ case $mode in
     out=$(mktemp -d "${TMPDIR:-/tmp}/mis-perf-smoke-XXXXXX"); rates=(10); repeats=1; warm=2; measure=3;;
   *) echo 'PERF_MODE must be full or smoke' >&2; exit 2;;
 esac
-# The tested tree may carry edits from other streams; record that fact instead of
-# claiming the artifact was produced from a clean checkout.
 dirty=$(git status --porcelain -- backend compose.yaml db frontend proto scripts/check.sh tests/perf ':!tests/perf/results' | wc -l | tr -d ' ')
 printf 'Artifacts: %s\n' "$out"
 image=grafana/k6:1.4.2
@@ -32,8 +30,6 @@ frontend_image=$(docker inspect -f '{{.Image}}' "$("${compose[@]}" ps -q fronten
 k6_image=$(docker image inspect "$image" -f '{{.Id}}')
 shift_ms=$(pg mis "SELECT (extract(epoch FROM starts_at)*1000)::bigint FROM schedule WHERE id=md5('perf-write:1')::uuid")
 [[ $shift_ms =~ ^[0-9]+$ ]]
-# Chart and protocol fixtures live in the physical template, so they never move the
-# appointment/audit deltas: one doctor owns an open encounter per protocol slot.
 pg mis "INSERT INTO schedule(id,doctor_id,starts_at,ends_at)
   SELECT md5('perf-protocol')::uuid, md5('doctor:1')::uuid,
     (current_date+3)::timestamptz, (current_date+18)::timestamptz"
@@ -56,10 +52,8 @@ pg mis "INSERT INTO encounter(id,appointment_id,responsible_doctor_id,opened_at)
   done
   docker run --rm "$image" version
   docker image inspect "$image" -f 'k6_image={{.Id}} (no per-container CPU/RAM limits)'
-  # Read the version from the actual executable, not the go.mod lower bound.
   builder=$(awk 'toupper($1)=="FROM" && $2 ~ /^golang:/ {print $2; exit}' backend/Dockerfile)
   docker cp "$backend:/usr/local/bin/mis" - | docker run --rm -i "$builder" sh -ec 'tar -xO >/tmp/mis; go version /tmp/mis'
-  # pgxpool default is max(4, runtime.NumCPU()); Linux Go counts the process affinity mask.
   affinity=$(docker run --rm --pid "container:$backend" --network none "$db_image" awk '/^Cpus_allowed_list:/{print $2}' /proc/1/status)
   docker inspect --format '{{json .Config.Env}}' "$backend" | python3 -c '
 import sys,json,urllib.parse as u
@@ -71,10 +65,8 @@ print("backend_cpu_affinity=" + sys.argv[1], "pgxpool_max_conns=" + u.parse_qs(u
 } > "$out/environment.txt"
 cp tests/perf/baseline.json "$out/baseline.json"
 
-# Physical template: same heap, index and materialized view contents before all nine runs.
 "${compose[@]}" stop backend
 pg postgres 'CREATE DATABASE mis_perf_snapshot TEMPLATE mis'
-# Columns: all appointments, all successful create events, warm/measure appointments, warm/measure events.
 counts="WITH a AS (SELECT id, left(request_id::text,8) AS phase FROM appointment),
   e AS (SELECT entity_id FROM audit_entry WHERE action='CreateAppointment' AND entity_type='appointment' AND outcome='SUCCESS')
   SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM e),
@@ -90,9 +82,7 @@ for rate in "${rates[@]}"; do
     pg postgres 'CREATE DATABASE mis TEMPLATE mis_perf_snapshot'
     pg mis "$counts" > "$dir/before.tsv"
     "${compose[@]}" start backend
-    # Podman may allocate a new IP on start; nginx resolves its literal upstream on reload.
     "${compose[@]}" exec -T frontend nginx -s reload
-    # 404 on an unknown RPC confirms nginx can reach the restarted gateway, unlike GET /.
     ready=0
     for _ in {1..100}; do
       if [[ $(curl -s -o /dev/null -w '%{http_code}' --max-time 1 "$BASE_URL/v1/noSuchEndpoint") == 404 ]]; then ready=1; break; fi
@@ -107,7 +97,6 @@ for rate in "${rates[@]}"; do
     python3 tests/perf/reduce.py "$dir" "$rate" "$rep" "$warm" "$measure" "$mode" || status=1
   done
 done
-# End-of-run server state: waiters and locks explain a tail that client metrics cannot.
 pg postgres "SELECT pid,datname,usename,state,wait_event_type,wait_event,left(query,120) FROM pg_stat_activity ORDER BY pid" > "$out/pg_stat_activity.txt"
 pg postgres "SELECT locktype,mode,granted,relation::regclass,pid FROM pg_locks ORDER BY pid" > "$out/pg_locks.txt"
 python3 tests/perf/reduce.py aggregate "$out" || status=1

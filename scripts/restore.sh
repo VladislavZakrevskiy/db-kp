@@ -23,7 +23,6 @@ else
   pg_dump -Fc -d mis -f "$archive"
 fi
 
-# Only superusers can connect, including while restoring legacy session rows.
 psql -Xq -v ON_ERROR_STOP=1 -d postgres -c "CREATE DATABASE $restored TEMPLATE template0 CONNECTION LIMIT 0"
 trap 'dropdb --if-exists "$restored"; rm -rf "$work"' EXIT
 if [[ -n $manifest ]]; then
@@ -36,11 +35,8 @@ SQL
   ) || fail 'invalid manifest'
   [[ $metadata =~ ^[0-9]+\|(legacy|numbered_migrations)$ ]] || fail 'manifest/dump mismatch'
 fi
-# COPY errors may contain medical data; never forward their context to the log.
 pg_restore --exit-on-error -d "$restored" "$archive" 2>"$work/restore.err" || fail 'pg_restore failed'
 
-# Compare the archive itself, not a moving live database. COPY escapes tabs and
-# newlines. Keep table/column identity and multiplicity, ignore physical order.
 rows() {
   awk '/^COPY public\./ || /^COPY bi_publish\.(service_performance_monthly_snapshot|course_progress_monthly_snapshot|snapshot_status|snapshot_run) / {
          header=$0
@@ -50,11 +46,8 @@ rows() {
        /^\\\.$/ {header=""; next}
        header {print header "\t" $0}' | sort | sha256sum | cut -d' ' -f1
 }
-# Include every retained publication, not just the current view or latest run.
 schemas=(-n public -n bi_publish)
 expected=$(pg_restore -a "${schemas[@]}" -f - "$archive" | rows)
-# This stream is compared, never replayed. No FK insertion order is needed
-# for the appointment -> step -> course -> encounter -> appointment cycle.
 actual=$(pg_dump --section=data "${schemas[@]}" -d "$restored" | rows)
 [[ $expected == "$actual" ]] || fail 'snapshot table data mismatch'
 
@@ -87,12 +80,9 @@ BEGIN
    'prescription','referral','result_version','result_review','audit_entry'] LOOP
   IF to_regclass(t) IS NULL THEN RAISE EXCEPTION 'missing relation %',t; END IF;
  END LOOP;
- -- The checks below use the original feature numbers, also found in old backups.
  IF v >= 7 AND EXISTS (SELECT FROM mis_schema_migration WHERE name = '001_clinic.sql') THEN
   v := CASE v WHEN 7 THEN 25 WHEN 8 THEN 28 WHEN 9 THEN 29 WHEN 10 THEN 30 ELSE 32 END;
  END IF;
- -- pg_restore recomputes the materialized view. Worked minutes change with
- -- clock_timestamp(), so compare stable measures and keys in both directions.
  IF EXISTS (WITH mv AS (SELECT doctor_id,month_start,planned_minutes,completed_minutes,completed_count FROM mv_monthly_workload),
                  live AS (SELECT doctor_id,month_start,planned_minutes,completed_minutes,completed_count FROM v_monthly_workload)
             (TABLE mv EXCEPT ALL TABLE live) UNION ALL (TABLE live EXCEPT ALL TABLE mv)) THEN
@@ -109,8 +99,6 @@ BEGIN
                WHERE c.relnamespace='public'::regnamespace AND g.tgenabled NOT IN ('O','A')) THEN
   RAISE EXCEPTION 'unvalidated constraint or disabled trigger';
  END IF;
- -- Older archives include credentials. Both presentation tickets are bound
- -- to a session by audit_entry.entity_id; never rewrite the audit trail.
  UPDATE portal_session SET revoked_at=clock_timestamp() WHERE revoked_at IS NULL;
  UPDATE portal_challenge SET used_at=clock_timestamp() WHERE used_at IS NULL;
  IF EXISTS (SELECT FROM portal_session WHERE revoked_at IS NULL)
@@ -224,7 +212,6 @@ BEGIN
   THEN RAISE EXCEPTION 'catalog grants or period constraints mismatch'; END IF;
  END IF;
  IF v>=28 THEN
-  -- The UUID is stored as text. Historical prices may now be superseded.
   IF EXISTS (SELECT FROM appointment a LEFT JOIN service_price p ON p.id::text=a.service_version
      WHERE a.service_id IS NOT NULL AND (p.service_id,p.price_kopecks,p.currency,p.duration_minutes)
        IS DISTINCT FROM (a.service_id,a.price_kopecks,a.currency,a.duration_minutes))
@@ -244,8 +231,6 @@ BEGIN
        JOIN procedure_course c ON c.id=s.course_id
        WHERE (a.patient_id,a.service_id) IS DISTINCT FROM (c.patient_id,c.service_id))
   THEN RAISE EXCEPTION 'course or step mismatch'; END IF;
-  -- COPY runs before triggers. Recheck parentage and the append-only chain,
-  -- including the original performer, not just totals or the latest version.
   IF EXISTS (SELECT FROM procedure_step s WHERE (s.status='COMPLETED') IS DISTINCT FROM
        EXISTS (SELECT FROM service_performance f WHERE f.procedure_step_id=s.id AND f.version=1))
      OR EXISTS (SELECT FROM service_performance f JOIN encounter e ON e.id=f.encounter_id
@@ -258,8 +243,6 @@ BEGIN
   THEN RAISE EXCEPTION 'performance history mismatch'; END IF;
  END IF;
  IF v>=30 THEN
-  -- A revoked grant retains its permissions and historical bookings. Neither
-  -- those rows nor an old receipt can turn the grant back into an active one.
   IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='patient_representative'::regclass AND contype='x')
      OR EXISTS (SELECT FROM patient_representative g JOIN audit_entry e ON e.id=g.ticket_id
        WHERE (e.action,e.entity_type,e.outcome,e.actor_account_id) IS DISTINCT FROM
@@ -282,8 +265,6 @@ BEGIN
   THEN RAISE EXCEPTION 'represented action mismatch'; END IF;
  END IF;
  IF v>=31 THEN
-  -- No publication yet is valid. PARTIAL/FAILED runs never move the
-  -- pointer; a rollback may deliberately select an older OK/EMPTY run.
   IF EXISTS (SELECT FROM bi_publish.snapshot_status s LEFT JOIN bi_publish.snapshot_run b ON b.id=s.snapshot_id
       WHERE b.id IS NULL OR b.status NOT IN ('OK','EMPTY') OR s.refreshed_at<>b.finished_at)
      OR (SELECT count(*) FROM bi_publish.snapshot_status) <>
@@ -293,8 +274,6 @@ BEGIN
    IF has_table_privilege('mis_app','bi_publish.'||t||'_snapshot','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
       OR has_table_privilege('mis_app','bi_publish.'||t,'SELECT')
    THEN RAISE EXCEPTION 'private publication grants mismatch'; END IF;
-   -- Compare visible rows with the archived publication, never with
-   -- clinical data that could have changed since that publication.
    EXECUTE format($query$
      WITH stored AS (
        SELECT to_jsonb(s)-'snapshot_id' FROM bi_publish.%I s

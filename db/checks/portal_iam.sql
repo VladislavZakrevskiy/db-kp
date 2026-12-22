@@ -1,4 +1,3 @@
--- Uses the assertion helpers from privileges.sql.
 BEGIN;
 SET LOCAL ROLE mis_app;
 SELECT id AS registrar, login AS username FROM staff WHERE role='registrar' LIMIT 1 \gset

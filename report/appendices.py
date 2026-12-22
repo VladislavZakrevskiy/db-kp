@@ -1,4 +1,3 @@
-"""Печатные приложения. Числа извлекаются из сохранённых планов и выборок."""
 import csv
 import itertools
 import json
@@ -111,7 +110,6 @@ def architecture(r):
 
 
 def queries(r):
-    # Use the same SQL as the automated checks, not a second hand-written copy.
     sql = (ROOT.parent / 'db/lab/queries.sql').read_text(encoding='utf-8').strip().split(';')
     samples = [
         ([0, 1], 'Дневной реестр', 'У врача doctor одна запись на текущий день; приём начат.'),

@@ -62,7 +62,6 @@ export function serviceSlots({
     (v) => !isCancelled(v.status) && !(moving?.name && v.name === moving.name),
   );
   for (const publicDoctor of availability.items ?? []) {
-    // Staff does not expose publicKey. Never pick the first namesake.
     if (!publicDoctor.fullName) {
       continue;
     }

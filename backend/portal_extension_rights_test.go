@@ -15,8 +15,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// Count only events attributable to this actor, not a denial for some other
-// account in the same clinic. A rejected operation must not masquerade as success.
 func (c *extensionClinic) profileAudit(a extensionActor, action, outcome string, count int) {
 	c.t.Helper()
 	c.check(`SELECT count(*)=$4 FROM audit_entry e JOIN patient_representative r ON r.id=$1
@@ -34,8 +32,6 @@ func TestPortalExtensionManageBoundaries(t *testing.T) {
 	own := must(c.api.BookProfileAppointment(book.ctx, book.book(c.booking(c.at))))
 	foreign := must(c.api.BookProfileAppointment(sibling.ctx, sibling.book(c.booking(c.at.Add(time.Hour)))))
 
-	// A positive hint request distinguishes an authorization failure from an
-	// unusable date or service. Management alone must not disclose the service.
 	date := c.at.Format(time.DateOnly)
 	hints := func(a extensionActor, name string) (*pb.ServiceAvailability, error) {
 		return c.api.GetProfileMoveAvailability(a.ctx, &pb.GetProfileMoveAvailabilityRequest{Profile: a.profile, Name: name, Date: date})
@@ -71,8 +67,6 @@ func TestPortalExtensionManageBoundaries(t *testing.T) {
 	}
 	c.profileAudit(manager, "RescheduleProfileAppointment", "DENIED", 1)
 
-	// GrantRepresentation is the only RPC carrying a term and permissions.
-	// Use a real presentation by another adult and a non-overlapping period.
 	before := must(c.api.ListRepresentations(c.reg, &pb.ListRepresentationsRequest{Patient: child.Name}))
 	for _, rights := range [][]string{{"BOOK"}, {"BOOK", "MANAGE", "MEDICAL"}} {
 		grant := c.grantRequest(book.ctx, child, rights...)
@@ -124,8 +118,6 @@ func TestPortalExtensionMedicalCourseOnly(t *testing.T) {
 	for _, path := range []string{"courses", course.Name} {
 		c.hidden(c.http(reader.ctx, reader.path(path), nil, nil, 403), course.Preparation, step.Name, course.Name, course.Appointment)
 	}
-	// The draft in prescribe and the post-revocation detail are denials.
-	// Only the two published detail reads (gRPC and HTTP) may be successes.
 	c.profileAudit(reader, "GetProfileCourse", "SUCCESS", 2)
 	c.profileAudit(reader, "GetProfileCourse", "DENIED", 2)
 }
@@ -142,8 +134,6 @@ func TestPortalExtensionStudySignals(t *testing.T) {
 	c.due(visit.Name, c.today.Add(time.Hour), 45)
 	e, record := c.start(visit.Name, visit.Etag)
 	ref := must(c.api.CreateReferral(c.doc, &pb.CreateReferralRequest{Resource: &pb.Referral{Encounter: e.Name, Study: "child-study"}}))
-	// The patient GET has no referral selector. Substitute a real foreign
-	// referral at the write boundary, keeping the preview cardinality correct.
 	closeReq := &pb.CompleteEncounterRequest{Name: e.Name, Etag: e.Etag, PublishRecordEtag: strconv.Itoa(int(record.Version)), PublishOrders: []string{wrong.Name + "@" + wrong.Etag}}
 	_, err := c.api.CompleteEncounter(reader.ctx, closeReq)
 	expectCode(t, err, codes.Unauthenticated)
@@ -154,8 +144,6 @@ func TestPortalExtensionStudySignals(t *testing.T) {
 	closeReq.PublishOrders = []string{ref.Name + "@" + ref.Etag}
 	must(c.api.CompleteEncounter(c.doc, closeReq))
 
-	// The home feed derives changes and study counts from this exact page,
-	// including updated_at and events, not from a separate notifications RPC.
 	page := func(a extensionActor) *pb.ListMyAppointmentsResponse {
 		t.Helper()
 		p := must(c.api.ListProfileAppointments(a.ctx, &pb.ListProfileAppointmentsRequest{Profile: a.profile}))
@@ -204,9 +192,6 @@ func TestPortalExtensionStudySignals(t *testing.T) {
 	c.profileAudit(reader, "ListProfileAppointments", "DENIED", 1)
 }
 
-// Hold precisely the tested grant. The first RPC waits for our transaction ID;
-// the second waits for that RPC's tuple lock. Check the actual blocking chain,
-// never scheduling delays or audit timestamps (now() is transaction start).
 func waitProfileBlocker(t *testing.T, gate pgx.Tx, blocker int32, lockType string) int32 {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)

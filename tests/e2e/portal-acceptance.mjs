@@ -4,7 +4,6 @@ import {
   api, assert, button, expect, field, id, local, one, password, proof, rows, submit, utc,
 } from "./harness.mjs";
 
-// Standalone historical fixture: no additional staff sessions, no clock changes.
 async function history(admin, login, key) {
   const fullName = `Врач Архивный ${key}`;
   const day = local(Date.now() + 2 * 86400000).slice(0, 10);
@@ -59,7 +58,6 @@ async function history(admin, login, key) {
   return { fullName, publicKey, start, publish, archive: `appointments/${archive.id}`, missed: `appointments/${missed.id}` };
 }
 
-// Hold a real response until the loading state has been observed. Never replace its body.
 async function loading(page, path, label, open) {
   let release;
   const gate = new Promise((resolve) => { release = resolve; });
@@ -122,7 +120,6 @@ async function run(page, admin) {
   await delay(3000);
   let future;
   for (const [i, time] of ["10:00", "10:30", "11:00"].entries()) {
-    // Eight availability reads per catalog (4/s); one confirmation per 3 s.
     if (i) await delay(3000);
     const open = () => button(nav, "Записаться").click();
     if (!i) await loading(page, "**/v1/public/availability?*", "Загружаем расписание", open);
@@ -209,7 +206,6 @@ async function run(page, admin) {
 }
 
 export async function portalAcceptance(admin) {
-  // Allow the previous scenario's portal burst to drain before registration.
   await delay(3000);
   const page = await admin.page.context().browser().newPage({
     baseURL: process.env.BASE_URL, timezoneId: "Europe/Moscow", locale: "ru-RU",

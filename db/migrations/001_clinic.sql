@@ -170,7 +170,6 @@ ALTER TABLE public.audit_entry
     'prescription', 'referral', 'record_version', 'result_version', 'result_review', 'analytics', 'access')),
   ADD CONSTRAINT audit_entry_outcome CHECK (outcome IN ('SUCCESS', 'DENIED'));
 
--- Failed sign-ins only. The normalized login never includes the password.
 CREATE TABLE public.login_attempt (
     id bigserial PRIMARY KEY,
     login text NOT NULL CHECK (btrim(login) <> ''),

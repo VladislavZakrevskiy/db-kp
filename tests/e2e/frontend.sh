@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Frontend fast lane: vite preview + перехваченный API (Playwright Test, проект fast).
-# Чужой listener на порту не убивается: берём первый свободный порт из диапазона.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 START_PORT=${FRONTEND_PORT:-4174}
@@ -43,7 +41,6 @@ done
 rm -rf "$ARTIFACTS"
 mkdir -p "$ARTIFACTS"
 
-# Браузер пинится версией @playwright/test; install идемпотентен.
 (cd tests/e2e && npx playwright install chromium >/dev/null 2>&1 || true)
 
 cd tests/e2e

@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/** Рабочее место регистратора: доступные имена полей, кнопок и диалогов. */
 export class RegistrarPage {
   constructor(private readonly page: Page) {}
 

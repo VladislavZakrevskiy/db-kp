@@ -1,4 +1,3 @@
--- T037: demo database, assertion helper from privileges.sql.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 SELECT set_config('mis.actor_id','',true),set_config('mis.actor_account_id','',true);
@@ -11,8 +10,6 @@ SELECT (date_trunc('month',now() AT TIME ZONE 'Europe/Moscow')+interval '2 month
 INSERT INTO schedule(doctor_id,starts_at,ends_at)
  VALUES (:'doctor',:'m'::date+time '09:00',:'m'::date+time '16:00') RETURNING id AS shift \gset
 
--- Five different recipients, one representative. Two more visits for recipient 1:
--- one standalone performance, one completed visit without any performance.
 CREATE TEMP TABLE recipients ON COMMIT DROP AS
  SELECT row_number() OVER (ORDER BY patient_id) AS n,patient_id,encounter_id,
   gen_random_uuid() AS ticket,gen_random_uuid() AS authority,gen_random_uuid() AS course
@@ -63,7 +60,6 @@ SELECT pg_temp.check_that((SELECT patients=5 AND performances=6 FROM bi_publish.
       FROM bi_publish.doctor_monthly WHERE doctor_id=:'doctor' AND month_start=:'m'),
  'represented and standalone visits: seven closed intervals but only six services');
 
--- Correct all step facts across a Moscow month boundary after closure.
 INSERT INTO service_performance(id,version,appointment_id,encounter_id,procedure_step_id,service_id,performer_id,author_id,performed_at,correction_reason)
  SELECT id,2,appointment_id,encounter_id,procedure_step_id,service_id,performer_id,author_id,
   (:'m'::date+interval '1 month') AT TIME ZONE 'Europe/Moscow','private-correction' FROM first_facts WHERE i<=5;

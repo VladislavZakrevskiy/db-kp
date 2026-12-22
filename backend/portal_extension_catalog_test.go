@@ -17,8 +17,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// proofRequest invokes the bare gateway. Private availability also needs the
-// production cache policy, including when a previously valid grant is gone.
 func (c *extensionClinic) privateSlots(ctx context.Context, path string, want int) *pb.ServiceAvailability {
 	c.t.Helper()
 	req := httptest.NewRequest(http.MethodGet, "/v1/"+path+"/availability?date="+c.at.Format(time.DateOnly), nil)
@@ -72,8 +70,6 @@ func TestPortalExtensionMoveQuoteIsolation(t *testing.T) {
 	c.privateSlots(c.adult("outsider"), path, 404)
 	public()
 
-	// A move has no option field. Strict and permissive JSON decoders must
-	// both preserve the original service; a rejected request must not commit.
 	other, _ := c.catalog("forged", 15)
 	start := c.at.Add(15 * time.Minute)
 	key := uuid.NewString()
@@ -185,7 +181,6 @@ func TestPortalExtensionCatalogWithdrawal(t *testing.T) {
 	c.privateSlots(actor, path, 400)
 	got := new(pb.MyAppointment)
 	c.http(actor, path, nil, got, 200)
-	// Attention is live; the rest of the accepted snapshot is immutable.
 	want := proto.CloneOf(visit.Service)
 	want.NeedsAttention = true
 	if got.Name != visit.Name || got.Etag != visit.Etag || got.StartsAt != visit.StartsAt || got.EndsAt != visit.EndsAt ||

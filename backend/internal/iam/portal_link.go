@@ -16,8 +16,6 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-// Only a keyed fingerprint goes into the issuance journal. Its primary key
-// also becomes the challenge ID so one ticket cannot authorize two issuances.
 func ticketID(secret []byte, ticket string) uuid.UUID {
 	mac := hmac.New(sha256.New, secret)
 	mac.Write([]byte("portal-link:" + ticket))
@@ -69,8 +67,6 @@ func (o *portalOp) issueTicket(ctx context.Context, secret []byte, action, sessi
 	return &pb.LinkTicket{Ticket: ticket, ExpiresAt: expires.UTC().Format(time.RFC3339)}, nil
 }
 
-// Call with the account locked. Serialize competing accounts on the chart and
-// bind the challenge to both versions so edits require a fresh verification.
 func linkVersions(ctx context.Context, db pgx.Tx, account, patient string) (string, error) {
 	var versions string
 	var eligible bool
@@ -98,8 +94,6 @@ func (s *Service) ConfirmChartLink(ctx context.Context, bearer string, r *pb.Con
 	}
 	return portal(ctx, s, bearer, "ConfirmChartLink", func(o *portalOp) (*pb.PortalProfile, error) {
 		var challenge, patient, registrar string
-		// 022 stores the verifier on the final link only. The issuance audit
-		// identifies the employee who verified this exact challenge in person.
 		err := o.db.QueryRow(ctx, `SELECT c.id,c.patient_id,s.id FROM portal_challenge c
 			JOIN audit_entry e ON e.entity_id=c.id AND e.entity_type='portal_challenge' AND e.action='IssuePortalCode' AND e.outcome='SUCCESS'
 			JOIN staff s ON s.id=e.actor_id AND s.active AND s.role='registrar'
@@ -110,8 +104,6 @@ func (s *Service) ConfirmChartLink(ctx context.Context, bearer string, r *pb.Con
 		if err != nil {
 			return nil, err
 		}
-		// Match registry.slot.prepare: appointment before chart. A past BOOKED
-		// row can still be moved into the future by the registrar.
 		if _, err = o.db.Exec(ctx, `SELECT id FROM appointment WHERE account_id=$1
 			AND status='BOOKED' ORDER BY id FOR UPDATE`, o.account); err != nil {
 			return nil, err
@@ -146,8 +138,6 @@ func (s *Service) ConfirmChartLink(ctx context.Context, bearer string, r *pb.Con
 	})
 }
 
-// Only the registrar may assign a chart (appointment_identity_guard). Never
-// infer a recipient from authorship or turn a disputed booking into chart access.
 func (o *portalOp) checkBookings(ctx context.Context, patient string) error {
 	var conflict, unverified bool
 	err := o.db.QueryRow(ctx, `WITH bookings AS MATERIALIZED (

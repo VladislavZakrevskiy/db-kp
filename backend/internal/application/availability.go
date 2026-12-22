@@ -8,7 +8,7 @@ import (
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
 )
 
-const publicDays = 8 // Today and the next seven Moscow dates.
+const publicDays = 8
 
 var clinicLocation = func() *time.Location {
 	loc, err := time.LoadLocation("Europe/Moscow")
@@ -26,8 +26,6 @@ type availabilityEntry struct {
 	version uint64
 }
 
-// Publish only committed calendar changes. Readers already in flight can
-// finish without blocking the writer, but cannot fill a newer generation.
 func (s *Service) calendarChanged(err error) {
 	if err == nil {
 		s.calendarVersion.Add(1)
@@ -52,7 +50,6 @@ func (s *Service) GetPublicAvailability(ctx context.Context, date string) (*pb.P
 	if err != nil {
 		return nil, err
 	}
-	// One independent lock per date. Published snapshots are never modified.
 	entry := &s.public[(day.Unix()/86400)%publicDays]
 	entry.mu.Lock()
 	defer entry.mu.Unlock()

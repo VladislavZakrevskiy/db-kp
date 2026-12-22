@@ -95,8 +95,6 @@ func listServices(ctx context.Context, db catalogReader, r *pb.ListServicesReque
 	return out, rows.Err()
 }
 
-// Lock the parent first: after waiting for a publisher, READ COMMITTED must
-// take a fresh snapshot to see the newly inserted price. A move keeps its snapshot.
 func lockServiceTerms(ctx context.Context, db pgx.Tx, doctorID, code, expectedVersion string, start time.Time) (*pb.ServiceTerms, error) {
 	var serviceID string
 	err := db.QueryRow(ctx, `SELECT id FROM medical_service WHERE code=$1 AND active FOR SHARE`, code).Scan(&serviceID)

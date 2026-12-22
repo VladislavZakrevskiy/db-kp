@@ -17,7 +17,6 @@ export function message(error: unknown) {
     : "Не удалось выполнить операцию. Попробуйте ещё раз.";
 }
 
-// SharedField управляет датой без name, поэтому FormData не собирает её автоматически.
 const DateValues = createContext<Map<string, string> | null>(null);
 
 function DateField({

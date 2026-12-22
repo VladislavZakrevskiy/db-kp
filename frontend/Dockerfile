@@ -10,8 +10,6 @@ FROM nginx:stable-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-# Unprivileged runtime: nginx master runs as `nginx`; writable paths come from
-# compose tmpfs (mode=1777), so the root filesystem stays read-only.
 USER nginx
 EXPOSE 80
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=6 \

@@ -17,8 +17,6 @@ func publicSlot(doctor, start string) (slot, error) {
 	return slot{doctor: doctor, start: a, end: a.Add(30 * time.Minute)}, nil
 }
 
-// Both channels lock the appointment (for changes), doctors in ID order, then
-// the known chart. GiST checks all three recipients of the interval on write.
 func (v *slot) prepare(ctx context.Context, o *op, old string, recipient Recipient, moving string) error {
 	if err := lockDoctors(ctx, o, old, v.doctor); err != nil {
 		return err
@@ -32,8 +30,6 @@ func (v *slot) prepare(ctx context.Context, o *op, old string, recipient Recipie
 	if err := v.resolveTerms(ctx, o.db, recipient, moving); err != nil {
 		return err
 	}
-	// Only staff specify a shift. Public starts use the original grid even
-	// when the displayed shift is clipped at Moscow midnight.
 	err := o.db.QueryRow(ctx, `SELECT id FROM schedule
 		WHERE doctor_id=$1 AND starts_at <= $2 AND ends_at >= $3 AND $2 > clock_timestamp()
 		AND CASE WHEN $4::text <> '' THEN id=nullif($4,'')::uuid ELSE

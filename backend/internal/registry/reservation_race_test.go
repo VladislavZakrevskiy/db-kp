@@ -86,7 +86,6 @@ func TestRegistrarAndPortalCompete(t *testing.T) {
 		_, err := BookMyAppointment(ctx, pt, Recipient{Account: account}, &pb.BookMyAppointmentRequest{PublicKey: key, StartsAt: start.UTC().Format(time.RFC3339), RequestId: uuid.NewString()})
 		result <- err
 	}()
-	// Do not release the doctor's row until the second transaction is waiting.
 	var blocked bool
 	for !blocked {
 		select {

@@ -1,4 +1,3 @@
--- Run via make seed-large. The optional profile must already exist; never create credentials.
 \set ON_ERROR_STOP on
 \if :{?showcase_login}
 \else
@@ -14,7 +13,6 @@ SELECT pg_advisory_xact_lock(hashtext('seed-large'));
 CREATE FUNCTION pg_temp.seed_id(kind text,n bigint) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$
  SELECT md5(kind || ':' || n)::uuid
 $$;
--- Independent repeatable draws: adding a field does not reshuffle the existing population.
 CREATE FUNCTION pg_temp.pick(kind text,n bigint,bound integer) RETURNS integer LANGUAGE sql IMMUTABLE AS $$
  SELECT ((hashtextextended(kind,n) & 2147483647) % bound)::integer
 $$;
@@ -77,7 +75,6 @@ BEGIN
  IF EXISTS (SELECT FROM seed_profile) AND (SELECT count(*) FROM seed_done WHERE featured)<>24 THEN
   RAISE EXCEPTION 'incomplete showcase history';
  END IF;
- -- The ordinary publisher freezes closed months. Rebuild from source and switch atomically.
  PERFORM pg_advisory_xact_lock(8937141);
  DELETE FROM bi_publish.snapshot_status;
  snap := bi_publish.publish_snapshot(NULL);
@@ -90,7 +87,6 @@ DROP TRIGGER large_event_clock ON appointment_event;
 DROP TRIGGER large_shift_clock ON schedule_version;
 DROP FUNCTION public.large_history_clock();
 \else
--- Never hand a pre-existing chart, even a demo chart, to a different account.
 DO $$ BEGIN
  IF EXISTS (SELECT FROM seed_profile p WHERE NOT EXISTS (
    SELECT FROM patient_account_link l JOIN patient c ON c.id=l.patient_id

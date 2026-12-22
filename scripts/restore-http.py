@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""HTTP portion of restore-check.sh. Keep credentials and responses in memory."""
 import json
 import os
 import secrets
@@ -15,7 +14,7 @@ from pathlib import Path
 work = Path(sys.argv[1])
 if str(work) != os.environ.get('PGHOST') or not (work / 'data/postmaster.pid').is_file():
     sys.exit('Run via scripts/restore-check.sh with its disposable cluster')
-secret = secrets.token_hex(32)  # Deliberately unchanged across the restore.
+secret = secrets.token_hex(32)
 
 
 def query(db, sql):

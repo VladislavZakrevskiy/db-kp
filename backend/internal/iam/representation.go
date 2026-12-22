@@ -96,7 +96,6 @@ func (o *op) grantRepresentation(ctx context.Context, r *pb.GrantRepresentationR
 		if !eligible {
 			return "", state("Требуется проверенная карта несовершеннолетнего")
 		}
-		// Validate the session and both deadlines after waiting for the chart.
 		var uid string
 		err = o.db.QueryRow(ctx, `INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
 			SELECT $1,$2,e.id,$4,$5,$6,$7 FROM audit_entry e JOIN portal_session s ON s.id=e.entity_id
@@ -118,7 +117,6 @@ func (o *op) grantRepresentation(ctx context.Context, r *pb.GrantRepresentationR
 		return nil, err
 	}
 	if replay {
-		// A receipt is not evidence that a previous grant is still in force.
 		uid, err := id(out.Name, "representations")
 		if err != nil {
 			return nil, err

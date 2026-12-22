@@ -8,7 +8,6 @@ export type ProtocolDraft = {
   recommendations: string;
 };
 
-/** Приём: протокол осмотра и завершение. Поля — только label. */
 export class EncounterPage {
   constructor(private readonly page: Page) {}
 

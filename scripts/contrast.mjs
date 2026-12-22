@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// WCAG 2.1 (AA) для канона: пары «цвет — фон» из designer-1 §Токены.
-// Без зависимостей: light читается из .g-root_theme_light, dark — из
-// .g-root_theme_dark в frontend/src/shared/ui/tokens/tokens.css.
-// [имя пары, цвет переднего плана, фон, минимум]
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

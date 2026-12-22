@@ -29,7 +29,6 @@ CREATE TABLE public.portal_challenge (
     used_at timestamptz,
     CHECK (CASE kind WHEN 'link' THEN patient_id IS NOT NULL AND expires_at IS NOT NULL ELSE patient_id IS NULL END)
 );
--- Invalidate the previous code in the issuing transaction, including expired codes.
 
 CREATE UNIQUE INDEX portal_challenge_pending_idx ON public.portal_challenge(account_id, kind) WHERE used_at IS NULL;
 
@@ -75,7 +74,6 @@ ALTER TABLE public.appointment_command
   ADD CONSTRAINT appointment_command_action_check CHECK
     (action ~ '^(Create[A-Za-z]+|(Book|Reschedule|Cancel)(My)?Appointment)$');
 
--- Legacy/system events and anonymous access denials can have no identified actor.
 ALTER TABLE public.audit_entry
   ADD COLUMN actor_account_id uuid REFERENCES public.portal_account,
   ADD CONSTRAINT audit_entry_actor CHECK (num_nonnulls(actor_id, actor_account_id) <= 1),
@@ -115,7 +113,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- Одно изменение может одновременно перенести и отменить приём.
   INSERT INTO public.appointment_event (
     appointment_id, event, reason, actor_id, actor_account_id, version,
     old_starts_at, new_starts_at, old_ends_at, new_ends_at,
@@ -130,7 +127,6 @@ BEGIN
   RETURN NEW;
 END $$;
 
--- A chart can be assigned once, never removed from an identified visit.
 CREATE FUNCTION public.assert_appointment_identity() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
@@ -164,7 +160,6 @@ CREATE TRIGGER encounter_chart_guard BEFORE INSERT OR UPDATE OF appointment_id O
   FOR EACH ROW EXECUTE FUNCTION public.assert_encounter_chart();
 REVOKE ALL ON FUNCTION public.assert_appointment_identity(), public.assert_encounter_chart() FROM PUBLIC;
 
--- Each row authorizes one target, never the entire chart. No historical backfill.
 CREATE TABLE public.patient_publication (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     patient_id uuid NOT NULL REFERENCES public.patient,
@@ -193,7 +188,6 @@ ALTER TABLE public.appointment_event DROP CONSTRAINT appointment_event_event_che
   ADD CONSTRAINT appointment_event_event_check CHECK (event IN
     ('BOOKED', 'RESCHEDULED', 'STARTED', 'COMPLETED', 'CANCELLED', 'PATIENT_ASSIGNED'));
 
--- Keep assignment distinct from both rescheduling and granting account access.
 CREATE FUNCTION public.record_chart_assignment() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN

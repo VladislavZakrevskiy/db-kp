@@ -87,7 +87,6 @@ export function Patient() {
         destination.current = undefined;
         setNotice("");
       } else if (!slot && pendingSlot.current) {
-        // Account links switch between login, registration and recovery without search.
         void nav({ to: path, search: pendingSlot.current, replace: true });
       }
     }

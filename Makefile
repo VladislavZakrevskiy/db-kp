@@ -1,8 +1,6 @@
 SHELL := /bin/bash
 GIT_SHA ?= $(shell git rev-parse HEAD)
 export GIT_SHA
-# The linter is pinned and installed into .tools/bin, so every machine and CI
-# runs the same binary. `make lint` installs it on first use.
 GOLANGCI_VERSION ?= v2.12.2
 GOLANGCI := .tools/bin/golangci-lint
 .PHONY: up build check lint layers check-imports check-ui check-contrast check-vendor frontend-check check-bundle test backup verify-backup rotate-secrets down clean reset clean-e2e verify-db verify-indexes verify-api verify-ui verify-restore verify-quality verify-perf generate seed-large up-bi verify-bi publish-bi
@@ -94,7 +92,6 @@ seed-large: .env
 .PHONY: import-schedule
 import-schedule: .env
 	docker compose exec -T -w /work db sh -c 'DATABASE_URL="postgresql://mis_app:$$MIS_DB_PASSWORD@localhost/mis" exec bash db/import-schedule.sh'
-
 
 generate:
 	bash scripts/generate.sh

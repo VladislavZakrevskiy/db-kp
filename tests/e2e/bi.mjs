@@ -202,9 +202,6 @@ async function scenario() {
       ]),
     );
   }
-  // Default filter is the last closed month: only the frozen demo history is visible.
-  // Weighted utilization is 31,25 % (300/960), not the current month's 0 %.
-  // Metabase remembers a user's last filters, so this is asserted on the first (fresh) view only.
   if (phase === "create") {
     await p.goto(`${bi}/dashboard/${id}`);
     await expect(usage).toContainText(/31[.,]25\s*%/, { timeout: 30000 });
@@ -218,7 +215,6 @@ async function scenario() {
       CANCELLED: 2,
     });
   }
-  // The current month is open: planned shifts without completed visits, so KPI is preliminary.
   await p.goto(`${bi}/dashboard/${id}?period=thismonth`);
   await expect(hours).toContainText(/\b384\b/, { timeout: 30000 });
   await expect(usage).toContainText(/\b0(?:[.,]0+)?\s*%/);

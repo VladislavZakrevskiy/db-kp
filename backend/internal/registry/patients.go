@@ -112,8 +112,6 @@ func (s *Service) UpdatePatient(ctx context.Context, token string, r *pb.UpdateP
 		if e != nil {
 			return nil, e
 		}
-		// Check the stored age under lock: a supplied adult date cannot move
-		// a child's chart out of the verified update flow.
 		var version int
 		var birth, today time.Time
 		if e = o.db.QueryRow(c, `SELECT version,birth_date,(clock_timestamp() AT TIME ZONE 'Europe/Moscow')::date

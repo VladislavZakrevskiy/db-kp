@@ -35,13 +35,9 @@ CREATE TABLE public.schedule_version (
     valid_to timestamptz,
     PRIMARY KEY (schedule_id, version)
 );
--- Backfill before the trigger exists: existing shifts keep their current state as version 1.
 INSERT INTO public.schedule_version(schedule_id, version, doctor_id, starts_at, ends_at)
 SELECT id, version, doctor_id, starts_at, ends_at FROM public.schedule
 ON CONFLICT DO NOTHING;
-
-COMMENT ON COLUMN public.schedule_version.valid_from IS 'Когда версия стала действующей; равна recorded_at.';
-COMMENT ON COLUMN public.schedule_version.valid_to IS 'Конец действия: только у tombstone operation=DELETE; открыто до следующей версии.';
 
 CREATE FUNCTION public.record_appointment_event() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
@@ -63,7 +59,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- Одно изменение может одновременно перенести и отменить приём.
   INSERT INTO public.appointment_event (
     appointment_id, event, reason, actor_id, version,
     old_starts_at, new_starts_at, old_ends_at, new_ends_at,
@@ -133,7 +128,6 @@ REVOKE ALL ON FUNCTION public.record_appointment_event(), public.record_schedule
 
 GRANT SELECT ON public.appointment_event, public.schedule_version TO mis_app;
 
--- A repeated command returns the stored result without a second audit event or version bump.
 CREATE TABLE public.appointment_command (
     request_id uuid PRIMARY KEY,
     action text NOT NULL CHECK (action ~ '^(Create[A-Za-z]+|RescheduleAppointment|CancelAppointment)$'),
@@ -156,15 +150,6 @@ GRANT SELECT, INSERT ON public.appointment_command TO mis_app;
 CREATE INDEX appointment_command_created_idx ON public.appointment_command(created_at);
 
 CREATE INDEX appointment_command_entity_idx ON public.appointment_command(entity_id) WHERE entity_id IS NOT NULL;
-
-COMMENT ON TABLE public.appointment_command IS
-  'Журнал идемпотентности команд. Ретенция не меньше 7 суток: DELETE FROM public.appointment_command WHERE created_at < clock_timestamp() - interval ''7 days''; выполняется задачей обслуживания от владельца, не в запросе пользователя.';
-
-COMMENT ON COLUMN public.appointment_command.entity_kind IS
-  'Тип сущности команды; набор значений расширяется следующими миграциями.';
-
-COMMENT ON COLUMN public.appointment_command.entity_id IS
-  'Созданный ресурс не-appointment команды (entity_kind); запись по-прежнему адресуется через appointment_id.';
 
 CREATE TABLE public.appointment_transition (
     from_status text NOT NULL CONSTRAINT appointment_transition_from CHECK (from_status IN ('BOOKED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')),
@@ -202,7 +187,6 @@ END $$;
 CREATE FUNCTION public.assert_appointment_transition() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-  -- An unknown target status is left to the appointment_status check constraint.
   IF NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('BOOKED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')
     AND NOT EXISTS (SELECT 1 FROM public.appointment_transition t WHERE t.from_status = OLD.status AND t.to_status = NEW.status) THEN
     RAISE EXCEPTION 'appointment % cannot move from % to %', NEW.id, OLD.status, NEW.status USING ERRCODE = '23514', CONSTRAINT = 'appointment_status_transition';

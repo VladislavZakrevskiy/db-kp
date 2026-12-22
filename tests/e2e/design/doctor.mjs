@@ -1,6 +1,3 @@
-// очередь врача, подтверждение старта и редактор приёма.
-// Фикстура: 09:00 идёт приём, 10:00 запись, 11:00 отмена. Старт 10:00 —
-// единственный POST :start; отмена диалога не создаёт приём.
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 
@@ -47,7 +44,6 @@ const startedEncounter = {
   etag: "1",
 };
 
-// API возвращает записи не по времени.
 const list = (started) => [
   appt("a2", sokolova, "10:00:00", started ? "IN_PROGRESS" : "BOOKED", "1"),
   appt("a3", orlov, "11:00:00", "CANCELLED", "1"),
@@ -65,8 +61,6 @@ function json(route, value) {
 
 let started = false;
 
-// BE-B нет: у Result только реальные поля (referral/version/время/источник).
-// Пациент и исследование — из направления, при его отсутствии fallback.
 const queueResult = {
   name: "results/r1",
   referral: "referrals/rf1",
@@ -92,7 +86,6 @@ const referralRows = [
   { name: "referrals/rf2", encounter: "encounters/e1", responsibleDoctor: "staff/d1", study: "Биохимия", createdAt: at("09:10:00"), etag: "1" },
 ];
 
-// Протокол: первая версия без диагноза, конфликт 409/код 10, затем успех.
 let recordVersion = 1;
 let recordConflict = true;
 const protocolRecord = (version, diagnosis) => ({
@@ -171,7 +164,6 @@ try {
   const row = (time) => day.getByRole("listitem").filter({ hasText: time });
   await row("09:00").waitFor();
 
-  // patient-column: имя из patientFullName, а не «Другой пациент».
   assert.match(
     await row("09:00").innerText(),
     /Ковалёв Иван Сергеевич/,
@@ -181,7 +173,6 @@ try {
   console.log("PASS: patient-column");
   await shot(page, "doctor-1280");
 
-  // open-first: идущий приём выше будущей записи, хотя API отдал его ниже.
   const rows = await day.getByRole("listitem").allTextContents();
   const index = (time) => rows.findIndex((text) => text.includes(time));
   assert.ok(
@@ -190,7 +181,6 @@ try {
   );
   console.log("PASS: open-first");
 
-  // Фильтр «только открытые» оставляет идущий приём.
   await day.getByRole("checkbox", { name: "Только открытые" }).check();
   await row("09:00").waitFor();
   assert.equal(await row("10:00").count(), 0, "закрытая запись не отфильтрована");
@@ -198,7 +188,6 @@ try {
   await day.getByRole("checkbox", { name: "Только открытые" }).uncheck();
   await row("10:00").waitFor();
 
-  // У отменённой записи нет «Открыть карту»: отказа нет после клика.
   assert.equal(
     await row("11:00").getByRole("button", { name: /Открыть карту/ }).count(),
     0,
@@ -211,7 +200,6 @@ try {
   const editor = page.getByRole("region", { name: "Рабочая область врача" });
   const visit = editor.getByRole("region", { name: "Ведение приёма" });
 
-  // start-dialog: предмет диалога и последствие названы до подтверждения.
   await trigger.click();
   await startDialog.waitFor();
   const dialogText = await startDialog.innerText();
@@ -224,7 +212,6 @@ try {
   await shot(page, "doctor-dialog-1280");
   console.log("PASS: start-dialog");
 
-  // cancel-no-post: «Отмена» закрывает диалог, приём не создан, фокус вернулся.
   await startDialog.getByRole("button", { name: "Отмена" }).click();
   await startDialog.waitFor({ state: "hidden" });
   assert.equal(countStarts(requests), 0, "отмена диалога создала приём");
@@ -232,7 +219,6 @@ try {
     () => document.activeElement?.getAttribute("aria-label")?.startsWith("Начать приём"),
   );
 
-  // Esc — тот же отказ и возврат фокуса на кнопку-триггер.
   await trigger.click();
   await startDialog.waitFor();
   await page.keyboard.press("Escape");
@@ -314,7 +300,6 @@ try {
   await desktop.close();
 }
 
-// Один live-region на регион: пока очередь грузится, статус ровно один.
 let releaseQueue;
 const pending = new Promise((resolve) => { releaseQueue = resolve; });
 const live = await context({
@@ -353,7 +338,6 @@ try {
     await region.getByRole("listitem").first().waitFor();
     await expectNoOverflow(mobile.page);
 
-    // Действия не выходят за viewport: внутренний скролл таблицы их обрезал.
     const buttons = region.getByRole("button");
     const count = await buttons.count();
     let visible = 0;

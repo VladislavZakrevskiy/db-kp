@@ -20,23 +20,17 @@ const (
 	 WHERE r.account_id=$1`
 )
 
-// ProfileAccess is scoped to the current transaction, never to the session.
 type ProfileAccess struct {
 	Patient, Representation, Version string
 	Book, Manage, Medical            bool
 }
 
-// ResolveProfile is for explicit represented profiles only. Call PortalActor
-// first. Commands hold the authority through receipt lookup and mutation.
-// A denied result can retain the account's own authority and recipient IDs
-// for the audit log, but never grants permissions.
 func ResolveProfile(ctx context.Context, db pgx.Tx, account, profile string, lock bool) (*ProfileAccess, error) {
 	uid, err := id(profile, "profiles")
 	if err != nil || !validUUID(account) {
 		return nil, denied()
 	}
 	if lock {
-		// Use a fresh statement for time and state after waiting for a change.
 		if _, err = db.Exec(ctx, `SELECT id FROM patient_representative WHERE account_id=$1 AND id=$2 FOR SHARE`, account, uid); err != nil {
 			return nil, err
 		}

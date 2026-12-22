@@ -1,4 +1,3 @@
-"""Оформление индивидуальной пояснительной записки и приложений."""
 from io import BytesIO
 from pathlib import Path
 from subprocess import check_output
@@ -127,7 +126,6 @@ class Report:
         self.heading(f'Приложение {letter}. {title}', caption=f'ПРИЛОЖЕНИЕ {letter}\n(справочное)\n{title}')
 
     def contents(self):
-        # Insert after the abstract, when the list and hierarchy are known.
         for index, title, sub in self.titles:
             row = self.p(align=Align.LEFT, indent=5 if sub else 0, spacing=1.1)
             row.paragraph_format.tab_stops.add_tab_stop(Mm(163), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)

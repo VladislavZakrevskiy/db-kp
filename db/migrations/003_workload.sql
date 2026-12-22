@@ -63,7 +63,6 @@ CREATE VIEW public.v_workload_parts AS
     interval '1 month'
   ) m;
 
--- planned minutes keep the whole shift; worked minutes are clipped to what already elapsed.
 CREATE VIEW public.v_workload_base AS
   SELECT doctor_id, month_start,
     sum(minutes) FILTER (WHERE NOT completed) AS planned_minutes,

@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Run as an unprivileged user with PostgreSQL, Go and Python 3. No stand required.
 set -euo pipefail
 umask 077
 cd "$(dirname "$0")/.."
@@ -14,8 +13,6 @@ mkdir "$work/scripts"
 cp scripts/backup.sh "$work/scripts/"
 psql -Xq -v ON_ERROR_STOP=1 -d postgres -c 'CREATE ROLE mis_app LOGIN'
 sql() { psql -XAtq -v ON_ERROR_STOP=1 -d mis "$@"; }
-# Only the digest leaves PostgreSQL. Compare identities, actors and both manual
-# versions, not just row counts or the latest text after the upgrade.
 legacy_result() {
   psql -XAtq -v ON_ERROR_STOP=1 -d "$1" <<'SQL'
 SELECT encode(digest(jsonb_agg(jsonb_build_array(a.id,a.patient_id,a.doctor_id,a.created_by,a.starts_at,a.ends_at,
@@ -49,7 +46,6 @@ for base in 6 7; do
   migrate 0 "$base"
   sql -c 'CREATE VIEW schema_version AS SELECT count(*)::integer AS applied FROM mis_schema_migration'
   if (( base == 6 )); then
-    # Legacy demo predates the separate catalog seed. Migration 008 grants access.
     sql -1 -v demo_password=temporary -f db/seeds/demo.sql -c "INSERT INTO mis_schema_migration(name) VALUES ('seed:demo')" >/dev/null
   else
     sql <<'SQL'
@@ -70,8 +66,6 @@ INSERT INTO result_version(referral_id,version,author_id,performed_at,source,res
  (:'ref',1,:'doc','2000-01-01 11:00+03','Manual','First',NULL),
  (:'ref',2,:'doc','2000-01-01 11:00+03','Manual','Second','Revision');
 SQL
-    # Freeze the 007 length-prefixed digest and receipt before any upgrade.
-    # This slot is in the past: a fresh booking cannot substitute for replay.
     sql <<'SQL'
 INSERT INTO portal_account(login,password_hash) VALUES ('legacy',crypt('restore-test',gen_salt('bf',4))) RETURNING id AS owner \gset
 INSERT INTO portal_session(account_id,token_hash,expires_at) VALUES (:'owner','legacy',now()+interval '1 hour');
@@ -158,8 +152,6 @@ SQL
 done
 migrate 10 11
 [[ $(legacy_result mis) == "$legacy_digest" ]]
-# Deliberately different from today's clinical facts. The current snapshot is
-# not the newest run, and both retained publications must survive the dump.
 sql <<'SQL'
 INSERT INTO bi_publish.snapshot_run(refreshed_at,finished_at,capacity_rows,booking_rows,schema_version,clinic_rows,changed,status)
  SELECT now(),now(),0,0,11,0,true,state FROM (VALUES ('OK'),('ROLLED_BACK')) s(state);
@@ -178,7 +170,6 @@ echo 'PASS: 007 -> 011 -> restored: same visit, referral, authors and both manua
 files=("$work"/backups/mis-*.dump)
 archive=${files[0]}
 [[ $(sql -c 'SELECT EXISTS (SELECT FROM portal_session WHERE revoked_at IS NULL) AND EXISTS (SELECT FROM portal_challenge WHERE used_at IS NULL)') == t ]]
-# Resolve the same child's publication for two adults, under runtime grants.
 [[ $(psql -XAtq -v ON_ERROR_STOP=1 -d raw_restore <<'SQL'
 SET ROLE mis_app;
 SELECT count(*)=1 AND bool_and(a.login='other') FROM patient_representative r
@@ -190,7 +181,6 @@ SELECT count(*)=1 AND bool_and(a.login='other') FROM patient_representative r
  AND a.birth_date+interval '18 years'<=now();
 SQL
 ) == t ]]
-# Damage only the disposable source. The earlier archive must still verify.
 for table in service_performance_monthly_snapshot course_progress_monthly_snapshot snapshot_status; do
   pg_dump -Fc -d mis --exclude-table-data="bi_publish.$table" -f "$work/incomplete.dump"
   DUMP_FILE=$work/incomplete.dump expect_restore_failure 'snapshot table data mismatch'

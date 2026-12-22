@@ -23,7 +23,6 @@ func (s *Service) GetPublicAvailability(ctx context.Context, day time.Time) (*pb
 		if err := rows.Scan(&asOf, &key, &name, &specialty, &starts, &shiftStarts, &shiftEnds); err != nil {
 			return nil, s.classify(err)
 		}
-		// The bounds row still supplies as_of when there are no remaining shifts.
 		if name == nil {
 			continue
 		}

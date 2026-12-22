@@ -39,8 +39,6 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
   }
   await rows("SELECT refresh_monthly_workload(true)");
   const initial = await workload();
-  // Two pre-booked appointments for *today* must also exist at 23:59. Set up a prior-day
-  // booking fixture instead of backdating a real gateway command or changing any clock.
   const workloadPatient = (
     await api(reg, "patients", {
       resource: { fullName: "Контроль нагрузки", birthDate: "1980-05-04" },
@@ -74,7 +72,6 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
   }
   const [first, open] = visits;
   await api(doc, first.e.name + ":complete", { etag: first.e.etag });
-  // Cancellation with a result is rejected even though the encounter is *open*.
   const originalRef = open.referrals[0];
   await api(doc, "results", {
     etag: "0",
@@ -203,7 +200,6 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     id(old),
   );
   await api(other, open.e.name + ":complete", { etag: tr.etag });
-  // Both jobs finish, but independently aggregated minutes must not be multiplied by the four referrals.
   const raw = await one(
     `SELECT count(*)::int AS count,sum(extract(epoch FROM a.ends_at-a.starts_at)/60)::float8 AS minutes FROM appointment a JOIN encounter e ON e.appointment_id=a.id WHERE a.id=ANY($1::uuid[]) AND a.status='COMPLETED' AND e.closed_at IS NOT NULL`,
     slots.map((s) => s.id),

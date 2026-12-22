@@ -14,26 +14,20 @@ SELECT format('CREATE ROLE mis_app LOGIN PASSWORD %L', :'runtime_password') WHER
 SELECT format('ALTER ROLE mis_app PASSWORD %L', :'runtime_password') \gexec
 CREATE TABLE IF NOT EXISTS mis_schema_migration(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
 ALTER TABLE mis_schema_migration ADD COLUMN IF NOT EXISTS checksum text;
-SELECT EXISTS (SELECT FROM mis_schema_migration WHERE name = '001_schema.sql') AS legacy_schema \gset
-\if :legacy_schema
 \i upgrade.sql
-\endif
 SQL
  for migration in migrations/*.sql; do
   name=${migration##*/}
   sum=$(sha256sum "$migration" | cut -d' ' -f1)
-  # 3d0cb99 wrote the same events with separate INSERTs. Keep its recorded checksums.
-  case $sum in
-   803ee8b957508f465437d04aa10954ecb6b9c942bd77e2b6b4f314b9c56e28fb) previous=e25c718835ff5e1bdc15ffdda43d80f6a1c33f05e2526104b737652686ad02d5 ;;
-   7e08dde222db5cf9ac85257590d0c90fd5ea89436cb5a193829d960bb1e4922d) previous=a3f48b46bdd8825e3008121d0e90537a0c0fdcf6e2dcb03cd4fc92b72a5b40fd ;;
-   *) previous=$sum ;;
-  esac
   cat <<SQL
 UPDATE mis_schema_migration SET checksum='$sum' WHERE name='$name' AND checksum IS NULL;
 SELECT coalesce((SELECT checksum FROM mis_schema_migration WHERE name='$name'),'') AS applied_checksum \gset
 SELECT (:'applied_checksum' <> '')::text AS migration_applied \gset
 \if :migration_applied
-SELECT (:'applied_checksum' NOT IN ('$sum', '$previous'))::text AS migration_drift \gset
+SELECT (:'applied_checksum' <> '$sum' AND NOT EXISTS (
+  SELECT FROM migration_versions
+  WHERE name = '$name' AND current_hash = '$sum' AND :'applied_checksum' IN (original, previous)
+))::text AS migration_drift \gset
 \if :migration_drift
 DO \$\$ BEGIN RAISE EXCEPTION 'migration checksum mismatch: $name'; END \$\$;
 \endif

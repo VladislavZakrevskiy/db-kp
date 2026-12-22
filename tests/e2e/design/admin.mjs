@@ -1,4 +1,3 @@
-// Администрирование: адресуемые разделы, передача с подтверждением, аудит и 360.
 import assert from "node:assert/strict";
 import { expect } from "@playwright/test";
 import { BASE, context, expectNoOverflow, shot } from "./lib.mjs";

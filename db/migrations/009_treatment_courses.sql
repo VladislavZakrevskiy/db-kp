@@ -54,7 +54,6 @@ ALTER TABLE public.patient_publication
   ADD CONSTRAINT publication_one_target CHECK (num_nonnulls(record_id, prescription_id, referral_id, result_id, course_id) = 1),
   ADD CHECK ((course_id IS NULL) = (course_version IS NULL));
 
--- A stable resource id, append-only versions and exactly one first fact per visit/step.
 CREATE TABLE public.service_performance (
     id uuid NOT NULL,
     version integer NOT NULL CHECK (version > 0),

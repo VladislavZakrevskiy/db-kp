@@ -19,7 +19,6 @@ WITH bounds AS (
 ), free AS (
     SELECT s.doctor_id, array_agg(DISTINCT slot ORDER BY slot) AS starts_at
     FROM shifts s CROSS JOIN bounds b
-    -- Clipping a shift must not move its original 30-minute grid.
     CROSS JOIN LATERAL date_bin(b.step, greatest(s.starts_at, b.as_of), s.origin) AS aligned
     CROSS JOIN LATERAL generate_series(
         CASE WHEN aligned < greatest(s.starts_at, b.as_of) THEN aligned + b.step ELSE aligned END,

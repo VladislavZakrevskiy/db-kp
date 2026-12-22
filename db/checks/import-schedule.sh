@@ -36,7 +36,6 @@ reject 'line 3: invalid starts_at' "$header" "$first" 'doctor,2098-02-01T11:00:0
 reject 'line 3: ends_at must' "$header" "$first" 'doctor,2098-02-01T11:00:00Z,2098-02-01T14:00:00+03:00'
 reject 'line 3: ends_at must' "$header" "$first" 'doctor,2098-02-01T11:00:00Z,2098-02-01T10:00:00Z'
 reject 'line 3: duplicate shift' "$header" "$first" 'doctor,2098-02-01T06:00:00Z,2098-02-01T07:00:00Z'
-# The last shift overlaps the outer interval, not its immediate predecessor.
 reject 'line 4: overlap in CSV' "$header" "$first" 'doctor,2098-02-01T06:05Z,2098-02-01T06:10Z' 'doctor,2098-02-01T06:30Z,2098-02-01T06:40Z'
 
 printf '%s\r\n' "$header" "$first" '"doctor",2098-02-01T07:00Z,2098-02-01T08:00Z' "doctor2,${first#*,}" | bash import-schedule.sh

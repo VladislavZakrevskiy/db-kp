@@ -10,8 +10,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// Only registrar commands use staff receipts. Never put a presentation ticket
-// in the stored response: it is part of the digest, not a returned resource.
 func (o *op) familyCommand(ctx context.Context, requestID, kind string, request, out proto.Message, apply func() (string, error)) (bool, error) {
 	if err := o.allow("registrar"); err != nil {
 		return false, err
@@ -83,8 +81,6 @@ func (o *op) minorPatient(ctx context.Context, r *pb.MinorPatientRequest) (*pb.P
 			if err != nil {
 				return "", err
 			}
-			// Commands lock their authority before the recipient. Date changes
-			// suspend all active authorities in the same transaction.
 			if _, err = o.db.Exec(ctx, `SELECT id FROM patient_representative WHERE patient_id=$1 AND status='ACTIVE' ORDER BY id FOR UPDATE`, uid); err != nil {
 				return "", err
 			}

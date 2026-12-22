@@ -41,7 +41,6 @@ export function CourseDecision({
               await courseApi.reopen(target.name, body);
               saved("Повтор разрешён. Время нужно выбрать заново.");
             } else {
-              // Состав и время броней могут измениться независимо от версии курса.
               const courses = await courseApi.list(encounter, new AbortController().signal);
               const latest = courses.find((item) => item.name === course.name);
               if (

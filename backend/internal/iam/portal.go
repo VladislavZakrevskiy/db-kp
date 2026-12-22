@@ -22,8 +22,6 @@ func digest(value string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// PortalActor serializes commands on the account before reading the current
-// session and link. A waiter must see revocations committed while it waited.
 func PortalActor(ctx context.Context, db pgx.Tx, bearer string, lock bool) (accountID, patientID string, err error) {
 	if bearer == "" {
 		return "", "", unauth()
@@ -57,8 +55,6 @@ type portalOp struct {
 	account, patient string
 }
 
-// Attempts are reserved before acquiring a transaction connection. A failed
-// command must not roll back its own rate limit or wait for a second connection.
 func (s *Service) limitPortal(ctx context.Context, action, key string) error {
 	return (&op{pool: s.pool}).reserveLogin(ctx, "portal:"+action+":"+digest(key), "", action == "RegisterAccount")
 }

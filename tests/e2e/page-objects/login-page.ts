@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 
-/** Вход сотрудника: только label/role, без CSS-классов и data-testid. */
 export class LoginPage {
   constructor(private readonly page: Page) {}
 

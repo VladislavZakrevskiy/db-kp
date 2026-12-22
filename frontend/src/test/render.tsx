@@ -4,10 +4,7 @@ import type * as NodeModule from "node:module";
 import type { ReactElement } from "react";
 import { afterEach, beforeEach, vi } from "vitest";
 
-// Node не загружает CSS внешнего ESM-пакета Gravity. Пропускаем только стили
-// на время синхронной загрузки тех же компонентов из CJS-сборки.
 vi.mock("@gravity-ui/uikit", async () => {
-  // Vitest поднимает фабрику до инициализации статических импортов.
   const { createRequire } = await vi.importActual<typeof NodeModule>("node:module");
   const load = createRequire(import.meta.url);
   const previous = load.extensions[".css"];

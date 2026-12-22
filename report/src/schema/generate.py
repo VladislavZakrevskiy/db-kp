@@ -1,4 +1,3 @@
-"""Python 3.9+, Docker Compose v2. No host ports, project .env or existing DB."""
 import json
 import os
 import subprocess
@@ -19,7 +18,6 @@ COMPOSE = '''services:
       interval: 1s
       retries: 30
 '''
-# Preserve paired positions in composite FKs. A column can have multiple targets.
 CATALOG = r'''
 \o
 WITH relations AS (
@@ -84,8 +82,6 @@ def dictionary(rows):
     return '\n'.join(lines) + '\n'
 
 
-# Two-column spreads. Each line selects attributes, not key flags or cardinalities.
-# Edges: parent index, child index, optional outside lane. Dashed = logical join.
 PAGES = {
     'registry': ('Регистратура и история', [
         'schedule_version schedule_id version operation recorded_at', 'schedule id doctor_id starts_at ends_at',

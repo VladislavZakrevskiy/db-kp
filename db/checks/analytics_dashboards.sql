@@ -1,7 +1,3 @@
--- D2–D5: схема, согласованность и приватность опубликованных агрегатов.
--- Проверка публикует снимок в своей транзакции (ROLLBACK), поэтому база остаётся прежней.
--- Для события закрытого дня в историю добавляется один зонд: иначе фикстура держит все события
--- в текущем месяце и копирование закрытых дней осталось бы непроверенным.
 CREATE OR REPLACE FUNCTION pg_temp.check_that(ok boolean,msg text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN IF ok IS DISTINCT FROM true THEN RAISE EXCEPTION 'check failed: %',msg; END IF; END $$;
 
 CREATE OR REPLACE FUNCTION pg_temp.reject(stmt text,expected text) RETURNS void LANGUAGE plpgsql AS $$
@@ -25,7 +21,6 @@ SELECT pg_temp.check_that(
   AND to_regclass('bi_publish.result_turnaround_monthly_snapshot') IS NOT NULL),
  'dashboards: D2–D5 tables and published views exist');
 
--- Один исторический зонд: событие закрытого дня, чтобы проверить копию closed-строк.
 INSERT INTO public.appointment_event(appointment_id,event,at,new_status)
 SELECT a.id,'CANCELLED',
  (date_trunc('month',now() AT TIME ZONE 'Europe/Moscow')-interval '1 month'+time '12:00') AT TIME ZONE 'Europe/Moscow',
@@ -37,7 +32,6 @@ SELECT bi_publish.publish_snapshot(NULL) AS snap \gset
 SELECT pg_temp.check_that((SELECT snapshot_id FROM bi_publish.snapshot_status)=:'snap'::bigint,
  'dashboards: the publication becomes the pointer');
 
--- D2: врач есть, но is_doctor=false не просачивается в представление.
 SELECT pg_temp.check_that(
  (SELECT count(*)>0 FROM bi_publish.doctor_monthly)
  AND NOT EXISTS(SELECT 1 FROM bi_publish.doctor_monthly
@@ -46,7 +40,6 @@ SELECT pg_temp.check_that(
   WHERE NOT w.is_doctor AND w.staff_id IN (SELECT doctor_id FROM bi_publish.doctor_monthly)),
  'dashboards: doctor_monthly exposes named doctors only, never is_doctor=false staff');
 
--- D3: событийные счётчики, только три события, сумма текущего месяца равна источнику.
 SELECT pg_temp.check_that(
  (SELECT count(*)>0 AND bool_and(event IN ('BOOKED','CANCELLED','RESCHEDULED') AND event_count>=0)
   FROM bi_publish.booking_daily)
@@ -59,7 +52,6 @@ SELECT pg_temp.check_that(
      AND (e.at AT TIME ZONE 'Europe/Moscow')::date>=:'cutoff'::date),
  'dashboards: booking_daily counts BOOKED/CANCELLED/RESCHEDULED and matches appointment_event');
 
--- D4: приватность k>=5 и аддитивность визитов.
 SELECT pg_temp.check_that(
  (SELECT count(*)>0 AND bool_and(patients>=5 AND visits>=patients)
   AND bool_and(first_visits IS NULL OR first_visits=0 OR first_visits>=5)
@@ -71,11 +63,9 @@ SELECT pg_temp.check_that(
   WHERE is_complete<>(month_start<:'cutoff'::date)),
  'dashboards: patient_flow_monthly publishes no cell with fewer than five patients, keeps 30 visits and marks closed months');
 
--- k>=5 закреплён в самой таблице: ячейку с четырьмя пациентами нельзя записать.
 SELECT pg_temp.reject($q$INSERT INTO bi_publish.patient_flow_monthly_snapshot(snapshot_id,month_start,specialty,is_complete,visits,patients)
  SELECT snapshot_id,date_trunc('month',now() AT TIME ZONE 'Europe/Moscow')::date,'k-probe',true,1,4 FROM bi_publish.snapshot_status$q$,'23514');
 
--- D5: очередь — только latest version без заключения; без результата отдельно.
 SELECT pg_temp.check_that(
  (SELECT count(*)>0 AND bool_and(pending_count>=0 AND overdue_count<=pending_count
   AND without_result_count>=0 AND sla_hours=72) FROM bi_publish.result_queue_daily)
@@ -85,7 +75,6 @@ SELECT pg_temp.check_that(
     AND NOT EXISTS(SELECT 1 FROM public.result_version rv WHERE rv.referral_id=f.id)),
  'dashboards: result_queue_daily is the latest-version queue and separates referrals without any result');
 
--- D5: оборот — только рассмотренные последние версии, p50<=p90, SLA внутри общего числа.
 SELECT pg_temp.check_that(
  (SELECT count(*)>0 AND bool_and(median_minutes<=p90_minutes AND within_sla_count<=reviewed_count
   AND sla_hours=72) FROM bi_publish.result_turnaround_monthly)
@@ -95,7 +84,6 @@ SELECT pg_temp.check_that(
      AND EXISTS(SELECT 1 FROM public.result_review z WHERE z.result_id=rv.id)),
  'dashboards: result_turnaround_monthly covers the latest reviewed versions and keeps p50 <= p90');
 
--- Снимок един: все строки опубликованных представлений принадлежат указателю.
 SELECT pg_temp.check_that(
  (SELECT count(*)=0 FROM bi_publish.booking_daily
   WHERE snapshot_id<>(SELECT snapshot_id FROM bi_publish.snapshot_status))
@@ -107,7 +95,6 @@ SELECT pg_temp.check_that(
   WHERE snapshot_id<>(SELECT snapshot_id FROM bi_publish.snapshot_status)),
  'dashboards: every published aggregate row belongs to the current snapshot');
 
--- PHI/PII: ни пациентских идентификаторов, ни текстов в опубликованных представлениях.
 SELECT pg_temp.check_that(
  NOT EXISTS(SELECT 1 FROM information_schema.columns
   WHERE table_schema='bi_publish'
@@ -117,7 +104,6 @@ SELECT pg_temp.check_that(
     'diagnosis','result_text','conclusion','cancel_reason')),
  'dashboards: published views carry no patient identifiers, contacts or clinical text');
 
--- Заморозка: повторная публикация не переписывает закрытые строки новых агрегатов.
 SELECT md5(coalesce(string_agg(month_start::text||'|'||specialty||'|'||visits::text||'|'||
  patients::text||'|'||coalesce(first_visits::text,'~')||'|'||coalesce(repeat_visits::text,'~')||'|'||
  coalesce(median_gap_days::text,'~'),';' ORDER BY month_start,specialty),'')) AS flow_closed

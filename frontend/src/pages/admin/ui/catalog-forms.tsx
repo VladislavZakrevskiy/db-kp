@@ -23,7 +23,6 @@ function usePeriod(start: string, end = "") {
   const [validFrom, setFrom] = useState(start);
   const [validTo, setTo] = useState(end);
 
-  // Field не принимает name, поэтому добавляем даты к остальным полям при отправке.
   function formData(form: HTMLFormElement) {
     const data = new FormData(form);
     data.set("validFrom", validFrom);

@@ -39,7 +39,6 @@ async function clinicalFact(doc, visit, step) {
   await api(doc, `${enc.name}:complete`, { etag: enc.etag });
 }
 
-// Like extensionClinic.due: move only the isolated booking, not the clock.
 async function clinicalShift(f) {
   const duration = 105 * 60000;
   const soon = Math.ceil(Date.now() / 60000) * 60000 + 4 * 60000;
@@ -51,7 +50,6 @@ async function clinicalShift(f) {
   const moved = new Set();
   async function due(visit) {
     if (!today) return visit;
-    // Do not move back across midnight between the fixture update and :start.
     const left = f.at(0) - Date.now();
     if (left <= 5000) {
       if (left > 0) await delay(left + 100);

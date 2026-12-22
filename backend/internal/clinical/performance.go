@@ -27,8 +27,6 @@ func (u *operation) getPerformance(ctx context.Context, r *pb.GetPerformanceRequ
 	return decodeOne(ctx, u, query, []any{uid, u.actor}, new(pb.Performance))
 }
 
-// A correction belongs to the same visit and performer, even after transfer.
-// The current responsible doctor is recorded separately as the revision author.
 func (u *operation) recordPerformance(ctx context.Context, r *pb.RecordPerformanceRequest) (*pb.Performance, error) {
 	if err := u.allow("doctor"); err != nil {
 		return nil, err

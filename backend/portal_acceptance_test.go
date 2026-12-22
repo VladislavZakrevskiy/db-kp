@@ -83,7 +83,6 @@ func TestPortalAcceptance(t *testing.T) {
 	if len(items) != 1 || items[0].Name != phone.Name {
 		t.Fatal("expected only the verified chart's telephone booking")
 	}
-	// Compare a real namesake with a nonexistent object, including both error bodies.
 	var baseline [3]string
 	for i, name := range []string{other.Name, "appointments/" + uuid.NewString()} {
 		_, getErr := c.api.GetMyAppointment(patient, &pb.GetAppointmentRequest{Name: name})

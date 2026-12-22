@@ -42,8 +42,6 @@ type courseRequest interface {
 	GetRequestId() string
 }
 
-// Call only after locking and authorizing the current responsible doctor. State
-// transitions and etag checks belong inside apply, never before receipt lookup.
 func courseCommand[M proto.Message](ctx context.Context, u *operation, r courseRequest, kind string, out M, apply func() (string, error)) (M, error) {
 	var zero M
 	key := r.GetRequestId()

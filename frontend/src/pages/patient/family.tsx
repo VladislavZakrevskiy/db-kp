@@ -129,7 +129,6 @@ export function FamilyProvider({
   const reset = publicEntry && (!!selected || revoked);
   const watch = !!grant || open;
 
-  // Inputs on a previous screen are gone once the route changes.
   useLayoutEffect(() => {
     dirty.current = false;
   }, [path]);
@@ -168,7 +167,6 @@ export function FamilyProvider({
       setOpen(false);
       dirty.current = false;
     } else if (mismatch && !revoked) {
-      // History carries only a transient nonce. Never restore a grant from it.
       void nav({ to: "/patient", replace: true, state: { familyScope: scope } });
     }
   }, [mismatch, nav, reset, revoked, scope, switching]);

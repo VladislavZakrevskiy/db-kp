@@ -7,7 +7,6 @@ export type ResultDraft = {
   correctionReason: string;
 };
 
-/** Результаты исследования: регистрация версии и заключение врача. */
 export class ResultsPage {
   constructor(private readonly page: Page) {}
 

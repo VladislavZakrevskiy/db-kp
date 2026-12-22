@@ -13,8 +13,6 @@ out="tests/e2e/test-results/$COMPOSE_PROJECT_NAME"
 mkdir -p "$out"
 E2E_IMAGE=$(docker build -q tests/e2e)
 export E2E_IMAGE
-# Same HTTP listener as BASE_URL, reached at loopback inside its network namespace.
-# Loopback also supplies Web Crypto's secure context without disabling browser checks.
 docker run --rm --init --shm-size=512m --network "container:$frontend" \
   -e BASE_URL=http://127.0.0.1 -e DEMO_PASSWORD -e OWNER_PASSWORD -e TOKEN_SECRET -e COMPOSE_PROJECT_NAME \
   -e REVISION -e FRONTEND_IMAGE -e BACKEND_IMAGE -e E2E_IMAGE \

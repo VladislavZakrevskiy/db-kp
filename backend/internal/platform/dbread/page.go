@@ -55,7 +55,6 @@ func ParsePage(size int32, token string, keyed bool) (Page, error) {
 	return p, nil
 }
 
-// Queries fetch one extra row to determine whether there is another page.
 func Trim[M proto.Message](rows []M, p Page, mark func(proto.Message) (string, string)) ([]M, string) {
 	if len(rows) <= p.Limit {
 		return rows, ""

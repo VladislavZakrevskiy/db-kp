@@ -1,12 +1,9 @@
-// Smoke дизайн-харнесса: публичные экраны открываются на фикстурах,
-// заголовок вкладки на месте, ошибок консоли нет, сняты два скриншота.
 import assert from "node:assert/strict";
 import { BASE, context, expectNoOverflow, shot } from "./lib.mjs";
 
 const TITLE = /Ритм/;
 const { page, consoleErrors, close } = await context({
   role: "registrar",
-  // Публичные экраны: с сессией /login уводит в рабочее место.
   seed: false,
 });
 

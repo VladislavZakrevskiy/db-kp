@@ -1,5 +1,3 @@
--- Select the latest clinical versions BEFORE checking authorization. An
--- unpublished correction must not make an older conclusion current again.
 SELECT a.id, json_build_object(
  'diagnosis', CASE WHEN summary.id IS NOT NULL THEN rec.diagnosis END,
  'recommendations', CASE WHEN summary.id IS NOT NULL THEN rec.recommendations END,

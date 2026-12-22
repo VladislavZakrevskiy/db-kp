@@ -98,7 +98,6 @@ func TestPortalExtensionMedicalProjection(t *testing.T) {
 	check(a, "AVAILABLE", v1.ResultText, "private-conclusion-one", 1)
 	check(b, "AVAILABLE", v1.ResultText, "private-conclusion-one", 1)
 	redacted()
-	// A previously successful read and the actual booking UUID confer no authority on another profile.
 	foreign := c.grant(a.ctx, c.minor(c.today.AddDate(-8, 0, 0)), "MEDICAL")
 	_, err := c.api.GetProfileAppointment(foreign.ctx, foreign.get(v.Name))
 	portalDenied(t, err)

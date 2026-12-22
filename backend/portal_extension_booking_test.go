@@ -232,8 +232,6 @@ func TestPortalExtensionEligibilityAndWireCompatibility(t *testing.T) {
 	_, err = c.api.BookProfileAppointment(actor, a.book(noOption))
 	expectCode(t, err, codes.InvalidArgument)
 	c.noReceipt(noOption.RequestId)
-	// The gateway can discard unknown JSON fields. Neither rejecting nor ignoring
-	// client-supplied terms may lead to a discounted or shortened reservation.
 	other, _ := c.catalog("wire", 45)
 	in := c.booking(later)
 	in.Option = &pb.BookingOption{Code: other.Service.Code, Version: other.Version}

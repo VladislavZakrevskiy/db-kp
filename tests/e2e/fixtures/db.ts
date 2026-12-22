@@ -1,6 +1,5 @@
 import pg from "pg";
 
-/** SQL-оракул для full-лейна: подключение ленивое, fast-лейн его не открывает. */
 export type DbOracle = {
   rows: (sql: string, ...args: unknown[]) => Promise<Record<string, unknown>[]>;
   close: () => Promise<void>;

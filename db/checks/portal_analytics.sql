@@ -1,4 +1,3 @@
--- T013. Run after privileges.sql (pg_temp.check_that, pg_temp.reject), as DB owner.
 BEGIN;
 SET LOCAL TIME ZONE 'UTC';
 SELECT id AS registrar FROM staff WHERE role='registrar' AND active LIMIT 1 \gset
@@ -9,7 +8,6 @@ INSERT INTO patient(full_name,birth_date,identity_ref)
 INSERT INTO portal_account(login,password_hash,full_name,phone)
  VALUES ('t013-private-login','t013-private-hash','t013-private-name','t013-private-phone') RETURNING id AS owner_id \gset
 
--- Two open months; the destination interval straddles the next Moscow midnight.
 SELECT date_trunc('month',now() AT TIME ZONE 'Europe/Moscow')+interval '2 months' AS m \gset
 INSERT INTO schedule(doctor_id,starts_at,ends_at)
  VALUES (:'doctor',(:'m'::timestamp-interval '1 day') AT TIME ZONE 'Europe/Moscow',
@@ -24,7 +22,6 @@ INSERT INTO appointment(account_id,created_by_account_id,doctor_id,schedule_id,s
  VALUES (:'owner_id',:'owner_id',:'doctor',:'src',:'t0',:'t0'::timestamptz+interval '30 min','BOOKED',gen_random_uuid(),'t013-private-request')
  RETURNING id AS visit \gset
 
--- Read the pointer, not just the staging tables. Reuse the same invariant after linking.
 CREATE TEMP VIEW portal_initial AS
  SELECT (SELECT count(*)=1 AND bool_and(event='BOOKED' AND event_count=1)
          FROM bi_publish.booking_daily WHERE current_specialty='T013')
@@ -46,7 +43,6 @@ SELECT pg_temp.check_that((SELECT snapshot_id=:'linked_snap' FROM bi_publish.sna
  AND EXISTS (SELECT FROM appointment WHERE id=:'visit' AND patient_id=:'chart' AND starts_at=:'t0'
   AND ends_at=:'t0'::timestamptz+interval '30 min'),'portal: chart assignment and linking preserve interval and demand');
 
--- A phone booking at another doctor blocks the first move, not the original slot.
 INSERT INTO schedule(doctor_id,starts_at,ends_at)
  SELECT id,:'t1',:'t2' FROM staff WHERE role='doctor' AND active AND id<>:'doctor' LIMIT 1
  RETURNING id AS busy_shift,doctor_id AS other_doctor \gset
@@ -85,7 +81,6 @@ SELECT pg_temp.check_that((SELECT sum(event_count)=2 AND sum(event_count) FILTER
  AND sum(event_count) FILTER (WHERE event='RESCHEDULED')=1 FROM bi_publish.booking_daily WHERE current_specialty='T013'),
  'portal: republishing and closing do not duplicate daily events');
 
--- Check both schema and values (including leaks under a harmless column alias).
 SELECT pg_temp.check_that(NOT EXISTS (SELECT FROM information_schema.columns WHERE table_schema='bi_publish'
  AND column_name ~ '(account_id|patient_id|appointment_id|patient_name|full_name|phone|birth_date|identity_ref|login|password|token|cancel_reason|request_hash)')
  AND NOT EXISTS (SELECT FROM (

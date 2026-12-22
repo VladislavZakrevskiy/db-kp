@@ -26,7 +26,6 @@ func (s *Service) AssignAppointmentPatient(ctx context.Context, token string, r 
 		if _, err := o.db.Exec(c, `SELECT id FROM patient WHERE id=$1 FOR UPDATE`, patient); err != nil {
 			return nil, err
 		}
-		// The exclusion constraint also covers concurrent bookings against this chart.
 		changed, err := o.db.Exec(c, `UPDATE appointment a SET patient_id=$2,version=version+1
 			WHERE a.id=$1 AND a.status='BOOKED' AND a.patient_id IS NULL
 			AND NOT EXISTS (SELECT FROM patient_account_link l WHERE l.status='active' AND

@@ -55,7 +55,6 @@ service MIS {
   rpc DisableStaff(DisableStaffRequest) returns (Staff) { option (google.api.http) = { post: "/v1/{name=staff/*}:disable" body: "*" }; }
   rpc GetChart(GetChartRequest) returns (Chart) { option (google.api.http) = { get: "/v1/{name=patients/*}/chart" }; }
   rpc ListResultQueue(ListResultQueueRequest) returns (ListResultQueueResponse) { option (google.api.http) = { get: "/v1/resultQueue" }; }
-  // Public, read-only. Shifts and free 30-minute slots for one Moscow date.
   rpc GetPublicAvailability(GetPublicAvailabilityRequest) returns (PublicAvailability) { option (google.api.http) = { get: "/v1/public/availability" }; }
 
   rpc RegisterAccount(RegisterAccountRequest) returns (PortalSession) { option (google.api.http) = { post: "/v1/portal:register" body: "*" }; }
@@ -151,14 +150,14 @@ message Appointment {
   string status = 7;
   string etag = 8;
   string cancel_reason = 9;
-  // Output only. ФИО из справочника на момент чтения; не участвует в etag.
+  // Output only.
   string patient_full_name = 10;
-  // Output only. ФИО из справочника на момент чтения; не участвует в etag.
+  // Output only.
   string doctor_full_name = 11;
-  // Only for the registrar while the online booking awaits identity verification.
   string contact_phone = 12;
   string contact_birth_date = 13;
-  BookedService service = 14; // Output only. Price and duration at booking.
+  // Output only.
+  BookedService service = 14;
 }
 message Encounter {
   string name = 1;
@@ -167,7 +166,7 @@ message Encounter {
   string opened_at = 4;
   string closed_at = 5;
   string etag = 6;
-  // Output only. Derived from the appointment; not part of TransferItem.
+  // Output only.
   string patient = 7;
 }
 message Record {
@@ -191,7 +190,6 @@ message Prescription {
   string text = 5;
   string cancelled_at = 6;
   string cancel_reason = 7;
-  // Строковое представление version; "1" до первой отмены.
   string etag = 8;
 }
 message Referral {
@@ -273,7 +271,6 @@ message LoginRequest {
 message ListPatientsResponse {
   repeated Patient items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListPatientsRequest {
@@ -289,7 +286,6 @@ message GetPatientRequest {
 message CreatePatientRequest {
   Patient resource = 1;
   bool confirm_distinct = 2;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
 }
 message UpdatePatientRequest {
@@ -298,7 +294,6 @@ message UpdatePatientRequest {
 message ListStaffResponse {
   repeated Staff items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListStaffRequest {
@@ -313,7 +308,6 @@ message GetStaffRequest {
 message CreateStaffRequest {
   Staff resource = 1;
   string password = 2;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
 }
 message UpdateStaffRequest {
@@ -322,7 +316,6 @@ message UpdateStaffRequest {
 message ListSchedulesResponse {
   repeated Schedule items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListSchedulesRequest {
@@ -337,7 +330,6 @@ message GetScheduleRequest {
 }
 message CreateScheduleRequest {
   Schedule resource = 1;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 2;
 }
 message UpdateScheduleRequest {
@@ -350,7 +342,6 @@ message DeleteScheduleRequest {
 message ListAppointmentsResponse {
   repeated Appointment items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListAppointmentsRequest {
@@ -373,7 +364,6 @@ message CreateAppointmentRequest {
 message ListEncountersResponse {
   repeated Encounter items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListEncountersRequest {
@@ -388,7 +378,6 @@ message GetEncounterRequest {
 message ListRecordsResponse {
   repeated Record items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListRecordsRequest {
@@ -402,14 +391,12 @@ message GetRecordRequest {
 message CreateRecordRequest {
   Record resource = 1;
   string etag = 2;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
   bool publish_to_patient = 4;
 }
 message ListPrescriptionsResponse {
   repeated Prescription items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListPrescriptionsRequest {
@@ -422,13 +409,11 @@ message GetPrescriptionRequest {
 }
 message CreatePrescriptionRequest {
   Prescription resource = 1;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 2;
 }
 message ListReferralsResponse {
   repeated Referral items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListReferralsRequest {
@@ -442,13 +427,11 @@ message GetReferralRequest {
 }
 message CreateReferralRequest {
   Referral resource = 1;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 2;
 }
 message ListResultsResponse {
   repeated Result items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListResultsRequest {
@@ -462,13 +445,11 @@ message GetResultRequest {
 message CreateResultRequest {
   Result resource = 1;
   string etag = 2;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
 }
 message ListReviewsResponse {
   repeated Review items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListReviewsRequest {
@@ -482,14 +463,12 @@ message GetReviewRequest {
 message CreateReviewRequest {
   Review resource = 1;
   string etag = 2;
-  // Ключ идемпотентности UUID; повтор с тем же ключом и телом возвращает прежний ресурс.
   string request_id = 3;
   bool publish_to_patient = 4;
 }
 message ListAuditEntriesResponse {
   repeated Audit items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListAuditEntriesRequest {
@@ -500,7 +479,6 @@ message ListAuditEntriesRequest {
 message ListMonthlyWorkloadsResponse {
   repeated Workload items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListMonthlyWorkloadsRequest {
@@ -511,14 +489,12 @@ message ListMonthlyWorkloadsRequest {
 message ListTransferItemsResponse {
   repeated TransferItem items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListTransferItemsRequest {
   string doctor = 1;
   int32 page_size = 2;
   string page_token = 3;
-  // Only closed encounters for this explicitly selected doctor, regardless of activity.
   bool closed_encounters = 4;
 }
 message RescheduleAppointmentRequest {
@@ -543,11 +519,9 @@ message StartAppointmentRequest {
 message CompleteEncounterRequest {
   string name = 1;
   string etag = 2;
-  // Omitted by staff clients that do not confirm publication.
   string publish_record_etag = 3;
-  // Exact set previewed by the doctor: resource name + "@" + etag.
   repeated string publish_orders = 4;
-  repeated string publish_courses = 6; // courses/UUID@etag
+  repeated string publish_courses = 6;
 }
 message CancelReferralRequest {
   string name = 1;
@@ -583,7 +557,6 @@ message GetChartRequest {
 message ListResultQueueResponse {
   repeated Result items = 1;
   string next_page_token = 2;
-  // Число строк по фильтру без учёта page_size; не меняется от страницы к странице.
   int32 total_count = 3;
 }
 message ListResultQueueRequest {
@@ -591,21 +564,21 @@ message ListResultQueueRequest {
   string page_token = 2;
 }
 message AnalyticsStatus {
-  optional string refreshed_at = 1; // Last committed publication, RFC 3339 UTC; absent before first refresh.
+  optional string refreshed_at = 1;
 }
 message GetPublicAvailabilityRequest {
-  string date = 1; // YYYY-MM-DD, today (default) through today + 7 days, Europe/Moscow.
+  string date = 1;
 }
 message PublicAvailability {
-  string as_of = 1; // Snapshot time, RFC 3339 UTC.
+  string as_of = 1;
   repeated PublicDoctor items = 2;
 }
 message PublicDoctor {
   string full_name = 1;
   string specialty = 2;
-  repeated string starts_at = 3; // Free slot starts in chronological order, RFC 3339 UTC.
+  repeated string starts_at = 3;
   repeated PublicShift shifts = 4;
-  string public_key = 5; // Random public identifier, never the staff resource name.
+  string public_key = 5;
 }
 message PublicShift {
   string starts_at = 1;
@@ -631,7 +604,7 @@ message ChangeAccountPasswordRequest {
 message PortalSession {
   string token = 1;
   PortalProfile profile = 2;
-  string recovery_code = 3; // Once, on creation or rotation only.
+  string recovery_code = 3;
   string expires_at = 4;
 }
 message PortalProfile {
@@ -741,12 +714,12 @@ message VisitPrescription {
 }
 message VisitStudy {
   string study = 1;
-  string status = 2; // WAITING, REVIEW, AVAILABLE, CORRECTION, CANCELLED.
+  string status = 2;
   string result_text = 3;
   string conclusion = 4;
   string published_at = 5;
   int32 version = 6;
-  string changed_at = 7; // Status change, not authorization to read the result.
+  string changed_at = 7;
 }
 
 message MedicalService {

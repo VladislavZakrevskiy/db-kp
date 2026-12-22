@@ -9,7 +9,6 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 )
 
-// Keep legacy receipts valid only for commands without publication.
 func publicationDigest(publish bool, action string, parts ...string) string {
 	if publish {
 		parts = append(parts, "publish_to_patient")
@@ -17,8 +16,6 @@ func publicationDigest(publish bool, action string, parts ...string) string {
 	return commandDigest(action, parts...)
 }
 
-// Called under the same encounter lock as creation, cancellation and transfer.
-// Stored names are unique, so matching every row and the count rejects duplicates too.
 func (u *operation) checkOrderPreview(ctx context.Context, encounter string, preview []string) error {
 	var matches bool
 	err := u.db.QueryRow(ctx, `SELECT count(*)=$3 AND count(*) FILTER (WHERE token=ANY($2::text[]))=$3
@@ -36,8 +33,6 @@ func (u *operation) checkOrderPreview(ctx context.Context, encounter string, pre
 	return nil
 }
 
-// The encounter lock serializes changes to the protocol and its orders. A later
-// correction confirms only the new record, never previously withheld orders.
 func (u *operation) publishRecord(ctx context.Context, encounter string, version int, includeOrders bool) error {
 	_, err := u.db.Exec(ctx, `INSERT INTO patient_publication
 		(patient_id,doctor_id,record_id,prescription_id,referral_id,order_version)
@@ -50,7 +45,6 @@ func (u *operation) publishRecord(ctx context.Context, encounter string, version
 	return err
 }
 
-// Check the account and authority that the caller resolved in this transaction.
 func VisitMaterials(ctx context.Context, db pgx.Tx, account, patientID, representation string, appointmentIDs []string) (map[string]*pb.VisitSummary, error) {
 	out := make(map[string]*pb.VisitSummary)
 	if patientID == "" || len(appointmentIDs) == 0 {

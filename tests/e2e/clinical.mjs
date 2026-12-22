@@ -111,7 +111,6 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   await expect(field(work, "Диагноз")).toBeFocused();
   await expect(work).toContainText("Введите диагноз");
   await expect(button(work, "Завершить приём")).toBeDisabled();
-  // API принимает неполную версию, но не разрешает закрыть приём без диагноза.
   const partial = await api(doc, "records", {
     resource: { encounter: enc.name, complaints: "Синтетическая жалоба" }, etag: "0",
   });

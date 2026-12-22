@@ -1,7 +1,3 @@
-// Browser checks for the frontend slices S3/S4 that the backend e2e suite cannot
-// isolate: session restore after F5, URL as state, 401 expiry and the
-// idempotency key of reschedule/cancel. API responses are intercepted, so the
-// run is deterministic and does not need PostgreSQL or the Go gateway.
 import assert from "node:assert/strict";
 import { chromium } from "@playwright/test";
 
@@ -104,7 +100,6 @@ async function main() {
     const requests = [];
     const { page, context, failures } = await newPage(browser, requests);
 
-    // S3: login, then session survives F5 without a redirect to /login.
     await page.goto(`${BASE}/login`);
     await page.getByLabel("Логин", { exact: true }).fill("registrar");
     await page.getByLabel("Пароль", { exact: true }).fill("secret");
@@ -131,7 +126,6 @@ async function main() {
     );
     console.log("PASS: session survives F5");
 
-    // S3: ?date= is the single source of truth and the day switch writes it back.
     await page.goto(`${BASE}/registrar?date=${DAY}`);
     const dayField = page.getByLabel("День расписания (МСК)", { exact: true });
     await dayField.waitFor();
@@ -140,7 +134,6 @@ async function main() {
     await page.waitForURL(`${BASE}/registrar?date=2026-12-21`);
     console.log("PASS: registrar date is URL state");
 
-    // S3: ?tab= deep link and tab switching.
     await seed(page, session("admin", "Тестовый Администратор"));
     await page.goto(`${BASE}/admin?tab=analytics`);
     const analyticsTab = page.getByRole("tab", {
@@ -160,7 +153,6 @@ async function main() {
     );
     console.log("PASS: admin tab is URL state and survives F5");
 
-    // S2/S3: reschedule and cancel send an idempotency key.
     await seed(page, session("registrar", "Тестовый Регистратор"));
     await page.goto(`${BASE}/registrar?date=${DAY}`);
     await page
@@ -214,7 +206,6 @@ async function main() {
     assert.deepEqual(failures, []);
     await context.close();
 
-    // S3: a 401 clears the stored session, shows the expiry notice and leaves for /login.
     const rejected = await newPage(browser, [], {
       "/v1/patients": (route) =>
         route.fulfill({

@@ -75,7 +75,6 @@ export default tseslint.config(
       ],
       "boundaries/files": [{ pattern: "src/pages/*.tsx", category: "page-entry" }],
       "boundaries/ignore": ["**/*.spec.ts", "**/*.spec.tsx", "**/*.test.ts", "**/*.test.tsx"],
-      // Без резолвера boundaries не сопоставляет extensionless-импорты Vite/TS с элементами.
       "import/resolver": {
         typescript: { project: ["./tsconfig.json"] },
         node: true,
@@ -101,8 +100,6 @@ export default tseslint.config(
               allow: { to: { file: { categories: "page-entry" } } },
             },
             {
-              // Верхнеуровневые файлы страниц (Doctor.tsx, AdminPage.tsx…) — не папки,
-              // поэтому описаны category и живут над своими подпапками.
               from: { file: { categories: "page-entry" } },
               allow: {
                 to: { element: { types: ["pages", "features", "entities", "shared"] } },

@@ -64,7 +64,6 @@ run_phase() {
  {
   echo "SELECT $select_list \\gset"
   echo "BEGIN;"
-  # Measure the actual migrated index, not a freshly rebuilt approximation.
   if [[ $mode == *before ]]; then echo "DROP INDEX public.$idx;"; fi
   echo "PREPARE screen AS ${query};"
   if [[ $mode != rows_* ]]; then echo "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)"; fi
@@ -188,7 +187,6 @@ run_measurement queue referral_responsible_active_idx candidate referral "$queue
  "md5('doctor:1')|uuid;101|int;0|int" \
  "md5('doctor:1')|uuid;51|int;51|int"
 
-# Warm both arms once, then alternate order to limit systematic cache bias.
 write_pair() {
  local pair=$1 arm
  local -a arms=(true false)

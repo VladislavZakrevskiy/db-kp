@@ -14,7 +14,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// The paused process shares storage, not signing keys or mutable config.
 func (c *extensionClinic) paused() (*application.Service, *runtime.ServeMux) {
 	c.t.Helper()
 	app := application.New(c.pool, []byte(uuid.NewString()))

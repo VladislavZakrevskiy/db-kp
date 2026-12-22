@@ -1,5 +1,3 @@
-// Тема переключается системной настройкой: один экран — один контракт
-// фона и текста. Снимки: home-light/home-dark/login-dark/cabinet-dark.
 import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { relative } from "node:path";
@@ -38,7 +36,6 @@ async function open(page, path, expected) {
   assert.ok(ratio >= MIN_CONTRAST, `${path}: контраст ${ratio} < ${MIN_CONTRAST}`);
 }
 
-// Публичные экраны — без сессии: иначе /login уводит в рабочее место.
 async function check(colorScheme, expected, shots) {
   const publicPages = await context({ colorScheme, seed: false });
   try {
@@ -87,8 +84,6 @@ try {
   await user.close();
 }
 
-// Первый кадр до гидратации: JS выключен, система — dark. html обязан получить
-// схему и подложку из :root, иначе до ThemeProvider экран белый.
 const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ colorScheme: "dark", javaScriptEnabled: false });

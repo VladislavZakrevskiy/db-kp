@@ -13,7 +13,6 @@ import { Catalog } from "./catalog";
 import { Staff } from "./staff";
 import { Transfers } from "./transfers";
 
-// Поиск и расшифровка ответственных должны видеть не только первую страницу.
 function loadDirectory(signal: AbortSignal) {
   return collect((pageToken, s) => api.staff({ pageToken, pageSize: 100 }, s), signal);
 }

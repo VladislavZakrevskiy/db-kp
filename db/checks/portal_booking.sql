@@ -1,4 +1,3 @@
--- Uses the assertion helpers from privileges.sql.
 BEGIN;
 SET LOCAL ROLE mis_app;
 SELECT id AS registrar FROM staff WHERE role='registrar' AND active LIMIT 1 \gset
@@ -24,7 +23,6 @@ SELECT pg_temp.reject(format($q$INSERT INTO appointment(account_id,created_by_ac
  SELECT %L,%L,doctor_id,id,starts_at,starts_at+interval '30 min','BOOKED',gen_random_uuid(),'overlap' FROM schedule WHERE id=%L$q$,
  :'owner_id',:'owner_id',:'shift2'),'23P01','appointment_account_overlap');
 
--- Both receipt target layouts accept a patient actor, but never two actors or none.
 INSERT INTO appointment_command(request_id,action,actor_account_id,appointment_id,request_hash,result)
  SELECT request_id,'CreateAppointment',account_id,id,request_hash,'{}' FROM appointment WHERE id=:'visit';
 INSERT INTO appointment_command(request_id,action,actor_account_id,entity_kind,entity_id,request_hash,result)

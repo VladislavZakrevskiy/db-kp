@@ -8,13 +8,11 @@ import { clinicalCourse, checkResults } from "./extension-care.mjs";
 import { courseRace, profileIsolation, revokeAndCheck } from "./extension-family.mjs";
 import { compareService } from "./extension-screens.mjs";
 
-// nginx portal zone: 20/minute, burst 8. Reserve both contenders together.
 function portalBudget() {
   let next = 0;
   return async (count = 1) => {
     const now = performance.now();
     next = Math.max(now, next) + count * 3000;
-    // Keep headroom for the UI's registration and reconfirmation round trips.
     const wait = next - now - 6 * 3000;
     if (wait > 0) await delay(wait);
   };

@@ -43,7 +43,6 @@ CREATE TABLE bi_publish.booking_monthly (
     CONSTRAINT booking_monthly_nonnegative CHECK (booking_count >= 0)
 );
 
--- Архив старых публикаций сохраняется при восстановлении из резервной копии.
 CREATE TABLE bi_publish.clinic_monthly_legacy (
     month_start date NOT NULL,
     specialty text NOT NULL,
@@ -80,25 +79,11 @@ CREATE TABLE bi_publish.mart_monthly (
     CHECK (completed_minutes <= working_minutes)
 );
 
--- Chart reads slice the mart by month and specialty; the staff index serves one clinician's history.
-
 CREATE INDEX mart_monthly_month_specialty_idx ON bi_publish.mart_monthly(snapshot_id, month_start, current_specialty);
 
 CREATE INDEX mart_monthly_staff_month_idx ON bi_publish.mart_monthly(snapshot_id, staff_id, month_start);
 
 REVOKE ALL ON bi_publish.mart_monthly FROM PUBLIC;
-
-COMMENT ON COLUMN bi_publish.mart_monthly.completed_minutes IS
-  'Отработанные минуты приёмов: по пересечению интервала приёма с месяцем, а не по целиком.';
-
-COMMENT ON COLUMN bi_publish.mart_monthly.completed_started_count IS
-  'Число завершённых приёмов: по месяцу начала приёма, переход через границу месяца его не переносит.';
-
-COMMENT ON COLUMN bi_publish.mart_monthly.is_doctor IS
-  'Признак врача на момент публикации: staff.role = ''doctor''; база для знаменателя витрины.';
-
-COMMENT ON COLUMN bi_publish.mart_monthly.is_complete IS
-  'Закрытый месяц: строка заморожена, следующие публикации её не пересчитывают.';
 
 CREATE VIEW bi_publish.clinic_monthly AS
 WITH frozen AS (
@@ -128,7 +113,6 @@ WHERE m.snapshot_id = (SELECT snapshot_id FROM bi_publish.snapshot_status)
   AND m.is_doctor
 GROUP BY m.month_start, coalesce(m.current_specialty, 'Не указана'), r.finished_at, f.frozen_at;
 
--- Every staff member of the current snapshot, not only doctors: the admin workload screen.
 CREATE VIEW bi_publish.workload_monthly AS
 WITH current_rows AS (
   SELECT m.*, r.finished_at AS refreshed_at
@@ -145,8 +129,6 @@ SELECT r.staff_id AS doctor_id, r.staff_id, r.month_start, r.current_specialty,
   r.is_doctor, r.is_complete, r.refreshed_at
 FROM ratios r;
 
--- Pointer and latest attempt side by side. Stale means BI data is a failed attempt or older than a
--- day; an EMPTY publication that the pointer accepted is not stale.
 CREATE VIEW bi_publish.snapshot AS
 SELECT p.snapshot_id,
   coalesce(p.refreshed_at, l.finished_at) AS refreshed_at,

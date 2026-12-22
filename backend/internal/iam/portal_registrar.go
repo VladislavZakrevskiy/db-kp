@@ -94,8 +94,6 @@ func (o *op) issuePortalCode(ctx context.Context, r *pb.IssuePortalCodeRequest) 
 		chart = patient
 		code = code[:12]
 		hash = digest(versions + ":" + code)
-		// A second verification of this chart also supersedes any code
-		// mistakenly handed out for a different account.
 		if _, err = o.db.Exec(ctx, `UPDATE portal_challenge SET used_at=clock_timestamp() WHERE patient_id=$1 AND kind='link' AND used_at IS NULL`, patient); err != nil {
 			return nil, err
 		}
@@ -105,8 +103,6 @@ func (o *op) issuePortalCode(ctx context.Context, r *pb.IssuePortalCodeRequest) 
 	}
 	var challenge string
 	var until time.Time
-	// Recheck expiry after any lock waits. A replay rolls back invalidation of
-	// the previous code, including when two registrars submit the same ticket.
 	err = o.db.QueryRow(ctx, `INSERT INTO portal_challenge(id,account_id,kind,code_hash,patient_id,expires_at)
 		SELECT coalesce($5::uuid,gen_random_uuid()),$1,$2,$3,$4,clock_timestamp()+interval '10 minutes'
 		WHERE $5 IS NULL OR EXISTS (SELECT FROM audit_entry e JOIN portal_session s ON s.id=e.entity_id
@@ -165,8 +161,6 @@ func (o *op) revokeChartLink(ctx context.Context, r *pb.RevokeChartLinkRequest) 
 	if err = revokeSessions(ctx, o.db, account, ""); err != nil {
 		return nil, err
 	}
-	// A recovery through a mistaken link may already have rotated the
-	// permanent code. Neither that code nor a pending challenge is trusted.
 	if err = invalidateCodes(ctx, o.db, account, ""); err != nil {
 		return nil, err
 	}

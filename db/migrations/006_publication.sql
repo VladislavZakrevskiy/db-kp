@@ -168,7 +168,6 @@ BEGIN
 
   UPDATE bi_publish.snapshot_run SET capacity_rows = cap_rows, booking_rows = book_rows WHERE id = snap;
 
-  -- Новые агрегаты — в том же снимке; EMPTY остаётся «нет данных», а не нулями.
   IF run_status = 'OK' THEN
     PERFORM bi_publish.publish_aggregates(snap, stamp, cutoff, prev_ok);
   END IF;
@@ -191,7 +190,6 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE snap bigint;
 
 BEGIN
-  -- The backend already authorized and recorded its actor in mis.actor_id; the owner CLI has none.
   snap := bi_publish.publish_snapshot(nullif(current_setting('mis.actor_id', true), '')::uuid);
 
   RETURN (SELECT finished_at FROM bi_publish.snapshot_run WHERE id = snap);

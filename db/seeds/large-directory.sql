@@ -31,7 +31,6 @@ CREATE TEMP TABLE seed_patients (
 INSERT INTO seed_patients(n, patient_id)
 SELECT n, pg_temp.seed_id('large-patient', n) FROM generate_series(1, 26000) AS g(n);
 
--- Draw birthdays from (oldest, youngest] so the age limits hold across leap years.
 WITH cohorts(first_n, last_n, oldest, youngest, minor) AS (
     VALUES (1, 22000, (current_date - interval '85 years')::date, (current_date - interval '23 years')::date, false),
            (22001, 26000, (current_date - interval '16 years')::date, (current_date - interval '5 years')::date, true)
@@ -81,7 +80,6 @@ CREATE TEMP TABLE seed_offers (
     PRIMARY KEY (n, variant)
 ) ON COMMIT DROP;
 
--- Each specialty shares its own services across three doctors. No demo catalog dependencies.
 INSERT INTO seed_offers(n, variant, service_id)
 SELECT d.n, v.variant, pg_temp.seed_id('large-service', ((d.n - 1) % 6) * 10 + v.variant)
 FROM seed_doctors d CROSS JOIN generate_series(1, 3) AS v(variant)

@@ -10,7 +10,6 @@ export function useSchedule(filter: { doctor: string; date: string }, revision: 
   const shifts = useRead(key, (signal) =>
     collect((pageToken, s) => api.schedules({ ...query, pageToken }, s), signal),
   );
-  // Занятость не должна зависеть от открытой страницы реестра.
   const visits = useRead(key, (signal) =>
     collect((pageToken, s) => api.appointments({ ...query, pageToken }, s), signal),
   );

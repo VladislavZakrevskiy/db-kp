@@ -20,8 +20,6 @@ verify_api() {
   mkdir -p "$(dirname "$out")"
   : >"$out"
   local status=0
-  # Fault injection revokes and restores mis_app privileges in the shared DB.
-  # Isolate test packages; concurrent transactions inside each test still race.
   docker run --rm --network "${COMPOSE_PROJECT_NAME}_default" \
     -v "$PWD/backend:/src:ro" -w /src \
     -e DATABASE_URL="postgresql://mis_app:$MIS_DB_PASSWORD@db/mis" \
@@ -55,8 +53,6 @@ serve() {
   return 1
 }
 restore() { "${compose[@]}" stop backend; db bash -s < scripts/restore.sh; }
-# Registration limits are scoped to a client network. Keep the two independent
-# clinics on fresh volumes instead of weakening throttling for acceptance.
 ui() {
   serve
   bash tests/e2e/run.sh

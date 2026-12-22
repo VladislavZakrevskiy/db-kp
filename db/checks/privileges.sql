@@ -87,7 +87,6 @@ SELECT pg_temp.reject('SELECT record_schedule_version()','42501');
 
 SELECT pg_temp.reject('SELECT reject_history_change()','42501');
 
--- Use a new shift and booking so the check also works without demo data.
 INSERT INTO public.staff(full_name,login,password_hash,role,specialty)
  VALUES('Врач',gen_random_uuid()::text,'hash','doctor','Терапия') RETURNING id AS doctor \gset
 INSERT INTO public.staff(full_name,login,password_hash,role)

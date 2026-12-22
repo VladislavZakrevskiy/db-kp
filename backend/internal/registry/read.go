@@ -13,8 +13,6 @@ import (
 
 type spec struct{ table, kind, fields, order string }
 
-// The register snapshot predates procedure_step. Resolve only the step of
-// the selected appointment, never a later rebooking of the same procedure.
 const bookedServiceSQL = `x.service || coalesce((
  SELECT jsonb_build_object('step','steps/'||s.id,'course','courses/'||s.course_id,'ordinal',s.ordinal)
  FROM appointment visit JOIN procedure_step s ON s.id=visit.procedure_step_id WHERE visit.id=x.id

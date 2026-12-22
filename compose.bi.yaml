@@ -52,7 +52,5 @@ services:
       MB_LOAD_SAMPLE_CONTENT: 'false'
       MB_ENABLE_EMBEDDING_STATIC: 'false'
 configs:
-  # Inline `content` is rejected by Podman ("file is the sole supported option"),
-  # and the frontend runs read-only. The file is versioned and mounted as a config.
   bi_config:
     file: ./frontend/bi-config.json

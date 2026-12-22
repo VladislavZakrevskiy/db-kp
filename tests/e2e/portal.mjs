@@ -11,7 +11,6 @@ const phone = "+79990000001";
 const birthDate = "1990-01-19";
 const reason = "Изменились планы пациента";
 
-// Never include the offending payload (credentials or contacts) in evidence.
 function excludes(data, values) {
   const text = JSON.stringify(data);
   assert.ok(!values.some((value) => text.includes(value)), "Раскрыты закрытые данные");
@@ -155,8 +154,6 @@ async function publicBooking(owner, other, booked, day) {
   page.on("request", track);
   waiting.on("request", track);
   try {
-    // nginx: 4 public reads/s. Budget two landing dates per guest, two
-    // eight-day catalogs and two independent availability reads.
     const since = performance.now();
     const budget = async (count) => {
       const remaining = since + count * 250 - performance.now();
@@ -280,8 +277,6 @@ export async function portal(admin) {
   assert.equal((await api(other, "me")).login, `other-${key}`);
   proof("T013: перенос и отмена одной записи с освобождением времени", { status: cancelled.status });
   await publicBooking(owner, other, booked, day);
-  // nginx portal: 20/min, burst 8. Leave room for the eight care commands
-  // after three initial commands and two logins plus one confirmation here.
   const remaining = Math.max(firstBookingAt + 5 * 3000 - performance.now(), 2 * 3000);
   await delay(remaining);
   await portalCare(admin);

@@ -48,23 +48,9 @@ CREATE TABLE bi_publish.result_turnaround_monthly_snapshot (
     PRIMARY KEY (snapshot_id, month_start, current_specialty, study)
 );
 
-COMMENT ON TABLE bi_publish.booking_daily_snapshot IS
-  'События appointment_event по дню Europe/Moscow × текущая специальность; event_count — число событий, не текущие статусы.';
-COMMENT ON TABLE bi_publish.patient_flow_monthly_snapshot IS
-  'Месяц × специальность первого завершённого визита пациента; k>=5: строки с patients<5 не публикуются.';
-COMMENT ON COLUMN bi_publish.patient_flow_monthly_snapshot.first_visits IS
-  'NULL означает подавленную ячейку 1..4; 0 — новых пациентов не было.';
-COMMENT ON COLUMN bi_publish.patient_flow_monthly_snapshot.repeat_visits IS
-  'NULL означает подавленную ячейку 1..4; 0 — повторных визитов не было.';
-COMMENT ON TABLE bi_publish.result_queue_daily_snapshot IS
-  'As-of снимок дня публикации: последняя версия результата активного направления без заключения; without_result_count — направления вообще без результата.';
-COMMENT ON TABLE bi_publish.result_turnaround_monthly_snapshot IS
-  'Месяц первого заключения по последней версии результата × текущая специальность × исследование; SLA 72 ч — продуктовое соглашение.';
-
 REVOKE ALL ON TABLE bi_publish.booking_daily_snapshot, bi_publish.patient_flow_monthly_snapshot,
   bi_publish.result_queue_daily_snapshot, bi_publish.result_turnaround_monthly_snapshot FROM PUBLIC;
 
--- D2: опубликованное представление по врачам; зерно месяц × врач, только is_doctor.
 CREATE VIEW bi_publish.doctor_monthly AS
 SELECT w.doctor_id, s.full_name AS doctor_name, w.current_specialty, w.month_start,
   w.working_minutes, w.completed_minutes, w.completed_count, w.bookings, w.booked, w.in_progress,
@@ -73,7 +59,6 @@ FROM bi_publish.workload_monthly w
 JOIN public.staff s ON s.id = w.doctor_id
 WHERE w.is_doctor;
 
--- D3–D5: BI видит только строки указателя, как clinic_monthly.
 CREATE VIEW bi_publish.booking_daily AS
 SELECT b.snapshot_id, b.day, b.current_specialty, b.event, b.event_count
 FROM bi_publish.booking_daily_snapshot b
@@ -101,17 +86,6 @@ WHERE t.snapshot_id = (SELECT snapshot_id FROM bi_publish.snapshot_status);
 REVOKE ALL ON bi_publish.doctor_monthly, bi_publish.booking_daily, bi_publish.patient_flow_monthly,
   bi_publish.result_queue_daily, bi_publish.result_turnaround_monthly FROM PUBLIC;
 
-COMMENT ON VIEW bi_publish.doctor_monthly IS
-  'D2: месяц × врач текущего снимка, только is_doctor; имя врача — корпоративные данные админского контура.';
-COMMENT ON VIEW bi_publish.booking_daily IS
-  'D3: события appointment_event по дню Europe/Moscow; история полна с момента включения журнала, специальность — текущая.';
-COMMENT ON VIEW bi_publish.patient_flow_monthly IS
-  'D4: месяц × специальность первого визита; текущая специальность, k>=5, пациентские идентификаторы наружу не выходят.';
-COMMENT ON VIEW bi_publish.result_queue_daily IS
-  'D5: as-of снимка дня публикации, а не live-очередь МИС; SLA 72 ч.';
-COMMENT ON VIEW bi_publish.result_turnaround_monthly IS
-  'D5: месяц первого заключения по последней версии результата; текущая специальность.';
-
 CREATE FUNCTION bi_publish.publish_aggregates(snap bigint, stamp timestamptz, cutoff date, prev_ok bigint)
 RETURNS void LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 DECLARE
@@ -129,7 +103,6 @@ BEGIN
   turnaround_history := prev_ok IS NOT NULL AND EXISTS (
     SELECT 1 FROM bi_publish.result_turnaround_monthly_snapshot WHERE snapshot_id = prev_ok AND month_start < cutoff);
 
-  -- События до начала текущего месяца берём из предыдущего снимка.
   INSERT INTO bi_publish.booking_daily_snapshot(snapshot_id, day, current_specialty, event, event_count)
   SELECT snap, day, current_specialty, event, event_count
   FROM bi_publish.booking_daily_snapshot
@@ -146,7 +119,6 @@ BEGIN
       OR (e.at AT TIME ZONE 'Europe/Moscow')::date >= cutoff)
   GROUP BY 1, 2, 3, 4;
 
-  -- Группируем пациентов по специальности первого визита. Группы меньше пяти скрыты.
   INSERT INTO bi_publish.patient_flow_monthly_snapshot(snapshot_id, month_start, specialty, is_complete,
     visits, patients, first_visits, repeat_visits, median_gap_days)
   SELECT snap, month_start, specialty, month_start < cutoff, visits, patients, first_visits, repeat_visits, median_gap_days
@@ -185,7 +157,6 @@ BEGIN
   FROM monthly
   WHERE patients >= 5;
 
-  -- Для каждого направления учитываем только последнюю версию результата.
   INSERT INTO bi_publish.result_queue_daily_snapshot(snapshot_id, day, current_specialty, study,
     pending_count, median_age_hours, p90_age_hours, oldest_age_hours, overdue_count, without_result_count, sla_hours)
   WITH latest AS (

@@ -23,7 +23,6 @@ test("врач вводит версию результата и заключе�
       if (!body || body.resource.result !== result) return route.fallback();
       return route.fulfill({ json: { items: [{ ...body.resource, name: "reviews/rv1", version: 1 }] } });
     });
-    // Версия 2 должна появиться только после исправления первой.
     await page.route("**/v1/results?*", (route) => {
       if (api.requests.some((r) => r.path === "/v1/results" && r.method === "POST")) {
         return route.fallback();

@@ -12,10 +12,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-// A supplied profile must never fall back to the signed-in adult. Authorize
-// before looking up an object, request receipt, or clinical publication.
 func resolveProfile(ctx context.Context, db pgx.Tx, target *registry.Recipient, profile, action string, lock bool) error {
-	// A foreign or unknown profile must not be attributed to the adult's own chart.
 	*target = registry.Recipient{Account: target.Account}
 	access, err := iam.ResolveProfile(ctx, db, target.Account, profile, lock)
 	if access != nil {

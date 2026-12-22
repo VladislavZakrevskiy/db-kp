@@ -9,7 +9,6 @@ const rate = Number(__ENV.RATE),
 const root = __ENV.GATEWAY + "/v1";
 const sent = new Counter("mis_sent");
 const finished = new Trend("mis_response_ms", true);
-// Ten staggered arrival streams implement the ten positions of the cycle.
 const cycle = [
   "schedule",
   "schedule",
@@ -28,7 +27,6 @@ for (const [phase, start, duration] of [
   ["measure", warm, measure],
 ]) {
   for (let lane = 0; lane < cycle.length; lane++) {
-    // Sample at the center of each arrival tick, never on a scenario's stop boundary.
     const offset = ((lane + 0.5) * 1000) / rate;
     scenarios[`${phase}_${lane}`] = {
       executor: "constant-arrival-rate",
@@ -56,8 +54,6 @@ const doctor = "staff/" + fixtureId("doctor", 1);
 const doctorPrefix = `${root}/appointments?doctor=${doctor}&startsAt=2023-12-31T21:00:00Z&endsAt=2024-01-01T21:00:00Z`;
 const shiftMs = Number(__ENV.SHIFT_MS);
 const slotMs = 30 * 60 * 1000;
-// One booking slot per arrival tick. Workload.js never derives one from a shared counter:
-// setup() materialises the arrays and proves their keys and shift bounds first.
 function bookSlots(seconds, base, prefix) {
   const slots = [],
     seen = new Set(),
@@ -100,7 +96,6 @@ export function setup() {
   login("registrar");
   login("admin");
   const auth = { headers: { Authorization: `Bearer ${tokens.doctor}` } };
-  // GetChart is authorized for the patient whose open encounter belongs to this doctor.
   const encounters = [];
   let page = "";
   const needed = Math.ceil((rate / 10) * (warm + measure)) + 8;
@@ -184,11 +179,9 @@ export default function (data) {
     try {
       grpc = r.json("code");
     } catch (_) {
-      /* Non-JSON proxy/transport error. */
     }
     error = `http:${r.status};k6:${r.error_code || 0};grpc:${Number.isInteger(grpc) ? grpc : "-"}`;
   } else {
-    // A login page, an empty fixture, or a stale idempotent reply is not useful work.
     try {
       const p = r.json(),
         items = p.items;

@@ -1,9 +1,3 @@
-"""Reduce a k6 JSON stream. Every measured issue fails the gate on every step.
-
-Per-run mode writes result.json and metrics.csv for one (rate, repeat) directory.
-Aggregate mode reads every repeat of one run tree, reports median/IQR per step and
-fails when the median p95 exceeds the committed baseline by the 1.5x threshold.
-"""
 import csv
 import gzip
 import json
@@ -71,7 +65,6 @@ def per_run(run, rate, repeat, warm, measure, mode):
                     errors[key][tags["result"]] += 1
                     timeouts[key] += tags["timeout"] == "true"
 
-    # Independent before/after totals, plus attribution through request ID -> appointment -> audit entity.
     def counts(filename):
         return list(map(int, (run / filename).read_text().split()))
 

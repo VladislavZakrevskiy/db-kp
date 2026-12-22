@@ -23,7 +23,6 @@ test("вход: Tab ведёт от логина к паролю и кнопке
   await login.fill("registrar");
   await password.fill("secret");
   await login.focus();
-  // У заполненного TextInput между полями появляется кнопка очистки.
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(password).toBeFocused();

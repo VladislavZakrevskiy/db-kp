@@ -157,8 +157,6 @@ func (u *op) reserveLogin(ctx context.Context, login, ip string, sharedIP bool) 
 	defer func() { _ = t.Rollback(ctx) }()
 
 	if sharedIP {
-		// Different people behind one NAT share the registration quota. Serialize
-		// just the counter, never password hashing or account creation.
 		if _, e = t.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,$2))`, login+"|"+ip, loginLockSalt); e != nil {
 			return e
 		}

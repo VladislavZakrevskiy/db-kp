@@ -24,7 +24,6 @@ export function Appearance({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem("ritm.theme", mode);
     } catch {
-      // В приватном окне выбор действует до перезагрузки.
     }
   }
 

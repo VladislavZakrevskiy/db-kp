@@ -7,7 +7,6 @@ import type { Patient } from "./types";
 
 export function majorityDate(birthDate: string) {
   const year = Number(birthDate.slice(0, 4)) + 18;
-  // Как в PostgreSQL: 29 февраля + 18 лет приходится на 28 февраля.
   return `${year.toString().padStart(4, "0")}-${birthDate.slice(5) === "02-29" ? "02-28" : birthDate.slice(5)}`;
 }
 

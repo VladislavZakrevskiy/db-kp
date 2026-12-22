@@ -123,8 +123,6 @@ func TestFamilyAccess(t *testing.T) {
 	if !one.Book || one.Manage || one.Medical || two.Book || !two.Manage || !two.Medical || one.Patient != two.Patient || one.Version != first.Etag || "representations/"+one.Representation != first.Name {
 		t.Fatal("wrong permission projection")
 	}
-	// A represented visit survives revocation, but cannot be attributed to
-	// another adult even when both hold rights to the same chart.
 	var doctor, shift, service string
 	must(s.pool.QueryRow(ctx, `INSERT INTO staff(login,full_name,password_hash,role,specialty) VALUES(gen_random_uuid(),'Doctor','hash','doctor','A') RETURNING id`).Scan(&doctor))
 	must(s.pool.QueryRow(ctx, `INSERT INTO schedule(doctor_id,starts_at,ends_at) VALUES($1,now()+interval '1 hour',now()+interval '2 hours') RETURNING id`, doctor).Scan(&shift))

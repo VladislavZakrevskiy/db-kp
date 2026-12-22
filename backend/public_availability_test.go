@@ -73,7 +73,6 @@ func TestPublicAvailability(t *testing.T) {
 	full := shift(busy, at(300), at(330))
 	shift(outside, day.Add(-time.Hour), day)
 	shift(outside, end, end.Add(time.Hour))
-	// One grid ends exactly at midnight, the other would straddle it.
 	shift(doc, end.Add(-45*time.Minute), end.Add(45*time.Minute))
 	shift(late, end.Add(-30*time.Minute), end.Add(30*time.Minute))
 	shift(late, end.Add(time.Hour), end.AddDate(5, 0, 0))
@@ -101,7 +100,6 @@ func TestPublicAvailability(t *testing.T) {
 			t.Fatal("public response contains private fixture data")
 		}
 	}
-	// Independent allowlist: adding private fields to the proto must fail this test.
 	type publicShift struct {
 		StartsAt string `json:"startsAt"`
 		EndsAt   string `json:"endsAt"`
