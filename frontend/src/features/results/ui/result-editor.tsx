@@ -2,7 +2,7 @@ import { useState } from "react";
 import { isVersioned } from "../../../entities";
 import type { MisApiTypes } from "../../../shared/api/mis";
 import { useAction, useDraft, stamp } from "../../../shared/lib";
-import { resultsCommands } from "../model";
+import { resultsCommands } from "../model/commands";
 import { Btn, Field, Form, Notice } from "../../../shared/ui";
 
 type Result = MisApiTypes.components["schemas"]["v1Result"];

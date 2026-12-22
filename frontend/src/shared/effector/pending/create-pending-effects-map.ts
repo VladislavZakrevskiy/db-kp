@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/create-pending-effects-map/create-pending-effects-map.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: busy по ключу запроса вместо ручного lock на панель (V-03, FE-03).
- * cut: README; спека перенесена отдельным файлом.
- * changed: objectKeys из @tplatform/common → Object.keys; ~/lib → ../lib.
- * sync: ручной diff с upstream; ключи, reset и форма $pendings не меняются.
- */
+// Источник: @tplatform/effector/src/create-pending-effects-map/create-pending-effects-map.ts
 import {createStore, type Domain, type Effect, sample, type Unit} from "effector";
 
 import {createUpdatesMap} from "../lib/create-updates-map";

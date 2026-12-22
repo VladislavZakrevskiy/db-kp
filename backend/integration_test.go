@@ -422,6 +422,26 @@ func TestClinicTransactions(t *testing.T) {
 		if current := must(api.GetAppointment(reg, &pb.GetAppointmentRequest{Name: booked.Name})); current.Etag != cancelled.Etag {
 			t.Fatalf("cancel replay bumped the version: %s != %s", current.Etag, cancelled.Etag)
 		}
+		t.Run("reschedule checks version before slot and status", func(t *testing.T) {
+			for _, tc := range []struct {
+				tag  string
+				code codes.Code
+			}{
+				{"", codes.InvalidArgument},
+				{moved.Etag, codes.Aborted},
+				{cancelled.Etag, codes.FailedPrecondition},
+			} {
+				_, err := api.RescheduleAppointment(reg, &pb.RescheduleAppointmentRequest{
+					Name: cancelled.Name, Etag: tc.tag, Doctor: d.Name, Schedule: sch.Name,
+					StartsAt: stamp(now.Add(49 * time.Hour)), EndsAt: stamp(now.Add(50 * time.Hour)),
+					RequestId: uuid.NewString(),
+				})
+				expectCode(t, err, tc.code)
+				if tc.code == codes.FailedPrecondition && !strings.Contains(status.Convert(err).Message(), "вне рабочего интервала") {
+					t.Fatalf("expected the slot error before the cancellation error, got %v", err)
+				}
+			}
+		})
 		var cancels int
 		if err = owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE action='CancelAppointment' AND outcome='SUCCESS' AND entity_id=$1`, apptID).Scan(&cancels); err != nil || cancels != 1 {
 			t.Fatalf("cancel audit count %d: %v", cancels, err)

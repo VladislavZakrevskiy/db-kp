@@ -6,15 +6,13 @@ import {
   type EventCallable,
   type Store,
   sample,
-  withRegion,
 } from "effector";
 import { useUnit } from "effector-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 
 import { sessionChanged } from "../contracts";
 import { createFailedEffectsMap, type FailedEffectsMap } from "../effector/failed";
 import { useFactoryInstance } from "../effector/factories";
-import { createForm } from "../effector/forms";
 import { createPendingEffectsMap } from "../effector/pending";
 import { $session, $sessionExpired } from "./session-storage";
 
@@ -93,17 +91,8 @@ function createActionModel(domain: Domain): ActionModel {
   return { run, setNote, $isPending, $errors, $note };
 }
 
-export function useDraft<T extends Record<PropertyKey, unknown>>(initial: T) {
-  const initialRef = useRef(initial);
-  const factory = useCallback(
-    (domain: Domain) =>
-      withRegion(domain, () =>
-        createForm<T>({ initialValues: () => initialRef.current }),
-      ),
-    [],
-  );
-  const form = useFactoryInstance(factory);
-  return [useUnit(form.$values), useUnit(form.patch)] as const;
+export function useDraft<T extends object>(initial: T) {
+  return useReducer((draft: T, patch: Partial<T>) => ({ ...draft, ...patch }), initial);
 }
 
 export function useAction() {

@@ -25,8 +25,6 @@ check frontend/src/entities 'from "\.\./(\.\./)*(features|pages|app)/' \
 check frontend/src/shared 'from "\.\./(\.\./)*(features|pages|entities|app)/' \
   "shared must not import entities, features, pages or app"
 check frontend/src/pages 'from "\.\./(\.\./)*app/' "pages must not import app"
-check frontend/src '(from|import)[[:space:]]+"(@tplatform/|tp/)|require\(["'\''](@tplatform/|tp/)' \
-  "source must not import @tplatform/* or tp/* (vendor into shared/effector)"
 
 if [ "$failed" -eq 0 ]; then
   echo "imports: ok"

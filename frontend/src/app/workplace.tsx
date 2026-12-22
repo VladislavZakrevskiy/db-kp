@@ -45,7 +45,7 @@ export function Workplace({ role }: { role?: Role }) {
         {active !== "admin" && (
           <h1 className="workplace-title">{ROLES[active]}</h1>
         )}
-        <Page fallback={<Pending />}>
+        <Page key={staff.name} fallback={<Pending />}>
           {active === "registrar" ? (
             <Registrar />
           ) : active === "doctor" ? (

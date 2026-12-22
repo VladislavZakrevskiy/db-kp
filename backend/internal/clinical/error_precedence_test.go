@@ -1,10 +1,9 @@
-package main
+package clinical
 
 import (
 	"errors"
 	"testing"
 
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 )
 
@@ -24,41 +23,6 @@ func TestErrorPrecedence(t *testing.T) {
 		}
 		return f.Kind, false
 	}
-	t.Run("reschedule: etag, slot, booking state", func(t *testing.T) {
-		cases := []struct {
-			name     string
-			tag      string
-			slotFree bool
-			booked   bool
-			want     faults.Kind
-		}{
-			{"empty etag beats a taken slot and a closed booking", "", false, false, faults.KindInvalid},
-			{"stale etag beats a taken slot and a closed booking", "2", false, false, faults.KindConflict},
-			{"taken slot beats the booking state", "3", false, false, faults.KindPrecondition},
-			{"free slot and booked appointment pass", "3", true, true, 0},
-		}
-		for _, tc := range cases {
-			t.Run(tc.name, func(t *testing.T) {
-				status := "CANCELLED"
-				if tc.booked {
-					status = "BOOKED"
-				}
-				err := application.RescheduleOrder(tc.tag, version, status, func() (bool, error) {
-					return tc.slotFree, nil
-				})
-				got, ok := kindOf(t, err)
-				if tc.want == 0 {
-					if !ok {
-						t.Fatalf("unexpected refusal: %v", err)
-					}
-					return
-				}
-				if ok || got != tc.want {
-					t.Fatalf("kind = %d (nil %t), want %d", got, ok, tc.want)
-				}
-			})
-		}
-	})
 	t.Run("complete: permission, etag, closed state", func(t *testing.T) {
 		cases := []struct {
 			name        string
@@ -75,7 +39,7 @@ func TestErrorPrecedence(t *testing.T) {
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
-				err := application.CompleteOrder(tc.tag, version, tc.responsible, tc.closed)
+				err := CompleteOrder(tc.tag, version, tc.responsible, tc.closed)
 				got, ok := kindOf(t, err)
 				if tc.want == 0 {
 					if !ok {
@@ -109,7 +73,7 @@ func TestErrorPrecedence(t *testing.T) {
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
-				err := application.TransferOrder(tc.tag, version, old, tc.owner, func() (string, bool, bool, error) {
+				err := TransferOrder(tc.tag, version, old, tc.owner, func() (string, bool, bool, error) {
 					return "Терапия", tc.same, tc.live, nil
 				})
 				got, ok := kindOf(t, err)

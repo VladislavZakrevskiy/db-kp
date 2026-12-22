@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
 import { render } from "../../../test/doctor-gravity";
-import { resultsCommands } from "../model";
+import { resultsCommands } from "../model/commands";
 import { ReviewEditor } from "./review-editor";
 
 it.each([true, false])(

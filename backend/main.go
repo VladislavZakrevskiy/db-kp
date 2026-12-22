@@ -35,8 +35,6 @@ type server struct {
 	app *application.Service
 }
 
-type requestIDKey struct{}
-
 func newRequestID() string {
 	var b [12]byte
 	if _, err := rand.Read(b[:]); err == nil {
@@ -91,7 +89,7 @@ func withRequestID(log *slog.Logger, next http.Handler) http.Handler {
 		w.Header().Set("X-Request-Id", id)
 		start := time.Now()
 		sw := &statusWriter{ResponseWriter: w}
-		next.ServeHTTP(sw, r.WithContext(context.WithValue(r.Context(), requestIDKey{}, id)))
+		next.ServeHTTP(sw, r)
 		if r.URL.Path == "/v1/healthz" || r.URL.Path == "/v1/readyz" {
 			return
 		}

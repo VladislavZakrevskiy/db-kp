@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/create-failed-effects-map/__specs__/create-failed-effects-map.spec.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: карта ошибок по ключу закреплена тестом (FE-03).
- * cut: ничего.
- * changed: @rstest/core → vitest.
- * sync: ручной diff с upstream; кейсы не сокращать.
- */
+// Источник: @tplatform/effector/src/create-failed-effects-map/__specs__/create-failed-effects-map.spec.ts
 import {allSettled, createDomain, createEffect, createEvent, fork} from 'effector';
 import {describe, expect, it} from "vitest";
 

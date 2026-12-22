@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/create-failed-effects-map/create-failed-effects-map.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: ошибки по ключу запроса рядом со строкой, а не одним общим alert (V-03, FE-03).
- * cut: README; спека перенесена отдельным файлом.
- * changed: objectKeys из @tplatform/common → Object.keys; ~/lib → ../lib.
- * sync: ручной diff с upstream; ключи, reset и форма $errors не меняются.
- */
+// Источник: @tplatform/effector/src/create-failed-effects-map/create-failed-effects-map.ts
 import {createStore, type Domain, type Effect, sample, type Unit} from "effector";
 
 import {createUpdatesMap} from "../lib/create-updates-map";

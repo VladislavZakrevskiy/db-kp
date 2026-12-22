@@ -1,12 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/pagination/create-paginated-list.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: реестры с пагинацией, hard/soft reset и дедупликацией элементов (V-02, FE-03).
- * cut: README (JSDoc в коде сохранён).
- * changed: uniqBy из @tplatform/common → ../lib/uniq-by; импорты объединены;
- *          явные типы параметров sample() — TS 5.9 не выводит их через patronum and/not.
- * sync: ручной diff с upstream; контракт options и режимы reset не меняются.
- */
+// Источник: @tplatform/effector/src/pagination/create-paginated-list.ts
 import {attach, createEffect, createEvent, createStore, type Effect, is, sample, type Store, type Unit} from "effector";
 import {and, not} from 'patronum';
 

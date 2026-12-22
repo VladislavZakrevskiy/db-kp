@@ -3,7 +3,7 @@ import styles from "./results.module.css";
 import { useState } from "react";
 import { isVersioned } from "../../../entities";
 import { useAction, useDraft } from "../../../shared/lib";
-import { resultsCommands } from "../model";
+import { resultsCommands } from "../model/commands";
 import { Btn, Field, Form, Notice } from "../../../shared/ui";
 
 export function ReviewEditor({

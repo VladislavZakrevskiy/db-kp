@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/create-abortable-effect/create-abortable-effect.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: отмена предыдущего запроса и отсев устаревших ответов (FE-03, FE-05).
- * cut: README (JSDoc в коде сохранён).
- * changed: импорты объединены; поведение и набор latest* не меняются.
- * sync: ручной diff с upstream; контракт {effectFx, reset} стабилен.
- */
+// Источник: @tplatform/effector/src/create-abortable-effect/create-abortable-effect.ts
 import {attach, createEffect, createStore, type Effect, sample, type Unit} from "effector";
 
 type Options<Params, Result> = {

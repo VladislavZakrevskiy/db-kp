@@ -45,8 +45,6 @@ func state(s string) *Fault { return faults.State(s) }
 
 func denied() *Fault { return faults.Denied() }
 
-func stale() *Fault { return faults.Stale() }
-
 func classify(err error) *Fault {
 	if errors.Is(err, auditlog.ErrEntity) {
 		return &Fault{Kind: Internal, Message: "Операция не зафиксирована: аудит недоступен"}

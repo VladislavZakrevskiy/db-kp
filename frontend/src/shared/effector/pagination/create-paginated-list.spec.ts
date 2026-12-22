@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/pagination/create-paginated-list.spec.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: пагинация, reset hard/soft и дедупликация закреплены тестами (FE-03).
- * cut: ничего.
- * changed: @rstest/core → vitest; rs.fn → vi.fn; waitFor из @tplatform/common → node:timers/promises.
- * sync: ручной diff с upstream; кейсы не сокращать.
- */
+// Источник: @tplatform/effector/src/pagination/create-paginated-list.spec.ts
 import {allSettled, createEffect, createEvent, createStore, fork, sample, scopeBind} from 'effector';
 import {setTimeout as delay} from "node:timers/promises";
 import {describe, expect, it, vi} from "vitest";

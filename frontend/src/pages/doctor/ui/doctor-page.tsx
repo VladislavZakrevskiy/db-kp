@@ -1,61 +1,20 @@
 import { useBlocker, useNavigate, useSearch } from "@tanstack/react-router";
-import type { Domain } from "effector";
-import { useUnit } from "effector-react";
 import { Button } from "@gravity-ui/uikit";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 
-import { type Appointment, appointmentApi, isInProgress } from "../../../entities/appointment";
-import { createEncounterApi } from "../../../entities/encounter";
-import { createReferralApi } from "../../../entities/referral";
-import { createResultApi } from "../../../entities/result";
-import {
-  Results,
-  encounterCommands,
-  resultsCommands,
-  useLiveList,
-  useLiveRead,
-} from "../../../features";
+import { type Appointment, isInProgress } from "../../../entities/appointment";
+import { Results, useLiveList, useLiveRead } from "../../../features";
 import { api } from "../../../shared/api";
-import { useFactoryInstance } from "../../../shared/effector/factories";
 import { bounds, collect, today, useAction } from "../../../shared/lib";
 import { Confirm, Notice } from "../../../shared/ui";
-import { createDoctorPageModel, type DoctorPageDeps } from "../model";
 import { VisitSkeleton } from "./loading";
 import { Day } from "./day";
 import { EncounterPanel } from "./encounter";
-// eslint-disable-next-line boundaries/dependencies -- pages-local helper, shared не расширяем (FE-14)
+// eslint-disable-next-line boundaries/dependencies -- общий формат идентификаторов в адресах страниц
 import { fullResourceName, shortResourceId } from "../../lib/ids";
 import { Chart, Queue } from "./queue";
 import type { VisitDraft } from "./protocol";
 import { StartEncounterDialog } from "./start-encounter-dialog";
-
-const ENCOUNTER_API = createEncounterApi({
-  encounter: api.encounter,
-  records: api.records,
-  prescriptions: api.prescriptions,
-  referrals: api.referrals,
-});
-
-const REFERRAL_API = createReferralApi({
-  referral: api.referral,
-  results: api.results,
-});
-
-const RESULT_API = createResultApi({
-  results: api.results,
-  reviews: api.reviews,
-});
-
-const DOCTOR_DEPS: DoctorPageDeps = {
-  appointments: appointmentApi,
-  encounter: ENCOUNTER_API,
-  referral: REFERRAL_API,
-  result: RESULT_API,
-  encounterCommands,
-  resultsCommands,
-};
-
-const createDoctorModel = (domain: Domain) => createDoctorPageModel(domain, DOCTOR_DEPS);
 
 export type DoctorProps = {
   doctor: string;
@@ -64,15 +23,9 @@ export type DoctorProps = {
 export function Doctor({ doctor }: DoctorProps) {
   const search = useSearch({ from: "/doctor" });
   const nav = useNavigate();
-  const model = useFactoryInstance(createDoctorModel);
-  const [encounterName, referralName, selectEncounter, selectReferral, revision, touch] = useUnit([
-    model.$selectedEncounterName,
-    model.$selectedReferralName,
-    model.selectEncounter,
-    model.selectReferral,
-    model.$revision,
-    model.touch,
-  ]);
+  const encounterName = fullResourceName("encounters", search.encounter);
+  const referralName = fullResourceName("referrals", search.referral);
+  const [revision, touch] = useReducer((value: number) => value + 1, 0);
   const [preferred, setPreferred] = useState("");
   const [starting, setStarting] = useState<Appointment | null>(null);
   const date = search.date ?? today();
@@ -92,7 +45,7 @@ export function Doctor({ doctor }: DoctorProps) {
   const origin = useRef<HTMLElement | null>(null);
   const initial = useRef(!search.encounter && !search.patient && !search.referral);
   const current = useLiveRead(
-    encounterName,
+    encounterName ?? null,
     (signal) => api.encounter(encounterName ?? "", signal),
     revision,
   );
@@ -103,12 +56,6 @@ export function Doctor({ doctor }: DoctorProps) {
     resume.busy ||
     (initial.current && (day.loading || encounters.loading)) ||
     Boolean(search.encounter || search.referral);
-
-  useEffect(() => {
-    selectEncounter(fullResourceName("encounters", search.encounter) ?? null);
-    const referral = fullResourceName("referrals", search.referral);
-    selectReferral(referral ? { name: referral, version: null } : null);
-  }, [search.encounter, search.referral, selectEncounter, selectReferral]);
 
   useEffect(() => {
     if (!initial.current || day.loading || encounters.loading) return;
@@ -211,7 +158,7 @@ export function Doctor({ doctor }: DoctorProps) {
               appointments={day.items}
               appointmentsLoading={day.loading}
               encounters={encounters}
-              selected={encounterName ?? undefined}
+              selected={encounterName}
               onSaved={touch}
               onOpenEncounter={openEncounter}
               onOpenReferral={openReferral}

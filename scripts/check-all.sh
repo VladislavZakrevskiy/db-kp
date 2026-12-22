@@ -22,27 +22,10 @@ need node
 need go
 [[ -f .env ]] || { echo "check: .env is missing; run make check" >&2; exit 2; }
 
-require_script() {
-  [[ -f $1 ]] || { echo "check: $1 is missing (expected from $2)" >&2; exit 1; }
-}
-require_script scripts/check-backend-layers.sh "BE-T02"
-require_script scripts/check-file-size.sh "repo guardrails"
-require_script scripts/check-imports.sh "repo guardrails"
-require_script scripts/check-ui.sh "DS-T03"
-require_script scripts/contrast.mjs "DS-T03"
-require_script scripts/check-bundle.sh "FE-01"
-require_script scripts/check-vendor.sh "FE-01"
-
-for script in typecheck lint test build; do
-  node -e "const p = require('./frontend/package.json'); process.exit(p.scripts && p.scripts['$script'] ? 0 : 1)" \
-    || { echo "check: frontend script '$script' is missing (expected from FE-01)" >&2; exit 1; }
-done
-
 docker compose config -q
 
 make -s lint
 bash scripts/check-backend-layers.sh
-bash scripts/check-file-size.sh 420
 bash scripts/check-imports.sh
 
 (

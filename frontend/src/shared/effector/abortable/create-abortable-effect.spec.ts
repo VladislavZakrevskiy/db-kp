@@ -1,12 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/create-abortable-effect/create-abortable-effect.spec.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: отмена и отсев устаревших ответов закреплены тестами (FE-03).
- * cut: ничего.
- * changed: @rstest/core → vitest; rs.fn → vi.fn; createPromiseWithResolvers из @tplatform/common
- *          вендорен в ../lib/promise-with-resolvers; expect-type → expectTypeOf из vitest.
- * sync: ручной diff с upstream; кейсы не сокращать.
- */
+// Источник: @tplatform/effector/src/create-abortable-effect/create-abortable-effect.spec.ts
 import {allSettled, createEffect, createEvent, createStore, createWatch, type Event,fork, sample} from "effector";
 import {describe, expect, expectTypeOf, it, vi} from "vitest";
 

@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/create-pending-effects-map/__specs__/create-pending-effects-map.spec.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: карта busy по ключу закреплена тестом (FE-03).
- * cut: ничего.
- * changed: @rstest/core → vitest, rs.fn → vi.fn; путь спеки из __specs__ → ./.
- * sync: ручной diff с upstream; кейсы не сокращать.
- */
+// Источник: @tplatform/effector/src/create-pending-effects-map/__specs__/create-pending-effects-map.spec.ts
 import {allSettled, createDomain, createEffect, createEvent, createWatch, fork} from 'effector';
 import {describe, expect, it, vi} from "vitest";
 

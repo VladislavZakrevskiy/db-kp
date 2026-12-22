@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/factories/use-factory-instance.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: изоляция модели экрана через Domain и clearNode при размонтировании (V-01, FE-03).
- * cut: README (JSDoc в коде сохранён).
- * changed: type и value импорты из effector объединены в один (no-duplicate-imports).
- * sync: ручной diff с upstream; стабильность ссылки на фабрику не менять.
- */
+// Источник: @tplatform/effector/src/factories/use-factory-instance.ts
 import {clearNode, createDomain, type Domain} from "effector";
 import {useMemo} from 'react';
 

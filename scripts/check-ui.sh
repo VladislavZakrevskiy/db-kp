@@ -34,7 +34,7 @@ rows() {
   grep -rEo --include='*.tsx' 'style=\{\{' "$SRC" 2>/dev/null |
     rows inline-style || true
   grep -rEo --include='*.tsx' '<(input|select|textarea|dialog)($|[[:space:]/>])' "$SRC" 2>/dev/null |
-    grep -v "^$SRC/shared/ui/controls/Field.tsx:" | rows raw-controls || true
+    rows raw-controls || true
   grep -rEo --include='*.css' --include='*.tsx' --include='*.ts' 'font-weight: *[0-9]+' "$SRC" 2>/dev/null |
     grep -Ev ': *font-weight: *(400|600)$' | rows font-weight || true
   grep -rEo --include='*.css' --include='*.tsx' 'border-radius: *[^;]+' "$SRC" 2>/dev/null |
@@ -55,7 +55,7 @@ if [ "$UPDATE" -eq 1 ]; then
 fi
 
 if [ "$STRICT" -eq 1 ] && [ "$total" -gt 0 ]; then
-  printf 'ui: FAIL --strict: baseline содержит %s строк, а должен быть пустым (T20)\n' "$total" >&2
+  printf 'ui: FAIL --strict: baseline содержит %s строк, а должен быть пустым\n' "$total" >&2
   exit 1
 fi
 
@@ -76,7 +76,7 @@ while IFS=$'\t' read -r rule path count; do
 done <"$work/current"
 
 if [ "$warned" -gt 0 ]; then
-  printf 'ui: warn selectors — %s вхождений в app/*.css (--selectors блокирует; DS-T05)\n' "$warned"
+  printf 'ui: warn selectors — %s вхождений в app/*.css (--selectors блокирует)\n' "$warned"
 fi
 if [ "$failed" -ne 0 ]; then
   echo "ui: FAIL" >&2

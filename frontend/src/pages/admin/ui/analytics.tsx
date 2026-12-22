@@ -257,10 +257,9 @@ export function Snapshot({ revision, onSaved }: { revision: number; onSaved: () 
         {action.busy && (
           <p role="status">
             Публикация уже идёт
-            {startedAt ? ` с ${fmt(startedAt)}` : ""}. Второй клик не нужен.
+            {startedAt ? ` с ${fmt(startedAt)}` : ""}.
           </p>
         )}
-        <p>Действие видно в интерфейсе и сохранится в техническом аудите.</p>
         {action.error && <p role="alert">{action.error}</p>}
       </AdminConfirm>
       <AdminNotice error={action.error} note={action.busy ? undefined : action.note} />

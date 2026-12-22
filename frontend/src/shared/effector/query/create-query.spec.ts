@@ -1,7 +1,3 @@
-/**
- * Источник: @tplatform/effector — контракт `createAbortableEffect` (V-04), который проверяется тестами;
- * спека оригинальная (FE-05): upstream-кейсов для createQuery нет.
- */
 import {allSettled, createEffect, createEvent, type Effect, fork} from 'effector';
 import {expect, test, vi} from 'vitest';
 

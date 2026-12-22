@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/factories/__specs__/use-destroyable-factory-instance.spec.tsx
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: destroy при размонтировании и смене фабрики закреплён тестом (FE-03).
- * cut: ничего.
- * changed: @rstest/core → vitest, rs.fn → vi.fn; путь спеки из __specs__ → ./.
- * sync: ручной diff с upstream; кейсы не сокращать.
- */
+// Источник: @tplatform/effector/src/factories/__specs__/use-destroyable-factory-instance.spec.tsx
 import {renderHook} from '@testing-library/react';
 import {
     clearNode,

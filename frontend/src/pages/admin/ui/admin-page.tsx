@@ -1,27 +1,17 @@
 import { useLocation, useParams } from "@tanstack/react-router";
-import type { Domain } from "effector";
+import { useReducer, useState } from "react";
 import { useUnit } from "effector-react";
 
-import { staffApi } from "../../../entities/staff";
-import { analyticsCommands, staffCommands, transferCommands, useLiveRead } from "../../../features";
+import type { Staff as Employee } from "../../../entities/staff";
+import { useLiveRead } from "../../../features";
 import { $session, api } from "../../../shared/api";
-import { useFactoryInstance } from "../../../shared/effector/factories";
 import { collect } from "../../../shared/lib";
 import styles from "../admin.module.css";
-import { createAdminPageModel } from "../model";
 import { Analytics, Snapshot } from "./analytics";
 import { Audit } from "./audit";
 import { Catalog } from "./catalog";
 import { Staff } from "./staff";
 import { Transfers } from "./transfers";
-
-const createAdminModel = (domain: Domain) =>
-  createAdminPageModel(domain, {
-    staff: staffApi,
-    staffCommands,
-    transferCommands,
-    analyticsCommands,
-  });
 
 // Поиск и расшифровка ответственных должны видеть не только первую страницу.
 function loadDirectory(signal: AbortSignal) {
@@ -29,14 +19,9 @@ function loadDirectory(signal: AbortSignal) {
 }
 
 export function AdminPage() {
-  const model = useFactoryInstance(createAdminModel);
   const session = useUnit($session);
-  const [selectedStaff, selectStaff, revision, touch] = useUnit([
-    model.$selectedStaff,
-    model.selectStaff,
-    model.$revision,
-    model.touch,
-  ]);
+  const [selectedStaff, selectStaff] = useState<Employee | null>(null);
+  const [revision, touch] = useReducer((value: number) => value + 1, 0);
   const { pathname, searchStr } = useLocation();
   const params = useParams({ strict: false });
   const section =

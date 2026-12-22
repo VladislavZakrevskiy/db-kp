@@ -1,5 +1,1 @@
-export type { CabinetFilter, CabinetPageDeps, CabinetPageModel } from "./factory";
-export {
-  createCabinetPageModel,
-  EMPTY_CABINET_FILTER,
-} from "./factory";
+export { type CabinetPageDeps, createCabinetPageModel } from "./factory";

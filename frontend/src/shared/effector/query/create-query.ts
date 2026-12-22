@@ -1,13 +1,3 @@
-/**
- * Источник: @tplatform/effector — контракт `createAbortableEffect` и карт pending/failed (V-03/V-04);
- * вендоренной копии `createQuery` в upstream нет, реализация оригинальная (FE-05).
- * reason: единый кэш/дедупликация/инвалидация/отмена поверх вендоренных примитивов.
- * cut: ничего не копировалось.
- * changed: ошибки фильтруют abort, поэтому вместо `createFailedEffectsMap` — keyed-стор ниже.
- * Контракт: один активный полёт на экземпляр query (`createAbortableEffect` отменяет предыдущий).
- * Параллельные ключи в одном экземпляре не поддерживаются: разные ключи/экраны — отдельный createQuery.
- * sync: контракт `{loadFx, getKey, invalidate, reset}` фиксируется FE-05 и моделями FE-07/08.
- */
 import {
   createEvent,
   createStore,
@@ -53,10 +43,6 @@ export type QueryModel<Params, Result> = {
   reset: Unit<unknown>;
 };
 
-/**
- * Отмена — не ошибка пользователя: DOMException AbortError или ApiError(kind="aborted")
- * из транспорта FE-02 (структурная проверка без импорта shared/api).
- */
 function isAbortError(error: unknown): boolean {
   if (error instanceof DOMException && error.name === 'AbortError') {
     return true;
@@ -64,6 +50,7 @@ function isAbortError(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'kind' in error && error.kind === 'aborted';
 }
 
+// Новый запрос отменяет предыдущий даже при смене ключа. Для параллельных запросов нужны разные экземпляры.
 export function createQuery<Params, Result>(
   options: CreateQueryOptions<Params, Result>,
 ): QueryModel<Params, Result> {

@@ -13,6 +13,15 @@ test("useDraft обновляет черновик и не делит состо
   expect(second.result.current[0]).toEqual({ reason: "" });
 });
 
+test("изменение назначения сохраняет протокол приёма в черновике", () => {
+  const { result } = renderHook(() => useDraft({ protocol: { diagnosis: "" }, study: "" }));
+  act(() => {
+    result.current[1]({ protocol: { diagnosis: "Диагноз" } });
+    result.current[1]({ study: "Анализ крови" });
+  });
+  expect(result.current[0]).toEqual({ protocol: { diagnosis: "Диагноз" }, study: "Анализ крови" });
+});
+
 test("useAction читает busy/error из карт и сохраняет note до новой команды", async () => {
   const { result } = renderHook(() => useAction());
 

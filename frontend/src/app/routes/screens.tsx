@@ -3,7 +3,7 @@ export function ForbiddenPage() {
     <div className="wrap" style={{ padding: "80px 0" }}>
       <span className="eyebrow">403</span>
       <h1 style={{ fontFamily: "var(--display)" }}>Нет доступа</h1>
-      <p>Раздел доступен другой роли. Права проверяет сервер на каждом запросе.</p>
+      <p>У вас нет прав на просмотр этого раздела.</p>
       <p>
         <a href="/">Вернуться на главную</a>
       </p>

@@ -122,7 +122,7 @@ run_measurement() {
 }
 
 appointments=$(<"$query_dir/appointments.sql")
-queue=$(<"$query_dir/queue.sql")
+queue=$(<"${QUERY_DIR:-../backend/internal/clinical/sql}/queue.sql")
 
 audit_entity="SELECT 'auditEntries/'||x.id name,'staff/'||x.actor_id actor,x.event_at,x.action,x.entity_type,x.entity_id,x.outcome,'staff/'||x.old_doctor_id old_doctor,'staff/'||x.new_doctor_id new_doctor,x.reason FROM public.audit_entry x WHERE x.entity_id=\$1 ORDER BY x.event_at DESC,x.id LIMIT \$2 OFFSET \$3"
 run_measurement audit audit_entry_entity_event_idx candidate audit_entry "$audit_entity" \

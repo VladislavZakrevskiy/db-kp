@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/factories/create-destroyable-factory.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: фабрика без параметров с явным destroy для useDestroyableFactoryInstance (V-01, FE-03).
- * cut: README (JSDoc в коде сохранён).
- * changed: импорты объединены; withRegion(node) сохранён.
- * sync: ручной diff с upstream; deep-clearNode не менять.
- */
+// Источник: @tplatform/effector/src/factories/create-destroyable-factory.ts
 import {clearNode, createNode, withRegion} from 'effector';
 
 /**

@@ -10,9 +10,6 @@ export type DoctorSearch = {
   referral?: string;
 };
 
-export type AdminTab = "management" | "analytics";
-export type AdminSearch = { tab: AdminTab };
-
 const RESOURCE_NAME = /^[A-Za-z0-9][A-Za-z0-9._~/-]{0,127}$/;
 
 export function resourceName(value: unknown): string | undefined {
@@ -77,8 +74,4 @@ export function doctorSearch(search: Record<string, unknown>): DoctorSearch {
   const referral = resourceName(search.referral);
   if (referral !== undefined) result.referral = referral;
   return result;
-}
-
-export function adminSearch(search: Record<string, unknown>): AdminSearch {
-  return { tab: search.tab === "analytics" ? "analytics" : "management" };
 }

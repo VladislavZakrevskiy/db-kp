@@ -1,11 +1,4 @@
-/**
- * Источник: @tplatform/effector/src/factories/use-destroyable-factory-instance.ts
- * upstream: arcadia/taxi/frontend/packages/tplatform-effector @ 2026-12-11
- * reason: освобождение ресурсов модели через destroy при размонтировании (V-01, FE-03).
- * cut: README (JSDoc в коде сохранён).
- * changed: импорты объединены; destroy выделен из модели и вызывается в cleanup напрямую.
- * sync: ручной diff с upstream; контракт {destroy} стабилен.
- */
+// Источник: @tplatform/effector/src/factories/use-destroyable-factory-instance.ts
 import {useEffect, useMemo} from 'react';
 
 /**

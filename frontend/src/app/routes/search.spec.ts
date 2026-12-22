@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
 
 import {
-  adminSearch,
   calendarDay,
   doctorSearch,
   loginSearch,
@@ -78,16 +77,6 @@ describe("loginSearch", () => {
     expect(loginSearch({ next: "https://evil.example/" })).toEqual({});
     expect(loginSearch({ next: "/login?next=/doctor" })).toEqual({});
     expect(loginSearch({ other: "1" })).toEqual({});
-  });
-});
-
-describe("adminSearch", () => {
-  test("таб канонизируется без неизвестных ключей", () => {
-    expect(adminSearch({ tab: "analytics", junk: "1" })).toEqual({
-      tab: "analytics",
-    });
-    expect(adminSearch({ tab: "unknown" })).toEqual({ tab: "management" });
-    expect(adminSearch({})).toEqual({ tab: "management" });
   });
 });
 

@@ -4,8 +4,6 @@ import type { Domain } from "effector";
 import { useUnit } from "effector-react";
 import { useEffect, useRef, useState } from "react";
 
-import { appointmentApi } from "../../../entities/appointment";
-import { patientApi } from "../../../entities/patient";
 import { scheduleApi } from "../../../entities/schedule";
 import { staffApi } from "../../../entities/staff";
 import { bookingCommands } from "../../../features";
@@ -20,7 +18,7 @@ import { useService } from "../model/use-service";
 import { ServicePicker } from "./service-picker";
 import { DayBoard } from "./day-board";
 import { DayRegister } from "./day-register";
-// eslint-disable-next-line boundaries/dependencies -- pages-local helper, shared не расширяем (FE-14)
+// eslint-disable-next-line boundaries/dependencies -- общий формат идентификаторов в адресах страниц
 import { fullResourceName, shortResourceId } from "../../lib/ids";
 import { Intervals } from "./intervals";
 import { BookingInspector } from "./inspector";
@@ -29,11 +27,8 @@ import type { SlotPick } from "./slot-grid";
 import type { Appointment } from "./types";
 
 const REGISTRAR_DEPS: RegistrarPageDeps = {
-  patients: patientApi,
   staff: staffApi,
   schedules: scheduleApi,
-  appointments: appointmentApi,
-  booking: bookingCommands,
 };
 
 const createRegistrarModel = (domain: Domain) => createRegistrarPageModel(domain, REGISTRAR_DEPS);
@@ -55,8 +50,8 @@ export function Registrar() {
   const [schedulesPending, schedulesError, draft, patchDraft] = useUnit([
     model.schedule.$isPending,
     model.schedule.$error,
-    model.draft.$values,
-    model.draft.patch,
+    model.$draft,
+    model.patchDraft,
   ]);
   const [gateSchedule, gateDoctors, reloadSchedule, revision, touch] = useUnit([
     model.schedule.gate,
