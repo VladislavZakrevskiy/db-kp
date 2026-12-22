@@ -56,14 +56,6 @@ class "Клинические факты" as CARE {
   patient_publication, procedure_course
   procedure_step, service_performance
 }
-class "audit · журнал" as AUD {
-  Действие, объект, исход
-  Время и автор
-}
-class "Аудит действий" as LOG {
-  audit_entry
-  Автор, если установлен
-}
 class "analytics · аналитика" as BI {
   Нагрузка врачей
   Состояние публикации
@@ -75,12 +67,10 @@ class "Проекции для чтения" as MART {
 IAM .right.> ID
 REG .right.> SLOT
 CL .right.> CARE
-AUD .right.> LOG
 BI .right.> MART
 IAM -[hidden]down- REG
 REG -[hidden]down- CL
-CL -[hidden]down- AUD
-AUD -[hidden]down- BI
+CL -[hidden]down- BI
 legend bottom
   Слева — задачи пакета, справа — основные таблицы и витрины.
   Стрелка означает доступ к данным, а не монопольное владение.

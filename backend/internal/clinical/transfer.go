@@ -36,7 +36,7 @@ func TransferOrder(tag string, version int, old, owner string, fit func() (strin
 	return nil
 }
 
-func transfer(ctx context.Context, u *operation, sp dbread.Spec, name, oldName, newName, why, tag string) (*pb.TransferItem, error) {
+func transfer(ctx context.Context, u *operation, sp dbread.Spec, name, oldName, newName, tag string) (*pb.TransferItem, error) {
 	if e := u.allow("admin"); e != nil {
 		return nil, e
 	}
@@ -55,8 +55,8 @@ func transfer(ctx context.Context, u *operation, sp dbread.Spec, name, oldName, 
 		return nil, e
 	}
 
-	if old == next || !present(why) {
-		return nil, invalid("Укажите другого врача и причину передачи")
+	if old == next {
+		return nil, invalid("Укажите другого врача")
 	}
 
 	if e = lockDoctors(ctx, u, old, next); e != nil {
@@ -109,34 +109,9 @@ func transfer(ctx context.Context, u *operation, sp dbread.Spec, name, oldName, 
 	}
 
 	if sp.Kind == "encounters" && !closed {
-		rows, er := u.db.Query(ctx, `SELECT id,responsible_doctor_id FROM referral WHERE encounter_id=$1 AND cancelled_at IS NULL ORDER BY id FOR UPDATE`, uid)
-		if er != nil {
-			return nil, er
-		}
-		type pair struct{ id, owner string }
-		var refs []pair
-		for rows.Next() {
-			var p pair
-			if er = rows.Scan(&p.id, &p.owner); er != nil {
-				rows.Close()
-				return nil, er
-			}
-			refs = append(refs, p)
-		}
-		rows.Close()
-		if er = rows.Err(); er != nil {
-			return nil, er
-		}
-		for _, p := range refs {
-			if p.owner == next {
-				continue
-			}
-			if _, er = u.db.Exec(ctx, `UPDATE referral SET responsible_doctor_id=$2,version=version+1 WHERE id=$1`, p.id, next); er != nil {
-				return nil, er
-			}
-			if er = audit(ctx, u, "referral", p.id, p.owner, next, why); er != nil {
-				return nil, er
-			}
+		if _, e = u.db.Exec(ctx, `UPDATE referral SET responsible_doctor_id=$2, version=version+1
+			WHERE encounter_id=$1 AND cancelled_at IS NULL AND responsible_doctor_id<>$2`, uid, next); e != nil {
+			return nil, e
 		}
 	}
 
@@ -144,17 +119,13 @@ func transfer(ctx context.Context, u *operation, sp dbread.Spec, name, oldName, 
 		return nil, e
 	}
 
-	if e = audit(ctx, u, sp.Table, uid, old, next, why); e != nil {
-		return nil, e
-	}
-
 	return &pb.TransferItem{Name: name, ResponsibleDoctor: newName, Specialty: specialty, Etag: fmt.Sprint(version + 1)}, nil
 }
 
 func (u *operation) transferEncounter(ctx context.Context, r *pb.TransferEncounterRequest) (*pb.TransferItem, error) {
-	return transfer(ctx, u, encounterSpec, r.Name, r.OldDoctor, r.NewDoctor, r.Reason, r.Etag)
+	return transfer(ctx, u, encounterSpec, r.Name, r.OldDoctor, r.NewDoctor, r.Etag)
 }
 
 func (u *operation) transferReferral(ctx context.Context, r *pb.TransferReferralRequest) (*pb.TransferItem, error) {
-	return transfer(ctx, u, referralSpec, r.Name, r.OldDoctor, r.NewDoctor, r.Reason, r.Etag)
+	return transfer(ctx, u, referralSpec, r.Name, r.OldDoctor, r.NewDoctor, r.Etag)
 }

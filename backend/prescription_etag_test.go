@@ -73,7 +73,6 @@ func TestPrescriptionEtag(t *testing.T) {
 			`DELETE FROM appointment WHERE created_by IN ` + ours,
 			`DELETE FROM schedule WHERE doctor_id IN ` + ours,
 			`DELETE FROM patient WHERE identity_ref=$1`,
-			`DELETE FROM audit_entry WHERE actor_id IN ` + ours,
 			`DELETE FROM staff WHERE right(login,36)=$1`,
 		}
 		for _, q := range stmts {

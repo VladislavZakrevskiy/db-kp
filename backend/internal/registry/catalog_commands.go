@@ -62,9 +62,6 @@ func (o *op) catalogCommand(ctx context.Context, requestID, kind string, in, out
 	if err != nil {
 		return err
 	}
-	if err = o.journal.Success(ctx, o.db, o.actor, o.method, kind, uid, "", "", ""); err != nil {
-		return err
-	}
 	return o.finish(ctx, o.method, requestID, kind, uid, digest, out)
 }
 

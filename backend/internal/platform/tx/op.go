@@ -1,17 +1,11 @@
 package tx
 
-import (
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
-)
+import "github.com/jackc/pgx/v5"
 
 type Op struct {
-	DB     pgx.Tx
-	Pool   *pgxpool.Pool
-	Actor  string
-	Role   string
-	Method string
-	Secret []byte
+	DB    pgx.Tx
+	Actor string
+	Role  string
 }
 
 type Mode uint8

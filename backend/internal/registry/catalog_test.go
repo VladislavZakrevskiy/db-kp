@@ -6,7 +6,6 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/proto"
@@ -59,7 +58,7 @@ func TestCatalog(t *testing.T) {
 	must(err)
 	_, err = db.Exec(ctx, `SET LOCAL ROLE mis_app`)
 	must(err)
-	o := &op{db: db, role: "admin", actor: admin, method: "PublishService", journal: journal.Adapter{Denials: db}}
+	o := &op{db: db, role: "admin", actor: admin, method: "PublishService"}
 	code := uuid.NewString()
 	r := &pb.PublishServiceRequest{RequestId: uuid.NewString(), Service: &pb.MedicalService{Code: code, DisplayName: "Test", Kind: "visit"},
 		Price: &pb.ServicePrice{PriceKopecks: 250000, DurationMinutes: 45, Currency: "RUB", ValidFrom: date}}

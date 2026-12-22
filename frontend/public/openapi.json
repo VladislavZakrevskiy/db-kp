@@ -200,63 +200,6 @@
                 ]
             }
         },
-        "/v1/auditEntries": {
-            "get": {
-                "operationId": "MIS_ListAuditEntries",
-                "responses": {
-                    "200": {
-                        "description": "A successful response.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/v1ListAuditEntriesResponse"
-                                }
-                            }
-                        }
-                    },
-                    "default": {
-                        "description": "An unexpected error response.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/rpcStatus"
-                                }
-                            }
-                        }
-                    }
-                },
-                "parameters": [
-                    {
-                        "name": "entityId",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "pageSize",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "format": "int32"
-                        }
-                    },
-                    {
-                        "name": "pageToken",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "tags": [
-                    "MIS"
-                ]
-            }
-        },
         "/v1/courses": {
             "get": {
                 "operationId": "MIS_ListCourses",
@@ -5024,9 +4967,6 @@
                     },
                     "newDoctor": {
                         "type": "string"
-                    },
-                    "reason": {
-                        "type": "string"
                     }
                 }
             },
@@ -5040,9 +4980,6 @@
                         "type": "string"
                     },
                     "newDoctor": {
-                        "type": "string"
-                    },
-                    "reason": {
                         "type": "string"
                     }
                 }
@@ -5236,41 +5173,6 @@
                     },
                     "service": {
                         "$ref": "#/components/schemas/v1BookedService"
-                    }
-                }
-            },
-            "v1Audit": {
-                "type": "object",
-                "properties": {
-                    "name": {
-                        "type": "string"
-                    },
-                    "actor": {
-                        "type": "string"
-                    },
-                    "eventAt": {
-                        "type": "string"
-                    },
-                    "action": {
-                        "type": "string"
-                    },
-                    "entityType": {
-                        "type": "string"
-                    },
-                    "entityId": {
-                        "type": "string"
-                    },
-                    "outcome": {
-                        "type": "string"
-                    },
-                    "oldDoctor": {
-                        "type": "string"
-                    },
-                    "newDoctor": {
-                        "type": "string"
-                    },
-                    "reason": {
-                        "type": "string"
                     }
                 }
             },
@@ -5778,24 +5680,6 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/v1Appointment"
-                        }
-                    },
-                    "nextPageToken": {
-                        "type": "string"
-                    },
-                    "totalCount": {
-                        "type": "integer",
-                        "format": "int32"
-                    }
-                }
-            },
-            "v1ListAuditEntriesResponse": {
-                "type": "object",
-                "properties": {
-                    "items": {
-                        "type": "array",
-                        "items": {
-                            "$ref": "#/components/schemas/v1Audit"
                         }
                     },
                     "nextPageToken": {

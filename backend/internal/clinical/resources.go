@@ -85,13 +85,6 @@ func (s *Service) GetReview(ctx context.Context, token string, r *pb.GetReviewRe
 	})
 }
 
-func (s *Service) ListAuditEntries(ctx context.Context, token string, r *pb.ListAuditEntriesRequest) (*pb.ListAuditEntriesResponse, error) {
-	return run(ctx, s, token, "ListAuditEntries", tx.Query, r, func(u *operation, c context.Context, r *pb.ListAuditEntriesRequest) (*pb.ListAuditEntriesResponse, error) {
-		xs, t, n, e := list(c, u, auditSpec, r, func() *pb.Audit { return new(pb.Audit) })
-		return &pb.ListAuditEntriesResponse{Items: xs, NextPageToken: t, TotalCount: n}, e
-	})
-}
-
 func (s *Service) ListTransferItems(ctx context.Context, token string, r *pb.ListTransferItemsRequest) (*pb.ListTransferItemsResponse, error) {
 	return run(ctx, s, token, "ListTransferItems", tx.Query, r, func(u *operation, c context.Context, r *pb.ListTransferItemsRequest) (*pb.ListTransferItemsResponse, error) {
 		xs, t, n, e := list(c, u, transferSpec, r, func() *pb.TransferItem { return new(pb.TransferItem) })

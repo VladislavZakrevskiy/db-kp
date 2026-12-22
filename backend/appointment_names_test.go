@@ -50,7 +50,6 @@ func TestAppointmentNames(t *testing.T) {
 			`DELETE FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1)`,
 			`DELETE FROM schedule WHERE doctor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`,
 			`DELETE FROM patient WHERE identity_ref=$1`,
-			`DELETE FROM audit_entry WHERE actor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`,
 			`DELETE FROM staff WHERE right(login,36)=$1`,
 		}
 		for _, q := range stmts {

@@ -84,7 +84,6 @@ export function createApi(request: Transport) {
     transferItems: list<"MIS_ListTransferItems">("transferItems"),
     transferEncounter: command<"MIS_TransferEncounter">(":transfer"),
     transferReferral: command<"MIS_TransferReferral">(":transfer"),
-    audit: list<"MIS_ListAuditEntries">("auditEntries"),
     workload: list<"MIS_ListMonthlyWorkloads">("monthlyWorkloads"),
     analyticsStatus: (signal?: AbortSignal) =>
       request<ApiOutput<"MIS_GetAnalyticsStatus">>(

@@ -15,13 +15,6 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-func (c *extensionClinic) profileAudit(a extensionActor, action, outcome string, count int) {
-	c.t.Helper()
-	c.check(`SELECT count(*)=$4 FROM audit_entry e JOIN patient_representative r ON r.id=$1
-		WHERE e.actor_account_id=r.account_id AND e.actor_id IS NULL AND e.action=$2 AND e.outcome=$3
-		AND e.representation_id=r.id AND e.recipient_id=r.patient_id`, extensionID(a.grant.Name), action, outcome, count)
-}
-
 func TestPortalExtensionManageBoundaries(t *testing.T) {
 	c := newExtension(t)
 	child := c.minor(c.today.AddDate(-9, 0, 0))
@@ -65,7 +58,6 @@ func TestPortalExtensionManageBoundaries(t *testing.T) {
 	if got := c.staffVisit(c.reg, foreign.Name); got.Patient != other.Name || got.Etag != foreign.Etag {
 		t.Fatal("foreign booking changed")
 	}
-	c.profileAudit(manager, "RescheduleProfileAppointment", "DENIED", 1)
 
 	before := must(c.api.ListRepresentations(c.reg, &pb.ListRepresentationsRequest{Patient: child.Name}))
 	for _, rights := range [][]string{{"BOOK"}, {"BOOK", "MANAGE", "MEDICAL"}} {
@@ -90,7 +82,6 @@ func TestPortalExtensionManageBoundaries(t *testing.T) {
 	if started.Status != "IN_PROGRESS" || !proto.Equal(started, c.staffVisit(c.reg, own.Name)) {
 		t.Fatal("manager cancelled an active encounter")
 	}
-	c.profileAudit(manager, "CancelProfileAppointment", "DENIED", 1)
 	c.check(`SELECT NOT EXISTS(SELECT FROM appointment_event WHERE appointment_id=$1 AND event='CANCELLED')`, extensionID(own.Name))
 }
 
@@ -106,7 +97,6 @@ func TestPortalExtensionMedicalCourseOnly(t *testing.T) {
 	if len(list.Items) != 1 || !proto.Equal(list.Items[0], course) || !proto.Equal(wire, course) {
 		t.Fatal("medical-only course differs between list, detail and HTTP")
 	}
-	c.profileAudit(reader, "ListProfileCourses", "SUCCESS", 1)
 	step := course.Steps[0]
 	req := c.step(step, c.at)
 	_, err := c.api.BookProfileAppointment(reader.ctx, reader.book(req))
@@ -118,8 +108,6 @@ func TestPortalExtensionMedicalCourseOnly(t *testing.T) {
 	for _, path := range []string{"courses", course.Name} {
 		c.hidden(c.http(reader.ctx, reader.path(path), nil, nil, 403), course.Preparation, step.Name, course.Name, course.Appointment)
 	}
-	c.profileAudit(reader, "GetProfileCourse", "SUCCESS", 2)
-	c.profileAudit(reader, "GetProfileCourse", "DENIED", 2)
 }
 
 func TestPortalExtensionStudySignals(t *testing.T) {
@@ -188,8 +176,6 @@ func TestPortalExtensionStudySignals(t *testing.T) {
 	if !proto.Equal(before, page(book)) {
 		t.Fatal("correction exposed by administrative feed")
 	}
-	c.profileAudit(reader, "ListProfileAppointments", "SUCCESS", 3)
-	c.profileAudit(reader, "ListProfileAppointments", "DENIED", 1)
 }
 
 func waitProfileBlocker(t *testing.T, gate pgx.Tx, blocker int32, lockType string) int32 {
@@ -244,19 +230,13 @@ func TestPortalExtensionOrderedRevocation(t *testing.T) {
 			}
 			wg.Wait()
 			expectCode(t, revokeErr, codes.OK)
-			c.check(`SELECT count(*)=1 FROM patient_representative r JOIN audit_entry e ON e.entity_id=r.id
-				WHERE r.id=$1 AND r.status='REVOKED' AND r.changed_by=$2 AND e.actor_id=r.changed_by
-				AND e.action='ChangeRepresentation' AND e.entity_type='patient_representative' AND e.outcome='SUCCESS'`, grant, extensionID(c.regStaff.Name))
-			denials := 1
+			c.check(`SELECT count(*)=1 FROM patient_representative WHERE id=$1 AND status='REVOKED' AND changed_by=$2`, grant, extensionID(c.regStaff.Name))
 			if first == "book" {
 				expectCode(t, bookErr, codes.OK)
 				c.receipt(a, r.RequestId, "BookProfileAppointment", visit.Name)
 				c.snapshot(visit.Name, c.at, c.terms)
-				c.profileAudit(a, "BookProfileAppointment", "SUCCESS", 1)
 			} else {
 				expectCode(t, bookErr, codes.PermissionDenied)
-				denials++
-				c.profileAudit(a, "BookProfileAppointment", "SUCCESS", 0)
 			}
 			_, err := c.api.BookProfileAppointment(a.ctx, a.book(r))
 			expectCode(t, err, codes.PermissionDenied)
@@ -266,7 +246,6 @@ func TestPortalExtensionOrderedRevocation(t *testing.T) {
 				c.check(`SELECT count(*)=1 FROM appointment a JOIN appointment_event e ON e.appointment_id=a.id
 					WHERE a.request_id=$1 AND a.status='BOOKED' AND e.event='BOOKED' AND e.representation_id=$2`, r.RequestId, grant)
 			}
-			c.profileAudit(a, "BookProfileAppointment", "DENIED", denials)
 		})
 	}
 }

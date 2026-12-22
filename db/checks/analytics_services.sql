@@ -18,8 +18,10 @@ CREATE TEMP TABLE recipients ON COMMIT DROP AS
  FROM (SELECT DISTINCT ON (a.patient_id) a.patient_id,e.id AS encounter_id
        FROM encounter e JOIN appointment a ON a.id=e.appointment_id WHERE e.closed_at IS NOT NULL
        ORDER BY a.patient_id,e.id LIMIT 5) p;
-INSERT INTO audit_entry(id,actor_id,action,entity_type,entity_id,outcome)
- SELECT ticket,:'registrar','Verify','patient',patient_id,'SUCCESS' FROM recipients;
+INSERT INTO portal_session(account_id,token_hash,expires_at)
+ VALUES(:'parent',gen_random_uuid()::text,now()+interval '1 hour') RETURNING id AS session_id \gset
+INSERT INTO portal_ticket(id,account_id,session_id,kind,expires_at)
+ SELECT ticket,:'parent',:'session_id','representation',now()+interval '10 minutes' FROM recipients;
 INSERT INTO patient_representative(id,account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
  SELECT authority,:'parent',patient_id,ticket,'private-basis',:'registrar',now(),now()+interval '1 year' FROM recipients;
 INSERT INTO representation_permission SELECT authority,'BOOK' FROM recipients;

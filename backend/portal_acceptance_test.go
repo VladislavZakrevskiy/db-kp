@@ -126,9 +126,8 @@ func TestPortalAcceptance(t *testing.T) {
 	deny(c, patient, "me", "", err, codes.Unauthenticated, http.StatusUnauthorized)
 	_, err = c.api.GetMyAppointment(patient, &pb.GetAppointmentRequest{Name: phone.Name})
 	deny(c, patient, "me/"+phone.Name, "", err, codes.Unauthenticated, http.StatusUnauthorized)
-	var count int
-	if err := c.owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE entity_id=$1 AND actor_id=$2
-		AND action='RevokeChartLink' AND outcome='SUCCESS'`, strings.Split(link.Etag, ":")[0], strings.TrimPrefix(c.regStaff.Name, "staff/")).Scan(&count); err != nil || count != 1 {
-		t.Fatalf("expected one attributed suspension, count=%d err=%v", count, err)
+	after := must(c.api.GetChartLink(c.reg, &pb.GetChartLinkRequest{Name: own}))
+	if after.Status != "suspended" || after.Etag == link.Etag {
+		t.Fatal("expected suspended chart link with a new etag")
 	}
 }

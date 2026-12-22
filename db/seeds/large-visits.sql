@@ -80,10 +80,3 @@ FROM seed_done;
 UPDATE procedure_step s SET status='COMPLETED',version=s.version+1 FROM seed_done d WHERE s.id=d.procedure_step_id;
 UPDATE encounter e SET closed_at=d.closed_at,version=e.version+1 FROM seed_done d WHERE e.id=d.encounter_id;
 UPDATE appointment a SET status='COMPLETED',version=a.version+1 FROM seed_done d WHERE a.id=d.appointment_id;
-
-INSERT INTO audit_entry(actor_id,event_at,action,entity_type,entity_id,outcome)
-SELECT e.actor_id,e.at,CASE e.event WHEN 'BOOKED' THEN 'CreateAppointment' WHEN 'RESCHEDULED' THEN 'RescheduleAppointment'
-       WHEN 'CANCELLED' THEN 'CancelAppointment' WHEN 'STARTED' THEN 'StartEncounter' ELSE 'CloseEncounter' END,
-       CASE WHEN e.event IN ('STARTED','COMPLETED') THEN 'encounter' ELSE 'appointment' END,
-       CASE WHEN e.event IN ('STARTED','COMPLETED') THEN v.encounter_id ELSE v.appointment_id END,'SUCCESS'
-FROM seed_visits v JOIN appointment_event e USING(appointment_id);

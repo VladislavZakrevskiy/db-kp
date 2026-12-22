@@ -88,7 +88,7 @@ PAGES = {
         'staff id login role public_key', 'appointment id schedule_id doctor_id patient_id account_id request_id',
         'appointment_command request_id actor_id appointment_id actor_account_id', 'patient id full_name birth_date minor_verified_by',
         'portal_account id login active', 'appointment_event id appointment_id actor_account_id event',
-        'audit_entry id actor_id actor_account_id outcome', 'appointment_transition from_status to_status',
+        'portal_session id account_id expires_at revoked_at', 'appointment_transition from_status to_status',
     ], ['10-', '21', '13', '23:doctor_id', '53', '24', '34', '64', '67', '37R-', '68']),
     'clinical': ('Приём и медицинская выдача', [
         'appointment id patient_id status', 'record_version id encounter_id version author_id',
@@ -97,12 +97,12 @@ PAGES = {
         'result_version id referral_id version author_id', 'result_review result_id version doctor_id reviewed_at',
     ], ['02', '21', '23', '24', '35', '45', '46', '67', '75', '15R']),
     'access': ('Кабинет и полномочия', [
-        'portal_session id account_id token_hash revoked_at', 'portal_challenge id account_id patient_id kind',
+        'portal_session id account_id token_hash revoked_at', 'portal_challenge id account_id patient_id issued_by kind',
         'portal_account id login active birth_date', 'patient_account_link id account_id patient_id verified_by',
         'patient_representative id account_id patient_id ticket_id valid_until', 'patient id birth_date minor_verified_by',
-        'representation_permission representation_id permission', 'audit_entry id actor_id actor_account_id action',
+        'portal_ticket id account_id session_id kind expires_at', 'representation_permission representation_id permission',
         'login_attempt id login ip at', 'staff id login role catalog_manage',
-    ], ['20', '21', '23', '53', '51R', '24', '54', '46', '74', '97:actor_id']),
+    ], ['20', '21', '23', '53', '24', '54', '47', '64', '26L', '91R:issued_by']),
     'services': ('Услуги, курсы и выполнение', [
         'staff id public_key role', 'doctor_service id doctor_id service_id valid_from',
         'service_price id service_id price_kopecks duration_minutes', 'medical_service id code display_name active',

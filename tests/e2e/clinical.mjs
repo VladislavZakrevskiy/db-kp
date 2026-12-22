@@ -58,12 +58,12 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   await api(other, startPath, tag, 7);
   assert.deepEqual(await snapshot(moved.name), before);
   await rows(
-    "ALTER TABLE audit_entry ADD CONSTRAINT e2e_audit_unavailable CHECK (action<>'StartAppointment' OR outcome<>'SUCCESS') NOT VALID",
+    "ALTER TABLE appointment ADD CONSTRAINT e2e_start_failure CHECK (status<>'IN_PROGRESS') NOT VALID",
   );
   try {
-    await api(doc, startPath, tag, 13);
+    await api(doc, startPath, tag, 3);
   } finally {
-    await rows("ALTER TABLE audit_entry DROP CONSTRAINT e2e_audit_unavailable");
+    await rows("ALTER TABLE appointment DROP CONSTRAINT e2e_start_failure");
   }
   assert.deepEqual(await snapshot(moved.name), before);
   assert.deepEqual(
@@ -92,14 +92,14 @@ export async function clinical(reg, admin, doc, other, { patient, moved }) {
   assert.equal(
     (
       await one(
-        "SELECT count(*)::int n FROM audit_entry WHERE entity_id=$1 AND action='StartAppointment' AND outcome='SUCCESS'",
-        id(enc.name),
+        "SELECT count(*)::int n FROM appointment_event WHERE appointment_id=$1 AND event='STARTED'",
+        id(moved.name),
       )
     ).n,
     1,
   );
   proof(
-    "ТК-1/ФТ-3: отказ чужому врачу и отказ записи аудита откатывают D4/D5; повтор не создаёт второго приёма",
+    "ТК-1/ФТ-3: отказ чужому врачу и ошибка обновления статуса откатывают D4/D5; повтор не создаёт второго приёма",
     { appointment: moved.name, encounter: enc.name, startEvents: 1 },
   );
   await expect(work.getByRole("heading", { name: patient.fullName })).toBeVisible();

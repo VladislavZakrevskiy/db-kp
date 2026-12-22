@@ -64,9 +64,6 @@ func courseCommand[M proto.Message](ctx context.Context, u *operation, r courseR
 	if err != nil {
 		return zero, err
 	}
-	if err = audit(ctx, u, kind, uid, "", "", ""); err != nil {
-		return zero, err
-	}
 	if err = u.finish(ctx, u.method, key, kind, uid, digest, out); err != nil {
 		return zero, err
 	}

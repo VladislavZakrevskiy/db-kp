@@ -33,9 +33,6 @@ func (o *op) familyCommand(ctx context.Context, requestID, kind string, request,
 	if err != nil {
 		return false, err
 	}
-	if err = o.journal.Success(ctx, o.db, o.actor, o.method, kind, uid, "", "", ""); err != nil {
-		return false, err
-	}
 	return false, o.finish(ctx, o.method, requestID, kind, uid, hash, out)
 }
 

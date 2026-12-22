@@ -143,8 +143,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     "Текущий ответственный врач",
     `${doc.staff.fullName} · ${doc.staff.specialty}`,
   );
-  const reason = "Замещение на приёме";
-  async function transfer(name, why) {
+  async function transfer(name) {
     await button(row(transfers, name), /^Выбрать для передачи/).click();
     const editor = p.getByRole("complementary", { name: "Передача ответственности" });
     await expect(editor).toContainText(name);
@@ -153,7 +152,6 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
       "Новый ответственный",
       `${other.staff.fullName} · ${other.staff.specialty}`,
     );
-    await field(editor, "Организационная причина передачи").fill(why);
     const result = await submit(
       p,
       "Передать ответственность",
@@ -163,20 +161,9 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     );
     await expect(editor).toBeHidden();
     assert.equal(result.responsibleDoctor, next);
-    const evt = await one(
-      `SELECT actor_id,old_doctor_id,new_doctor_id,reason FROM audit_entry WHERE entity_id=$1 AND action=$2 AND outcome='SUCCESS'`,
-      id(name),
-      name.startsWith("encounters/") ? "TransferEncounter" : "TransferReferral",
-    );
-    assert.deepEqual(evt, {
-      actor_id: id(admin.staff.name),
-      old_doctor_id: id(old),
-      new_doctor_id: id(next),
-      reason: why,
-    });
     return result;
   }
-  const tr = await transfer(open.e.name, reason);
+  const tr = await transfer(open.e.name);
   const opened = await api(other, open.e.name);
   assert.equal(opened.closedAt, "");
   assert.equal(opened.openedAt, open.e.openedAt);
@@ -265,7 +252,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     "Текущий ответственный врач",
     `${doc.staff.fullName} · ${doc.staff.specialty}`,
   );
-  await transfer(main.ref.name, "Передача рассмотрения");
+  await transfer(main.ref.name);
   assert.equal((await api(other, main.ref.name)).author, old);
   await api(other, patient.name + "/chart");
   await api(other, "reviews", {
@@ -278,7 +265,7 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
   await expect(transfers).not.toContainText(diagnosis);
   await expect(transfers).not.toContainText(resultText);
   await shot(transfers, "06-closed-transfer");
-  await transfer(main.enc.name, "Исправление закрытого протокола");
+  await transfer(main.enc.name);
   const corrected = await api(other, "records", {
     etag: String(main.protocol.version),
     resource: {
@@ -299,12 +286,6 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
     ).author_id,
     id(old),
   );
-  await p.getByRole("link", { name: "Открыть аудит" }).click();
-  await field(p, "Идентификатор объекта").fill(id(open.e.name));
-  await button(p, "Показать события").click();
-  const audit = section("Технический аудит");
-  await expect(row(audit, "TransferEncounter").filter({ hasText: id(open.e.name) })).toContainText(reason);
-  await shot(audit, "07-transfer-audit");
   await expect(p.locator("main")).not.toContainText(diagnosis);
   await expect(p.locator("main")).not.toContainText(resultText);
   await api(other, "resultQueue");
@@ -326,7 +307,6 @@ export async function administer(reg, admin, doc, other, shift, main, patient) {
       newDoctor: next,
       originalAuthor: old,
       amendmentAuthor: corrected.author,
-      reason,
     },
   );
 }

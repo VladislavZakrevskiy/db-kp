@@ -75,16 +75,13 @@ result_review	doctor_id	UUID	NOT NULL, FK → staff; автор данной в�
 result_review	reviewed_at	TIMESTAMPTZ	NOT NULL
 result_review	conclusion	TEXT	NOT NULL; неизменяемый текст данной версии
 result_review	correction_reason	TEXT	Обязательна при version > 1
-audit_entry	id	UUID	PK
-audit_entry	actor_id	UUID	FK → staff; NULL для неустановленного пользователя
-audit_entry	event_at	TIMESTAMPTZ	NOT NULL
-audit_entry	action	TEXT	NOT NULL; вид действия
-audit_entry	entity_type	TEXT	NOT NULL; тип объекта
-audit_entry	entity_id	UUID	Идентификатор объекта, если установлен
-audit_entry	outcome	TEXT	NOT NULL; успех или отказ
-audit_entry	old_doctor_id	UUID	FK → staff; прежний ответственный при передаче
-audit_entry	new_doctor_id	UUID	FK → staff; новый ответственный при передаче
-audit_entry	reason	TEXT	Обязательна при передаче ответственности
+portal_ticket	id	UUID	PK, номер сверки
+portal_ticket	account_id	UUID	NOT NULL, FK → portal_account
+portal_ticket	session_id	UUID	NOT NULL, при использовании проверяется действующий сеанс владельца
+portal_ticket	kind	TEXT	NOT NULL, CHECK IN ('link','representation')
+portal_ticket	expires_at	TIMESTAMPTZ	NOT NULL, срок действия номера
+portal_challenge	issued_by	UUID	FK → staff, сотрудник, выдавший код привязки
+patient_representative	ticket_id	UUID	NOT NULL, UNIQUE, FK → portal_ticket, номер используется однократно
 appointment_event	id	BIGSERIAL	PK; строка журнала, внешних ключей нет
 appointment_event	appointment_id	UUID	NOT NULL; субъект события, не FK: история переживает базовую строку
 appointment_event	event	TEXT	NOT NULL, CHECK IN ('BOOKED', 'RESCHEDULED', 'STARTED', 'COMPLETED', 'CANCELLED')

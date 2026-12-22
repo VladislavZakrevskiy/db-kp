@@ -34,8 +34,6 @@ linters:
               desc: platform must not import a domain context
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
               desc: platform must not import a domain context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
-              desc: platform must not import a domain context
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1
               desc: platform must not import generated API types
         context-iam:
@@ -48,8 +46,6 @@ linters:
               desc: a context must not import a sibling context
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
               desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
-              desc: a context must not import a sibling context
         context-registry:
           files:
             - "**/internal/registry/**"
@@ -59,8 +55,6 @@ linters:
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
               desc: a context must not import a sibling context
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
-              desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
               desc: a context must not import a sibling context
         context-clinical:
           files:
@@ -72,8 +66,6 @@ linters:
               desc: a context must not import a sibling context
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
               desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
-              desc: a context must not import a sibling context
         context-analytics:
           files:
             - "**/internal/analytics/**"
@@ -84,20 +76,6 @@ linters:
               desc: a context must not import a sibling context
             - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
               desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/audit
-              desc: a context must not import a sibling context
-        context-audit:
-          files:
-            - "**/internal/audit/**"
-          deny:
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/iam
-              desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/registry
-              desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/clinical
-              desc: a context must not import a sibling context
-            - pkg: github.com/VladislavZakrevskiy/db-kp/backend/internal/analytics
-              desc: a context must not import a sibling context
         generated-api-wiring:
           files:
             - $all
@@ -107,7 +85,6 @@ linters:
             - "!**/internal/registry/**"
             - "!**/internal/clinical/**"
             - "!**/internal/analytics/**"
-            - "!**/internal/audit/**"
             - "!**/backend/*.go"
             - "!**/internal/application/**"
             - "!**/internal/transport/**"

@@ -56,7 +56,7 @@ func TestRegistrarAndPortalCompete(t *testing.T) {
 	checkSlot := func(free bool) {
 		t.Helper()
 		day := start.UTC().Add(-12 * time.Hour)
-		snapshot, err := New(pool, nil, nil, nil).GetPublicAvailability(ctx, day)
+		snapshot, err := New(pool, nil).GetPublicAvailability(ctx, day)
 		must(err)
 		for _, d := range snapshot.Items {
 			if d.PublicKey == key {

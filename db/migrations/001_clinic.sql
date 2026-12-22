@@ -130,32 +130,9 @@ CREATE TABLE result_review (
     CHECK (version = 1 OR nullif(btrim(correction_reason), '') IS NOT NULL)
 );
 
-CREATE TABLE audit_entry (
-    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    actor_id uuid REFERENCES staff ON DELETE RESTRICT,
-    event_at timestamptz NOT NULL DEFAULT now(),
-    action text NOT NULL CHECK (btrim(action) <> ''),
-    entity_type text NOT NULL CHECK (btrim(entity_type) <> ''),
-    entity_id uuid,
-    outcome text NOT NULL CHECK (btrim(outcome) <> ''),
-    old_doctor_id uuid REFERENCES staff ON DELETE RESTRICT,
-    new_doctor_id uuid REFERENCES staff ON DELETE RESTRICT,
-    reason text,
-    CHECK (
-        (old_doctor_id IS NULL AND new_doctor_id IS NULL)
-        OR (old_doctor_id IS NOT NULL AND new_doctor_id IS NOT NULL
-            AND old_doctor_id <> new_doctor_id AND actor_id IS NOT NULL
-            AND entity_id IS NOT NULL AND nullif(btrim(reason), '') IS NOT NULL)
-    )
-);
-
 CREATE INDEX appointment_doctor_starts_idx ON appointment(doctor_id, starts_at, id);
 
 CREATE INDEX referral_responsible_active_idx ON referral(responsible_doctor_id, id) WHERE cancelled_at IS NULL;
-
-CREATE INDEX audit_entry_entity_event_idx ON public.audit_entry(entity_id, event_at DESC) WHERE entity_id IS NOT NULL;
-
-CREATE INDEX audit_entry_event_idx ON public.audit_entry(event_at DESC);
 
 CREATE INDEX encounter_responsible_idx ON public.encounter(responsible_doctor_id);
 
@@ -164,11 +141,6 @@ CREATE INDEX referral_encounter_idx ON public.referral(encounter_id);
 CREATE INDEX prescription_encounter_idx ON public.prescription(encounter_id);
 
 CREATE INDEX appointment_patient_starts_idx ON public.appointment(patient_id, starts_at);
-
-ALTER TABLE public.audit_entry
-  ADD CONSTRAINT audit_entry_entity_type CHECK (entity_type IN ('patient', 'staff', 'schedule', 'appointment', 'encounter',
-    'prescription', 'referral', 'record_version', 'result_version', 'result_review', 'analytics', 'access')),
-  ADD CONSTRAINT audit_entry_outcome CHECK (outcome IN ('SUCCESS', 'DENIED'));
 
 CREATE TABLE public.login_attempt (
     id bigserial PRIMARY KEY,
@@ -224,7 +196,7 @@ GRANT EXECUTE ON FUNCTION public.set_staff_state(uuid, text, boolean, uuid) TO m
 
 GRANT USAGE ON SCHEMA public TO mis_app;
 
-GRANT SELECT, INSERT ON patient, staff, schedule, appointment, encounter, prescription, referral, record_version, result_version, result_review, audit_entry TO mis_app;
+GRANT SELECT, INSERT ON patient, staff, schedule, appointment, encounter, prescription, referral, record_version, result_version, result_review TO mis_app;
 
 GRANT UPDATE (full_name, birth_date, phone, identity_ref, version) ON patient TO mis_app;
 

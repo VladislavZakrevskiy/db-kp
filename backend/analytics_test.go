@@ -63,14 +63,14 @@ func TestAnalyticsPublication(t *testing.T) {
 	defer func() {
 		must(owner.Exec(ctx, `DELETE FROM bi_publish.capacity_monthly WHERE current_specialty=$1`, key))
 	}()
-	audits := func() int {
+	runs := func() int {
 		var n int
-		if err := owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE action='RefreshAnalytics' AND outcome='SUCCESS'`).Scan(&n); err != nil {
+		if err := owner.QueryRow(ctx, `SELECT count(*) FROM bi_publish.snapshot_run`).Scan(&n); err != nil {
 			t.Fatal(err)
 		}
 		return n
 	}
-	baseline := audits()
+	baseline := runs()
 	assertSnapshot := func(hasSentinel bool, stamp string) {
 		t.Helper()
 		var found bool
@@ -83,7 +83,7 @@ func TestAnalyticsPublication(t *testing.T) {
 	}
 	for _, fault := range []struct{ table, check string }{
 		{"bi_publish.snapshot_status", "false"},
-		{"audit_entry", "action <> 'RefreshAnalytics' OR outcome <> 'SUCCESS'"},
+		{"bi_publish.snapshot_run", "false"},
 	} {
 		must(owner.Exec(ctx, `ALTER TABLE `+fault.table+` ADD CONSTRAINT analytics_test_failure CHECK (`+fault.check+`) NOT VALID`))
 		_, err := s.RefreshAnalytics(admin, r)
@@ -92,8 +92,8 @@ func TestAnalyticsPublication(t *testing.T) {
 			t.Fatal("failed publication acknowledged: " + fault.table)
 		}
 		assertSnapshot(true, before.GetRefreshedAt())
-		if audits() != baseline {
-			t.Fatal("failed publication has a success audit")
+		if runs() != baseline {
+			t.Fatal("failed publication left a snapshot")
 		}
 	}
 	after := must(s.RefreshAnalytics(admin, r)).GetRefreshedAt()
@@ -101,7 +101,7 @@ func TestAnalyticsPublication(t *testing.T) {
 		t.Fatal("publication did not return a new timestamp")
 	}
 	assertSnapshot(false, after)
-	if audits() != baseline+1 {
+	if runs() != baseline+1 {
 		t.Fatal("expected exactly one committed refresh event")
 	}
 	stamp, parseErr := time.Parse(time.RFC3339Nano, after)

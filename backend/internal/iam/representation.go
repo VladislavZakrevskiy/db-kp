@@ -28,7 +28,7 @@ func (s *Service) BeginRepresentation(ctx context.Context, token string, r *empt
 		if err != nil {
 			return nil, err
 		}
-		return o.issueTicket(ctx, s.secret, "CreateRepresentationTicket", session, version, expires)
+		return o.issueTicket(ctx, s.secret, "representation", session, version, expires)
 	})
 }
 
@@ -78,9 +78,8 @@ func (o *op) grantRepresentation(ctx context.Context, r *pb.GrantRepresentationR
 			return "", err
 		}
 		var account string
-		err = o.db.QueryRow(ctx, `SELECT a.id FROM audit_entry e JOIN portal_session s ON s.id=e.entity_id AND s.account_id=e.actor_account_id
-			JOIN portal_account a ON a.id=s.account_id WHERE e.id=$1 AND e.action='CreateRepresentationTicket'
-			AND e.entity_type='portal_session' AND e.outcome='SUCCESS' AND a.version=$2 AND `+adultAccount+` FOR UPDATE OF a`, key, version).Scan(&account)
+		err = o.db.QueryRow(ctx, `SELECT a.id FROM portal_ticket e JOIN portal_session s ON s.id=e.session_id AND s.account_id=e.account_id
+			JOIN portal_account a ON a.id=s.account_id WHERE e.id=$1 AND e.kind='representation' AND a.version=$2 AND `+adultAccount+` FOR UPDATE OF a`, key, version).Scan(&account)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return "", state("Запросите новый номер представителя")
 		}
@@ -98,9 +97,9 @@ func (o *op) grantRepresentation(ctx context.Context, r *pb.GrantRepresentationR
 		}
 		var uid string
 		err = o.db.QueryRow(ctx, `INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
-			SELECT $1,$2,e.id,$4,$5,$6,$7 FROM audit_entry e JOIN portal_session s ON s.id=e.entity_id
+			SELECT $1,$2,e.id,$4,$5,$6,$7 FROM portal_ticket e JOIN portal_session s ON s.id=e.session_id AND s.account_id=e.account_id
 			WHERE e.id=$3 AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
-			AND e.event_at+interval '10 minutes'>clock_timestamp() AND $7::timestamptz>clock_timestamp()
+			AND e.expires_at>clock_timestamp() AND $7::timestamptz>clock_timestamp()
 			ON CONFLICT DO NOTHING RETURNING id`, account, patient, key, strings.TrimSpace(r.BasisRef), o.actor, start, end).Scan(&uid)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return "", state("Проверьте срок, номер и действующие полномочия этой пары")
@@ -213,5 +212,5 @@ func (o *op) listRepresentations(ctx context.Context, r *pb.ListRepresentationsR
 	if err != nil {
 		return nil, err
 	}
-	return &pb.ListRepresentationsResponse{Items: items}, o.journal.Success(ctx, o.db, o.actor, o.method, "patient", patient, "", "", "")
+	return &pb.ListRepresentationsResponse{Items: items}, nil
 }

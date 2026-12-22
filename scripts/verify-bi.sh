@@ -66,8 +66,8 @@ admin=$(login admin)
 for role in doctor registrar; do token=$(login "$role"); refresh "$token" | jq -e '.code==7' >/dev/null; rpc "$token" analytics/status | jq -e '.code==7' >/dev/null; done
 prev=$(rpc "$admin" analytics/status | stamp)
 owner < tests/e2e/bi-fixture.sql
-count_audit() { sql "select count(*) from audit_entry where action='RefreshAnalytics' and outcome='SUCCESS' and actor_id=(select id from staff where login='admin')"; }
-old=$(count_audit)
+count_runs() { sql "select count(*) from bi_publish.snapshot_run where actor_id=(select id from staff where login='admin')"; }
+old=$(count_runs)
 mkfifo "$work/session"; owner <"$work/session" >"$work/lock" & locker=$!; exec 3>"$work/session"
 printf 'BEGIN; SELECT singleton FROM workload_refresh FOR UPDATE;\n\\echo locked\n' >&3
 for _ in {1..100}; do grep -qx locked "$work/lock" && break; sleep .1; done; grep -qx locked "$work/lock"
@@ -75,7 +75,7 @@ refresh "$admin" >"$work/first" & first=$!
 for _ in {1..40}; do [[ $(sql "select exists(select from pg_stat_activity where usename='mis_app' and wait_event_type='Lock')") == t ]] && break; sleep .05; done
 refresh "$admin" | jq -e '.code==9' >/dev/null
 printf 'COMMIT;\n\\q\n' >&3; exec 3>&-; wait "$locker"; wait "$first"
-new=$(stamp <"$work/first"); [[ "$new" != "$prev" && $(count_audit) == $((old+1)) ]]
+new=$(stamp <"$work/first"); [[ "$new" != "$prev" && $(count_runs) == $((old+1)) ]]
 [[ $(reader "select snapshot_id from analytics.snapshot") == $(sql "select snapshot_id from bi_publish.snapshot_status") ]]
 [[ $(reader "select stale from analytics.snapshot") == f ]]
 month="(date_trunc('month',now() at time zone 'Europe/Moscow') - interval '1 month')::date"
@@ -85,11 +85,11 @@ base=$(sql "with s as (select s.* from schedule s join staff d on d.id=s.doctor_
 [[ "$clinic" == '240|60|3|4|1' && "$base" == "$clinic" ]]
 [[ $(reader "select (sum(cancelled)::numeric/nullif(sum(bookings),0))=0.25 from analytics.clinic_monthly where $pred") == t ]]
 [[ $(reader "select exists(select from analytics.clinic_monthly where current_specialty='BI Alpha' and working_minutes=0)") == t ]]
-sql "update schedule set ends_at=ends_at+interval '1 hour' where doctor_id=(select id from staff where login='bi_alpha2'); alter table audit_entry add constraint bi_fail_audit check(action<>'RefreshAnalytics') not valid"
+sql "update schedule set ends_at=ends_at+interval '1 hour' where doctor_id=(select id from staff where login='bi_alpha2'); alter table bi_publish.snapshot_status add constraint bi_fail_refresh check(false) not valid"
 refresh "$admin" | jq -e '.code!=null and .code!=0' >/dev/null
-[[ $(rpc "$admin" analytics/status | stamp) == "$new" && $(count_audit) == $((old+1)) && $(reader "select working_minutes::int from analytics.clinic_monthly where $pred") == 240 ]]
-sql 'alter table audit_entry drop constraint bi_fail_audit'; refreshed=$(refresh "$admin" | stamp)
-[[ "$refreshed" != "$new" && $(reader "select working_minutes::int from analytics.clinic_monthly where $pred") == 300 && $(count_audit) == $((old+2)) ]]
+[[ $(rpc "$admin" analytics/status | stamp) == "$new" && $(count_runs) == $((old+1)) && $(reader "select working_minutes::int from analytics.clinic_monthly where $pred") == 240 ]]
+sql 'alter table bi_publish.snapshot_status drop constraint bi_fail_refresh'; refreshed=$(refresh "$admin" | stamp)
+[[ "$refreshed" != "$new" && $(reader "select working_minutes::int from analytics.clinic_monthly where $pred") == 300 && $(count_runs) == $((old+2)) ]]
 sql "update schedule set ends_at=ends_at-interval '1 hour' where doctor_id=(select id from staff where login='bi_alpha2')"; refresh "$admin" | stamp >/dev/null
 echo 'BI isolation, aggregate reconciliation, RBAC, contention and atomic publication passed'
 make up-bi

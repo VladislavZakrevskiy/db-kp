@@ -3,16 +3,6 @@
 BEGIN;
 
 SELECT pg_temp.check_that((
- SELECT count(*)=1 AND bool_and(indexdef LIKE '%(entity_id, event_at DESC)%' AND indexdef LIKE '%WHERE (entity_id IS NOT NULL)%')
- FROM pg_indexes WHERE schemaname='public' AND tablename='audit_entry' AND indexname='audit_entry_entity_event_idx'
-),'indexes: audit_entry supports entity history with a partial index');
-
-SELECT pg_temp.check_that((
- SELECT count(*)=1 AND bool_and(indexdef LIKE '%(event_at DESC)%')
- FROM pg_indexes WHERE schemaname='public' AND tablename='audit_entry' AND indexname='audit_entry_event_idx'
-),'indexes: audit_entry supports time-ordered reading');
-
-SELECT pg_temp.check_that((
  SELECT count(*)=1 AND bool_and(indexdef LIKE '%(responsible_doctor_id)%')
  FROM pg_indexes WHERE schemaname='public' AND tablename='encounter' AND indexname='encounter_responsible_idx'
 ),'indexes: encounter supports chart access by responsible doctor');

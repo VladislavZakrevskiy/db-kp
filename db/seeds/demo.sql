@@ -44,6 +44,3 @@ INSERT INTO result_version(id,referral_id,version,author_id,entered_at,performed
 SELECT md5('result:'||id)::uuid,id,1,author_id,created_at+interval '1 hour',created_at,'DEMO','Демонстрационный результат' FROM referral WHERE created_at<current_date;
 
 INSERT INTO result_review(result_id,version,doctor_id,reviewed_at,conclusion) SELECT id,1,author_id,entered_at,'Демонстрационное заключение' FROM result_version WHERE entered_at::time<time '02:00';
-
-INSERT INTO audit_entry(actor_id,event_at,action,entity_type,entity_id,outcome)
-SELECT created_by,starts_at,'CreateAppointment','appointment',id,'SUCCESS' FROM appointment;

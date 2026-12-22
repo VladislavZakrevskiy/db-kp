@@ -123,17 +123,6 @@ run_measurement() {
 appointments=$(<"$query_dir/appointments.sql")
 queue=$(<"${QUERY_DIR:-../backend/internal/clinical/sql}/queue.sql")
 
-audit_entity="SELECT 'auditEntries/'||x.id name,'staff/'||x.actor_id actor,x.event_at,x.action,x.entity_type,x.entity_id,x.outcome,'staff/'||x.old_doctor_id old_doctor,'staff/'||x.new_doctor_id new_doctor,x.reason FROM public.audit_entry x WHERE x.entity_id=\$1 ORDER BY x.event_at DESC,x.id LIMIT \$2 OFFSET \$3"
-run_measurement audit audit_entry_entity_event_idx candidate audit_entry "$audit_entity" \
- "(SELECT entity_id FROM public.audit_entry WHERE entity_id IS NOT NULL ORDER BY event_at DESC,id LIMIT 1)|uuid;51|int;0|int" \
- "'00000000-0000-0000-0000-000000000000'|uuid;51|int;0|int" \
- "(SELECT entity_id FROM public.audit_entry WHERE entity_id IS NOT NULL ORDER BY event_at DESC,id LIMIT 1)|uuid;101|int;0|int" \
- "(SELECT entity_id FROM public.audit_entry WHERE entity_id IS NOT NULL ORDER BY event_at DESC,id LIMIT 1)|uuid;51|int;51|int"
-
-audit_time="SELECT 'auditEntries/'||x.id name,'staff/'||x.actor_id actor,x.event_at,x.action,x.entity_type,x.entity_id,x.outcome,'staff/'||x.old_doctor_id old_doctor,'staff/'||x.new_doctor_id new_doctor,x.reason FROM public.audit_entry x ORDER BY x.event_at DESC,x.id LIMIT \$1 OFFSET \$2"
-run_measurement audit audit_entry_event_idx candidate audit_entry "$audit_time" \
- "51|int;0|int" "101|int;0|int" "51|int;20000|int" "101|int;29999|int"
-
 chart="SELECT (EXISTS(SELECT 1 FROM public.appointment aa WHERE aa.patient_id=\$1 AND aa.doctor_id=\$2 AND aa.status='BOOKED' AND aa.starts_at>=(date_trunc('day',now() AT TIME ZONE 'Europe/Moscow') AT TIME ZONE 'Europe/Moscow') AND aa.starts_at<(date_trunc('day',now() AT TIME ZONE 'Europe/Moscow') AT TIME ZONE 'Europe/Moscow')+interval '1 day') OR EXISTS(SELECT 1 FROM public.encounter ee JOIN public.appointment aa ON aa.id=ee.appointment_id WHERE aa.patient_id=\$1 AND ee.responsible_doctor_id=\$2 AND ee.closed_at IS NULL) OR EXISTS(SELECT 1 FROM public.v_result_queue qq JOIN public.referral rr ON rr.id=qq.referral_id JOIN public.encounter ee ON ee.id=rr.encounter_id JOIN public.appointment aa ON aa.id=ee.appointment_id WHERE aa.patient_id=\$1 AND qq.responsible_doctor_id=\$2))"
 run_measurement chart appointment_patient_starts_idx baseline appointment "$chart" \
  "(SELECT patient_id FROM public.appointment ORDER BY id LIMIT 1)|uuid;(SELECT doctor_id FROM public.appointment ORDER BY id LIMIT 1)|uuid" \

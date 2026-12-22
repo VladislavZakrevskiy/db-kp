@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -60,7 +59,7 @@ func TestVisitPublication(t *testing.T) {
 	shift := insert(`INSERT INTO schedule(doctor_id,starts_at,ends_at) VALUES($1,now(),now()+interval '2 hours')`, doc)
 	unverified := insert(`INSERT INTO appointment(doctor_id,schedule_id,starts_at,ends_at,status,account_id,created_by_account_id,request_id,request_hash)
 		VALUES($1,$2,now(),now()+interval '30 minutes','BOOKED',$3,$3,gen_random_uuid(),'test')`, doc, shift, account)
-	u := operation{db: db, role: "doctor", actor: doc, method: "StartAppointment", journal: journal.Adapter{Denials: db}}
+	u := operation{db: db, role: "doctor", actor: doc}
 	start := &pb.StartAppointmentRequest{Name: "appointments/" + unverified, Etag: "1"}
 	if _, err := u.startAppointment(ctx, start); err == nil {
 		t.Fatal("started without chart")
@@ -78,25 +77,20 @@ func TestVisitPublication(t *testing.T) {
 		check(err)
 		return m[unverified]
 	}
-	u.method = "CreateRecord"
 	record := &pb.CreateRecordRequest{Etag: "0", Resource: &pb.Record{Encounter: enc.Name, Diagnosis: "first", History: "private", Recommendations: "rest"}}
 	_, err = u.createRecord(ctx, record)
 	check(err)
 	check(u.checkOrderPreview(ctx, encID, nil))
-	u.method = "CreatePrescription"
 	rxRequest := &pb.CreatePrescriptionRequest{RequestId: uuid.NewString(), Resource: &pb.Prescription{Encounter: enc.Name, Text: "test"}}
 	rx, err := u.createPrescription(ctx, rxRequest)
 	check(err)
-	u.method = "CancelPrescription"
 	cancelled, err := u.cancelPrescription(ctx, &pb.CancelPrescriptionRequest{Name: rx.Name, Etag: rx.Etag, Reason: "private"})
 	check(err)
-	u.method = "CreatePrescription"
 	replayed, err := u.createPrescription(ctx, rxRequest)
 	check(err)
 	if replayed.Etag != rx.Etag || replayed.CancelledAt != "" {
 		t.Fatal("replay did not preserve the original prescription")
 	}
-	u.method = "CreateReferral"
 	refRequest := &pb.CreateReferralRequest{RequestId: uuid.NewString(), Resource: &pb.Referral{Encounter: enc.Name, Study: "A"}}
 	direction, err := u.createReferral(ctx, refRequest)
 	check(err)
@@ -105,7 +99,6 @@ func TestVisitPublication(t *testing.T) {
 	thirdRef := insert(`INSERT INTO referral(encounter_id,author_id,responsible_doctor_id,study,cancelled_at,cancel_reason,version)
 		VALUES($1,$2,$2,'C',now(),'private',2)`, encID, doc)
 	result := insert(`INSERT INTO result_version(referral_id,version,author_id,performed_at,source,result_text) VALUES($1,1,$2,now(),'private','first result')`, ref, doc)
-	u.method = "CreateReview"
 	review := &pb.CreateReviewRequest{Resource: &pb.Review{Result: "results/" + result, Conclusion: "ok"}, Etag: "0", RequestId: uuid.NewString(), PublishToPatient: true}
 	_, err = u.createReview(ctx, review)
 	check(err)
@@ -115,7 +108,6 @@ func TestVisitPublication(t *testing.T) {
 	if _, err := u.createReview(ctx, review); err == nil || read(chart) != nil {
 		t.Fatal("changed replay accepted or early review visible")
 	}
-	u.method = "CompleteEncounter"
 	closeVisit := &pb.CompleteEncounterRequest{Name: enc.Name, Etag: enc.Etag, PublishRecordEtag: "2"}
 	if _, err := u.completeEncounter(ctx, closeVisit); err == nil {
 		t.Fatal("stale preview accepted")
@@ -151,7 +143,6 @@ func TestVisitPublication(t *testing.T) {
 	if items["A"].GetStatus() != "AVAILABLE" || items["B"].GetStatus() != "WAITING" || items["C"].GetStatus() != "CANCELLED" || read(uuid.NewString()) != nil || read("") != nil {
 		t.Fatal("wrong scope or independent study states", items)
 	}
-	u.method = "CreateResult"
 	for name, study := range items {
 		if study.ChangedAt == "" {
 			t.Fatalf("missing initial status time for %s", name)
@@ -172,7 +163,6 @@ func TestVisitPublication(t *testing.T) {
 	if a := studies()["A"]; a.GetStatus() != "CORRECTION" || a.ResultText != "" || a.Conclusion != "" || a.PublishedAt != "" || a.ChangedAt != newResult.EnteredAt {
 		t.Fatal("stale or unconfirmed text", a)
 	}
-	u.method = "CreateReview"
 	review.Resource.Result, review.Resource.Conclusion = newResult.Name, "new conclusion"
 	review.RequestId, review.PublishToPatient = uuid.NewString(), true
 	_, err = u.createReview(ctx, review)
@@ -180,7 +170,6 @@ func TestVisitPublication(t *testing.T) {
 	if a := studies()["A"]; a.GetStatus() != "AVAILABLE" || a.Version != 2 || a.ResultText != "new result" || a.Conclusion != "new conclusion" {
 		t.Fatal("late review", a)
 	}
-	u.method = "CreateRecord"
 	record.Etag, record.RequestId, record.PublishToPatient = "1", uuid.NewString(), true
 	record.Resource.Diagnosis, record.Resource.CorrectionReason = "corrected", "private"
 	_, err = u.createRecord(ctx, record)
@@ -190,7 +179,6 @@ func TestVisitPublication(t *testing.T) {
 	if s := read(chart); s.GetVersion() != 2 || s.Diagnosis != "corrected" || len(s.Studies) != 3 || strings.Contains(s.String(), "private") {
 		t.Fatal("correction", s)
 	}
-	u.method = "CreateReview"
 	review.Etag, review.RequestId, review.PublishToPatient = "1", uuid.NewString(), false
 	review.Resource.Conclusion, review.Resource.CorrectionReason = "unpublished", "private"
 	unpublished, err := u.createReview(ctx, review)
@@ -205,7 +193,6 @@ func TestVisitPublication(t *testing.T) {
 	if a := studies()["A"]; a.GetStatus() != "AVAILABLE" || a.Conclusion != "confirmed" || a.Version != 2 || a.ChangedAt != a.PublishedAt {
 		t.Fatal("wrong review or clinical result version", a)
 	}
-	u.method = "CreateRecord"
 	private := &pb.CreateRecordRequest{Etag: "2", Resource: &pb.Record{
 		Encounter: enc.Name, Diagnosis: "private", Recommendations: "private", CorrectionReason: "private",
 	}}
@@ -220,22 +207,17 @@ func TestVisitPublication(t *testing.T) {
 
 	next := insert(`INSERT INTO staff(full_name,specialty,role,login,password_hash) VALUES('Next','Test','doctor',gen_random_uuid()::text,'test')`)
 	exec(`UPDATE referral SET responsible_doctor_id=$1,version=version+1 WHERE encounter_id=$2 AND cancelled_at IS NULL`, next, encID)
-	u.method = "CreateResult"
 	if out, err := u.createResult(ctx, resultRequest); out != nil || err == nil || faults.Classify(err).Kind != faults.KindForbidden {
 		t.Fatal("result replay after transfer", out, err)
 	}
-	u.method = "CreateReferral"
 	if out, err := u.createReferral(ctx, refRequest); out != nil || err == nil || faults.Classify(err).Kind != faults.KindForbidden {
 		t.Fatal("referral replay after transfer", out, err)
 	}
-	u.method = "CreatePrescription"
 	if out, err := u.createPrescription(ctx, rxRequest); out != nil || err == nil || faults.Classify(err).Kind != faults.KindForbidden {
 		t.Fatal("prescription replay without chart access", out, err)
 	}
-	u.method = "CreateReview"
 	_, err = u.createReview(ctx, review)
 	check(err)
-	u.method = "CreateRecord"
 	_, err = u.createRecord(ctx, record)
 	check(err)
 	exec(`UPDATE patient_account_link SET status='suspended' WHERE patient_id=$1`, chart)

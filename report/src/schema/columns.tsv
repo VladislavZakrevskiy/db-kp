@@ -63,19 +63,6 @@ appointment_event	currency	text	YES
 appointment_event	duration_minutes	integer	YES		
 appointment_transition	from_status	text	NO	PK	
 appointment_transition	to_status	text	NO	PK	
-audit_entry	id	uuid	NO	PK	
-audit_entry	actor_id	uuid	YES	FK	staff.id
-audit_entry	event_at	timestamp with time zone	NO		
-audit_entry	action	text	NO		
-audit_entry	entity_type	text	NO		
-audit_entry	entity_id	uuid	YES		
-audit_entry	outcome	text	NO		
-audit_entry	old_doctor_id	uuid	YES	FK	staff.id
-audit_entry	new_doctor_id	uuid	YES	FK	staff.id
-audit_entry	reason	text	YES		
-audit_entry	actor_account_id	uuid	YES	FK	portal_account.id
-audit_entry	representation_id	uuid	YES		
-audit_entry	recipient_id	uuid	YES		
 doctor_service	id	uuid	NO	PK	
 doctor_service	doctor_id	uuid	NO	FK	staff.id
 doctor_service	service_id	uuid	NO	FK	medical_service.id
@@ -132,7 +119,7 @@ patient_publication	course_version	integer	YES
 patient_representative	id	uuid	NO	PK/UQ	
 patient_representative	account_id	uuid	NO	FK/UQ	portal_account.id
 patient_representative	patient_id	uuid	NO	FK/UQ	patient.id
-patient_representative	ticket_id	uuid	NO	FK/UQ	audit_entry.id
+patient_representative	ticket_id	uuid	NO	FK/UQ	portal_ticket.id
 patient_representative	basis_ref	text	NO		
 patient_representative	verified_by	uuid	NO	FK	staff.id
 patient_representative	valid_from	timestamp with time zone	NO		
@@ -153,6 +140,7 @@ portal_account	version	integer	NO
 portal_challenge	id	uuid	NO	PK	
 portal_challenge	account_id	uuid	NO	FK	portal_account.id
 portal_challenge	kind	text	NO		
+portal_challenge	issued_by	uuid	YES	FK	staff.id
 portal_challenge	code_hash	text	NO		
 portal_challenge	patient_id	uuid	YES	FK	patient.id
 portal_challenge	expires_at	timestamp with time zone	YES		
@@ -162,6 +150,11 @@ portal_session	account_id	uuid	NO	FK	portal_account.id
 portal_session	token_hash	text	NO	UQ	
 portal_session	expires_at	timestamp with time zone	NO		
 portal_session	revoked_at	timestamp with time zone	YES		
+portal_ticket	id	uuid	NO	PK	
+portal_ticket	account_id	uuid	NO	FK	portal_account.id
+portal_ticket	session_id	uuid	NO		
+portal_ticket	kind	text	NO		
+portal_ticket	expires_at	timestamp with time zone	NO		
 prescription	id	uuid	NO	PK	
 prescription	encounter_id	uuid	NO	FK	encounter.id
 prescription	author_id	uuid	NO	FK	staff.id

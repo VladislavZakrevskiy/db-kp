@@ -80,7 +80,6 @@ func TestAccessMatrix(t *testing.T) {
 			`DELETE FROM appointment WHERE created_by IN ` + ours,
 			`DELETE FROM schedule WHERE doctor_id IN ` + ours,
 			`DELETE FROM patient WHERE identity_ref LIKE $1 || '%'`,
-			`DELETE FROM audit_entry WHERE actor_id IN ` + ours,
 			`DELETE FROM staff WHERE right(login,36)=$1`,
 		}
 		for _, q := range stmts {
@@ -156,7 +155,7 @@ func TestAccessMatrix(t *testing.T) {
 		filingCtx := doctorCtx
 		if transferTo != nil {
 			must(api.TransferEncounter(adm, &pb.TransferEncounterRequest{
-				Name: c.encounter, Etag: "1", OldDoctor: doctor.Name, NewDoctor: transferTo.Name, Reason: "Матрица доступа",
+				Name: c.encounter, Etag: "1", OldDoctor: doctor.Name, NewDoctor: transferTo.Name,
 			}))
 			filingCtx = transferCtx
 		}

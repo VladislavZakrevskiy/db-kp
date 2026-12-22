@@ -84,9 +84,7 @@ func (s *Service) portalCourses(ctx context.Context, token, action string, profi
 		if name != "" && len(page.Items) == 0 {
 			return faults.Denied()
 		}
-		_, err = db.Exec(ctx, `INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome,representation_id,recipient_id)
-			VALUES($1,$2,'patient',$3,'SUCCESS',NULLIF($4,'')::uuid,$3)`, scope.Account, action, scope.Patient, scope.Representation)
-		return err
+		return nil
 	})
 	if err != nil {
 		return nil, err

@@ -95,15 +95,15 @@
 <text x="521" y="850" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">event</text>
 <rect x="42" y="916" width="316" height="142" fill="white" stroke="#335568"/>
 <rect x="42" y="916" width="316" height="34" fill="#152f42" stroke="#152f42"/>
-<text x="53" y="940" font-size="20" fill="white" font-weight="700" text-anchor="start">audit_entry</text>
+<text x="53" y="940" font-size="20" fill="white" font-weight="700" text-anchor="start">portal_session</text>
 <text x="53" y="974" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">PK</text>
 <text x="121" y="974" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">id</text>
 <text x="53" y="998" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
-<text x="121" y="998" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_id</text>
-<text x="53" y="1022" font-size="15" fill="#00665e" font-weight="700" text-anchor="start">FK</text>
-<text x="121" y="1022" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">actor_account_id</text>
+<text x="121" y="998" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">account_id</text>
+<text x="53" y="1022" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
+<text x="121" y="1022" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">expires_at</text>
 <text x="53" y="1046" font-size="15" fill="#00665e" font-weight="700" text-anchor="start"></text>
-<text x="121" y="1046" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">outcome</text>
+<text x="121" y="1046" font-size="19" fill="#152f42" font-weight="400" text-anchor="start">revoked_at</text>
 <rect x="442" y="916" width="316" height="142" fill="white" stroke="#335568"/>
 <rect x="442" y="916" width="316" height="34" fill="#152f42" stroke="#152f42"/>
 <text x="453" y="940" font-size="20" fill="white" font-weight="700" text-anchor="start">appointment_transition</text>
@@ -142,7 +142,7 @@
 <text x="774" y="369" font-size="15" fill="#152f42" font-weight="400" text-anchor="middle">0..1</text>
 <text x="774" y="785" font-size="15" fill="#152f42" font-weight="400" text-anchor="middle">0..*</text>
 <path d="M200 862 V889 H200 V916" stroke="#335568" stroke-width="1.7" fill="none"/>
-<text x="206" y="881" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..1</text>
+<text x="206" y="881" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">1</text>
 <text x="206" y="907" font-size="16" fill="#152f42" font-weight="400" text-anchor="start">0..*</text>
 <text x="42" y="1088" font-size="17" fill="#152f42" font-weight="400" text-anchor="start">PK — первичный ключ   ·   FK — внешний ключ   ·   UQ — участие в UNIQUE</text>
 <text x="42" y="1112" font-size="17" fill="#152f42" font-weight="400" text-anchor="start">Пунктир — связь по идентификатору без ограничения FK.</text>

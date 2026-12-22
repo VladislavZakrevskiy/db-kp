@@ -26,7 +26,7 @@ func (u *op) allow(roles ...string) error {
 }
 
 func (s *Service) ListMonthlyWorkloads(ctx context.Context, token string, r *pb.ListMonthlyWorkloadsRequest) (*pb.ListMonthlyWorkloadsResponse, error) {
-	return run(ctx, s, token, "ListMonthlyWorkloads", tx.Query, r, func(u *op, c context.Context, r *pb.ListMonthlyWorkloadsRequest) (*pb.ListMonthlyWorkloadsResponse, error) {
+	return run(ctx, s, token, tx.Query, r, func(u *op, c context.Context, r *pb.ListMonthlyWorkloadsRequest) (*pb.ListMonthlyWorkloadsResponse, error) {
 		if e := u.allow("admin"); e != nil {
 			return nil, e
 		}

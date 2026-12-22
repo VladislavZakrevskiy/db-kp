@@ -1,4 +1,4 @@
-CREATE FUNCTION bi_publish.publish_snapshot(actor uuid) RETURNS bigint
+CREATE OR REPLACE FUNCTION bi_publish.publish_snapshot(actor uuid) RETURNS bigint
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE
   stamp timestamptz;
@@ -175,8 +175,6 @@ BEGIN
   INSERT INTO bi_publish.snapshot_status(snapshot_id, refreshed_at) VALUES (snap, stamp)
   ON CONFLICT ((true)) DO UPDATE SET snapshot_id = excluded.snapshot_id, refreshed_at = excluded.refreshed_at;
 
-  INSERT INTO public.audit_entry(actor_id, event_at, action, entity_type, outcome)
-  VALUES (actor, stamp, 'PublishSnapshot', 'analytics', 'SUCCESS');
 
   RETURN snap;
 END $$;
@@ -185,7 +183,7 @@ REVOKE ALL ON FUNCTION bi_publish.publish_snapshot(uuid) FROM PUBLIC;
 
 GRANT EXECUTE ON FUNCTION bi_publish.publish_snapshot(uuid) TO mis_app;
 
-CREATE FUNCTION bi_publish.refresh_snapshot() RETURNS timestamptz
+CREATE OR REPLACE FUNCTION bi_publish.refresh_snapshot() RETURNS timestamptz
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE snap bigint;
 
@@ -199,7 +197,7 @@ REVOKE ALL ON FUNCTION bi_publish.refresh_snapshot() FROM PUBLIC;
 
 GRANT EXECUTE ON FUNCTION bi_publish.refresh_snapshot() TO mis_app;
 
-CREATE FUNCTION bi_publish.rollback_snapshot(target bigint) RETURNS void
+CREATE OR REPLACE FUNCTION bi_publish.rollback_snapshot(target bigint) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
 DECLARE
   owner_role text;

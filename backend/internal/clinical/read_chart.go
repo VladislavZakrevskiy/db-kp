@@ -80,8 +80,5 @@ func (u *operation) getChart(ctx context.Context, r *pb.GetChartRequest) (*pb.Ch
 		return c, e
 	}
 
-	if e = audit(ctx, u, "patient", p, "", "", ""); e != nil {
-		return c, e
-	}
 	return c, nil
 }

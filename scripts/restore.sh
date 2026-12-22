@@ -70,6 +70,7 @@ DO $$
 DECLARE
  v integer := current_setting('restore.version')::integer;
  t text;
+ legacy boolean := to_regclass('public.audit_entry') IS NOT NULL;
  r record;
 BEGIN
  IF v=0 OR EXISTS (SELECT FROM generate_series(1,v) n WHERE NOT EXISTS
@@ -77,7 +78,7 @@ BEGIN
   RAISE EXCEPTION 'incomplete migration ledger';
  END IF;
  FOREACH t IN ARRAY ARRAY['patient','staff','schedule','appointment','encounter','record_version',
-   'prescription','referral','result_version','result_review','audit_entry'] LOOP
+   'prescription','referral','result_version','result_review'] LOOP
   IF to_regclass(t) IS NULL THEN RAISE EXCEPTION 'missing relation %',t; END IF;
  END LOOP;
  IF v >= 7 AND EXISTS (SELECT FROM mis_schema_migration WHERE name = '001_clinic.sql') THEN
@@ -106,7 +107,7 @@ BEGIN
  THEN RAISE EXCEPTION 'session or one-time credential survived'; END IF;
  FOR r IN SELECT * FROM (VALUES
    ('portal_account',22,'password_hash full_name phone birth_date active version'),
-   ('portal_session',22,'revoked_at'),('portal_challenge',22,'used_at'),
+   ('portal_ticket',22,''),('portal_session',22,'revoked_at'),('portal_challenge',22,'used_at'),
    ('patient_account_link',22,'status'),('patient_publication',24,''),
    ('medical_service',27,'display_name kind description preparation min_age max_age requires_referral active version'),
    ('service_price',27,'valid_to superseded'),('doctor_service',27,'valid_from valid_to revoked version'),
@@ -114,7 +115,7 @@ BEGIN
    ('procedure_step',29,'status version'),('service_performance',29,''),
    ('patient_representative',30,'status version changed_by changed_at reason'),
    ('representation_permission',30,'')) x(tbl,since,writable)
-   WHERE since<=v LOOP
+   WHERE since<=v AND (NOT legacy OR tbl<>'portal_ticket') LOOP
   IF NOT has_table_privilege('mis_app',r.tbl,'SELECT') OR NOT has_table_privilege('mis_app',r.tbl,'INSERT')
     OR has_table_privilege('mis_app',r.tbl,'DELETE,TRUNCATE,UPDATE,TRIGGER,REFERENCES')
     OR EXISTS (SELECT FROM pg_class c, aclexplode(c.relacl) acl WHERE c.oid=r.tbl::regclass AND acl.grantee=0)
@@ -134,7 +135,8 @@ BEGIN
    (22,'patient_account_link','patient_id','patient'),(22,'patient_account_link','verified_by','staff'),
    (23,'appointment','account_id','portal_account'),(23,'appointment','created_by_account_id','portal_account'),
    (23,'appointment_command','actor_account_id','portal_account'),(23,'appointment_event','actor_account_id','portal_account'),
-   (23,'audit_entry','actor_account_id','portal_account'),(24,'patient_publication','patient_id','patient'),
+   (23,'audit_entry','actor_account_id','portal_account'),(22,'portal_ticket','account_id','portal_account'),
+   (22,'portal_challenge','issued_by','staff'),(24,'patient_publication','patient_id','patient'),
    (24,'patient_publication','doctor_id','staff'),(24,'patient_publication','record_id','record_version'),
    (24,'patient_publication','prescription_id','prescription'),(24,'patient_publication','referral_id','referral'),
    (24,'patient_publication','result_id, review_version','result_review'),
@@ -149,10 +151,11 @@ BEGIN
    (29,'service_performance','service_id','medical_service'),(29,'service_performance','performer_id','staff'),
    (29,'service_performance','author_id','staff'),(30,'patient','minor_verified_by','staff'),
    (30,'patient_representative','account_id','portal_account'),(30,'patient_representative','patient_id','patient'),
-   (30,'patient_representative','ticket_id','audit_entry'),(30,'patient_representative','verified_by','staff'),
+   (30,'patient_representative','ticket_id',CASE WHEN legacy THEN 'audit_entry' ELSE 'portal_ticket' END),(30,'patient_representative','verified_by','staff'),
    (30,'patient_representative','changed_by','staff'),(30,'representation_permission','representation_id','patient_representative'),
    (30,'appointment','representation_id, created_by_account_id, patient_id','patient_representative')
- ) x(since,tbl,cols,target) WHERE since<=v LOOP
+ ) x(since,tbl,cols,target) WHERE since<=v AND
+   CASE WHEN legacy THEN tbl<>'portal_ticket' AND cols<>'issued_by' ELSE tbl<>'audit_entry' END LOOP
   IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid=r.tbl::regclass AND confrelid=r.target::regclass
     AND contype='f' AND convalidated AND starts_with(pg_get_constraintdef(oid),
       format('FOREIGN KEY (%s) REFERENCES %s(%s)',r.cols,r.target,
@@ -244,14 +247,20 @@ BEGIN
  END IF;
  IF v>=30 THEN
   IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='patient_representative'::regclass AND contype='x')
-     OR EXISTS (SELECT FROM patient_representative g JOIN audit_entry e ON e.id=g.ticket_id
+     OR EXISTS (SELECT FROM patient_representative g WHERE NOT EXISTS (SELECT FROM representation_permission WHERE representation_id=g.id)
+         OR (g.status='ACTIVE' AND (g.version<>1 OR EXISTS (SELECT FROM appointment_command c
+           WHERE c.entity_kind='patient_representative' AND c.entity_id=g.id AND c.action='ChangeRepresentation'))))
+  THEN RAISE EXCEPTION 'representation or revocation mismatch'; END IF;
+  IF legacy THEN
+    IF EXISTS (SELECT FROM patient_representative g JOIN audit_entry e ON e.id=g.ticket_id
        WHERE (e.action,e.entity_type,e.outcome,e.actor_account_id) IS DISTINCT FROM
          ('CreateRepresentationTicket'::text,'portal_session'::text,'SUCCESS'::text,g.account_id)
-         OR NOT EXISTS (SELECT FROM representation_permission WHERE representation_id=g.id)
-         OR (g.status='ACTIVE' AND (g.version<>1 OR EXISTS (SELECT FROM audit_entry a
-           WHERE a.entity_type='patient_representative' AND a.entity_id=g.id
-             AND a.action='ChangeRepresentation' AND a.outcome='SUCCESS'))))
-  THEN RAISE EXCEPTION 'representation or revocation mismatch'; END IF;
+         OR (g.status='ACTIVE' AND EXISTS (SELECT FROM audit_entry a WHERE a.entity_id=g.id
+             AND a.entity_type='patient_representative' AND a.action='ChangeRepresentation' AND a.outcome='SUCCESS')))
+    THEN RAISE EXCEPTION 'representation or revocation mismatch'; END IF;
+  ELSIF EXISTS (SELECT FROM patient_representative g JOIN portal_ticket t ON t.id=g.ticket_id
+       WHERE t.kind<>'representation' OR t.account_id<>g.account_id)
+  THEN RAISE EXCEPTION 'representation ticket mismatch'; END IF;
   IF EXISTS (SELECT FROM appointment_command c LEFT JOIN patient_representative g ON g.id=c.representation_id
        LEFT JOIN appointment a ON a.id=c.appointment_id WHERE c.representation_id IS NOT NULL
        AND ((g.account_id,g.patient_id,g.patient_id) IS DISTINCT FROM (c.actor_account_id,c.recipient_id,a.patient_id)
@@ -259,10 +268,13 @@ BEGIN
      OR EXISTS (SELECT FROM appointment_event e JOIN appointment a ON a.id=e.appointment_id
        LEFT JOIN patient_representative g ON g.id=e.representation_id WHERE e.representation_id IS NOT NULL
          AND (g.account_id,g.patient_id) IS DISTINCT FROM (e.actor_account_id,a.patient_id))
-     OR EXISTS (SELECT FROM audit_entry e LEFT JOIN patient_representative g ON g.id=e.representation_id
+  THEN RAISE EXCEPTION 'represented action mismatch'; END IF;
+  IF legacy THEN
+    IF EXISTS (SELECT FROM audit_entry e LEFT JOIN patient_representative g ON g.id=e.representation_id
        WHERE e.representation_id IS NOT NULL AND e.outcome='SUCCESS'
          AND (g.account_id,g.patient_id) IS DISTINCT FROM (e.actor_account_id,e.recipient_id))
-  THEN RAISE EXCEPTION 'represented action mismatch'; END IF;
+    THEN RAISE EXCEPTION 'represented action mismatch'; END IF;
+  END IF;
  END IF;
  IF v>=31 THEN
   IF EXISTS (SELECT FROM bi_publish.snapshot_status s LEFT JOIN bi_publish.snapshot_run b ON b.id=s.snapshot_id

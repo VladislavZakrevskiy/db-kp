@@ -71,7 +71,7 @@ def login(api, account):
 def replay(api):
     state = '''SELECT a.id,d.public_key,c.request_id,
       (SELECT count(*) FROM appointment), (SELECT count(*) FROM appointment_command),
-      (SELECT count(*) FROM appointment_event), (SELECT count(*) FROM audit_entry WHERE action='BookMyAppointment')
+      (SELECT count(*) FROM appointment_event)
       FROM appointment_command c JOIN appointment a ON a.id=c.appointment_id AND a.request_id=c.request_id
       JOIN staff d ON d.id=a.doctor_id WHERE c.action='BookMyAppointment' '''
     before = query('raw_restore', state)
@@ -80,7 +80,7 @@ def replay(api):
                  {'publicKey': key, 'requestId': request_id, 'startsAt': '2000-01-01T06:30:00Z'})
     if result.get('name') != 'appointments/' + visit or query('raw_restore', state) != before:
         sys.exit('Legacy booking replay changed the visit or journal')
-    print('PASS: HTTP 007 -> 011 receipt returned original visit, no duplicate booking, event, receipt or audit')
+    print('PASS: HTTP 007 -> 011 receipt returned original visit, no duplicate booking, event or receipt')
 
 
 active, revoked, course = query('mis', '''SELECT max(r.id::text) FILTER (WHERE r.status='ACTIVE'),

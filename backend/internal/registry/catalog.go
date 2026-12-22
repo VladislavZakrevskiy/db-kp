@@ -3,6 +3,7 @@ package registry
 import (
 	"context"
 	"errors"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
@@ -53,7 +54,7 @@ func (s *Service) ListServices(ctx context.Context, token string, r *pb.ListServ
 	if token == "" && !r.IncludeInactive {
 		out, err := listServices(ctx, s.pool, r, false)
 		if err != nil {
-			return nil, s.classify(err)
+			return nil, faults.Classify(err)
 		}
 		return out, nil
 	}

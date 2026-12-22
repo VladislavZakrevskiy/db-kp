@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"errors"
-	"strings"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
@@ -34,7 +33,7 @@ func (s *Service) GetChartLink(ctx context.Context, bearer string, r *pb.GetChar
 		if err != nil {
 			return nil, err
 		}
-		return link, o.journal.Success(c, o.db, o.actor, o.method, "patient", patient, "", "", "")
+		return link, nil
 	})
 }
 
@@ -75,12 +74,12 @@ func (o *op) issuePortalCode(ctx context.Context, r *pb.IssuePortalCodeRequest) 
 			return nil, err
 		}
 		ticket = &key
-		err = o.db.QueryRow(ctx, `SELECT a.id,a.login FROM audit_entry e
-			JOIN portal_session s ON s.id=e.entity_id AND s.account_id=e.actor_account_id
+		err = o.db.QueryRow(ctx, `SELECT a.id,a.login FROM portal_ticket e
+			JOIN portal_session s ON s.id=e.session_id AND s.account_id=e.account_id
 			JOIN portal_account a ON a.id=s.account_id
-			WHERE e.id=$1 AND e.action='CreateLinkTicket' AND e.entity_type='portal_session' AND e.outcome='SUCCESS'
+			WHERE e.id=$1 AND e.kind='link'
 			AND a.active AND a.version=$2 AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp()
-			AND e.event_at+interval '10 minutes'>clock_timestamp() FOR UPDATE OF a,s`, key, version).Scan(&account, &login)
+			AND e.expires_at>clock_timestamp() FOR UPDATE OF a,s`, key, version).Scan(&account, &login)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, state("Запросите новый номер сверки")
 		}
@@ -101,21 +100,17 @@ func (o *op) issuePortalCode(ctx context.Context, r *pb.IssuePortalCodeRequest) 
 	if err = invalidateCodes(ctx, o.db, account, kind); err != nil {
 		return nil, err
 	}
-	var challenge string
 	var until time.Time
-	err = o.db.QueryRow(ctx, `INSERT INTO portal_challenge(id,account_id,kind,code_hash,patient_id,expires_at)
-		SELECT coalesce($5::uuid,gen_random_uuid()),$1,$2,$3,$4,clock_timestamp()+interval '10 minutes'
-		WHERE $5 IS NULL OR EXISTS (SELECT FROM audit_entry e JOIN portal_session s ON s.id=e.entity_id
-			WHERE e.id=$5 AND e.event_at+interval '10 minutes'>clock_timestamp()
+	err = o.db.QueryRow(ctx, `INSERT INTO portal_challenge(id,account_id,kind,code_hash,patient_id,expires_at,issued_by)
+		SELECT coalesce($5::uuid,gen_random_uuid()),$1,$2,$3,$4,clock_timestamp()+interval '10 minutes',$6
+		WHERE $5 IS NULL OR EXISTS (SELECT FROM portal_ticket e JOIN portal_session s ON s.id=e.session_id AND s.account_id=e.account_id
+			WHERE e.id=$5 AND e.expires_at>clock_timestamp()
 			AND s.revoked_at IS NULL AND s.expires_at>clock_timestamp())
-		ON CONFLICT (id) DO NOTHING RETURNING id,expires_at`, account, kind, hash, chart, ticket).Scan(&challenge, &until)
+		ON CONFLICT (id) DO NOTHING RETURNING expires_at`, account, kind, hash, chart, ticket, o.actor).Scan(&until)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, state("Запросите новый номер сверки")
 	}
 	if err != nil {
-		return nil, err
-	}
-	if err = o.journal.Success(ctx, o.db, o.actor, o.method, "portal_challenge", challenge, "", "", ""); err != nil {
 		return nil, err
 	}
 	return &pb.PortalCode{Code: code, ExpiresAt: until.UTC().Format(time.RFC3339), Login: login}, nil
@@ -162,9 +157,6 @@ func (o *op) revokeChartLink(ctx context.Context, r *pb.RevokeChartLinkRequest) 
 		return nil, err
 	}
 	if err = invalidateCodes(ctx, o.db, account, ""); err != nil {
-		return nil, err
-	}
-	if err = o.journal.Success(ctx, o.db, o.actor, o.method, "patient_account_link", link, "", "", strings.TrimSpace(r.Reason)); err != nil {
 		return nil, err
 	}
 	return &emptypb.Empty{}, nil

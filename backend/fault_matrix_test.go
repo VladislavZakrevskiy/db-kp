@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -24,74 +23,6 @@ func renderError(t *testing.T, err error) *httptest.ResponseRecorder {
 	out := httptest.NewRecorder()
 	gatewayError(t.Context(), runtime.NewServeMux(), &runtime.JSONPb{}, out, httptest.NewRequest(http.MethodGet, "/v1/fault", nil), err)
 	return out
-}
-
-func auditInsertGuard(t *testing.T, c *proofClinic) func() {
-	t.Helper()
-	ctx := context.Background()
-	var runtimeRole, ownerRole string
-	if e := c.pool.QueryRow(ctx, `SELECT current_user`).Scan(&runtimeRole); e != nil {
-		t.Fatal(e)
-	}
-	if e := c.owner.QueryRow(ctx, `SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid='public.audit_entry'::regclass`).Scan(&ownerRole); e != nil {
-		t.Fatal(e)
-	}
-	if runtimeRole == ownerRole {
-		name := "audit_guard_" + strings.ReplaceAll(c.suffix, "-", "")
-		if _, e := c.owner.Exec(ctx, "ALTER TABLE public.audit_entry ADD CONSTRAINT "+name+" CHECK (false) NOT VALID"); e != nil {
-			t.Fatal(e)
-		}
-		restore := func() {
-			if _, e := c.owner.Exec(context.Background(), "ALTER TABLE public.audit_entry DROP CONSTRAINT IF EXISTS "+name); e != nil {
-				t.Error(e)
-			}
-		}
-		return restore
-	}
-	ident := pgx.Identifier{runtimeRole}.Sanitize()
-	if _, e := c.owner.Exec(ctx, "REVOKE INSERT ON public.audit_entry FROM "+ident); e != nil {
-		t.Fatal(e)
-	}
-	return func() {
-		if _, e := c.owner.Exec(context.Background(), "GRANT INSERT ON public.audit_entry TO "+ident); e != nil {
-			t.Error(e)
-		}
-	}
-}
-
-func auditUnavailableFault(t *testing.T, c *proofClinic) error {
-	t.Helper()
-	ctx := t.Context()
-	const auditCount = `SELECT count(*) FROM audit_entry WHERE outcome='SUCCESS' AND action='CreatePatient' AND actor_id=(SELECT id FROM staff WHERE login=$1)`
-	var baseline int
-	if e := c.owner.QueryRow(ctx, auditCount, "reg"+c.suffix).Scan(&baseline); e != nil {
-		t.Fatal(e)
-	}
-	restore := auditInsertGuard(t, c)
-	defer restore()
-	ref := "revoked-" + c.suffix
-	t.Cleanup(func() {
-		if _, e := c.owner.Exec(context.Background(), `DELETE FROM patient WHERE identity_ref=$1`, ref); e != nil {
-			t.Error(e)
-		}
-	})
-	_, err := c.api.CreatePatient(c.reg, &pb.CreatePatientRequest{Resource: &pb.Patient{FullName: "Без аудита " + c.suffix, BirthDate: "1990-01-01", IdentityRef: ref}, ConfirmDistinct: true})
-	if got := status.Code(err); got != codes.Internal {
-		t.Fatalf("audit failure returned %s (%v), want Internal", got, err)
-	}
-	var rows, after int
-	if e := c.owner.QueryRow(ctx, `SELECT count(*) FROM patient WHERE identity_ref=$1`, ref).Scan(&rows); e != nil {
-		t.Fatal(e)
-	}
-	if e := c.owner.QueryRow(ctx, auditCount, "reg"+c.suffix).Scan(&after); e != nil {
-		t.Fatal(e)
-	}
-	if rows != 0 || after != baseline {
-		t.Fatalf("failed audit left patient_rows=%d success_audits=%d (baseline %d)", rows, after, baseline)
-	}
-	restore()
-	must(c.api.CreatePatient(c.reg, &pb.CreatePatientRequest{Resource: &pb.Patient{FullName: "Без аудита " + c.suffix, BirthDate: "1990-01-01", IdentityRef: ref}, ConfirmDistinct: true}))
-	return err
 }
 
 func TestFaultMatrix(t *testing.T) {
@@ -176,7 +107,7 @@ func TestFaultMatrix(t *testing.T) {
 		})
 	}
 	t.Run("Internal", func(t *testing.T) {
-		expectFault(t, auditUnavailableFault(t, c), codes.Internal, http.StatusInternalServerError, false)
+		expectFault(t, status.Error(codes.Internal, "Внутренняя ошибка"), codes.Internal, http.StatusInternalServerError, false)
 	})
 	t.Run("SQLSTATE 23505", func(t *testing.T) {
 		_, e := c.owner.Exec(ctx, `INSERT INTO staff(full_name,login,password_hash,role) VALUES('Дубликат',$1,'x','registrar')`, "doc"+c.suffix)
@@ -208,16 +139,7 @@ func TestFaultMatrix(t *testing.T) {
 		expectClass(t, e, faults.KindTransient, codes.Unavailable)
 		t.Logf("40001 classified as KindTransient -> %s (retriable), not ABORTED", rpcCodes[faults.KindTransient])
 	})
-	t.Run("denial audit failure does not mask the refusal", func(t *testing.T) {
-		name := "denial_guard_" + strings.ReplaceAll(c.suffix, "-", "")
-		if _, e := c.owner.Exec(ctx, "ALTER TABLE public.audit_entry ADD CONSTRAINT "+name+" CHECK (outcome <> 'DENIED') NOT VALID"); e != nil {
-			t.Fatal(e)
-		}
-		t.Cleanup(func() {
-			if _, e := c.owner.Exec(context.Background(), "ALTER TABLE public.audit_entry DROP CONSTRAINT IF EXISTS "+name); e != nil {
-				t.Error(e)
-			}
-		})
+	t.Run("unauthorized calls", func(t *testing.T) {
 		_, e := c.api.ListMonthlyWorkloads(c.reg, &pb.ListMonthlyWorkloadsRequest{})
 		expectCode(t, e, codes.PermissionDenied)
 		_, e = c.api.GetPatient(context.Background(), &pb.GetPatientRequest{Name: patient.Name})

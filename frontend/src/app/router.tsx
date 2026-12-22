@@ -34,7 +34,6 @@ const ROUTE_STATE = {
 const ADMIN_SECTIONS = [
   "staff",
   "transfers",
-  "audit",
   "snapshots",
   "analytics",
 ] as const;

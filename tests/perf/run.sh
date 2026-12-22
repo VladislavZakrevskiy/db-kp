@@ -68,11 +68,11 @@ cp tests/perf/baseline.json "$out/baseline.json"
 "${compose[@]}" stop backend
 pg postgres 'CREATE DATABASE mis_perf_snapshot TEMPLATE mis'
 counts="WITH a AS (SELECT id, left(request_id::text,8) AS phase FROM appointment),
-  e AS (SELECT entity_id FROM audit_entry WHERE action='CreateAppointment' AND entity_type='appointment' AND outcome='SUCCESS')
+  e AS (SELECT appointment_id FROM appointment_event WHERE event='BOOKED')
   SELECT (SELECT count(*) FROM a), (SELECT count(*) FROM e),
     (SELECT count(*) FROM a WHERE phase='fefe0001'), (SELECT count(*) FROM a WHERE phase='fefe0002'),
-    (SELECT count(*) FROM e JOIN a ON a.id=e.entity_id WHERE phase='fefe0001'),
-    (SELECT count(*) FROM e JOIN a ON a.id=e.entity_id WHERE phase='fefe0002')"
+    (SELECT count(*) FROM e JOIN a ON a.id=e.appointment_id WHERE phase='fefe0001'),
+    (SELECT count(*) FROM e JOIN a ON a.id=e.appointment_id WHERE phase='fefe0002')"
 status=0
 for rate in "${rates[@]}"; do
   for ((rep=1; rep<=repeats; rep++)); do

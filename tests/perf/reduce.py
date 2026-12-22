@@ -109,7 +109,7 @@ def per_run(run, rate, repeat, warm, measure, mode):
                 if r["p99_ms"] is None or r["p99_ms"] > p99:
                     issues.append(f"{where}: p99={r['p99_ms']} > {p99} ms")
     if not db_ok:
-        issues.append(f"appointment/audit deltas {deltas} != {expected}")
+        issues.append(f"appointment/booking event deltas {deltas} != {expected}")
     result = dict(target_rate=rate, repeat=repeat, mode=mode, db_expected=expected, db_actual=deltas,
                   db_ok=db_ok, slo=dict(read_p95=READ_P95_MS, write_p95=WRITE_P95_MS,
                                         read_p99=READ_P99_MS, write_p99=WRITE_P99_MS),

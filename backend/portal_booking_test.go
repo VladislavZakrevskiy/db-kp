@@ -120,14 +120,6 @@ func TestPortalBookingReplayAndIsolation(t *testing.T) {
 	}
 	_, err = c.api.BookMyAppointment(stranger, portalBook(doc, 0))
 	expectCode(t, err, codes.FailedPrecondition)
-	var denied int
-	err = c.owner.QueryRow(t.Context(), `SELECT count(*) FROM audit_entry e
-		JOIN portal_account a ON a.id=e.actor_account_id
-		WHERE a.login=$1 AND e.action='BookMyAppointment' AND e.outcome='DENIED'
-		AND e.entity_type='appointment' AND e.actor_id IS NULL`, "other"+c.suffix).Scan(&denied)
-	if err != nil || denied != 1 {
-		t.Fatalf("slot conflict: expected one committed patient DENIED audit, got %d: %v", denied, err)
-	}
 
 	_, err = c.api.CreateAppointment(c.reg, &pb.CreateAppointmentRequest{
 		RequestId: req.RequestId, Resource: &pb.Appointment{

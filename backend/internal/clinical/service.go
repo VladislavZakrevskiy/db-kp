@@ -9,55 +9,34 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Journal interface {
-	Success(ctx context.Context, db pgx.Tx, actor, action, kind, id, old, next, why string) error
-	Denied(ctx context.Context, actor, action string) error
-}
-
 type Authn func(ctx context.Context, to *tx.Op, bearer string, lock bool) error
 
 type Service struct {
-	pool     *pgxpool.Pool
-	journal  Journal
-	authn    Authn
-	classify func(error) *faults.Fault
+	pool  *pgxpool.Pool
+	authn Authn
 }
 
-func New(pool *pgxpool.Pool, journal Journal, authn Authn, classify func(error) *faults.Fault) *Service {
-	if classify == nil {
-		classify = faults.Classify
-	}
-	return &Service{pool: pool, journal: journal, authn: authn, classify: classify}
+func New(pool *pgxpool.Pool, authn Authn) *Service {
+	return &Service{pool: pool, authn: authn}
 }
 
 type operation struct {
 	db                  pgx.Tx
-	pool                *pgxpool.Pool
 	actor, role, method string
-	journal             Journal
 }
 
 func run[I, O any](ctx context.Context, s *Service, bearer, action string, mode tx.Mode, in *I, fn func(*operation, context.Context, *I) (*O, error)) (*O, error) {
 	var out *O
-	u := operation{pool: s.pool, method: action, journal: s.journal}
 	runner := tx.Runner{
-		Pool:   s.pool,
-		Action: action,
-		Mode:   mode,
+		Pool: s.pool,
+		Mode: mode,
 		Authenticate: func(c context.Context, to *tx.Op) error {
-			u = operation{db: to.DB, pool: s.pool, method: action, journal: s.journal}
-			e := s.authn(c, to, bearer, mode == tx.Command)
-			u.actor, u.role = to.Actor, to.Role
-			return e
-		},
-		Classify: s.classify,
-		OnDenied: func(c context.Context, actor, action string) error {
-			return s.journal.Denied(c, actor, action)
+			return s.authn(c, to, bearer, mode == tx.Command)
 		},
 	}
 
 	if e := runner.Run(ctx, func(to *tx.Op) error {
-		u.db = to.DB
+		u := operation{db: to.DB, role: to.Role, actor: to.Actor, method: action}
 		var e error
 		out, e = fn(&u, ctx, in)
 		return e
@@ -65,10 +44,6 @@ func run[I, O any](ctx context.Context, s *Service, bearer, action string, mode 
 		return nil, e
 	}
 	return out, nil
-}
-
-func audit(ctx context.Context, u *operation, kind, id, old, next, why string) error {
-	return u.journal.Success(ctx, u.db, u.actor, u.method, kind, id, old, next, why)
 }
 
 func invalid(s string) *faults.Fault { return faults.Invalid(s) }

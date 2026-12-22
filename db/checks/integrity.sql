@@ -37,13 +37,9 @@ SET LOCAL ROLE mis_app;
 
 SELECT pg_temp.reject('UPDATE record_version SET diagnosis=NULL','42501');
 
-SELECT pg_temp.reject('DELETE FROM audit_entry','42501');
-
 SELECT pg_temp.reject('UPDATE result_version SET source=source','42501');
 
 SELECT pg_temp.reject('DELETE FROM result_review','42501');
-
-SELECT pg_temp.reject('TRUNCATE audit_entry','42501');
 
 SELECT pg_temp.reject('UPDATE v_active_doctors SET active=false','42501');
 

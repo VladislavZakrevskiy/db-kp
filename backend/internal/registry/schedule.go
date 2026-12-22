@@ -184,9 +184,6 @@ func (s *Service) DeleteSchedule(ctx context.Context, token string, r *pb.Delete
 			return nil, e
 		}
 
-		if e = o.journal.Success(c, db, o.actor, o.method, "schedule", uid, "", "", ""); e != nil {
-			return nil, e
-		}
 		return &emptypb.Empty{}, nil
 	})
 }

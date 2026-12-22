@@ -47,7 +47,6 @@ const (
 	MIS_ListReviews_FullMethodName                  = "/mis.v1.MIS/ListReviews"
 	MIS_GetReview_FullMethodName                    = "/mis.v1.MIS/GetReview"
 	MIS_CreateReview_FullMethodName                 = "/mis.v1.MIS/CreateReview"
-	MIS_ListAuditEntries_FullMethodName             = "/mis.v1.MIS/ListAuditEntries"
 	MIS_ListMonthlyWorkloads_FullMethodName         = "/mis.v1.MIS/ListMonthlyWorkloads"
 	MIS_GetAnalyticsStatus_FullMethodName           = "/mis.v1.MIS/GetAnalyticsStatus"
 	MIS_RefreshAnalytics_FullMethodName             = "/mis.v1.MIS/RefreshAnalytics"
@@ -151,7 +150,6 @@ type MISClient interface {
 	ListReviews(ctx context.Context, in *ListReviewsRequest, opts ...grpc.CallOption) (*ListReviewsResponse, error)
 	GetReview(ctx context.Context, in *GetReviewRequest, opts ...grpc.CallOption) (*Review, error)
 	CreateReview(ctx context.Context, in *CreateReviewRequest, opts ...grpc.CallOption) (*Review, error)
-	ListAuditEntries(ctx context.Context, in *ListAuditEntriesRequest, opts ...grpc.CallOption) (*ListAuditEntriesResponse, error)
 	ListMonthlyWorkloads(ctx context.Context, in *ListMonthlyWorkloadsRequest, opts ...grpc.CallOption) (*ListMonthlyWorkloadsResponse, error)
 	GetAnalyticsStatus(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*AnalyticsStatus, error)
 	RefreshAnalytics(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*AnalyticsStatus, error)
@@ -562,16 +560,6 @@ func (c *mISClient) CreateReview(ctx context.Context, in *CreateReviewRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Review)
 	err := c.cc.Invoke(ctx, MIS_CreateReview_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *mISClient) ListAuditEntries(ctx context.Context, in *ListAuditEntriesRequest, opts ...grpc.CallOption) (*ListAuditEntriesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAuditEntriesResponse)
-	err := c.cc.Invoke(ctx, MIS_ListAuditEntries_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1273,7 +1261,6 @@ type MISServer interface {
 	ListReviews(context.Context, *ListReviewsRequest) (*ListReviewsResponse, error)
 	GetReview(context.Context, *GetReviewRequest) (*Review, error)
 	CreateReview(context.Context, *CreateReviewRequest) (*Review, error)
-	ListAuditEntries(context.Context, *ListAuditEntriesRequest) (*ListAuditEntriesResponse, error)
 	ListMonthlyWorkloads(context.Context, *ListMonthlyWorkloadsRequest) (*ListMonthlyWorkloadsResponse, error)
 	GetAnalyticsStatus(context.Context, *emptypb.Empty) (*AnalyticsStatus, error)
 	RefreshAnalytics(context.Context, *emptypb.Empty) (*AnalyticsStatus, error)
@@ -1446,9 +1433,6 @@ func (UnimplementedMISServer) GetReview(context.Context, *GetReviewRequest) (*Re
 }
 func (UnimplementedMISServer) CreateReview(context.Context, *CreateReviewRequest) (*Review, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateReview not implemented")
-}
-func (UnimplementedMISServer) ListAuditEntries(context.Context, *ListAuditEntriesRequest) (*ListAuditEntriesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ListAuditEntries not implemented")
 }
 func (UnimplementedMISServer) ListMonthlyWorkloads(context.Context, *ListMonthlyWorkloadsRequest) (*ListMonthlyWorkloadsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListMonthlyWorkloads not implemented")
@@ -2270,24 +2254,6 @@ func _MIS_CreateReview_Handler(srv interface{}, ctx context.Context, dec func(in
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(MISServer).CreateReview(ctx, req.(*CreateReviewRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _MIS_ListAuditEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAuditEntriesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MISServer).ListAuditEntries(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: MIS_ListAuditEntries_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MISServer).ListAuditEntries(ctx, req.(*ListAuditEntriesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3619,10 +3585,6 @@ var MIS_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateReview",
 			Handler:    _MIS_CreateReview_Handler,
-		},
-		{
-			MethodName: "ListAuditEntries",
-			Handler:    _MIS_ListAuditEntries_Handler,
 		},
 		{
 			MethodName: "ListMonthlyWorkloads",

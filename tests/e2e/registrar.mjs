@@ -181,7 +181,7 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   assert.equal(
     (
       await one(
-        "SELECT count(*)::int n FROM audit_entry WHERE entity_id=$1 AND action='CreateAppointment' AND outcome='SUCCESS'",
+        "SELECT count(*)::int n FROM appointment_event WHERE appointment_id=$1 AND event='BOOKED'",
         id(first.name),
       )
     ).n,
@@ -217,10 +217,10 @@ export async function registrar(reg, admin, doctor, base, shifts) {
     assert.deepEqual(winners, [{ id: id(a.name) }]);
     assert.deepEqual(
       await rows(
-        "SELECT entity_id FROM audit_entry WHERE entity_id=$1 AND outcome='SUCCESS' AND action='CreateAppointment'",
+        "SELECT appointment_id FROM appointment_event WHERE appointment_id=$1 AND event='BOOKED'",
         id(a.name),
       ),
-      [{ entity_id: id(a.name) }],
+      [{ appointment_id: id(a.name) }],
     );
     proof(label, {
       appointment: a.name,
@@ -254,7 +254,7 @@ export async function registrar(reg, admin, doctor, base, shifts) {
   assert.equal(
     (
       await one(
-        "SELECT count(*)::int n FROM audit_entry WHERE entity_id=$1 AND action='CreateAppointment' AND outcome='SUCCESS'",
+        "SELECT count(*)::int n FROM appointment_event WHERE appointment_id=$1 AND event='BOOKED'",
         id(booked.name),
       )
     ).n,

@@ -83,8 +83,5 @@ func parsedTime(v string) (time.Time, error) {
 }
 
 func saved[M proto.Message](ctx context.Context, u *operation, sp dbread.Spec, uid string, out M) (M, error) {
-	if e := audit(ctx, u, sp.Table, uid, "", "", ""); e != nil {
-		return out, e
-	}
 	return dbread.ByID(ctx, u.db, sp, uid, out)
 }

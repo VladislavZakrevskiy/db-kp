@@ -61,12 +61,7 @@ func (s *Service) limitPortal(ctx context.Context, action, key string) error {
 
 func portal[T any](ctx context.Context, s *Service, bearer, action string, fn func(*portalOp) (*T, error)) (*T, error) {
 	var out *T
-	runner := tx.Runner{Pool: s.pool, Action: action, Mode: tx.SignIn, Classify: s.classify,
-		OnDenied: func(c context.Context, account, action string) error {
-			_, err := s.pool.Exec(c, `INSERT INTO audit_entry(actor_account_id,action,entity_type,outcome) VALUES(nullif($1,'')::uuid,$2,'access','DENIED')`, account, action)
-			return err
-		},
-	}
+	runner := tx.Runner{Pool: s.pool, Mode: tx.SignIn}
 	err := runner.Run(ctx, func(t *tx.Op) error {
 		o := &portalOp{db: t.DB}
 		var err error
@@ -77,14 +72,8 @@ func portal[T any](ctx context.Context, s *Service, bearer, action string, fn fu
 			if err != nil {
 				return err
 			}
-			t.Actor = o.account
 		}
 		out, err = fn(o)
-		if err != nil {
-			return err
-		}
-		_, err = t.DB.Exec(ctx, `INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome)
-			VALUES($1,$2,'portal_account',$1,'SUCCESS')`, o.account, action)
 		return err
 	})
 	if err != nil {

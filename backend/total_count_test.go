@@ -62,7 +62,6 @@ func TestTotalCount(t *testing.T) {
 		}()
 		stmts := []string{
 			`DELETE FROM patient WHERE identity_ref=$1`,
-			`DELETE FROM audit_entry WHERE actor_id IN (SELECT id FROM staff WHERE login=$1)`,
 			`DELETE FROM staff WHERE login=$1`,
 		}
 		for _, q := range stmts {

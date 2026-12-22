@@ -8,7 +8,6 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -61,7 +60,6 @@ func newCourseFixture(t *testing.T) *courseFixture {
 	f.db, err = conn.Begin(f.ctx)
 	f.check(err)
 	t.Cleanup(func() { f.db.Rollback(context.Background()) })
-	f.journal = journal.Adapter{Denials: f.db}
 	_, err = f.db.Exec(f.ctx, "SET LOCAL ROLE mis_app")
 	f.check(err)
 	f.check(f.db.QueryRow(f.ctx, "SELECT "+today).Scan(&f.day))

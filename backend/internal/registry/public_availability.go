@@ -2,6 +2,7 @@ package registry
 
 import (
 	"context"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
@@ -11,7 +12,7 @@ import (
 func (s *Service) GetPublicAvailability(ctx context.Context, day time.Time) (*pb.PublicAvailability, error) {
 	rows, err := s.pool.Query(ctx, queries.PublicAvailability, day, day.AddDate(0, 0, 1))
 	if err != nil {
-		return nil, s.classify(err)
+		return nil, faults.Classify(err)
 	}
 	defer rows.Close()
 
@@ -21,7 +22,7 @@ func (s *Service) GetPublicAvailability(ctx context.Context, day time.Time) (*pb
 		var key, name, specialty *string
 		var starts, shiftStarts, shiftEnds []time.Time
 		if err := rows.Scan(&asOf, &key, &name, &specialty, &starts, &shiftStarts, &shiftEnds); err != nil {
-			return nil, s.classify(err)
+			return nil, faults.Classify(err)
 		}
 		if name == nil {
 			continue
@@ -43,7 +44,7 @@ func (s *Service) GetPublicAvailability(ctx context.Context, day time.Time) (*pb
 		out.Items = append(out.Items, doctor)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, s.classify(err)
+		return nil, faults.Classify(err)
 	}
 	out.AsOf = asOf.UTC().Format(time.RFC3339Nano)
 	return out, nil

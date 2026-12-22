@@ -25,17 +25,12 @@ func (f *fakeTx) Exec(ctx context.Context, sql string, a ...any) (pgconn.Command
 func TestTxSnapshotUsesRepeatableRead(t *testing.T) {
 	var got pgx.TxOptions
 	calls := 0
-	r := Runner{Action: "List", Mode: Snapshot, Authenticate: func(context.Context, *Op) error { return nil },
+	r := Runner{Mode: Snapshot, Authenticate: func(context.Context, *Op) error { return nil },
 		execute: func(_ context.Context, opts pgx.TxOptions, fn func(pgx.Tx) error) error {
 			got, calls = opts, calls+1
 			return fn(&fakeTx{})
 		}}
-	if e := r.Run(context.Background(), func(op *Op) error {
-		if op.Method != "List" {
-			t.Errorf("method: got %q, want List", op.Method)
-		}
-		return nil
-	}); e != nil {
+	if e := r.Run(context.Background(), func(*Op) error { return nil }); e != nil {
 		t.Fatal(e)
 	}
 	if calls != 1 || got.IsoLevel != pgx.RepeatableRead {
@@ -45,7 +40,7 @@ func TestTxSnapshotUsesRepeatableRead(t *testing.T) {
 
 func TestTxQueryLeavesActorUnset(t *testing.T) {
 	ft := &fakeTx{}
-	r := Runner{Action: "List", Mode: Query, Authenticate: func(context.Context, *Op) error { return nil },
+	r := Runner{Mode: Query, Authenticate: func(context.Context, *Op) error { return nil },
 		execute: func(_ context.Context, _ pgx.TxOptions, fn func(pgx.Tx) error) error { return fn(ft) }}
 	if e := r.Run(context.Background(), func(*Op) error { return nil }); e != nil {
 		t.Fatal(e)
@@ -57,7 +52,7 @@ func TestTxQueryLeavesActorUnset(t *testing.T) {
 
 func TestTxCommandPublishesActor(t *testing.T) {
 	ft := &fakeTx{}
-	r := Runner{Action: "Do", Mode: Command, Authenticate: func(_ context.Context, op *Op) error {
+	r := Runner{Mode: Command, Authenticate: func(_ context.Context, op *Op) error {
 		op.Actor = "actor-1"
 		return nil
 	}, execute: func(_ context.Context, _ pgx.TxOptions, fn func(pgx.Tx) error) error { return fn(ft) }}
@@ -76,7 +71,7 @@ func TestTxCommandPublishesActor(t *testing.T) {
 
 func TestTxRetriesTransientOnce(t *testing.T) {
 	attempts := 0
-	r := Runner{Action: "Do", Mode: Query, Authenticate: func(context.Context, *Op) error { return nil },
+	r := Runner{Mode: Query, Authenticate: func(context.Context, *Op) error { return nil },
 		execute: func(_ context.Context, _ pgx.TxOptions, fn func(pgx.Tx) error) error {
 			attempts++
 			if e := fn(&fakeTx{}); e != nil {
@@ -95,17 +90,12 @@ func TestTxRetriesTransientOnce(t *testing.T) {
 	}
 }
 
-func TestTxDeniesAfterRelease(t *testing.T) {
+func TestTxDeniesWithoutRetry(t *testing.T) {
 	attempts := 0
-	var denied struct{ actor, action string }
-	r := Runner{Action: "Do", Mode: Query,
+	r := Runner{Mode: Query,
 		Authenticate: func(_ context.Context, op *Op) error {
 			op.Actor = "actor-2"
 			return faults.Denied()
-		},
-		OnDenied: func(_ context.Context, actor, action string) error {
-			denied.actor, denied.action = actor, action
-			return nil
 		},
 		execute: func(_ context.Context, _ pgx.TxOptions, fn func(pgx.Tx) error) error {
 			attempts++
@@ -119,15 +109,11 @@ func TestTxDeniesAfterRelease(t *testing.T) {
 	if attempts != 1 {
 		t.Fatalf("attempts: got %d, want 1 (no retry for a refusal)", attempts)
 	}
-	if denied.actor != "actor-2" || denied.action != "Do" {
-		t.Fatalf("denial event: %+v", denied)
-	}
 }
 
-func TestTxDenialFailureKeepsRefusal(t *testing.T) {
-	r := Runner{Action: "Do", Mode: Query,
+func TestTxUnauthenticated(t *testing.T) {
+	r := Runner{Mode: Query,
 		Authenticate: func(context.Context, *Op) error { return faults.Unauth() },
-		OnDenied:     func(context.Context, string, string) error { return errors.New("journal down") },
 		execute:      func(_ context.Context, _ pgx.TxOptions, fn func(pgx.Tx) error) error { return fn(&fakeTx{}) }}
 	e := r.Run(context.Background(), func(*Op) error { return nil })
 	var f *faults.Fault
@@ -138,7 +124,7 @@ func TestTxDenialFailureKeepsRefusal(t *testing.T) {
 
 func TestTxSignInSkipsAuthentication(t *testing.T) {
 	called := false
-	r := Runner{Action: "Login", Mode: SignIn,
+	r := Runner{Mode: SignIn,
 		Authenticate: func(context.Context, *Op) error { t.Fatal("authentication ran for sign-in"); return nil },
 		execute:      func(_ context.Context, _ pgx.TxOptions, fn func(pgx.Tx) error) error { return fn(&fakeTx{}) }}
 	if e := r.Run(context.Background(), func(*Op) error { called = true; return nil }); e != nil {

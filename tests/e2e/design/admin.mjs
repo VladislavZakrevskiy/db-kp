@@ -37,19 +37,6 @@ const transferItem = {
   etag: "1",
 };
 
-const auditEntry = {
-  name: "auditEntries/au1",
-  actor: "staff/d1",
-  eventAt: "2026-12-20T09:00:00+03:00",
-  action: "TransferEncounter",
-  entityType: "Encounter",
-  entityId: "encounters/e1",
-  outcome: "SUCCESS",
-  oldDoctor: "staff/d1",
-  newDoctor: "staff/d2",
-  reason: "Просьба пациента",
-};
-
 const overrides = {
   "/v1/staff": (route) =>
     json(route, {
@@ -69,10 +56,6 @@ const overrides = {
       ],
     }),
   "/v1/transferItems": (route) => json(route, { items: [transferItem] }),
-  "/v1/auditEntries": (route, request) => {
-    const id = new URL(request.url()).searchParams.get("entityId");
-    return json(route, { items: !id || id === auditEntry.entityId ? [auditEntry] : [] });
-  },
 };
 
 const admin = await context({ role: "admin", overrides });
@@ -84,35 +67,6 @@ try {
   assert.equal(new URL(page.url()).pathname, "/admin/staff");
   assert.equal(await page.getByRole("tab").count(), 0);
   console.log("PASS: admin-redirect");
-
-  await page.goto(`${BASE}/admin/audit`, { waitUntil: "load" });
-  await page
-    .getByRole("heading", { name: "Технический аудит", exact: true })
-    .waitFor();
-  assert.equal(new URL(page.url()).pathname, "/admin/audit");
-  assert.equal(await page.getByRole("tab").count(), 0);
-  console.log("PASS: deep-link");
-  await shot(page, "audit");
-
-  const event = page.getByRole("row").filter({ hasText: auditEntry.entityId });
-  await expect(event).toContainText(auditEntry.reason);
-  assert.equal(await page.getByLabel("Сотрудник", { exact: true }).count(), 0);
-  await page
-    .getByLabel("Идентификатор объекта", { exact: true })
-    .fill("auditEntries/au1");
-  const filtered = page.waitForResponse(
-    (response) =>
-      response.url().includes("/v1/auditEntries") &&
-      response.url().includes("entityId=auditEntries%2Fau1"),
-  );
-  await page
-    .getByRole("button", { name: "Показать события", exact: true })
-    .click();
-  await filtered;
-  await expect(page.getByText("Событий нет")).toBeVisible();
-  await page.getByRole("button", { name: "Сбросить", exact: true }).click();
-  await expect(event).toContainText("Успешно");
-  console.log("PASS: audit-filter");
 
   await page.goto(`${BASE}/admin/transfers`, { waitUntil: "load" });
   await page

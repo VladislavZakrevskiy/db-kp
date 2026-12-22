@@ -55,12 +55,8 @@ END $$;
 
 INSERT INTO patient(id,full_name,birth_date,identity_ref)
  SELECT patient_id,full_name,birth_date,'LARGE-SHOWCASE' FROM seed_profile;
-WITH linked AS (
- INSERT INTO patient_account_link(account_id,patient_id,verified_by)
- SELECT account_id,patient_id,md5('staff:1')::uuid FROM seed_profile RETURNING id,verified_by
-)
-INSERT INTO audit_entry(actor_id,action,entity_type,entity_id,outcome)
- SELECT verified_by,'SeedDemoPatientLink','patient_account_link',id,'SUCCESS' FROM linked;
+INSERT INTO patient_account_link(account_id,patient_id,verified_by)
+ SELECT account_id,patient_id,md5('staff:1')::uuid FROM seed_profile;
 
 \ir large-directory.sql
 \ir large-schedule.sql

@@ -38,8 +38,6 @@ INSERT INTO result_version(id,referral_id,version,author_id,entered_at,performed
 
 INSERT INTO result_review(result_id,version,doctor_id,reviewed_at,conclusion) SELECT id,1,author_id,entered_at,'Демо' FROM result_version WHERE extract(minute FROM entered_at)=0;
 
-INSERT INTO audit_entry(id,actor_id,event_at,action,entity_type,entity_id,outcome) SELECT md5('audit:'||id)::uuid,created_by,starts_at,'CreateAppointment','appointment',id,'SUCCESS' FROM appointment;
-
 INSERT INTO schedule(id,doctor_id,starts_at,ends_at) SELECT pg_temp.key('perf-write',d),pg_temp.key('doctor',d),current_date+2,current_date+3 FROM generate_series(1,100)d;
 
 ANALYZE;

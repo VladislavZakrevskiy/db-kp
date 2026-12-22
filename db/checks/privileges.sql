@@ -18,11 +18,11 @@ SELECT pg_temp.check_that(
  'privileges: schedule_version is read-only for mis_app');
 
 SELECT pg_temp.check_that(
- has_table_privilege('mis_app','public.audit_entry','SELECT')
- AND has_table_privilege('mis_app','public.audit_entry','INSERT')
- AND NOT has_table_privilege('mis_app','public.audit_entry','UPDATE')
- AND NOT has_table_privilege('mis_app','public.audit_entry','DELETE'),
- 'privileges: audit_entry accepts appends and no rewrites');
+ has_table_privilege('mis_app','public.portal_ticket','SELECT')
+ AND has_table_privilege('mis_app','public.portal_ticket','INSERT')
+ AND NOT has_table_privilege('mis_app','public.portal_ticket','UPDATE')
+ AND NOT has_table_privilege('mis_app','public.portal_ticket','DELETE'),
+ 'privileges: portal_ticket accepts appends and no rewrites');
 
 SELECT pg_temp.check_that(
  has_table_privilege('mis_app','public.appointment_command','SELECT')
@@ -70,7 +70,7 @@ SELECT pg_temp.reject($q$INSERT INTO staff(full_name,login,password_hash,role,ca
  VALUES('Forbidden',gen_random_uuid()::text,'hash','admin',true)$q$,'42501');
 SELECT pg_temp.reject($q$UPDATE staff SET catalog_manage=true WHERE role='admin'$q$,'42501');
 
-SELECT pg_temp.reject($q$UPDATE audit_entry SET outcome='DENIED' WHERE id=(SELECT id FROM audit_entry ORDER BY id LIMIT 1)$q$,'42501');
+SELECT pg_temp.reject($q$UPDATE portal_ticket SET expires_at=now() WHERE id=(SELECT id FROM portal_ticket ORDER BY id LIMIT 1)$q$,'42501');
 
 SELECT pg_temp.reject('SELECT record_appointment_event()','42501');
 

@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { Button, Checkbox, Select, Text, TextArea } from "@gravity-ui/uikit";
-import { Link } from "@tanstack/react-router";
+import { Button, Checkbox, Select, Text } from "@gravity-ui/uikit";
 import type { Staff } from "../../../entities/staff";
 import { useLiveList } from "../../../shared/lib/live";
 import { api } from "../../../shared/api";
@@ -97,14 +96,7 @@ export function Transfers({
           Перечитать список передачи
         </Button>
       </div>
-      {note && (
-        <div role="status">
-          {note}{" "}
-          <Link to="/admin/$section" params={{ section: "audit" }}>
-            Открыть аудит
-          </Link>
-        </div>
-      )}
+      {note && <div role="status">{note}</div>}
       {needsDoctor ? (
         <Text role="status">
           Для поиска закрытых приёмов выберите текущего ответственного врача.
@@ -206,9 +198,9 @@ function TransferEditor({
   setBusy: (busy: boolean) => void;
   saved: (name?: string) => void;
 }) {
-  const [d, patch] = useDraft({ newDoctor: "", reason: "" });
+  const [d, patch] = useDraft({ newDoctor: "" });
   const action = useAction();
-  const valid = options.some((o) => o.value === d.newDoctor) && Boolean(d.reason.trim());
+  const valid = options.some((o) => o.value === d.newDoctor);
   return (
     <Editor title="Передача ответственности" busy={action.busy} onClose={close}>
       <div>
@@ -237,7 +229,6 @@ function TransferEditor({
                 oldDoctor: item.responsibleDoctor,
                 newDoctor: d.newDoctor,
                 etag: item.etag,
-                reason: d.reason,
               });
               saved(result.responsibleDoctor);
             } finally {
@@ -262,16 +253,6 @@ function TransferEditor({
         {!options.length && (
           <Text role="status">Нет других действующих врачей этой специальности.</Text>
         )}
-        <label>
-          Организационная причина передачи
-          <TextArea
-            rows={3}
-            size="l"
-            value={d.reason}
-            controlProps={{ required: true }}
-            onUpdate={(reason) => patch({ reason })}
-          />
-        </label>
         <Text color="secondary">
           Ответственность переходит вместе с действующими направлениями; исходное авторство
           сохраняется.

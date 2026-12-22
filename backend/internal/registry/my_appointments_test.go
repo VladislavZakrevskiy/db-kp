@@ -132,13 +132,11 @@ func TestMyAppointments(t *testing.T) {
 		_, err = CancelMyAppointment(ctx, db, Recipient{Account: account}, cancel)
 		must(err)
 	}
-	var events, receipts, successes, denials int
+	var events, receipts int
 	must(db.QueryRow(ctx, `SELECT (SELECT count(*) FROM appointment_event WHERE appointment_id=$1 AND actor_account_id=$2),
-		(SELECT count(*) FROM appointment_command WHERE appointment_id=$1 AND actor_account_id=$2),
-		count(*) FILTER(WHERE outcome='SUCCESS' AND entity_id=$1),count(*) FILTER(WHERE outcome='DENIED')
-		FROM audit_entry WHERE actor_account_id=$2 AND reason IS NULL`, uid, account).Scan(&events, &receipts, &successes, &denials))
-	if events != 3 || receipts != 3 || successes != 3 || denials == 0 {
-		t.Fatalf("events=%d receipts=%d successes=%d denials=%d", events, receipts, successes, denials)
+		(SELECT count(*) FROM appointment_command WHERE appointment_id=$1 AND actor_account_id=$2)`, uid, account).Scan(&events, &receipts))
+	if events != 3 || receipts != 3 {
+		t.Fatalf("events=%d receipts=%d", events, receipts)
 	}
 	_, err = BookMyAppointment(ctx, db, Recipient{Account: account}, book(stamp(7, 15)))
 	must(err)

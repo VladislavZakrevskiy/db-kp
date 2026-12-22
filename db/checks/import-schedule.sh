@@ -8,7 +8,7 @@ header=doctor_login,starts_at,ends_at
 first=doctor,2098-02-01T09:00:00+03:00,2098-02-01T10:00:00+03:00
 free=doctor,2098-02-01T11:00:00+03:00,2098-02-01T12:00:00+03:00
 state() {
- sql -qAt -c 'SELECT (SELECT count(*) FROM schedule),(SELECT count(*) FROM schedule_version),(SELECT count(*) FROM audit_entry)'
+ sql -qAt -c 'SELECT (SELECT count(*) FROM schedule),(SELECT count(*) FROM schedule_version)'
 }
 reject() {
  local expected=$1 output
@@ -47,17 +47,14 @@ printf '%s\n%s' "$header" "$free" | bash import-schedule.sh
 sql -q -f - <<'SQL'
 DO $$
 BEGIN
- IF (SELECT count(*) FROM audit_entry WHERE action='ImportSchedule') <> 4 OR
-    (SELECT count(*) FROM schedule s JOIN staff d ON d.id=s.doctor_id
+ IF (SELECT count(*) FROM schedule s JOIN staff d ON d.id=s.doctor_id
      JOIN schedule_version v ON v.schedule_id=s.id AND v.version=1 AND v.operation='INSERT'
       AND (v.doctor_id,v.starts_at,v.ends_at)=(s.doctor_id,s.starts_at,s.ends_at)
-     JOIN audit_entry a ON a.entity_id=s.id AND a.entity_type='schedule' AND a.action='ImportSchedule'
-      AND a.actor_id IS NULL AND a.outcome='SUCCESS'
      WHERE s.ends_at=s.starts_at+interval '1 hour' AND s.version=1 AND
       ((d.login='doctor' AND s.starts_at IN ('2098-02-01 06:00Z','2098-02-01 07:00Z','2098-02-01 08:00Z'))
        OR (d.login='doctor2' AND s.starts_at='2098-02-01 06:00Z'))) <> 4 THEN
-  RAISE EXCEPTION 'expected four shifts with matching history and audit';
+  RAISE EXCEPTION 'expected four shifts with matching history';
  END IF;
 END $$;
 SQL
-echo 'PASS: CSV shifts, adjacent intervals, distinct doctors, rollback, history and audit'
+echo 'PASS: CSV shifts, adjacent intervals, distinct doctors, rollback, history'

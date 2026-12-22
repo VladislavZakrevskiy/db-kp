@@ -102,9 +102,6 @@ func (u *op) login(ctx context.Context, r *pb.LoginRequest) (*pb.Session, error)
 		return nil, e
 	}
 
-	if e = u.journal.Success(ctx, u.db, u.actor, "Login", "staff", uid, "", "", ""); e != nil {
-		return nil, e
-	}
 	return &pb.Session{Token: token, Staff: staff}, nil
 }
 

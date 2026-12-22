@@ -39,7 +39,6 @@ service MIS {
   rpc ListReviews(ListReviewsRequest) returns (ListReviewsResponse) { option (google.api.http) = { get: "/v1/reviews" }; }
   rpc GetReview(GetReviewRequest) returns (Review) { option (google.api.http) = { get: "/v1/{name=reviews/*}" }; }
   rpc CreateReview(CreateReviewRequest) returns (Review) { option (google.api.http) = { post: "/v1/reviews" body: "*" }; }
-  rpc ListAuditEntries(ListAuditEntriesRequest) returns (ListAuditEntriesResponse) { option (google.api.http) = { get: "/v1/auditEntries" }; }
   rpc ListMonthlyWorkloads(ListMonthlyWorkloadsRequest) returns (ListMonthlyWorkloadsResponse) { option (google.api.http) = { get: "/v1/monthlyWorkloads" }; }
   rpc GetAnalyticsStatus(google.protobuf.Empty) returns (AnalyticsStatus) { option (google.api.http) = { get: "/v1/analytics/status" }; }
   rpc RefreshAnalytics(google.protobuf.Empty) returns (AnalyticsStatus) { option (google.api.http) = { post: "/v1/analytics:refresh" body: "*" }; }
@@ -222,18 +221,6 @@ message Review {
   string reviewed_at = 5;
   string conclusion = 6;
   string correction_reason = 7;
-}
-message Audit {
-  string name = 1;
-  string actor = 2;
-  string event_at = 3;
-  string action = 4;
-  string entity_type = 5;
-  string entity_id = 6;
-  string outcome = 7;
-  string old_doctor = 8;
-  string new_doctor = 9;
-  string reason = 10;
 }
 message Workload {
   string doctor = 1;
@@ -466,16 +453,6 @@ message CreateReviewRequest {
   string request_id = 3;
   bool publish_to_patient = 4;
 }
-message ListAuditEntriesResponse {
-  repeated Audit items = 1;
-  string next_page_token = 2;
-  int32 total_count = 3;
-}
-message ListAuditEntriesRequest {
-  string entity_id = 1;
-  int32 page_size = 2;
-  string page_token = 3;
-}
 message ListMonthlyWorkloadsResponse {
   repeated Workload items = 1;
   string next_page_token = 2;
@@ -538,14 +515,16 @@ message TransferEncounterRequest {
   string etag = 2;
   string old_doctor = 3;
   string new_doctor = 4;
-  string reason = 5;
+  reserved 5;
+  reserved "reason";
 }
 message TransferReferralRequest {
   string name = 1;
   string etag = 2;
   string old_doctor = 3;
   string new_doctor = 4;
-  string reason = 5;
+  reserved 5;
+  reserved "reason";
 }
 message DisableStaffRequest {
   string name = 1;

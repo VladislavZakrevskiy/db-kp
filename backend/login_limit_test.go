@@ -99,7 +99,6 @@ func TestLoginLimitWindow(t *testing.T) {
 			sql  string
 			args []any
 		}{
-			{`DELETE FROM audit_entry WHERE actor_id=$1`, []any{staffID}},
 			{`DELETE FROM login_attempt WHERE login=$1`, []any{login}},
 			{`DELETE FROM staff WHERE id=$1`, []any{staffID}},
 		} {

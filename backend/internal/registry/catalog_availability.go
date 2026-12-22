@@ -3,6 +3,7 @@ package registry
 import (
 	"context"
 	_ "embed"
+	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
@@ -27,7 +28,7 @@ func (s *Service) GetServiceAvailability(ctx context.Context, _ string, r *pb.Ge
 		return err
 	})
 	if err != nil {
-		return nil, s.classify(err)
+		return nil, faults.Classify(err)
 	}
 	return out, nil
 }

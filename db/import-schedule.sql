@@ -62,13 +62,8 @@ BEGIN
  IF failed THEN RAISE EXCEPTION 'CSV rejected; no shifts imported'; END IF;
 END $$;
 
-WITH added AS (
- INSERT INTO public.schedule(doctor_id,starts_at,ends_at)
- SELECT doctor_id,starts_at,ends_at FROM shifts ORDER BY doctor_id,starts_at
- RETURNING id
-)
-INSERT INTO public.audit_entry(action,entity_type,entity_id,outcome)
-SELECT 'ImportSchedule','schedule',id,'SUCCESS' FROM added;
+INSERT INTO public.schedule(doctor_id,starts_at,ends_at)
+SELECT doctor_id,starts_at,ends_at FROM shifts ORDER BY doctor_id,starts_at;
 SELECT count(*) AS imported FROM shifts \gset
 COMMIT;
 \echo Imported shifts: :imported

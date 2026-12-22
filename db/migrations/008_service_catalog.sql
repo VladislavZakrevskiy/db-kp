@@ -5,13 +5,6 @@ ALTER TABLE public.appointment_command DROP CONSTRAINT appointment_command_actio
       'RecordPerformance', 'CorrectPerformance', 'StopCourse', 'ReopenStep', 'UpdateMinorPatient',
       'GrantRepresentation', 'ChangeRepresentation'));
 
-ALTER TABLE public.audit_entry DROP CONSTRAINT audit_entry_entity_type,
-  ADD CONSTRAINT audit_entry_entity_type CHECK (entity_type IN ('patient', 'staff', 'schedule', 'appointment', 'encounter',
-    'prescription', 'referral', 'record_version', 'result_version', 'result_review', 'analytics', 'access',
-    'portal_account', 'portal_session', 'portal_challenge', 'patient_account_link',
-    'medical_service', 'service_price', 'doctor_service', 'procedure_course', 'procedure_step',
-    'service_performance', 'patient_representative', 'representation_permission'));
-
 ALTER TABLE public.staff ADD COLUMN catalog_manage boolean NOT NULL DEFAULT false;
 REVOKE INSERT ON public.staff FROM mis_app;
 GRANT INSERT(id, full_name, specialty, login, password_hash, role, active, version, public_key) ON public.staff TO mis_app;
@@ -113,8 +106,6 @@ CREATE TRIGGER appointment_terms_guard BEFORE UPDATE OF service_id, service_code
 
 ALTER TABLE public.appointment_command ADD COLUMN representation_id uuid, ADD COLUMN recipient_id uuid,
   ADD COLUMN representation_version text;
-
-ALTER TABLE public.audit_entry ADD COLUMN representation_id uuid, ADD COLUMN recipient_id uuid;
 
 ALTER TABLE public.appointment_event ADD COLUMN representation_id uuid, ADD COLUMN service_version text,
   ADD COLUMN service_code text, ADD COLUMN service_name text, ADD COLUMN price_kopecks bigint,

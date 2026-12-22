@@ -52,15 +52,15 @@ func (s *Service) BeginChartLink(ctx context.Context, bearer string, r *emptypb.
 		if err != nil {
 			return nil, err
 		}
-		return o.issueTicket(ctx, s.secret, "CreateLinkTicket", session, version, expires)
+		return o.issueTicket(ctx, s.secret, "link", session, version, expires)
 	})
 }
 
-func (o *portalOp) issueTicket(ctx context.Context, secret []byte, action, session string, version int, expires time.Time) (*pb.LinkTicket, error) {
+func (o *portalOp) issueTicket(ctx context.Context, secret []byte, kind, session string, version int, expires time.Time) (*pb.LinkTicket, error) {
 	ticket := rand.Text()[:12] + "-" + strconv.Itoa(version)
-	err := o.db.QueryRow(ctx, `INSERT INTO audit_entry(id,actor_account_id,action,entity_type,entity_id,outcome,event_at)
-		VALUES($1,$2,$5,'portal_session',$3,'SUCCESS',clock_timestamp())
-		RETURNING least($4::timestamptz,event_at+interval '10 minutes')`, ticketID(secret, ticket), o.account, session, expires, action).Scan(&expires)
+	err := o.db.QueryRow(ctx, `INSERT INTO portal_ticket(id,account_id,session_id,kind,expires_at)
+		VALUES($1,$2,$3,$4,least($5::timestamptz,clock_timestamp()+interval '10 minutes'))
+		RETURNING expires_at`, ticketID(secret, ticket), o.account, session, kind, expires).Scan(&expires)
 	if err != nil {
 		return nil, err
 	}
@@ -95,8 +95,7 @@ func (s *Service) ConfirmChartLink(ctx context.Context, bearer string, r *pb.Con
 	return portal(ctx, s, bearer, "ConfirmChartLink", func(o *portalOp) (*pb.PortalProfile, error) {
 		var challenge, patient, registrar string
 		err := o.db.QueryRow(ctx, `SELECT c.id,c.patient_id,s.id FROM portal_challenge c
-			JOIN audit_entry e ON e.entity_id=c.id AND e.entity_type='portal_challenge' AND e.action='IssuePortalCode' AND e.outcome='SUCCESS'
-			JOIN staff s ON s.id=e.actor_id AND s.active AND s.role='registrar'
+			JOIN staff s ON s.id=c.issued_by AND s.active AND s.role='registrar'
 			WHERE c.account_id=$1 AND c.kind='link' AND c.used_at IS NULL AND c.expires_at>clock_timestamp() FOR SHARE OF s`, o.account).Scan(&challenge, &patient, &registrar)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, denied()
@@ -123,15 +122,11 @@ func (s *Service) ConfirmChartLink(ctx context.Context, bearer string, r *pb.Con
 		if err = o.checkBookings(ctx, patient); err != nil {
 			return nil, err
 		}
-		var link string
-		err = o.db.QueryRow(ctx, `INSERT INTO patient_account_link(account_id,patient_id,verified_by) VALUES($1,$2,$3) RETURNING id`, o.account, patient, registrar).Scan(&link)
+		_, err = o.db.Exec(ctx, `INSERT INTO patient_account_link(account_id,patient_id,verified_by) VALUES($1,$2,$3)`, o.account, patient, registrar)
 		if err != nil {
 			return nil, err
 		}
 		if _, err = o.db.Exec(ctx, `UPDATE portal_account SET version=version+1 WHERE id=$1`, o.account); err != nil {
-			return nil, err
-		}
-		if _, err = o.db.Exec(ctx, `INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome) VALUES($1,'ActivateChartLink','patient_account_link',$2,'SUCCESS')`, o.account, link); err != nil {
 			return nil, err
 		}
 		return o.profile(ctx)

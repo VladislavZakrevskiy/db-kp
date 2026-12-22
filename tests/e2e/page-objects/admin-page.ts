@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 export class AdminPage {
   constructor(private readonly page: Page) {}
 
-  async open(section: "staff" | "transfers" | "audit" | "snapshots" | "analytics"): Promise<void> {
+  async open(section: "staff" | "transfers" | "snapshots" | "analytics"): Promise<void> {
     await this.page.goto(`/admin/${section}`);
   }
 
@@ -43,19 +43,10 @@ export class AdminPage {
       .click();
   }
 
-  async transfer(reason: string): Promise<void> {
+  async transfer(): Promise<void> {
     await this.choose("Новый ответственный", "Врач Второй · Терапия");
     await this.page
-      .getByLabel("Организационная причина передачи", { exact: true })
-      .fill(reason);
-    await this.page
       .getByRole("button", { name: "Передать ответственность", exact: true })
-      .click();
-  }
-
-  async showAudit(): Promise<void> {
-    await this.page
-      .getByRole("button", { name: "Показать события", exact: true })
       .click();
   }
 

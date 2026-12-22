@@ -77,8 +77,6 @@ INSERT INTO appointment(account_id,created_by_account_id,doctor_id,schedule_id,s
  RETURNING id AS visit,request_id AS request \gset
 INSERT INTO appointment_command(request_id,action,actor_account_id,appointment_id,request_hash,result)
  VALUES (:'request','BookMyAppointment',:'owner',:'visit',:'hash',jsonb_build_object('id',:'visit'::uuid));
-INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome)
- VALUES (:'owner','BookMyAppointment','appointment',:'visit','SUCCESS');
 SQL
     legacy_digest=$(legacy_result mis)
     [[ -n $legacy_digest ]]
@@ -101,8 +99,8 @@ INSERT INTO portal_account(login,password_hash,birth_date) VALUES ('family','tem
 INSERT INTO portal_session(account_id,token_hash,expires_at) VALUES (:'adult','temporary',now()+interval '1 hour') RETURNING id AS sess \gset
 INSERT INTO portal_challenge(account_id,kind,code_hash,patient_id,expires_at)
  VALUES (:'adult','link','temporary',:'child',now()+interval '1 hour'),(:'adult','recovery','temporary',NULL,NULL);
-INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome)
- VALUES (:'adult','CreateRepresentationTicket','portal_session',:'sess','SUCCESS') RETURNING id AS ticket \gset
+INSERT INTO portal_ticket(id,account_id,session_id,kind,expires_at)
+ VALUES (gen_random_uuid(),:'adult',:'sess','representation',now()+interval '10 minutes') RETURNING id AS ticket \gset
 INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
  VALUES (:'adult',:'child',:'ticket','verified',:'reg',now()-interval '1 day',now()+interval '1 day') RETURNING id AS rep \gset
 INSERT INTO representation_permission VALUES (:'rep','BOOK'),(:'rep','MEDICAL');
@@ -137,11 +135,12 @@ INSERT INTO service_performance(id,version,appointment_id,encounter_id,procedure
 UPDATE procedure_step SET status='COMPLETED',version=2 WHERE id=:'step';
 UPDATE service_price SET superseded=true WHERE id=:'price';
 UPDATE patient_representative SET status='REVOKED',version=2,changed_at=now(),changed_by=:'reg',reason='withdrawn' WHERE id=:'rep';
-INSERT INTO audit_entry(actor_id,action,entity_type,entity_id,outcome) VALUES (:'reg','ChangeRepresentation','patient_representative',:'rep','SUCCESS');
+INSERT INTO appointment_command(request_id,action,entity_kind,actor_id,entity_id,request_hash,result)
+ VALUES(gen_random_uuid(),'ChangeRepresentation','patient_representative',:'reg',:'rep','change','{}');
 INSERT INTO portal_account(login,password_hash,birth_date) VALUES ('other','temporary',current_date-12000) RETURNING id AS other \gset
 INSERT INTO portal_session(account_id,token_hash,expires_at) VALUES (:'other','other',now()+interval '1 hour') RETURNING id AS other_session \gset
-INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome)
- VALUES (:'other','CreateRepresentationTicket','portal_session',:'other_session','SUCCESS') RETURNING id AS other_ticket \gset
+INSERT INTO portal_ticket(id,account_id,session_id,kind,expires_at)
+ VALUES (gen_random_uuid(),:'other',:'other_session','representation',now()+interval '10 minutes') RETURNING id AS other_ticket \gset
 INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
  VALUES (:'other',:'child',:'other_ticket','verified',:'reg',now()-interval '1 day',now()+interval '1 day') RETURNING id AS other_rep \gset
 INSERT INTO representation_permission VALUES (:'other_rep','MEDICAL');

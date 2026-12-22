@@ -144,23 +144,6 @@ export function createApiMock(data: DemoData, requests: CapturedRequest[]) {
 
     if (path === "/v1/transferItems")
       return reply({ items: [transferItem] });
-    if (path === "/v1/auditEntries")
-      return reply({
-        items: [
-          {
-            name: "audit/a1",
-            eventAt: `${DAY}T10:30:00+03:00`,
-            actor: "staff/d1",
-            action: "TransferEncounter",
-            entityType: "encounter",
-            entityId: "e1",
-            outcome: "SUCCESS",
-            oldDoctor: "staff/d1",
-            newDoctor: "staff/d2",
-            reason: "Проверка передачи",
-          },
-        ],
-      });
     if (path === "/v1/monthlyWorkloads")
       return reply({
         items: [

@@ -47,22 +47,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/auditEntries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["MIS_ListAuditEntries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/courses": {
         parameters: {
             query?: never;
@@ -1471,13 +1455,11 @@ export interface components {
             etag?: string;
             oldDoctor?: string;
             newDoctor?: string;
-            reason?: string;
         };
         MISTransferReferralBody: {
             etag?: string;
             oldDoctor?: string;
             newDoctor?: string;
-            reason?: string;
         };
         MISUpdateMinorPatientBody: {
             resource?: {
@@ -1545,18 +1527,6 @@ export interface components {
             contactPhone?: string;
             contactBirthDate?: string;
             service?: components["schemas"]["v1BookedService"];
-        };
-        v1Audit: {
-            name?: string;
-            actor?: string;
-            eventAt?: string;
-            action?: string;
-            entityType?: string;
-            entityId?: string;
-            outcome?: string;
-            oldDoctor?: string;
-            newDoctor?: string;
-            reason?: string;
         };
         v1BookMyAppointmentRequest: {
             publicKey?: string;
@@ -1722,11 +1692,6 @@ export interface components {
         };
         v1ListAppointmentsResponse: {
             items?: components["schemas"]["v1Appointment"][];
-            nextPageToken?: string;
-            totalCount?: number;
-        };
-        v1ListAuditEntriesResponse: {
-            items?: components["schemas"]["v1Audit"][];
             nextPageToken?: string;
             totalCount?: number;
         };
@@ -2222,37 +2187,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["v1Appointment"];
-                };
-            };
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["rpcStatus"];
-                };
-            };
-        };
-    };
-    MIS_ListAuditEntries: {
-        parameters: {
-            query?: {
-                entityId?: string;
-                pageSize?: number;
-                pageToken?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["v1ListAuditEntriesResponse"];
                 };
             };
             default: {

@@ -7,7 +7,6 @@ import {
   ChartColumn,
   ChevronLeft,
   ChevronRight,
-  ClockArrowRotateLeft,
   Database,
   Person,
   Persons,
@@ -24,7 +23,6 @@ const workplaces = {
   admin: [
     { href: "/admin/staff", title: "Сотрудники", icon: Persons },
     { href: "/admin/transfers", title: "Передача", icon: ArrowRightArrowLeft },
-    { href: "/admin/audit", title: "Аудит", icon: ClockArrowRotateLeft },
     { href: "/admin/snapshots", title: "Витрины", icon: Database },
     { href: "/admin/analytics", title: "Аналитика", icon: ChartColumn },
   ],

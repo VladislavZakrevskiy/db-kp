@@ -78,7 +78,7 @@ func bookingFixture(t *testing.T) *serviceFixture {
 	f.exec(`INSERT INTO doctor_service(doctor_id,service_id,valid_from) VALUES($1,$2,current_date-2)`, f.doc, f.service)
 	f.r.Account = f.insert(`INSERT INTO portal_account(login,password_hash,full_name,phone,birth_date) VALUES(gen_random_uuid(),'x','Adult','123','1980-01-01')`)
 	f.r.Patient = f.insert(`INSERT INTO patient(full_name,birth_date) VALUES('Child',($1::timestamptz AT TIME ZONE 'Europe/Moscow')::date-interval '10 years')`, f.day)
-	ticket := f.insert(`INSERT INTO audit_entry(actor_account_id,action,entity_type,outcome) VALUES($1,'BeginRepresentation','portal_account','SUCCESS')`, f.r.Account)
+	ticket := f.ticket(f.r.Account)
 	f.r.Representation = f.insert(`INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
 		VALUES($1,$2,$3,'test',$4,now()-interval '1 hour',now()+interval '1 month')`, f.r.Account, f.r.Patient, ticket, f.reg)
 	f.r.Version = "1"
@@ -162,7 +162,7 @@ func TestFamilyBookingScope(t *testing.T) {
 	f.must(err)
 	second := f.r
 	second.Patient = f.insert(`INSERT INTO patient(full_name,birth_date) SELECT 'Sibling',birth_date FROM patient WHERE id=$1`, f.r.Patient)
-	ticket := f.insert(`INSERT INTO audit_entry(actor_account_id,action,entity_type,outcome) VALUES($1,'BeginRepresentation','portal_account','SUCCESS')`, f.r.Account)
+	ticket := f.ticket(f.r.Account)
 	second.Representation = f.insert(`INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
 		VALUES($1,$2,$3,'test',$4,now()-interval '1 hour',now()+interval '1 month')`, second.Account, second.Patient, ticket, f.reg)
 	f.exec(`INSERT INTO representation_permission(representation_id,permission) VALUES($1,'BOOK')`, second.Representation)
@@ -191,4 +191,9 @@ func TestFamilyBookingScope(t *testing.T) {
 	if _, err = BookMyAppointment(ctx, f.db, f.r, req); err == nil || faults.Classify(err).Kind != faults.KindForbidden {
 		t.Fatalf("replayed after revocation: %v", err)
 	}
+}
+
+func (f *serviceFixture) ticket(account string) string {
+	session := f.insert(`INSERT INTO portal_session(account_id,token_hash,expires_at) VALUES($1,gen_random_uuid()::text,now()+interval '1 hour')`, account)
+	return f.insert(`INSERT INTO portal_ticket(id,account_id,session_id,kind,expires_at) VALUES(gen_random_uuid(),$1,$2,'representation',now()+interval '10 minutes')`, account, session)
 }

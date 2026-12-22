@@ -202,10 +202,6 @@ func (s *server) CreateReview(ctx context.Context, r *pb.CreateReviewRequest) (*
 	return response(s.app.Clinical.CreateReview(ctx, bearer(ctx), r))
 }
 
-func (s *server) ListAuditEntries(ctx context.Context, r *pb.ListAuditEntriesRequest) (*pb.ListAuditEntriesResponse, error) {
-	return response(s.app.Clinical.ListAuditEntries(ctx, bearer(ctx), r))
-}
-
 func (s *server) ListMonthlyWorkloads(ctx context.Context, r *pb.ListMonthlyWorkloadsRequest) (*pb.ListMonthlyWorkloadsResponse, error) {
 	return response(s.app.Analytics.ListMonthlyWorkloads(ctx, bearer(ctx), r))
 }

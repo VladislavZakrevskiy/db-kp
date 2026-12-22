@@ -142,9 +142,6 @@ func (u *operation) createReview(ctx context.Context, r *pb.CreateReviewRequest)
 			return nil, e
 		}
 	}
-	if e = audit(ctx, u, "result_review", uid, "", "", ""); e != nil {
-		return nil, e
-	}
 
 	out, e := get(ctx, u, reviewSpec, fmt.Sprintf("reviews/%s~%d", uid, n), new(pb.Review))
 	if e != nil {

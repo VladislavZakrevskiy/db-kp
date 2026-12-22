@@ -46,9 +46,6 @@ func (o *op) allow(roles ...string) error {
 }
 
 func (o *op) saved(ctx context.Context, sp dbread.Spec, uid string, out proto.Message) error {
-	if e := o.journal.Success(ctx, o.db, o.actor, o.method, sp.Kind, uid, "", "", ""); e != nil {
-		return e
-	}
 	_, e := dbread.ByID(ctx, o.db, sp, uid, out)
 	return e
 }

@@ -33,9 +33,6 @@ SELECT pg_temp.reject(format($q$INSERT INTO appointment_command(request_id,actio
  VALUES(gen_random_uuid(),'CancelAppointment',%L,%L,%L,'hash','{}')$q$,:'registrar',:'owner_id',:'visit'),'23514','appointment_command_actor');
 SELECT pg_temp.reject($q$INSERT INTO appointment_command(request_id,action,entity_id,request_hash,result)
  VALUES(gen_random_uuid(),'CreatePatient',gen_random_uuid(),'hash','{}')$q$,'23514','appointment_command_actor');
-INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome) VALUES(:'owner_id','CreateAppointment','appointment',:'visit','SUCCESS');
-SELECT pg_temp.reject(format($q$INSERT INTO audit_entry(actor_id,actor_account_id,action,entity_type,outcome)
- VALUES(%L,%L,'CancelAppointment','appointment','SUCCESS')$q$,:'registrar',:'owner_id'),'23514','audit_entry_actor');
 
 INSERT INTO appointment(account_id,created_by_account_id,doctor_id,schedule_id,starts_at,ends_at,status,request_id,request_hash)
  SELECT :'owner_id',:'owner_id',doctor_id,id,starts_at+interval '30 min',starts_at+interval '1 hour','BOOKED',gen_random_uuid(),'adjacent'

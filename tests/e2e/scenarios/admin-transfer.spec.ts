@@ -31,7 +31,7 @@ test("администратор передаёт ответственность
   });
 
   await test.step("передача подтверждена", async () => {
-    await admin.transfer("Проверка передачи");
+    await admin.transfer();
     await expect(
       page.getByText("Передача подтверждена.", { exact: false }),
     ).toBeVisible();
@@ -43,6 +43,5 @@ test("администратор передаёт ответственность
   );
   expect(transfer?.body).toMatchObject({
     newDoctor: "staff/d2",
-    reason: "Проверка передачи",
   });
 });

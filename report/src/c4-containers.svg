@@ -30,7 +30,7 @@
 <rect x="34.0" y="718.0" width="398" height="110" rx="10" fill="#165780" stroke="#344e65" stroke-width="2"/>
 <text x="233" y="755.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">База клиники · PostgreSQL</text>
 <text x="233" y="780.1" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">Карты, права, условия,</text>
-<text x="233" y="804.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">курсы, факты, аудит</text>
+<text x="233" y="804.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">курсы, процедуры</text>
 <path d="M432 773H492" fill="none" stroke="#344e65" stroke-width="2" marker-end="url(#arr)"/>
 <rect x="492.0" y="718.0" width="384" height="110" rx="10" fill="#22679b" stroke="#344e65" stroke-width="2"/>
 <text x="684" y="755.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="white">Служба публикации</text>

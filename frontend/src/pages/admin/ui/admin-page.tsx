@@ -8,7 +8,6 @@ import { api } from "../../../shared/api";
 import { $session, collect } from "../../../shared/lib";
 import styles from "../admin.module.css";
 import { Analytics, Snapshot } from "./analytics";
-import { Audit } from "./audit";
 import { Catalog } from "./catalog";
 import { Staff } from "./staff";
 import { Transfers } from "./transfers";
@@ -55,9 +54,6 @@ export function AdminPage() {
       )}
       {(management || section === "transfers") && (
         <Transfers revision={revision} onSaved={touch} {...directoryProps} />
-      )}
-      {(management || section === "audit") && (
-        <Audit revision={revision} {...directoryProps} />
       )}
       {(management || section === "snapshots") && <Snapshot revision={revision} onSaved={touch} />}
       {section === "analytics" && (

@@ -26,7 +26,7 @@ SELECT (:'applied_checksum' <> '')::text AS migration_applied \gset
 \if :migration_applied
 SELECT (:'applied_checksum' <> '$sum' AND NOT EXISTS (
   SELECT FROM migration_versions
-  WHERE name = '$name' AND current_hash = '$sum' AND :'applied_checksum' IN (original, previous)
+  WHERE name = '$name' AND current_hash = '$sum' AND (:'applied_checksum' = original OR :'applied_checksum' = ANY(previous))
 ))::text AS migration_drift \gset
 \if :migration_drift
 DO \$\$ BEGIN RAISE EXCEPTION 'migration checksum mismatch: $name'; END \$\$;

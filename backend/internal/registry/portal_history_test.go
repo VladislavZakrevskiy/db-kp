@@ -34,7 +34,7 @@ func TestMedicalOnlyPage(t *testing.T) {
 	}
 	reader := Recipient{Patient: f.r.Patient, Version: "1", Medical: true, MedicalOnly: true}
 	reader.Account = f.insert(`INSERT INTO portal_account(login,password_hash) VALUES(gen_random_uuid(),'x')`)
-	ticket := f.insert(`INSERT INTO audit_entry(actor_account_id,action,entity_type,outcome) VALUES($1,'BeginRepresentation','portal_account','SUCCESS')`, reader.Account)
+	ticket := f.ticket(reader.Account)
 	reader.Representation = f.insert(`INSERT INTO patient_representative(account_id,patient_id,ticket_id,basis_ref,verified_by,valid_from,valid_until)
 		VALUES($1,$2,$3,'test',$4,now()-interval '1 hour',now()+interval '1 month')`, reader.Account, reader.Patient, ticket, f.reg)
 	f.exec(`INSERT INTO representation_permission(representation_id,permission) VALUES($1,'MEDICAL')`, reader.Representation)

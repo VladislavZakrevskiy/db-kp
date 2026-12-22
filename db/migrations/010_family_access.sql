@@ -8,7 +8,7 @@ CREATE TABLE public.patient_representative (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     account_id uuid NOT NULL REFERENCES public.portal_account,
     patient_id uuid NOT NULL REFERENCES public.patient,
-    ticket_id uuid NOT NULL UNIQUE REFERENCES public.audit_entry,
+    ticket_id uuid NOT NULL UNIQUE REFERENCES public.portal_ticket,
     basis_ref text NOT NULL CHECK (btrim(basis_ref) <> ''),
     verified_by uuid NOT NULL REFERENCES public.staff,
     valid_from timestamptz NOT NULL,

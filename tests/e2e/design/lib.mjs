@@ -34,7 +34,6 @@ export const staff = [
   doctor,
   { name: "staff/r1", fullName: ROLE_NAMES.registrar, specialty: "", login: "registrar", role: "registrar", active: true, etag: "1" },
 ];
-export const audit = { name: "auditEntries/au1", actor: "staff/r1", eventAt: at("09:00:00"), action: "appointment.reschedule", entityType: "Appointment", entityId: appointment.name, outcome: "OK", oldDoctor: doctor.name, newDoctor: "staff/d2", reason: "Просьба пациента" };
 
 export const session = (role = "registrar") => ({
   token: `token-${role}`,
@@ -97,8 +96,6 @@ function routeAPI(requests, overrides) {
       case "/v1/results":
       case "/v1/resultQueue":
         return reply({ items: [result] });
-      case "/v1/auditEntries":
-        return reply({ items: [audit] });
       case "/v1/transferItems":
         return reply({
           items: [{ name: "staff/d2", responsibleDoctor: "staff/d2", specialty: "Кардиология", etag: "1" }],

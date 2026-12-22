@@ -125,7 +125,6 @@ func proofCleanup(t *testing.T, owner *pgxpool.Pool, suffix string) {
 		`DELETE FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1)`,
 		`DELETE FROM schedule WHERE doctor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`,
 		`DELETE FROM patient WHERE identity_ref=$1`,
-		`DELETE FROM audit_entry WHERE actor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`,
 		`DELETE FROM login_attempt WHERE right(login,36)=$1`,
 		`DELETE FROM staff WHERE right(login,36)=$1`,
 	}
@@ -232,7 +231,7 @@ func TestClinicTransactions(t *testing.T) {
 				t.Error("fixture transaction rollback failed")
 			}
 		}()
-		stmts := []string{`DELETE FROM result_review WHERE doctor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM result_version WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM referral WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM prescription WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM record_version WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM appointment_command WHERE appointment_id IN (SELECT id FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1))`, `DELETE FROM encounter WHERE appointment_id IN (SELECT id FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1))`, `DELETE FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM schedule WHERE doctor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM patient WHERE identity_ref=$1`, `DELETE FROM audit_entry WHERE actor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM staff WHERE right(login,36)=$1`}
+		stmts := []string{`DELETE FROM result_review WHERE doctor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM result_version WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM referral WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM prescription WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM record_version WHERE author_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM appointment_command WHERE appointment_id IN (SELECT id FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1))`, `DELETE FROM encounter WHERE appointment_id IN (SELECT id FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1))`, `DELETE FROM appointment WHERE created_by IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM schedule WHERE doctor_id IN (SELECT id FROM staff WHERE right(login,36)=$1)`, `DELETE FROM patient WHERE identity_ref=$1`, `DELETE FROM staff WHERE right(login,36)=$1`}
 		for _, q := range stmts {
 			if _, e := tx.Exec(bg, q, suffix); e != nil {
 				t.Errorf("fixture cleanup: %v", e)
@@ -357,8 +356,8 @@ func TestClinicTransactions(t *testing.T) {
 	_, e = api.CreateAppointment(reg, changed)
 	expectCode(t, e, codes.InvalidArgument)
 	var success int
-	if e = owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE action='CreateAppointment' AND outcome='SUCCESS' AND entity_id=$1`, strings.TrimPrefix(booked1.Name, "appointments/")).Scan(&success); e != nil || success != 1 {
-		t.Fatalf("create audit count %d: %v", success, e)
+	if e = owner.QueryRow(ctx, `SELECT count(*) FROM appointment_event WHERE event='BOOKED' AND appointment_id=$1`, strings.TrimPrefix(booked1.Name, "appointments/")).Scan(&success); e != nil || success != 1 {
+		t.Fatalf("booking event count %d: %v", success, e)
 	}
 	t.Run("replayed reschedule and cancel are idempotent", func(t *testing.T) {
 		patient := must(newPat("Идемпотент "+suffix, "1980-03-03", false)).Patient
@@ -398,9 +397,6 @@ func TestClinicTransactions(t *testing.T) {
 		expectCode(t, err, codes.InvalidArgument)
 		apptID := strings.TrimPrefix(booked.Name, "appointments/")
 		var reschedules int
-		if err = owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE action='RescheduleAppointment' AND outcome='SUCCESS' AND entity_id=$1`, apptID).Scan(&reschedules); err != nil || reschedules != 1 {
-			t.Fatalf("reschedule audit count %d: %v", reschedules, err)
-		}
 		if err = owner.QueryRow(ctx, `SELECT count(*) FROM appointment_event WHERE appointment_id=$1 AND event='RESCHEDULED'`, apptID).Scan(&reschedules); err != nil || reschedules != 1 {
 			t.Fatalf("reschedule event count %d: %v", reschedules, err)
 		}
@@ -443,9 +439,6 @@ func TestClinicTransactions(t *testing.T) {
 			}
 		})
 		var cancels int
-		if err = owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE action='CancelAppointment' AND outcome='SUCCESS' AND entity_id=$1`, apptID).Scan(&cancels); err != nil || cancels != 1 {
-			t.Fatalf("cancel audit count %d: %v", cancels, err)
-		}
 		if err = owner.QueryRow(ctx, `SELECT count(*) FROM appointment_event WHERE appointment_id=$1 AND event='CANCELLED'`, apptID).Scan(&cancels); err != nil || cancels != 1 {
 			t.Fatalf("cancel event count %d: %v", cancels, err)
 		}
@@ -498,7 +491,7 @@ func TestClinicTransactions(t *testing.T) {
 			t.Fatal("concurrent replay returned a different appointment")
 		}
 		apptID := strings.TrimPrefix(booked.Name, "appointments/")
-		var version, audits, commands, events int
+		var version, commands, events int
 		if err := owner.QueryRow(ctx, `SELECT version FROM appointment WHERE id=$1`, apptID).Scan(&version); err != nil {
 			t.Fatal(err)
 		}
@@ -506,13 +499,12 @@ func TestClinicTransactions(t *testing.T) {
 			t.Fatalf("concurrent duplicate bumped the version %d times", version-1)
 		}
 		if err := owner.QueryRow(ctx, `SELECT
-			(SELECT count(*) FROM audit_entry WHERE action='RescheduleAppointment' AND outcome='SUCCESS' AND entity_id=$1),
 			(SELECT count(*) FROM appointment_command WHERE appointment_id=$1 AND action='RescheduleAppointment'),
-			(SELECT count(*) FROM appointment_event WHERE appointment_id=$1 AND event='RESCHEDULED')`, apptID).Scan(&audits, &commands, &events); err != nil {
+			(SELECT count(*) FROM appointment_event WHERE appointment_id=$1 AND event='RESCHEDULED')`, apptID).Scan(&commands, &events); err != nil {
 			t.Fatal(err)
 		}
-		if audits != 1 || commands != 1 || events != 1 {
-			t.Fatalf("duplicate committed audits=%d commands=%d events=%d, want 1/1/1", audits, commands, events)
+		if commands != 1 || events != 1 {
+			t.Fatalf("duplicate committed commands=%d events=%d, want 1/1", commands, events)
 		}
 		current := must(api.GetAppointment(reg, &pb.GetAppointmentRequest{Name: booked.Name}))
 		wantStart, parseErr := time.Parse(time.RFC3339Nano, body.StartsAt)
@@ -545,23 +537,13 @@ func TestClinicTransactions(t *testing.T) {
 	_, e = api.DeleteSchedule(reg, &pb.DeleteScheduleRequest{Name: free.Name, Etag: free.Etag})
 	expectCode(t, e, codes.Aborted)
 	constraintName := "delete_fault_" + strings.ReplaceAll(suffix, "-", "")
-	must(owner.Exec(ctx, fmt.Sprintf("ALTER TABLE audit_entry ADD CONSTRAINT %s CHECK (entity_id <> '%s' OR action <> 'DeleteSchedule')", constraintName, strings.TrimPrefix(free.Name, "schedules/"))))
-	del(reg, updated, updated.Etag, http.StatusInternalServerError)
-	must(owner.Exec(ctx, "ALTER TABLE audit_entry DROP CONSTRAINT "+constraintName))
+	must(owner.Exec(ctx, fmt.Sprintf("ALTER TABLE schedule_version ADD CONSTRAINT %s CHECK (schedule_id <> '%s' OR operation <> 'DELETE') NOT VALID", constraintName, strings.TrimPrefix(free.Name, "schedules/"))))
+	del(reg, updated, updated.Etag, http.StatusBadRequest)
+	must(owner.Exec(ctx, "ALTER TABLE schedule_version DROP CONSTRAINT "+constraintName))
 	must(api.GetSchedule(reg, &pb.GetScheduleRequest{Name: free.Name}))
 	del(reg, updated, updated.Etag, http.StatusOK)
 	_, e = api.GetSchedule(reg, &pb.GetScheduleRequest{Name: free.Name})
 	expectCode(t, e, codes.NotFound)
-	events := must(api.ListAuditEntries(adm, &pb.ListAuditEntriesRequest{EntityId: strings.TrimPrefix(free.Name, "schedules/")}))
-	deletes := 0
-	for _, event := range events.Items {
-		if event.Action == "DeleteSchedule" && event.Outcome == "SUCCESS" {
-			deletes++
-		}
-	}
-	if deletes != 1 {
-		t.Fatalf("successful deletes in audit = %d", deletes)
-	}
 	historical := newShift(5)
 	histStart := now.AddDate(0, 0, 5)
 	histAppt := must(api.CreateAppointment(reg, req(p.Name, historical, histStart, histStart.Add(30*time.Minute))))
@@ -608,12 +590,12 @@ func TestClinicTransactions(t *testing.T) {
 	}
 	must(api.GetChart(doc, &pb.GetChartRequest{Name: booked1.Patient}))
 	constraint := "fault_" + strings.ReplaceAll(suffix, "-", "")
-	sql := fmt.Sprintf(`ALTER TABLE audit_entry ADD CONSTRAINT %s CHECK (actor_id <> '%s' OR action <> 'StartAppointment' OR outcome <> 'SUCCESS')`, constraint, strings.TrimPrefix(d.Name, "staff/"))
+	sql := fmt.Sprintf(`ALTER TABLE appointment ADD CONSTRAINT %s CHECK (doctor_id <> '%s' OR status <> 'IN_PROGRESS') NOT VALID`, constraint, strings.TrimPrefix(d.Name, "staff/"))
 	must(owner.Exec(ctx, sql))
 	_, e = api.StartAppointment(doc, startReq)
-	must(owner.Exec(ctx, "ALTER TABLE audit_entry DROP CONSTRAINT "+constraint))
+	must(owner.Exec(ctx, "ALTER TABLE appointment DROP CONSTRAINT "+constraint))
 	if e == nil {
-		t.Fatal("injected audit failure acknowledged")
+		t.Fatal("injected status update failure acknowledged")
 	}
 	verify := must(api.GetAppointment(reg, &pb.GetAppointmentRequest{Name: booked1.Name}))
 	if verify.Status != "BOOKED" {
@@ -720,7 +702,7 @@ func TestClinicTransactions(t *testing.T) {
 	if len(items.Items) != 1 || items.Items[0].Name != ref.Name {
 		t.Fatal("wrong administrative projection")
 	}
-	tr := must(api.TransferReferral(adm, &pb.TransferReferralRequest{Name: ref.Name, Etag: ref.Etag, OldDoctor: d.Name, NewDoctor: d2.Name, Reason: "Замещение"}))
+	tr := must(api.TransferReferral(adm, &pb.TransferReferralRequest{Name: ref.Name, Etag: ref.Etag, OldDoctor: d.Name, NewDoctor: d2.Name}))
 	if tr.ResponsibleDoctor != d2.Name {
 		t.Fatal("wrong new owner")
 	}
@@ -735,22 +717,12 @@ func TestClinicTransactions(t *testing.T) {
 	if len(hist.Items) != 2 {
 		t.Fatal("limited history missing")
 	}
-	audit := must(api.ListAuditEntries(adm, &pb.ListAuditEntriesRequest{EntityId: strings.TrimPrefix(ref.Name, "referrals/")}))
-	found := false
-	for _, event := range audit.Items {
-		if event.Action == "TransferReferral" && event.OldDoctor == d.Name && event.NewDoctor == d2.Name && event.Reason == "Замещение" {
-			found = true
-		}
-	}
-	if !found {
-		t.Fatal("missing transfer audit")
-	}
 	must(api.ListMonthlyWorkloads(adm, &pb.ListMonthlyWorkloadsRequest{Month: fmt.Sprintf("%04d-%02d", now.Year(), now.Month())}))
 	_, e = api.ListMonthlyWorkloads(reg, &pb.ListMonthlyWorkloadsRequest{})
 	expectCode(t, e, codes.PermissionDenied)
 	_, e = api.GetPatient(ctx, &pb.GetPatientRequest{Name: p.Name})
 	expectCode(t, e, codes.Unauthenticated)
-	tr = must(api.TransferEncounter(adm, &pb.TransferEncounterRequest{Name: enc.Name, Etag: finished.Etag, OldDoctor: d.Name, NewDoctor: d2.Name, Reason: "Исправление"}))
+	tr = must(api.TransferEncounter(adm, &pb.TransferEncounterRequest{Name: enc.Name, Etag: finished.Etag, OldDoctor: d.Name, NewDoctor: d2.Name}))
 	previous := must(api.ListRecords(other, &pb.ListRecordsRequest{Encounter: enc.Name}))
 	if len(previous.Items) != 2 || previous.Items[1].Author != d.Name || previous.Items[1].Diagnosis != "Учебный диагноз" {
 		t.Fatal("closed-protocol transfer lost the previous version or author")
@@ -795,7 +767,7 @@ func TestClinicTransactions(t *testing.T) {
 		must(api.UpdateStaff(adm, &pb.UpdateStaffRequest{Resource: &pb.Staff{Name: d2.Name, FullName: d2.FullName, Login: d2.Login, Role: "registrar", Etag: d2.Etag}}))
 		_, e = api.GetRecord(other, &pb.GetRecordRequest{Name: baseline.Name})
 		expectCode(t, e, codes.PermissionDenied)
-		tr := must(api.TransferEncounter(adm, &pb.TransferEncounterRequest{Name: open.Name, Etag: open.Etag, OldDoctor: d2.Name, NewDoctor: d3.Name, Reason: "Смена роли"}))
+		tr := must(api.TransferEncounter(adm, &pb.TransferEncounterRequest{Name: open.Name, Etag: open.Etag, OldDoctor: d2.Name, NewDoctor: d3.Name}))
 		current := must(api.GetEncounter(third, &pb.GetEncounterRequest{Name: open.Name}))
 		listed := must(api.ListEncounters(third, &pb.ListEncountersRequest{Doctor: d3.Name}))
 		if current.Patient != separate.Name || len(listed.Items) != 1 || listed.Items[0].Patient != current.Patient {
@@ -846,49 +818,5 @@ func TestClinicTransactions(t *testing.T) {
 		closed := must(api.CompleteEncounter(late, &pb.CompleteEncounterRequest{Name: open.Name, Etag: open.Etag}))
 		_, e = api.CreatePrescription(late, &pb.CreatePrescriptionRequest{Resource: &pb.Prescription{Encounter: closed.Name, Text: "Позднее"}})
 		expectCode(t, e, codes.FailedPrecondition)
-	})
-	t.Run("audit pages continue past a newer insert", func(t *testing.T) {
-		entity := strings.TrimPrefix(p.Name, "patients/")
-		insertAudit := func(offset string) {
-			t.Helper()
-			if _, e := owner.Exec(ctx, `INSERT INTO audit_entry(actor_id,event_at,action,entity_type,entity_id,outcome)
-				VALUES((SELECT id FROM staff WHERE login=$1),now()-`+offset+`,'ProbeAudit','patient',$2,'SUCCESS')`, regLogin, entity); e != nil {
-				t.Fatal(e)
-			}
-		}
-		for _, age := range []string{"interval '1 minute'", "interval '2 minutes'", "interval '3 minutes'", "interval '4 minutes'"} {
-			insertAudit(age)
-		}
-		first := must(api.ListAuditEntries(adm, &pb.ListAuditEntriesRequest{EntityId: entity, PageSize: 2}))
-		if len(first.Items) != 2 || first.NextPageToken == "" {
-			t.Fatalf("first audit page: %d items, token %q", len(first.Items), first.NextPageToken)
-		}
-		insertAudit("interval '0 seconds'")
-		second := must(api.ListAuditEntries(adm, &pb.ListAuditEntriesRequest{EntityId: entity, PageSize: 2, PageToken: first.NextPageToken}))
-		if len(second.Items) != 2 {
-			t.Fatalf("second audit page: %d items", len(second.Items))
-		}
-		seen := map[string]bool{}
-		for _, event := range append(first.Items, second.Items...) {
-			if seen[event.Name] {
-				t.Fatalf("audit page repeated %s", event.Name)
-			}
-			seen[event.Name] = true
-		}
-		for i := 1; i < len(second.Items); i++ {
-			if second.Items[i-1].EventAt < second.Items[i].EventAt {
-				t.Fatal("audit page is not ordered by event time")
-			}
-		}
-		if _, e := api.ListAuditEntries(adm, &pb.ListAuditEntriesRequest{EntityId: entity, PageSize: 101}); e == nil {
-			t.Fatal("page_size above the maximum was accepted")
-		} else {
-			expectCode(t, e, codes.InvalidArgument)
-		}
-		if _, e := api.ListAuditEntries(adm, &pb.ListAuditEntriesRequest{EntityId: entity, PageToken: "%%%"}); e == nil {
-			t.Fatal("broken page token was accepted")
-		} else {
-			expectCode(t, e, codes.InvalidArgument)
-		}
 	})
 }

@@ -19,10 +19,21 @@ CREATE TABLE public.portal_session (
 
 CREATE INDEX portal_session_live_idx ON public.portal_session(account_id, expires_at) WHERE revoked_at IS NULL;
 
+CREATE TABLE public.portal_ticket (
+    id uuid PRIMARY KEY,
+    account_id uuid NOT NULL REFERENCES public.portal_account,
+    session_id uuid NOT NULL,
+    kind text NOT NULL CHECK (kind IN ('link', 'representation')),
+    expires_at timestamptz NOT NULL
+);
+
+GRANT SELECT, INSERT ON public.portal_ticket TO mis_app;
+
 CREATE TABLE public.portal_challenge (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     account_id uuid NOT NULL REFERENCES public.portal_account,
     kind text NOT NULL CHECK (kind IN ('recovery', 'link')),
+    issued_by uuid REFERENCES public.staff,
     code_hash text NOT NULL CHECK (btrim(code_hash) <> ''),
     patient_id uuid REFERENCES public.patient,
     expires_at timestamptz,
@@ -73,14 +84,6 @@ ALTER TABLE public.appointment_command
   DROP CONSTRAINT appointment_command_action_check,
   ADD CONSTRAINT appointment_command_action_check CHECK
     (action ~ '^(Create[A-Za-z]+|(Book|Reschedule|Cancel)(My)?Appointment)$');
-
-ALTER TABLE public.audit_entry
-  ADD COLUMN actor_account_id uuid REFERENCES public.portal_account,
-  ADD CONSTRAINT audit_entry_actor CHECK (num_nonnulls(actor_id, actor_account_id) <= 1),
-  DROP CONSTRAINT audit_entry_entity_type,
-  ADD CONSTRAINT audit_entry_entity_type CHECK (entity_type IN ('patient', 'staff', 'schedule', 'appointment', 'encounter',
-    'prescription', 'referral', 'record_version', 'result_version', 'result_review', 'analytics', 'access',
-    'portal_account', 'portal_session', 'portal_challenge', 'patient_account_link'));
 
 ALTER TABLE public.appointment_event
   ADD COLUMN actor_account_id uuid REFERENCES public.portal_account,

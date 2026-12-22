@@ -25,14 +25,12 @@ skinparam ranksep 46
 component "**main**\nHTTP и gRPC" as main
 component "**platform/config**\n**platform/health**" as ops
 component "**application**\nСборка сценариев" as app
-component "**audit**\nЖурнал" as audit
 component "**iam**\nauthn" as iam
 component "**registry**\nregistry/sql" as reg
 component "**clinical**\nclinical/sql" as cl
 component "**analytics**" as bi
 main .right.> ops
 main ..> app
-app .right.> audit : адаптер
 app ..> iam
 app ..> reg
 app ..> cl

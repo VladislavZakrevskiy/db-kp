@@ -78,12 +78,6 @@ try {
   const data = await registrar(reg, admin, doc, base, shifts);
   const main = await clinical(reg, admin, doc, other, data);
   await administer(reg, admin, doc, other, shifts[0], main, data.patient);
-  const denied = await one(
-    "SELECT count(*)::int AS count FROM audit_entry WHERE action='GetChart' AND outcome='DENIED' AND actor_id=$1",
-    id(reg.staff.name),
-  );
-  assert.ok(denied.count >= 1);
-  proof("ТК-1: независимый аудит запрета карты регистратору", denied);
   await portal(admin);
   await portalAcceptance(admin);
   passed = true;

@@ -37,9 +37,6 @@ func slotOf(doc, sch, a, b string) (slot, error) {
 }
 
 func appointmentSaved(ctx context.Context, o *op, uid string) (*pb.Appointment, error) {
-	if e := o.journal.Success(ctx, o.db, o.actor, o.method, "appointment", uid, "", "", ""); e != nil {
-		return nil, e
-	}
 	return dbread.ByID(ctx, o.db, appointmentSpec, uid, new(pb.Appointment))
 }
 

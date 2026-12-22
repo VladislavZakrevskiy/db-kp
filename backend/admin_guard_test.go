@@ -21,7 +21,6 @@ func dropStaff(t *testing.T, owner *pgxpool.Pool, id, login string) {
 	t.Helper()
 	t.Cleanup(func() {
 		bg := context.Background()
-		_, _ = owner.Exec(bg, `DELETE FROM audit_entry WHERE actor_id=$1`, id)
 		_, _ = owner.Exec(bg, `DELETE FROM login_attempt WHERE login=$1`, login)
 		_, _ = owner.Exec(bg, `DELETE FROM staff WHERE id=$1`, id)
 	})
@@ -94,7 +93,7 @@ func TestAdminGuards(t *testing.T) {
 			t.Fatalf("refused demotion changed the row: %s/%t/%s", role, active, version())
 		}
 	})
-	t.Run("denial audit failure keeps the refusal", func(t *testing.T) {
+	t.Run("registrar cannot create staff", func(t *testing.T) {
 		regLogin, password := "reg"+uuid.NewString(), uuid.NewString()
 		created := must(api.CreateStaff(ctx, &pb.CreateStaffRequest{
 			Resource: &pb.Staff{FullName: "Регистратор", Login: regLogin, Role: "registrar"}, Password: password,
@@ -103,8 +102,6 @@ func TestAdminGuards(t *testing.T) {
 		dropStaff(t, owner, regID, regLogin)
 		reg := metadata.AppendToOutgoingContext(t.Context(), "authorization", "Bearer "+
 			must(api.Login(t.Context(), &pb.LoginRequest{Login: regLogin, Password: password})).Token)
-		must(owner.Exec(t.Context(), `REVOKE INSERT ON audit_entry FROM mis_app`))
-		defer func() { must(owner.Exec(context.Background(), `GRANT INSERT ON audit_entry TO mis_app`)) }()
 		_, err := api.CreateStaff(reg, &pb.CreateStaffRequest{
 			Resource: &pb.Staff{FullName: "Незаконный", Login: "illegal" + uuid.NewString(), Role: "registrar"},
 			Password: uuid.NewString(),

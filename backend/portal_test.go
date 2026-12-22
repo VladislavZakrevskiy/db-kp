@@ -44,8 +44,8 @@ func portalClinic(t *testing.T) *proofClinic {
 			`DELETE FROM appointment WHERE created_by_account_id IN ` + accounts,
 			`DELETE FROM patient_account_link WHERE account_id IN ` + accounts,
 			`DELETE FROM portal_challenge WHERE account_id IN ` + accounts,
+			`DELETE FROM portal_ticket WHERE account_id IN ` + accounts,
 			`DELETE FROM portal_session WHERE account_id IN ` + accounts,
-			`DELETE FROM audit_entry WHERE actor_account_id IN ` + accounts,
 			`DELETE FROM portal_account WHERE right(login,36)=$1`,
 		} {
 			if _, err := tx.Exec(ctx, q, c.suffix); err != nil {

@@ -17,7 +17,7 @@ import (
 func (s *Service) withPortal(ctx context.Context, token, action string, profile *string, mode tx.Mode, fn func(pgx.Tx, registry.Recipient) error) error {
 	var scope registry.Recipient
 	runner := tx.Runner{
-		Pool: s.pool, Action: action, Mode: mode, Classify: classify,
+		Pool: s.pool, Mode: mode,
 		Authenticate: func(ctx context.Context, op *tx.Op) error {
 			account, patient, err := iam.PortalActor(ctx, op.DB, token, mode == tx.Command)
 			scope = registry.Recipient{Account: account, Patient: patient, Medical: patient != ""}
@@ -25,12 +25,6 @@ func (s *Service) withPortal(ctx context.Context, token, action string, profile 
 				return err
 			}
 			return resolveProfile(ctx, op.DB, &scope, *profile, action, mode == tx.Command)
-		},
-		OnDenied: func(ctx context.Context, _, action string) error {
-			_, err := s.pool.Exec(ctx, `INSERT INTO audit_entry(actor_account_id,action,entity_type,outcome,representation_id,recipient_id)
-				VALUES(NULLIF($1,'')::uuid,$2,'access','DENIED',NULLIF($3,'')::uuid,NULLIF($4,'')::uuid)`,
-				scope.Account, action, scope.Representation, scope.Patient)
-			return err
 		},
 	}
 	return runner.Run(ctx, func(op *tx.Op) error { return fn(op.DB, scope) })
@@ -40,17 +34,11 @@ type portalMutation[R any] func(context.Context, pgx.Tx, registry.Recipient, *R)
 
 func mutateVisit[R any](ctx context.Context, s *Service, token, action string, profile *string, r *R, command portalMutation[R]) (*pb.MyAppointment, error) {
 	var result *pb.MyAppointment
-	var refusal error
 	err := s.withPortal(ctx, token, action, profile, tx.Command, func(db pgx.Tx, scope registry.Recipient) error {
 		if s.BookingPaused && (action == "BookMyAppointment" || action == "BookProfileAppointment") {
 			return faults.State("Онлайн-запись временно недоступна. Позвоните в регистратуру")
 		}
 		id, err := command(ctx, db, scope, r)
-		refusal = nil
-		if _, ok := err.(registry.BookingRefusal); ok {
-			refusal = err
-			return nil
-		}
 		if err != nil {
 			return err
 		}
@@ -64,8 +52,8 @@ func mutateVisit[R any](ctx context.Context, s *Service, token, action string, p
 	if err != nil {
 		return nil, err
 	}
-	s.calendarChanged(refusal)
-	return result, refusal
+	s.calendarChanged(nil)
+	return result, nil
 }
 
 func (s *Service) BookMyAppointment(ctx context.Context, token string, r *pb.BookMyAppointmentRequest) (*pb.MyAppointment, error) {
@@ -136,10 +124,7 @@ func (s *Service) visitPage(ctx context.Context, token string, profile *string, 
 				visit.UpdatedAt = latestPublication(visit.UpdatedAt, summary)
 			}
 		}
-		_, err = db.Exec(ctx, `INSERT INTO audit_entry(actor_account_id,action,entity_type,entity_id,outcome,representation_id,recipient_id)
-			VALUES($1,$2,'appointment',NULLIF($3,'')::uuid,'SUCCESS',NULLIF($4,'')::uuid,NULLIF($5,'')::uuid)`,
-			scope.Account, action, uid, scope.Representation, scope.Patient)
-		return err
+		return nil
 	})
 	if err != nil {
 		return nil, err

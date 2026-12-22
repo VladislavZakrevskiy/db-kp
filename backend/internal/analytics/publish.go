@@ -17,7 +17,7 @@ func status(at time.Time) *pb.AnalyticsStatus {
 }
 
 func (s *Service) GetAnalyticsStatus(ctx context.Context, token string, r *emptypb.Empty) (*pb.AnalyticsStatus, error) {
-	return run(ctx, s, token, "GetAnalyticsStatus", tx.Query, r, func(u *op, c context.Context, _ *emptypb.Empty) (*pb.AnalyticsStatus, error) {
+	return run(ctx, s, token, tx.Query, r, func(u *op, c context.Context, _ *emptypb.Empty) (*pb.AnalyticsStatus, error) {
 		if e := u.allow("admin"); e != nil {
 			return nil, e
 		}
@@ -35,7 +35,7 @@ func (s *Service) GetAnalyticsStatus(ctx context.Context, token string, r *empty
 }
 
 func (s *Service) RefreshAnalytics(ctx context.Context, token string, r *emptypb.Empty) (*pb.AnalyticsStatus, error) {
-	return run(ctx, s, token, "RefreshAnalytics", tx.Command, r, func(u *op, c context.Context, _ *emptypb.Empty) (*pb.AnalyticsStatus, error) {
+	return run(ctx, s, token, tx.Command, r, func(u *op, c context.Context, _ *emptypb.Empty) (*pb.AnalyticsStatus, error) {
 		if e := u.allow("admin"); e != nil {
 			return nil, e
 		}
@@ -56,9 +56,6 @@ func (s *Service) RefreshAnalytics(ctx context.Context, token string, r *emptypb
 			return nil, e
 		}
 
-		if e := u.journal.Success(c, u.db, u.actor, u.method, "analytics", "", "", "", ""); e != nil {
-			return nil, e
-		}
 		return status(at), nil
 	})
 }

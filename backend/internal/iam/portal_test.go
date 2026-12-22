@@ -8,7 +8,6 @@ import (
 	"time"
 
 	pb "github.com/VladislavZakrevskiy/db-kp/backend/gen/mis/v1"
-	"github.com/VladislavZakrevskiy/db-kp/backend/internal/application/journal"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/authn"
 	"github.com/VladislavZakrevskiy/db-kp/backend/internal/platform/faults"
 	"github.com/google/uuid"
@@ -39,7 +38,7 @@ func testPortal(t *testing.T) *Service {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	return New(pool, []byte(uuid.NewString()), journal.Adapter{Denials: pool}, nil)
+	return New(pool, []byte(uuid.NewString()))
 }
 
 func wantFault(t *testing.T, err error, kind faults.Kind) {
@@ -329,16 +328,15 @@ func TestPortalExpiredAndMismatchedLink(t *testing.T) {
 		return err
 	}
 	expired := "ABCDEFGHIJKL-1"
-	_, err = s.pool.Exec(ctx, `INSERT INTO audit_entry(id,actor_account_id,action,entity_type,entity_id,outcome,event_at)
-		SELECT $1,account_id,'CreateLinkTicket','portal_session',id,'SUCCESS',clock_timestamp()-interval '11 minutes'
+	_, err = s.pool.Exec(ctx, `INSERT INTO portal_ticket(id,account_id,session_id,kind,expires_at)
+		SELECT $1,account_id,id,'link',clock_timestamp()-interval '1 minute'
 		FROM portal_session WHERE token_hash=$2`, ticketID(s.secret, expired), digest(session.Token))
 	if err != nil {
 		t.Fatal(err)
 	}
 	wantFault(t, issue(expired), faults.KindPrecondition)
-	_, err = s.pool.Exec(ctx, `WITH c AS (INSERT INTO portal_challenge(account_id,patient_id,kind,code_hash,expires_at)
-		SELECT id,$1,'link',$2,clock_timestamp()-interval '1 second' FROM portal_account WHERE login=$3 RETURNING id)
-		INSERT INTO audit_entry(actor_id,action,entity_type,entity_id,outcome) SELECT $4,'IssuePortalCode','portal_challenge',id,'SUCCESS' FROM c`, patient, digest("1:1:EXPIRED"), login, registrar)
+	_, err = s.pool.Exec(ctx, `INSERT INTO portal_challenge(account_id,patient_id,kind,code_hash,expires_at,issued_by)
+		SELECT id,$1,'link',$2,clock_timestamp()-interval '1 second',$4 FROM portal_account WHERE login=$3`, patient, digest("1:1:EXPIRED"), login, registrar)
 	if err != nil {
 		t.Fatal(err)
 	}

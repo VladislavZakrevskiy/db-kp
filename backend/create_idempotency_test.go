@@ -76,7 +76,6 @@ func TestCreateIdempotency(t *testing.T) {
 			`DELETE FROM appointment WHERE created_by IN ` + ours,
 			`DELETE FROM schedule WHERE doctor_id IN ` + ours,
 			`DELETE FROM patient WHERE identity_ref LIKE $1 || '%'`,
-			`DELETE FROM audit_entry WHERE actor_id IN ` + ours,
 			`DELETE FROM staff WHERE right(login,36)=$1`,
 		}
 		for _, q := range stmts {
@@ -256,14 +255,6 @@ func TestCreateIdempotency(t *testing.T) {
 				return out.Name, nil
 			}},
 	}
-	entityOf := func(name string) string {
-		if rest, ok := strings.CutPrefix(name, "reviews/"); ok {
-			uid, _, _ := strings.Cut(rest, "~")
-			return uid
-		}
-		_, uid, _ := strings.Cut(name, "/")
-		return uid
-	}
 	for _, c := range commands {
 		rid := c.id.String()
 		first, e := c.invoke(c.actor, rid, false)
@@ -277,12 +268,12 @@ func TestCreateIdempotency(t *testing.T) {
 		if repeat != first {
 			t.Fatalf("%s repeat returned %q, want %q", c.title, repeat, first)
 		}
-		var audits int
-		if e := owner.QueryRow(ctx, `SELECT count(*) FROM audit_entry WHERE action=$1 AND entity_id=$2::uuid AND outcome='SUCCESS'`, c.action, entityOf(first)).Scan(&audits); e != nil {
+		var receipts int
+		if e := owner.QueryRow(ctx, `SELECT count(*) FROM appointment_command WHERE action=$1 AND request_id=$2`, c.action, rid).Scan(&receipts); e != nil {
 			t.Fatal(e)
 		}
-		if audits != 1 {
-			t.Fatalf("%s audit entries: got %d, want 1", c.title, audits)
+		if receipts != 1 {
+			t.Fatalf("%s command receipts: got %d, want 1", c.title, receipts)
 		}
 		if _, e := c.invoke(c.actor, rid, true); status.Code(e) != codes.InvalidArgument {
 			t.Fatalf("%s changed body: got %v, want INVALID_ARGUMENT", c.title, e)

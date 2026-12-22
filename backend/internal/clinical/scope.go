@@ -52,7 +52,7 @@ func scope(ctx context.Context, u *operation, sp dbread.Spec, f *dbread.Filter) 
 			f.Add("x.doctor_id=" + f.Arg(u.actor))
 		}
 		return nil
-	case "auditEntries", "monthlyWorkloads", "transferItems":
+	case "transferItems":
 		return u.allow("admin")
 	}
 
