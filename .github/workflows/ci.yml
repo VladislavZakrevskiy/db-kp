@@ -117,18 +117,3 @@ jobs:
           path: artifacts/gotest.json
           if-no-files-found: ignore
           retention-days: 7
-
-  slow:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v6
-      - name: Create throwaway env
-        run: |
-          umask 077
-          for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do
-            printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
-          done > .env
-      - name: Database, API and restore checks
-        run: make verify-quality

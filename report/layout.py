@@ -208,7 +208,7 @@ class Report:
             p = image.paragraphs[0]
             p.alignment = Align.CENTER
             p.paragraph_format.line_spacing = 1.
-            shape = p.add_run().add_picture(qr, width=Mm(26))
+            shape = p.add_run().add_picture(qr, width=Mm(21))
             shape._inline.docPr.set('descr', f'QR-код: {title}')
 
     def fig(self, file, label, title, height=191, width=158):

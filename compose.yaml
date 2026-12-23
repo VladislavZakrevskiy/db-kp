@@ -23,8 +23,6 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db:/work/db:ro
-      - ./backend/internal/registry/sql:/work/backend/internal/registry/sql:ro
-      - ./backend/internal/clinical/sql:/work/backend/internal/clinical/sql:ro
     healthcheck:
       test: [CMD-SHELL, "pg_isready -U postgres -d mis && psql -U postgres -d mis -Atqc 'select 1'"]
       interval: 2s

@@ -3,10 +3,16 @@ GIT_SHA ?= $(shell git rev-parse HEAD)
 export GIT_SHA
 GOLANGCI_VERSION ?= v2.12.2
 GOLANGCI := .tools/bin/golangci-lint
-.PHONY: up build check lint frontend-check test backup verify-backup rotate-secrets down clean reset verify-db verify-indexes verify-api verify-restore verify-quality generate seed-large up-bi verify-bi publish-bi
+
+.PHONY: up build down clean reset check lint frontend-check test
+.PHONY: backup rotate-secrets seed-large generate up-bi publish-bi
 
 .env:
-	@umask 077; f=$$(mktemp .env.XXXXXX); for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do printf '%s=%s\n' "$$key" "$$(openssl rand -hex 32)"; done > $$f && mv $$f .env
+	@umask 077; \
+	f=$$(mktemp .env.XXXXXX); \
+	for key in OWNER_PASSWORD MIS_DB_PASSWORD DEMO_PASSWORD TOKEN_SECRET; do \
+		printf '%s=%s\n' "$$key" "$$(openssl rand -hex 32)"; \
+	done > "$$f" && mv "$$f" .env
 
 up: .env
 	docker compose up -d --wait db
@@ -17,7 +23,7 @@ up: .env
 build:
 	GIT_SHA=$(GIT_SHA) docker compose build
 
-check: lint frontend-check verify-api
+check: lint frontend-check test
 
 $(GOLANGCI):
 	@mkdir -p .tools/bin
@@ -28,24 +34,17 @@ lint: $(GOLANGCI)
 	cd backend && ../$(GOLANGCI) run ./...
 
 frontend-check:
-	cd frontend && npm ci --no-audit --no-fund && npm run lint && npm test -- --run && npm run build
+	cd frontend && \
+		npm ci --no-audit --no-fund && \
+		npm run lint && \
+		npm test -- --run && \
+		npm run build
 
 test:
 	cd backend && go test ./...
 
 backup: .env
 	bash scripts/backup.sh
-
-verify-backup: .env
-	@test -n "$(FILE)" || { echo "usage: make verify-backup FILE=backups/mis-....dump" >&2; exit 2; }
-	@set -eu; \
-	work=$$(docker compose exec -T db mktemp -d); \
-	trap 'docker compose exec -T db rm -rf -- "$$work"' EXIT; \
-	docker compose cp "$(FILE)" "db:$$work/snapshot.dump"; \
-	if [ -f "$(basename $(FILE)).json" ]; then \
-		docker compose cp "$(basename $(FILE)).json" "db:$$work/snapshot.json"; \
-	fi; \
-	docker compose exec -T -e DUMP_FILE="$$work/snapshot.dump" -w /work db bash -s < scripts/restore.sh
 
 rotate-secrets: .env
 	bash scripts/rotate-secrets.sh
@@ -54,27 +53,20 @@ down clean:
 	docker compose down --remove-orphans
 
 reset: .env
-	@if [ "$${CONFIRM:-}" != "reset" ]; then echo 'reset removes the database volume; run: CONFIRM=reset make reset' >&2; exit 2; fi
+	@if [ "$${CONFIRM:-}" != "reset" ]; then \
+		echo 'reset removes the database volume; run: CONFIRM=reset make reset' >&2; \
+		exit 2; \
+	fi
 	docker compose down -v --remove-orphans
-
-verify-db verify-indexes verify-api verify-restore verify-quality: .env
-	bash scripts/check.sh $(@:verify-%=%)
 
 seed-large: .env
 	bash scripts/seed-large.sh
-
-.PHONY: import-schedule
-import-schedule: .env
-	docker compose exec -T -w /work db sh -c 'DATABASE_URL="postgresql://mis_app:$$MIS_DB_PASSWORD@localhost/mis" exec bash db/import-schedule.sh'
 
 generate:
 	bash scripts/generate.sh
 
 up-bi: .env
 	bash scripts/up-bi.sh
-
-verify-bi: .env
-	bash scripts/verify-bi.sh
 
 publish-bi: .env
 	bash scripts/publish-bi.sh

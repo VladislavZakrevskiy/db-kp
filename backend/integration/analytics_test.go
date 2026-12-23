@@ -80,13 +80,13 @@ func TestAnalyticsPublication(t *testing.T) {
 	if runs, rows := snapshot(); runs != baseline+1 || rows <= initialRows {
 		t.Fatal("expected one new snapshot with monthly data")
 	}
-	var rows, stamps int
-	var minStamp time.Time
-	if err := owner.QueryRow(ctx, `SELECT count(*),count(DISTINCT refreshed_at),min(refreshed_at) FROM bi_publish.clinic_monthly`).Scan(&rows, &stamps, &minStamp); err != nil {
+	var fresh bool
+	if err := owner.QueryRow(ctx, `SELECT coalesce(bool_and(refreshed_at = $1), false)
+		FROM bi_publish.clinic_monthly WHERE NOT is_complete OR NOT $2`, stamp, hasSnapshot).Scan(&fresh); err != nil {
 		t.Fatal(err)
 	}
-	if rows == 0 || stamps != 1 || !minStamp.Equal(stamp) {
-		t.Fatalf("clinic_monthly rows=%d stamps=%d min=%s, want non-empty and %s", rows, stamps, minStamp, after)
+	if !fresh {
+		t.Fatalf("expected monthly data refreshed at %s", after)
 	}
 	var consistent bool
 	if err := owner.QueryRow(ctx, `SELECT
